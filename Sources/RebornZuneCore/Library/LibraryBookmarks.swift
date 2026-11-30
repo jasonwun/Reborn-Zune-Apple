@@ -42,6 +42,7 @@ public struct SystemLibraryBookmarkAccess: LibraryBookmarkAccessing {
     }
 
     public func createBookmark(for url: URL) throws -> Data {
+        let url = url.standardizedFileURL.resolvingSymlinksInPath()
         #if os(macOS)
         let options: URL.BookmarkCreationOptions = [.withSecurityScope]
         #else
@@ -57,24 +58,31 @@ public struct SystemLibraryBookmarkAccess: LibraryBookmarkAccessing {
         #else
         let options: URL.BookmarkResolutionOptions = []
         #endif
-        let resolved = try URL(resolvingBookmarkData: bookmark, options: options,
-                               relativeTo: nil, bookmarkDataIsStale: &stale)
-        let refreshed = stale ? try? createBookmark(for: resolved) : nil
-        guard resolved.startAccessingSecurityScopedResource() else {
-            throw LibraryBookmarkError.accessDenied(resolved.path)
+        let accessURL = try URL(resolvingBookmarkData: bookmark, options: options,
+                                relativeTo: nil, bookmarkDataIsStale: &stale)
+            .standardizedFileURL
+        guard accessURL.startAccessingSecurityScopedResource() else {
+            throw LibraryBookmarkError.accessDenied(accessURL.path)
         }
-        return SystemLibraryBookmarkSession(url: resolved, refreshedBookmark: refreshed)
+        // The sandbox can resolve a container symlink only after its security
+        // scope is active. Keep accessURL for the balanced stop call.
+        let resolved = accessURL.resolvingSymlinksInPath()
+        let refreshed = stale ? try? createBookmark(for: resolved) : nil
+        return SystemLibraryBookmarkSession(
+            url: resolved, accessURL: accessURL, refreshedBookmark: refreshed)
     }
 }
 
 private final class SystemLibraryBookmarkSession: LibraryBookmarkSession, @unchecked Sendable {
     let url: URL
     let refreshedBookmark: Data?
+    private let accessURL: URL
     private let lock = NSLock()
     private var stopped = false
 
-    init(url: URL, refreshedBookmark: Data?) {
+    init(url: URL, accessURL: URL, refreshedBookmark: Data?) {
         self.url = url
+        self.accessURL = accessURL
         self.refreshedBookmark = refreshedBookmark
     }
 
@@ -84,7 +92,7 @@ private final class SystemLibraryBookmarkSession: LibraryBookmarkSession, @unche
             stopped = true
             return true
         }
-        if shouldStop { url.stopAccessingSecurityScopedResource() }
+        if shouldStop { accessURL.stopAccessingSecurityScopedResource() }
     }
 }
 

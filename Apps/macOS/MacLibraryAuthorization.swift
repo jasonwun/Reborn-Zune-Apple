@@ -8,11 +8,12 @@ enum MacLibraryAuthorization {
         library: LibraryCoordinator,
         onError: @escaping (String) -> Void
     ) {
+        let directoryURL = URL(fileURLWithPath: sourcePath).resolvingSymlinksInPath()
         let panel = NSOpenPanel()
         panel.title = "Grant Library Access"
         panel.prompt = "Grant Access"
-        panel.message = "Choose \(sourcePath) to allow Reborn Zune to scan and play this Library Source."
-        panel.directoryURL = URL(fileURLWithPath: sourcePath)
+        panel.message = "Choose \(directoryURL.path) to allow Reborn Zune to scan and play this Library Source."
+        panel.directoryURL = directoryURL
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.allowsMultipleSelection = false

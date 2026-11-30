@@ -310,6 +310,43 @@ final class MultipleLibrarySourcesTests: XCTestCase {
                        LibraryBookmarkError.accessDenied(source.sourcePath).localizedDescription)
     }
 
+    func testInitialAuthorizationRequestIsConsumedOnceAcrossRelaunch() async throws {
+        let source = MultiFakeSource("/fake/Music")
+        let bookmarks = FakeBookmarkAccess()
+        bookmarks.allowsAutomaticBookmarkCreation = false
+        let container = try container()
+        let coordinator = coordinator(container, sources: [source], bookmarks: bookmarks)
+        await coordinator.start()
+
+        let requestedPath = await coordinator.consumeInitialAuthorizationRequest()
+
+        XCTAssertEqual(requestedPath, source.sourcePath)
+        let duplicateRequest = await coordinator.consumeInitialAuthorizationRequest()
+        XCTAssertNil(duplicateRequest)
+        XCTAssertEqual(coordinator.sources.map(\.path), [source.sourcePath])
+        XCTAssertEqual(coordinator.sources.map(\.bookmarkData), [nil])
+        XCTAssertEqual(coordinator.sourcePathsRequiringAuthorization, [source.sourcePath])
+        XCTAssertEqual(coordinator.phase, .failed)
+
+        let relaunched = self.coordinator(container, sources: [source], bookmarks: bookmarks)
+        await relaunched.start()
+
+        let relaunchedRequest = await relaunched.consumeInitialAuthorizationRequest()
+        XCTAssertNil(relaunchedRequest)
+        XCTAssertEqual(relaunched.sourcePathsRequiringAuthorization, [source.sourcePath])
+    }
+
+    func testInitialAuthorizationRequestSkipsSavedBookmarks() async throws {
+        let source = MultiFakeSource("/fake/Music")
+        let coordinator = coordinator(try container(), sources: [source])
+        await coordinator.start()
+
+        let requestedPath = await coordinator.consumeInitialAuthorizationRequest()
+
+        XCTAssertNil(requestedPath)
+        XCTAssertNotNil(coordinator.sources[0].bookmarkData)
+    }
+
     func testOpenPanelGrantPersistsPerSourceBookmarkAcrossRelaunch() async throws {
         let source = MultiFakeSource("/fake/Music")
         source.files = [file(source.sourcePath, "one.mp3")]
@@ -336,6 +373,58 @@ final class MultipleLibrarySourcesTests: XCTestCase {
         XCTAssertEqual(relaunched.tracks.map(\.id), coordinator.tracks.map(\.id))
         XCTAssertEqual(bookmarks.created, [source.sourcePath], "relaunch resolves the saved bookmark without a new grant")
         XCTAssertEqual(bookmarks.starts, bookmarks.stops)
+    }
+
+    func testOpenPanelGrantMatchesRealDirectoryToStoredSymlinkPath() async throws {
+        let realRoot = directory.appendingPathComponent("Music")
+        let symlink = directory.appendingPathComponent("ContainerMusic")
+        try FileManager.default.createDirectory(at: realRoot, withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(at: symlink, withDestinationURL: realRoot)
+        let source = MultiFakeSource(symlink.path)
+        let bookmarks = FakeBookmarkAccess()
+        bookmarks.allowsAutomaticBookmarkCreation = false
+        let coordinator = coordinator(try container(), sources: [source], bookmarks: bookmarks)
+        await coordinator.start()
+
+        try await coordinator.grantAccess(to: symlink.path, selectedURL: realRoot)
+
+        XCTAssertEqual(coordinator.phase, .empty)
+        XCTAssertEqual(bookmarks.created, [realRoot.path])
+        XCTAssertNotNil(coordinator.sources[0].bookmarkData)
+        XCTAssertNil(coordinator.scanError)
+    }
+
+    func testSystemBookmarkSessionResolvesSymlinkToRealDirectory() async throws {
+        let realRoot = directory.appendingPathComponent("Music")
+        let symlink = directory.appendingPathComponent("ContainerMusic")
+        try FileManager.default.createDirectory(at: realRoot, withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(at: symlink, withDestinationURL: realRoot)
+        let access = SystemLibraryBookmarkAccess()
+        let bookmark = try access.createBookmark(for: symlink)
+
+        let session = try access.startAccessing(bookmark: bookmark, at: symlink)
+        defer { session.stop() }
+
+        XCTAssertEqual(session.url.path, realRoot.path)
+    }
+
+    func testSeededFolderSourceStoresResolvedSymlinkPath() async throws {
+        let realRoot = directory.appendingPathComponent("Music")
+        let symlink = directory.appendingPathComponent("ContainerMusic")
+        try FileManager.default.createDirectory(at: realRoot, withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(at: symlink, withDestinationURL: realRoot)
+        let bookmarks = FakeBookmarkAccess()
+        bookmarks.allowsAutomaticBookmarkCreation = false
+        let folderSource = FolderFileSource(root: symlink)
+        let coordinator = LibraryCoordinator(
+            container: try container(),
+            sources: [folderSource],
+            bookmarkAccess: bookmarks)
+
+        await coordinator.start()
+
+        XCTAssertEqual(folderSource.root.path, realRoot.path)
+        XCTAssertEqual(coordinator.sources.map(\.path), [realRoot.path])
     }
 
     func testDeniedBookmarkMarksSourceForGrantAndSuccessfulGrantClearsIt() async throws {
@@ -524,6 +613,27 @@ final class MultipleLibrarySourcesTests: XCTestCase {
         XCTAssertEqual(Set(bookmarks.created), Set([first.sourcePath, added.sourcePath]))
         XCTAssertNotEqual(coordinator.sources[0].bookmarkData, coordinator.sources[1].bookmarkData)
         XCTAssertEqual(bookmarks.starts, bookmarks.stops)
+    }
+
+    func testAddingRejectsRealDirectoryOfExistingSymlinkSource() async throws {
+        let realRoot = directory.appendingPathComponent("Music")
+        let symlink = directory.appendingPathComponent("ContainerMusic")
+        try FileManager.default.createDirectory(at: realRoot, withIntermediateDirectories: true)
+        try FileManager.default.createSymbolicLink(at: symlink, withDestinationURL: realRoot)
+        let coordinator = coordinator(
+            try container(), sources: [MultiFakeSource(symlink.path)])
+        await coordinator.start()
+
+        do {
+            try await coordinator.addSource(realRoot)
+            XCTFail("Expected the resolved duplicate source to be rejected")
+        } catch let error as LibrarySourceError {
+            guard case .overlappingSource(let candidate, let conflict) = error else {
+                return XCTFail("Unexpected error: \(error)")
+            }
+            XCTAssertEqual(candidate, realRoot.path)
+            XCTAssertEqual(conflict, symlink.path)
+        }
     }
 
     func testAddingRejectsDuplicateAncestorAndDescendantUsingPathComponents() async throws {

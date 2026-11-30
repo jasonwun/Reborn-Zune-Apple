@@ -229,6 +229,22 @@ public actor LibraryStore {
         try modelContext.save()
     }
 
+    /// Marks the initial automatic authorization request as consumed. Cancellation
+    /// deliberately leaves the source untouched while still consuming the request.
+    public func consumeInitialAuthorizationRequest(sourcePath: String) throws -> Bool {
+        let configurations = try modelContext.fetch(FetchDescriptor<StoredLibrarySource>(
+            predicate: #Predicate { $0.path == sourcePath }))
+        guard configurations.contains(where: { $0.bookmarkData == nil }) else { return false }
+        let settings = try modelContext.fetch(FetchDescriptor<StoredAppSettings>()).first
+            ?? StoredAppSettings()
+        guard !settings.hasRequestedInitialLibraryAccess else { return false }
+        if settings.modelContext == nil { modelContext.insert(settings) }
+        settings.hasRequestedInitialLibraryAccess = true
+        settings.updatedAt = .now
+        try modelContext.save()
+        return true
+    }
+
     public func addSource(_ source: LibrarySourceState) throws {
         modelContext.insert(StoredLibrarySource(
             path: source.path, bookmarkData: source.bookmarkData,

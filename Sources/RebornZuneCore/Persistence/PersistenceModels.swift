@@ -105,17 +105,21 @@ public final class StoredAppSettings {
     public var updatedAt: Date
     /// Distinguishes first launch from an intentional zero-source Library.
     public var hasSeededLibrarySources: Bool
+    /// Whether the one-time initial Open Panel authorization was requested.
+    public var hasRequestedInitialLibraryAccess: Bool
 
     public init(
         lastShufflePolicy: String = "off",
         lastRepeatMode: String = "off",
         updatedAt: Date = .now,
-        hasSeededLibrarySources: Bool = false
+        hasSeededLibrarySources: Bool = false,
+        hasRequestedInitialLibraryAccess: Bool = false
     ) {
         self.lastShufflePolicy = lastShufflePolicy
         self.lastRepeatMode = lastRepeatMode
         self.updatedAt = updatedAt
         self.hasSeededLibrarySources = hasSeededLibrarySources
+        self.hasRequestedInitialLibraryAccess = hasRequestedInitialLibraryAccess
     }
 }
 

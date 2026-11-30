@@ -33,7 +33,7 @@ public enum LibrarySourceError: LocalizedError, Equatable {
 
 enum LibrarySourcePath {
     static func normalize(_ url: URL) -> String {
-        url.standardizedFileURL.path
+        url.standardizedFileURL.resolvingSymlinksInPath().path
     }
 
     static func contains(_ path: String, in root: String) -> Bool {
@@ -50,7 +50,7 @@ enum LibrarySourcePath {
     }
 
     private static func components(_ path: String) -> [String] {
-        URL(fileURLWithPath: path).standardizedFileURL.pathComponents
+        URL(fileURLWithPath: normalize(URL(fileURLWithPath: path))).pathComponents
     }
 
     private static func isPrefix(_ prefix: [String], of path: [String]) -> Bool {

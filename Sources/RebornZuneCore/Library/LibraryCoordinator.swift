@@ -197,6 +197,15 @@ public final class LibraryCoordinator {
         await task.value
     }
 
+    /// Returns the unbookmarked source for the one-time initial authorization
+    /// request. Consuming it here keeps cancellation from prompting on relaunch.
+    public func consumeInitialAuthorizationRequest() async -> String? {
+        guard let path = sources.filter({ $0.bookmarkData == nil }).map(\.path).sorted().first,
+              let consumed = try? await store.consumeInitialAuthorizationRequest(sourcePath: path),
+              consumed else { return nil }
+        return path
+    }
+
     public func addSource(_ root: URL) async throws {
         let candidate = LibrarySourcePath.normalize(root)
         if let conflict = LibrarySourcePath.conflict(for: candidate, among: sources.map(\.path)) {
@@ -404,7 +413,10 @@ public final class LibraryCoordinator {
             sourcePath = states.first?.path ?? ""
             let store = store
             activeSources = states.map { state in
-                let injected = initialSources.first { $0.sourcePath == state.path }
+                let injected = initialSources.first {
+                    LibrarySourcePath.normalize(URL(fileURLWithPath: $0.sourcePath))
+                        == LibrarySourcePath.normalize(URL(fileURLWithPath: state.path))
+                }
                 let factory = sourceFactory
                 return BookmarkedFileSource(
                     sourcePath: state.path, bookmark: state.bookmarkData, access: bookmarkAccess,
