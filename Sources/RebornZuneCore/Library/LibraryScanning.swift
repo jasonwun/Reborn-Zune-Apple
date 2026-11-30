@@ -107,10 +107,12 @@ public struct FolderFileSource: LibraryFileSource {
     public let root: URL
     public var sourcePath: String { Self.normalize(root) }
 
-    public init(root: URL) { self.root = root }
+    public init(root: URL) {
+        self.root = URL(fileURLWithPath: Self.normalize(root))
+    }
 
     public static func normalize(_ url: URL) -> String {
-        url.standardizedFileURL.path
+        LibrarySourcePath.normalize(url)
     }
 
     public func discover() async throws -> [DiscoveredFile] {

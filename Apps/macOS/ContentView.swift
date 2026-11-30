@@ -188,6 +188,9 @@ private struct ResonantHost: View {
             }
             let savedSnapshot = try? queueStore.load()
             await library.start()
+            if let path = await library.consumeInitialAuthorizationRequest() {
+                grantAccess(to: path)
+            }
             if !didChangeQueueDuringScan, let snapshot = savedSnapshot {
                 let ids = Set(snapshot.originalTrackIDs + snapshot.activeTrackIDs).map(\.uuidString)
                 let tracks = await library.loadTracks(withIDs: ids)
@@ -217,6 +220,10 @@ private struct ResonantHost: View {
 
     private func grantAccess() {
         guard let path = library.sourcePathsRequiringAuthorization.sorted().first else { return }
+        grantAccess(to: path)
+    }
+
+    private func grantAccess(to path: String) {
         MacLibraryAuthorization.requestAccess(to: path, library: library) { grantError = $0 }
     }
 
