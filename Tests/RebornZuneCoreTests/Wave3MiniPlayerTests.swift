@@ -16,4 +16,12 @@ final class Wave3MiniPlayerTests: XCTestCase {
         XCTAssertFalse(MiniPlayerLayout.showsNextPreview(windowWidth: 1440, hasNextTrack: false))
         XCTAssertFalse(MiniPlayerLayout.showsNextPreview(windowWidth: 1100, hasNextTrack: false))
     }
+
+    func testComponentGeometryMatchesDesignTokens() {
+        XCTAssertEqual(MiniPlayerLayout.artworkSize, 48)
+        XCTAssertEqual(MiniPlayerLayout.playDiscSize, 40)
+        XCTAssertEqual(MiniPlayerLayout.restingScrubberHeight, 3)
+        XCTAssertEqual(MiniPlayerLayout.horizontalPadding(windowWidth: 900), 32)
+        XCTAssertEqual(MiniPlayerLayout.horizontalPadding(windowWidth: 1440), 56)
+    }
 }

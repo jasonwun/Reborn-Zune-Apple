@@ -29,6 +29,14 @@ public struct ResonantIconButton: View {
     @FocusState private var focused: Bool
     @State private var focusVisible = false
 
+    private var screenshotFocusRequested: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_FOCUS"] == label.lowercased()
+        #else
+        false
+        #endif
+    }
+
     public init(
         systemName: String,
         label: String,
@@ -57,7 +65,12 @@ public struct ResonantIconButton: View {
         .focused($focused)
         .focusEffectDisabled()
         .onChange(of: focused) { _, newValue in
-            focusVisible = newValue && NSApp.currentEvent?.type == .keyDown
+            focusVisible = newValue && (screenshotFocusRequested || NSApp.currentEvent?.type == .keyDown)
+        }
+        .onAppear {
+            guard screenshotFocusRequested else { return }
+            focused = true
+            focusVisible = true
         }
         .onKeyPress { _ in
             focusVisible = focused

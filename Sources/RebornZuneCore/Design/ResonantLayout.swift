@@ -11,6 +11,12 @@ public enum ResonantWindowTokens {
     public static let nowPlayingBackButtonSize: CGFloat = 36
     public static let upNextRailWidth: CGFloat = 320
     public static let upNextDrawerWidth: CGFloat = 360
+    public static let upNextRailTop: CGFloat = 72
+    public static let upNextRailBottom: CGFloat = 22
+    public static let upNextRailContentGap: CGFloat = 32
+    public static let compactGutter: CGFloat = 32
+    public static let regularGutter: CGFloat = 40
+    public static let wideGutter: CGFloat = 56
     public static let miniPlayerHeight: CGFloat = 72
 }
 

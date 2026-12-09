@@ -1,6 +1,16 @@
 import SwiftUI
 import AppKit
 
+public enum NowPlayingLayout {
+    public static func contentTrailingInset(showsRail: Bool) -> CGFloat {
+        showsRail ? ResonantWindowTokens.upNextRailWidth + ResonantWindowTokens.upNextRailContentGap : 0
+    }
+
+    public static func coverArtSize(windowWidth: CGFloat) -> CGFloat {
+        windowWidth >= 1280 ? 160 : 112
+    }
+}
+
 public struct NowPlayingScreen: View {
     let tiles: [TileWallEntry]
     let lightingAnimator: LightingAnimator?
@@ -33,7 +43,7 @@ public struct NowPlayingScreen: View {
     private var showUpNext: Bool { upNextInteraction.isOpen }
     private var upNextSurface: UpNextSurface { upNextInteraction.surface(for: windowSize.width) }
     private var showsRail: Bool { upNextSurface == .rail && showUpNext }
-    private var contentTrailingInset: CGFloat { showsRail ? ResonantWindowTokens.upNextRailWidth : 0 }
+    private var contentTrailingInset: CGFloat { NowPlayingLayout.contentTrailingInset(showsRail: showsRail) }
 
     private var displayedTime: TimeInterval { draggedTime ?? engine.currentTime }
 
@@ -55,6 +65,7 @@ public struct NowPlayingScreen: View {
             }
             .ignoresSafeArea()
 
+            ResonantColors.scrimArtDim.ignoresSafeArea().allowsHitTesting(false)
             ResonantColors.scrimArtTop.ignoresSafeArea().allowsHitTesting(false)
             ResonantColors.scrimArtBottom.ignoresSafeArea().allowsHitTesting(false)
 
@@ -69,8 +80,11 @@ public struct NowPlayingScreen: View {
                     if let track = engine.currentItem,
                        let album = albumForCurrentTrack() {
                         CoverArt(entry: album.coverEntry)
-                            .frame(width: 120, height: 120)
-                            .shadow(color: .black.opacity(0.45), radius: 32, x: 0, y: 12)
+                            .frame(
+                                width: NowPlayingLayout.coverArtSize(windowWidth: windowSize.width),
+                                height: NowPlayingLayout.coverArtSize(windowWidth: windowSize.width)
+                            )
+                            .resonantArtShadow()
                         VStack(alignment: .leading, spacing: 6) {
                             ResonantText(track.title, style: .display3, color: ResonantColors.OnArt.v100)
                                 .lineLimit(2)
@@ -98,7 +112,9 @@ public struct NowPlayingScreen: View {
                         .frame(maxHeight: .infinity)
                         .transition(.move(edge: .trailing).combined(with: .opacity))
                 }
-                .ignoresSafeArea()
+                .padding(.trailing, ResonantWindowTokens.wideGutter)
+                .padding(.top, ResonantWindowTokens.upNextRailTop)
+                .padding(.bottom, ResonantWindowTokens.upNextRailBottom)
             }
 
             VStack {
@@ -129,7 +145,7 @@ public struct NowPlayingScreen: View {
                     upNextEditor
                         .frame(width: ResonantWindowTokens.upNextDrawerWidth)
                         .frame(maxHeight: .infinity)
-                        .shadow(color: .black.opacity(0.55), radius: 64, x: 0, y: 24)
+                        .resonantElevatedShadow()
                         .transition(.move(edge: .trailing).combined(with: .opacity))
                 }
                 .ignoresSafeArea()
@@ -138,7 +154,14 @@ public struct NowPlayingScreen: View {
         .background(ResonantColors.paper)
         .animation(.easeInOut(duration: 0.36), value: showUpNext)
         .background(EscapeKeyMonitor(isActive: true, onEscape: handleEscape))
-        .onAppear { PerfProbe.mark("nowplaying.appear") }
+        .onAppear {
+            PerfProbe.mark("nowplaying.appear")
+            #if DEBUG
+            if ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_UP_NEXT"] == "1", !showUpNext {
+                upNextInteraction.toggle()
+            }
+            #endif
+        }
     }
 
     private var backHeader: some View {
@@ -163,8 +186,8 @@ public struct NowPlayingScreen: View {
 
     private var upNextEditor: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                ResonantText("UP NEXT", style: .labelS, color: ResonantColors.OnArt.v100)
+            HStack(alignment: .bottom) {
+                ResonantText("up next", style: .display5, color: ResonantColors.OnArt.v100)
                 Spacer()
                 Button(action: engine.clearUpNext) {
                     ResonantText("Clear", style: .labelS, color: engine.upNext.isEmpty ? ResonantColors.OnArt.v40 : ResonantColors.accent)
@@ -173,7 +196,9 @@ public struct NowPlayingScreen: View {
                 .disabled(engine.upNext.isEmpty)
                 .accessibilityLabel("Clear Up Next")
             }
-            .padding(16)
+            .padding(.top, 20)
+            .padding(.horizontal, 12)
+            .padding(.bottom, 12)
 
             if engine.upNext.isEmpty {
                 ResonantText("No upcoming tracks", style: .body, color: ResonantColors.OnArt.v55)

@@ -3,9 +3,16 @@ import AppKit
 
 public enum MiniPlayerLayout {
     public static let nextPreviewMinimumWindowWidth: CGFloat = 1100
+    public static let artworkSize: CGFloat = 48
+    public static let playDiscSize: CGFloat = 40
+    public static let restingScrubberHeight: CGFloat = 3
 
     public static func showsNextPreview(windowWidth: CGFloat, hasNextTrack: Bool) -> Bool {
         hasNextTrack && windowWidth >= nextPreviewMinimumWindowWidth
+    }
+
+    public static func horizontalPadding(windowWidth: CGFloat) -> CGFloat {
+        windowWidth < 1000 ? ResonantWindowTokens.compactGutter : ResonantWindowTokens.wideGutter
     }
 }
 
@@ -29,11 +36,10 @@ public struct MiniPlayer: View {
     }
 
     private var elastic: CGFloat { layout.windowScale }
-    private var artBox: CGFloat { 44 * elastic }
-    private var artFrame: CGFloat { 44 * elastic }
+    private var artSize: CGFloat { MiniPlayerLayout.artworkSize * elastic }
     private var metaWidth: CGFloat { 280 * elastic }
-    private var metaHeight: CGFloat { 44 * elastic }
-    private var playSize: CGFloat { 38 * elastic }
+    private var metaHeight: CGFloat { MiniPlayerLayout.artworkSize * elastic }
+    private var playSize: CGFloat { MiniPlayerLayout.playDiscSize * elastic }
     private var ctrlSize: CGFloat { 28 * elastic }
     private var ctrlGlyph: CGFloat { 14 * elastic }
     private var rowVPad: CGFloat { 12 * elastic }
@@ -44,28 +50,27 @@ public struct MiniPlayer: View {
 
     public var body: some View {
         HStack(spacing: 24 * elastic) {
-            Button(action: onOpenNowPlaying) {
-                if let current = engine.currentItem {
-                    artwork(for: current)
-                        .frame(width: artFrame, height: artFrame)
-                } else {
-                    Rectangle()
-                        .fill(ResonantColors.ink4)
-                        .frame(width: artFrame, height: artFrame)
+            HStack(spacing: 16 * elastic) {
+                Button(action: onOpenNowPlaying) {
+                    if let current = engine.currentItem {
+                        artwork(for: current)
+                            .frame(width: artSize, height: artSize)
+                    } else {
+                        Rectangle()
+                            .fill(ResonantColors.ink4)
+                            .frame(width: artSize, height: artSize)
+                    }
                 }
-            }
-            .buttonStyle(.plain)
-            .frame(width: artBox, alignment: .leading)
-            .accessibilityLabel("Open Now Playing")
+                .buttonStyle(.plain)
+                .accessibilityLabel("Open Now Playing")
 
-            Button(action: onOpenNowPlaying) {
-                nowView
-                    .frame(width: metaWidth, height: metaHeight, alignment: .leading)
+                Button(action: onOpenNowPlaying) {
+                    nowView
+                        .frame(maxWidth: metaWidth, minHeight: metaHeight, alignment: .leading)
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
-
-            scrubber
-                .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             if showsNextPreview, let upNext {
                 nextPreview(for: upNext)
@@ -74,28 +79,37 @@ public struct MiniPlayer: View {
 
             transport
         }
-        .padding(.horizontal, spacing.padX)
+        .padding(.horizontal, MiniPlayerLayout.horizontalPadding(windowWidth: windowSize.width))
         .padding(.vertical, rowVPad)
         .background(
             ResonantColors.paper
                 .overlay(Rectangle()
                     .fill(ResonantColors.ink4)
-                    .frame(height: 0.5),
+                    .frame(height: 1),
                     alignment: .top)
         )
+        .overlay(alignment: .top) {
+            scrubber
+                .frame(maxWidth: .infinity)
+                .offset(y: -ResonantScrubber.hitTargetHeight / 2)
+        }
     }
 
     private var nowView: some View {
         VStack(alignment: .leading, spacing: 4) {
-            ResonantText(engine.currentItem?.title ?? "—", style: .title1)
+            ResonantText(engine.currentItem?.title ?? "—", style: .title2)
                 .lineLimit(1)
                 .help(engine.currentItem?.title ?? "—")
             HStack(spacing: 8) {
                 if engine.state == .playing {
-                    Circle()
-                        .fill(ResonantColors.accent)
-                        .frame(width: 8, height: 8)
-                        .opacity(pulseOpacity)
+                    HStack(alignment: .bottom, spacing: 2) {
+                        Rectangle().frame(width: 2, height: 4)
+                        Rectangle().frame(width: 2, height: 8)
+                        Rectangle().frame(width: 2, height: 6)
+                    }
+                    .foregroundColor(ResonantColors.accent)
+                    .frame(width: 10, height: 8)
+                    .accessibilityHidden(true)
                 }
                 ResonantText(metaLine(for: engine.currentItem), style: .labelS, color: ResonantColors.ink2)
                     .lineLimit(1)
@@ -116,7 +130,6 @@ public struct MiniPlayer: View {
         .frame(width: 210, alignment: .leading)
     }
 
-    @State private var pulseOpacity: Double = 1.0
     @State private var draggedTime: TimeInterval?
 
     private var displayedTime: TimeInterval {
@@ -131,16 +144,13 @@ public struct MiniPlayer: View {
     }
 
     private var scrubber: some View {
-        HStack(spacing: 10) {
-            ResonantText(ResonantScrubber.formatTime(displayedTime), style: .numeric, color: ResonantColors.ink3)
-            ResonantScrubber(
-                currentTime: engine.currentTime,
-                duration: engine.duration,
-                draggedTime: $draggedTime,
-                onSeek: engine.seek
-            )
-            ResonantText("-\(ResonantScrubber.formatTime(max(0, engine.duration - displayedTime)))", style: .numeric, color: ResonantColors.ink3)
-        }
+        ResonantScrubber(
+            currentTime: engine.currentTime,
+            duration: engine.duration,
+            restingTrackHeight: MiniPlayerLayout.restingScrubberHeight,
+            draggedTime: $draggedTime,
+            onSeek: engine.seek
+        )
     }
 
     private var transport: some View {
@@ -152,6 +162,12 @@ public struct MiniPlayer: View {
             iconButton(symbol: engine.repeatMode == .one ? "repeat.1" : "repeat", active: engine.repeatMode != .off) {
                 engine.repeatMode = engine.repeatMode.next
             }
+            ResonantText(
+                "\(ResonantScrubber.formatTime(displayedTime)) / \(ResonantScrubber.formatTime(engine.duration))",
+                style: .numeric,
+                color: ResonantColors.ink3
+            )
+            .fixedSize()
             InlineVolumeControl(
                 engine: engine,
                 foregroundColor: ResonantColors.ink2,

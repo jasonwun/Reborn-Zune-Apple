@@ -22,6 +22,7 @@ public struct ResonantScrubber: View {
     let currentTime: TimeInterval
     let duration: TimeInterval
     let palette: Palette
+    let restHeight: CGFloat
     @Binding var draggedTime: TimeInterval?
     let onSeek: (TimeInterval) -> Void
 
@@ -30,16 +31,26 @@ public struct ResonantScrubber: View {
     @FocusState private var focused: Bool
     @State private var focusVisible = false
 
+    private var screenshotHoverRequested: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_SCRUBBER_HOVER"] == "1"
+        #else
+        false
+        #endif
+    }
+
     public init(
         currentTime: TimeInterval,
         duration: TimeInterval,
         palette: Palette = .standard,
+        restingTrackHeight: CGFloat = ResonantScrubber.restingTrackHeight,
         draggedTime: Binding<TimeInterval?>,
         onSeek: @escaping (TimeInterval) -> Void
     ) {
         self.currentTime = currentTime
         self.duration = duration
         self.palette = palette
+        self.restHeight = restingTrackHeight
         self._draggedTime = draggedTime
         self.onSeek = onSeek
     }
@@ -73,7 +84,7 @@ public struct ResonantScrubber: View {
     public var body: some View {
         GeometryReader { geometry in
             let width = geometry.size.width
-            let trackHeight = Self.trackHeight(hovering: hovering || draggedTime != nil)
+            let trackHeight = hovering || draggedTime != nil ? 6 : restHeight
             ZStack(alignment: .leading) {
                 Rectangle()
                     .fill(palette.trackColor)
@@ -99,7 +110,7 @@ public struct ResonantScrubber: View {
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
                     .background(ResonantColors.scrimPanel)
-                    .shadow(color: .black.opacity(0.55), radius: 64, x: 0, y: 24)
+                    .resonantElevatedShadow()
                     .fixedSize()
                     .position(x: x, y: -18)
                     .allowsHitTesting(false)
@@ -120,9 +131,15 @@ public struct ResonantScrubber: View {
                     hoverLocation = location
                     hovering = true
                 case .ended:
+                    guard !screenshotHoverRequested else { return }
                     hoverLocation = nil
                     hovering = false
                 }
+            }
+            .onAppear {
+                guard screenshotHoverRequested else { return }
+                hoverLocation = CGPoint(x: width * 0.52, y: Self.hitTargetHeight / 2)
+                hovering = true
             }
             .gesture(
                 DragGesture(minimumDistance: 0)
