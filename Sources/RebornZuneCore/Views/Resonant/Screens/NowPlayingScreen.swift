@@ -1,6 +1,16 @@
 import SwiftUI
 import AppKit
 
+public enum NowPlayingLayout {
+    public static func contentTrailingInset(showsRail: Bool) -> CGFloat {
+        showsRail ? ResonantWindowTokens.upNextRailWidth + ResonantWindowTokens.upNextRailContentGap : 0
+    }
+
+    public static func coverArtSize(windowWidth: CGFloat) -> CGFloat {
+        windowWidth >= 1280 ? 160 : 112
+    }
+}
+
 public struct NowPlayingScreen: View {
     let tiles: [TileWallEntry]
     let lightingAnimator: LightingAnimator?
@@ -9,11 +19,10 @@ public struct NowPlayingScreen: View {
     let spacing: ResonantSpacing
     let onBack: () -> Void
 
-    @State private var liked = false
     @State private var upNextInteraction = UpNextInteractionState()
     @State private var draggedTime: TimeInterval?
-    @State private var backHover = false
-    @Environment(\.resonantLayout) private var layout
+    @FocusState private var playFocused: Bool
+    @State private var playFocusVisible = false
     @Environment(\.resonantWindowSize) private var windowSize
     @Environment(\.resonantScreenSize) private var screenSize
 
@@ -32,14 +41,11 @@ public struct NowPlayingScreen: View {
     }
 
     private var showUpNext: Bool { upNextInteraction.isOpen }
-    private func toggleUpNext() { upNextInteraction.toggle() }
-    private func dismissUpNext() { upNextInteraction.dismissOverlay(at: windowSize.width) }
+    private var upNextSurface: UpNextSurface { upNextInteraction.surface(for: windowSize.width) }
+    private var showsRail: Bool { upNextSurface == .rail && showUpNext }
+    private var contentTrailingInset: CGFloat { NowPlayingLayout.contentTrailingInset(showsRail: showsRail) }
 
     private var displayedTime: TimeInterval { draggedTime ?? engine.currentTime }
-    private var displayedProgress: CGFloat {
-        guard engine.duration > 0 else { return 0 }
-        return CGFloat(min(max(displayedTime / engine.duration, 0), 1))
-    }
 
     public var body: some View {
         ZStack {
@@ -59,14 +65,12 @@ public struct NowPlayingScreen: View {
             }
             .ignoresSafeArea()
 
+            ResonantColors.scrimArtDim.ignoresSafeArea().allowsHitTesting(false)
             ResonantColors.scrimArtTop.ignoresSafeArea().allowsHitTesting(false)
             ResonantColors.scrimArtBottom.ignoresSafeArea().allowsHitTesting(false)
 
             VStack {
-                HStack {
-                    bigBackButton.offset(x: -backButtonCrop, y: -backButtonCrop)
-                    Spacer()
-                }
+                backHeader
                 Spacer()
             }
 
@@ -76,7 +80,11 @@ public struct NowPlayingScreen: View {
                     if let track = engine.currentItem,
                        let album = albumForCurrentTrack() {
                         CoverArt(entry: album.coverEntry)
-                            .frame(width: 120, height: 120)
+                            .frame(
+                                width: NowPlayingLayout.coverArtSize(windowWidth: windowSize.width),
+                                height: NowPlayingLayout.coverArtSize(windowWidth: windowSize.width)
+                            )
+                            .resonantArtShadow()
                         VStack(alignment: .leading, spacing: 6) {
                             ResonantText(track.title, style: .display3, color: ResonantColors.OnArt.v100)
                                 .lineLimit(2)
@@ -88,45 +96,44 @@ public struct NowPlayingScreen: View {
                             ResonantText(ResonantSynth.runtime(seconds: track.duration), style: .numeric, color: ResonantColors.OnArt.v55)
                         }
                         .padding(.bottom, 6)
-                        likeButton
                     }
                     Spacer()
                 }
                 .padding(.leading, spacing.padX)
+                .padding(.trailing, spacing.padX + contentTrailingInset)
                 .padding(.bottom, 140)
             }
 
-            if windowSize.width >= 1000 {
-                VStack {
+            if showsRail {
+                HStack {
                     Spacer()
-                    HStack {
-                        Spacer()
-                        upNextEditor
-                            .frame(width: 300, height: 420)
-                            .padding(.trailing, spacing.padX)
-                            .padding(.bottom, 140)
-                            .opacity(showUpNext ? 1 : 0)
-                            .offset(x: showUpNext ? 0 : 24)
-                            .allowsHitTesting(showUpNext)
-                    }
+                    upNextEditor
+                        .frame(width: ResonantWindowTokens.upNextRailWidth)
+                        .frame(maxHeight: .infinity)
+                        .transition(.move(edge: .trailing).combined(with: .opacity))
                 }
+                .padding(.trailing, ResonantWindowTokens.wideGutter)
+                .padding(.top, ResonantWindowTokens.upNextRailTop)
+                .padding(.bottom, ResonantWindowTokens.upNextRailBottom)
             }
 
             VStack {
                 Spacer()
                 scrubberRow
-                    .padding(.horizontal, spacing.padX)
+                    .padding(.leading, spacing.padX)
+                    .padding(.trailing, spacing.padX + contentTrailingInset)
                     .padding(.bottom, 88)
             }
 
             VStack {
                 Spacer()
                 transportRow
-                    .padding(.horizontal, spacing.padX)
+                    .padding(.leading, spacing.padX)
+                    .padding(.trailing, spacing.padX + contentTrailingInset)
                     .padding(.bottom, 28)
             }
 
-            if windowSize.width < 1000, showUpNext {
+            if upNextSurface == .overlay, showUpNext {
                 Button(action: dismissUpNext) {
                     ResonantColors.scrimModal.ignoresSafeArea()
                 }
@@ -136,71 +143,62 @@ public struct NowPlayingScreen: View {
                 HStack {
                     Spacer()
                     upNextEditor
-                        .frame(width: 340)
+                        .frame(width: ResonantWindowTokens.upNextDrawerWidth)
                         .frame(maxHeight: .infinity)
+                        .resonantElevatedShadow()
                         .transition(.move(edge: .trailing).combined(with: .opacity))
                 }
                 .ignoresSafeArea()
             }
         }
         .background(ResonantColors.paper)
-        .animation(.easeInOut(duration: 0.3), value: showUpNext)
-        .background(EscapeKeyMonitor(isActive: true) {
-            if windowSize.width < 1000 && showUpNext {
-                dismissUpNext()
-            } else {
-                onBack()
+        .animation(.easeInOut(duration: 0.36), value: showUpNext)
+        .background(EscapeKeyMonitor(isActive: true, onEscape: handleEscape))
+        .onAppear {
+            PerfProbe.mark("nowplaying.appear")
+            #if DEBUG
+            if ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_UP_NEXT"] == "1", !showUpNext {
+                upNextInteraction.toggle()
             }
-        })
-        .onAppear { PerfProbe.mark("nowplaying.appear") }
-    }
-
-    private var backButtonCrop: CGFloat {
-        let s = layout.windowScale
-        return 42 * (s >= 1 ? s : max(0, (s - 0.8) / 0.2))
-    }
-
-    private var bigBackButton: some View {
-        let s = layout.windowScale
-        return Button(action: onBack) {
-            Image(systemName: "chevron.left")
-                .font(.system(size: 88 * s, weight: .light))
-                .foregroundColor(backHover ? ResonantColors.accent : ResonantColors.OnArt.v100)
+            #endif
         }
-        .frame(width: 168 * s, height: 168 * s)
-        .background(Circle().fill(ResonantColors.OnArt.v05))
-        .overlay(Circle().strokeBorder(
-            backHover ? ResonantColors.accent : ResonantColors.OnArt.v100,
-            lineWidth: 11 * s
-        ))
-        .clipShape(Circle())
-        .buttonStyle(.plain)
-        .onHover { backHover = $0 }
     }
 
-    private var likeButton: some View {
-        Button { liked.toggle() } label: {
-            Image(systemName: liked ? "heart.fill" : "heart")
-                .font(.system(size: 22))
-                .foregroundColor(liked ? ResonantColors.accent : ResonantColors.OnArt.v72)
+    private var backHeader: some View {
+        HStack(spacing: 12) {
+            ResonantIconButton(
+                systemName: "chevron.left",
+                label: "Back",
+                size: ResonantWindowTokens.nowPlayingBackButtonSize,
+                palette: .onArt,
+                action: onBack
+            )
+            .accessibilityIdentifier("now-playing-back")
+            VStack(alignment: .leading, spacing: 2) {
+                ResonantText("NOW PLAYING", style: .labelS, color: ResonantColors.OnArt.v72)
+                ResonantText("ESC", style: .labelS, color: ResonantColors.OnArt.v40)
+            }
+            Spacer()
         }
-        .padding(.bottom, 4)
-        .buttonStyle(.plain)
+        .padding(.leading, ResonantWindowTokens.trafficLightClearX)
+        .padding(.top, 40)
     }
 
     private var upNextEditor: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                ResonantText("UP NEXT", style: .labelS, color: ResonantColors.OnArt.v100)
+            HStack(alignment: .bottom) {
+                ResonantText("up next", style: .display5, color: ResonantColors.OnArt.v100)
                 Spacer()
                 Button(action: engine.clearUpNext) {
                     ResonantText("Clear", style: .labelS, color: engine.upNext.isEmpty ? ResonantColors.OnArt.v40 : ResonantColors.accent)
                 }
-                    .buttonStyle(.plain)
-                    .disabled(engine.upNext.isEmpty)
-                    .accessibilityLabel("Clear Up Next")
+                .buttonStyle(.plain)
+                .disabled(engine.upNext.isEmpty)
+                .accessibilityLabel("Clear Up Next")
             }
-            .padding(16)
+            .padding(.top, 20)
+            .padding(.horizontal, 12)
+            .padding(.bottom, 12)
 
             if engine.upNext.isEmpty {
                 ResonantText("No upcoming tracks", style: .body, color: ResonantColors.OnArt.v55)
@@ -232,80 +230,80 @@ public struct NowPlayingScreen: View {
         }
         .foregroundColor(ResonantColors.OnArt.v100)
         .background(ResonantColors.scrimPanel)
-        .overlay(Rectangle().stroke(ResonantColors.OnArt.v12, lineWidth: 0.5))
+        .overlay(Rectangle().stroke(ResonantColors.OnArt.v12, lineWidth: 1))
         .accessibilityLabel("Up Next")
         .accessibilityIdentifier("up-next-editor")
     }
 
     private var scrubberRow: some View {
         HStack(spacing: 18) {
-            ResonantText(format(displayedTime), style: .numeric, color: ResonantColors.OnArt.v55)
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Rectangle()
-                        .fill(ResonantColors.OnArt.v24)
-                        .frame(height: 2)
-                    let prog = displayedProgress
-                    Rectangle()
-                        .fill(ResonantColors.accent)
-                        .frame(width: geo.size.width * prog, height: 2)
-                    Circle()
-                        .fill(ResonantColors.accent)
-                        .frame(width: 10, height: 10)
-                        .offset(x: geo.size.width * prog - 5)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
-                .gesture(
-                    DragGesture(minimumDistance: 0)
-                        .onChanged { value in
-                            draggedTime = time(at: value.location.x, width: geo.size.width)
-                        }
-                        .onEnded { value in
-                            let time = time(at: value.location.x, width: geo.size.width)
-                            draggedTime = nil
-                            engine.seek(to: time)
-                        }
-                )
-            }
-            .frame(height: 20)
-            ResonantText("-\(format(max(0, engine.duration - displayedTime)))", style: .numeric, color: ResonantColors.OnArt.v55)
+            ResonantText(ResonantScrubber.formatTime(displayedTime), style: .numeric, color: ResonantColors.OnArt.v55)
+            ResonantScrubber(
+                currentTime: engine.currentTime,
+                duration: engine.duration,
+                palette: .onArt,
+                draggedTime: $draggedTime,
+                onSeek: engine.seek
+            )
+            ResonantText("-\(ResonantScrubber.formatTime(max(0, engine.duration - displayedTime)))", style: .numeric, color: ResonantColors.OnArt.v55)
         }
     }
 
     private var transportRow: some View {
         HStack {
-            HStack(spacing: 22) {
-                npButton(symbol: "shuffle", active: engine.isShuffling) { engine.isShuffling.toggle() }
-                npButton(symbol: repeatSymbol, active: engine.repeatMode != .off) {
+            HStack(spacing: 12) {
+                npButton(symbol: "shuffle", label: "Shuffle", active: engine.isShuffling) { engine.isShuffling.toggle() }
+                npButton(symbol: repeatSymbol, label: "Repeat", active: engine.repeatMode != .off) {
                     engine.repeatMode = engine.repeatMode.next
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            HStack(spacing: 26) {
-                npButton(symbol: "backward.fill", active: false) { engine.previous() }
-                Button { engine.togglePlayPause() } label: {
-                    Image(systemName: engine.state == .playing ? "pause.fill" : "play.fill")
-                        .font(.system(size: 16))
-                        .foregroundColor(ResonantColors.onAccent)
-                        .frame(width: 52, height: 52)
-                        .background(Circle().fill(ResonantColors.accent))
-                        .contentShape(Circle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(engine.state == .playing ? "Pause" : "Play")
-                npButton(symbol: "forward.fill", active: false) { engine.next() }
+            HStack(spacing: 24) {
+                npButton(symbol: "backward.fill", label: "Previous Track", active: false) { engine.previous() }
+                playButton
+                npButton(symbol: "forward.fill", label: "Next Track", active: false) { engine.next() }
             }
 
-            HStack(spacing: 22) {
-                npButton(symbol: "list.bullet", active: showUpNext, action: toggleUpNext)
-                    .accessibilityLabel("Up Next")
+            HStack(spacing: 12) {
+                npButton(symbol: "list.bullet", label: "Up Next", active: showUpNext, action: toggleUpNext)
                     .accessibilityIdentifier("up-next-toggle")
                 volumeWidget
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
         }
+    }
+
+    private var playButton: some View {
+        Button { engine.togglePlayPause() } label: {
+            Image(systemName: engine.state == .playing ? "pause.fill" : "play.fill")
+                .font(.system(size: 16))
+                .foregroundColor(ResonantColors.onAccent)
+                .frame(width: 56, height: 56)
+                .background(Circle().fill(ResonantColors.accent))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .focusable()
+        .focused($playFocused)
+        .focusEffectDisabled()
+        .onChange(of: playFocused) { _, newValue in
+            playFocusVisible = newValue && NSApp.currentEvent?.type == .keyDown
+        }
+        .onKeyPress { _ in
+            playFocusVisible = playFocused
+            return .ignored
+        }
+        .simultaneousGesture(TapGesture().onEnded { playFocusVisible = false })
+        .overlay {
+            Circle()
+                .strokeBorder(ResonantColors.focusRing, lineWidth: ResonantButtonStyle.focusRingWidth)
+                .padding(-(ResonantButtonStyle.focusRingOffset + ResonantButtonStyle.focusRingWidth / 2))
+                .opacity(playFocusVisible ? 1 : 0)
+                .allowsHitTesting(false)
+        }
+        .accessibilityLabel(engine.state == .playing ? "Pause" : "Play")
+        .help(engine.state == .playing ? "Pause" : "Play")
     }
 
     private var volumeWidget: some View {
@@ -323,26 +321,31 @@ public struct NowPlayingScreen: View {
         }
     }
 
-    private func npButton(symbol: String, active: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 18))
-                .foregroundColor(active ? ResonantColors.accent : ResonantColors.OnArt.v72)
-                .frame(width: 28, height: 28)
-                .contentShape(Rectangle())
+    private func npButton(symbol: String, label: String, active: Bool, action: @escaping () -> Void) -> some View {
+        ResonantIconButton(
+            systemName: symbol,
+            label: label,
+            palette: .onArt,
+            active: active,
+            action: action
+        )
+    }
+
+    private func toggleUpNext() {
+        upNextInteraction.toggle()
+    }
+
+    private func dismissUpNext() {
+        upNextInteraction.dismissOverlay(at: windowSize.width)
+    }
+
+    private func handleEscape() {
+        switch upNextInteraction.handleEscape(at: windowSize.width) {
+        case .dismissUpNext:
+            break
+        case .exitNowPlaying:
+            onBack()
         }
-        .buttonStyle(.plain)
-    }
-
-    private func time(at x: CGFloat, width: CGFloat) -> TimeInterval {
-        guard width > 0, engine.duration > 0 else { return 0 }
-        return TimeInterval(min(max(x / width, 0), 1)) * engine.duration
-    }
-
-    private func format(_ seconds: TimeInterval) -> String {
-        guard seconds.isFinite, seconds >= 0 else { return "0:00" }
-        let total = Int(seconds.rounded(.down))
-        return String(format: "%d:%02d", total / 60, total % 60)
     }
 
     private func albumForCurrentTrack() -> Album? {

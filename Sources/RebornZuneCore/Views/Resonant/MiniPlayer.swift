@@ -1,15 +1,27 @@
 import SwiftUI
 import AppKit
 
+public enum MiniPlayerLayout {
+    public static let nextPreviewMinimumWindowWidth: CGFloat = 1100
+    public static let artworkSize: CGFloat = 48
+    public static let playDiscSize: CGFloat = 40
+    public static let restingScrubberHeight: CGFloat = 3
+
+    public static func showsNextPreview(windowWidth: CGFloat, hasNextTrack: Bool) -> Bool {
+        hasNextTrack && windowWidth >= nextPreviewMinimumWindowWidth
+    }
+
+    public static func horizontalPadding(windowWidth: CGFloat) -> CGFloat {
+        windowWidth < 1000 ? ResonantWindowTokens.compactGutter : ResonantWindowTokens.wideGutter
+    }
+}
+
 public struct MiniPlayer: View {
     @Bindable var engine: PlaybackEngine
     let spacing: ResonantSpacing
     let onOpenNowPlaying: () -> Void
     let upNext: Music?
 
-    @State private var mode: RotatorMode = .now
-    @State private var exiting: RotatorMode? = nil
-    @State private var rotatorTask: Task<Void, Never>? = nil
     @Environment(\.resonantLayout) private var layout
     @Environment(\.resonantWindowSize) private var windowSize
 
@@ -23,92 +35,81 @@ public struct MiniPlayer: View {
         self.onOpenNowPlaying = onOpenNowPlaying
     }
 
-    // The design's `.mini { padding: 12px }` + 44pt
-    // art makes the row 68pt tall — Swift used to wrap the 44pt art in
-    // a 56pt artBox, which inflated the row to 80pt and stole 12pt
-    // from the panorama panel above. artBox now matches artFrame on
-    // macOS so the row height is exactly the design's.
-    //
-    // These values are 1440pt-canvas fossils: they multiply by
-    // `windowScale` so the chrome rhythm tracks the window width.
     private var elastic: CGFloat { layout.windowScale }
-    private var artBox: CGFloat   { 44 * elastic }
-    private var artFrame: CGFloat { 44 * elastic }
+    private var artSize: CGFloat { MiniPlayerLayout.artworkSize * elastic }
     private var metaWidth: CGFloat { 280 * elastic }
-    private var metaHeight: CGFloat { 44 * elastic }
-    private var playSize: CGFloat { 38 * elastic }
-    private var ctrlSize: CGFloat { 22 * elastic }
+    private var metaHeight: CGFloat { MiniPlayerLayout.artworkSize * elastic }
+    private var playSize: CGFloat { MiniPlayerLayout.playDiscSize * elastic }
+    private var ctrlSize: CGFloat { 28 * elastic }
     private var ctrlGlyph: CGFloat { 14 * elastic }
     private var rowVPad: CGFloat { 12 * elastic }
 
+    private var showsNextPreview: Bool {
+        MiniPlayerLayout.showsNextPreview(windowWidth: windowSize.width, hasNextTrack: upNext != nil)
+    }
+
     public var body: some View {
         HStack(spacing: 24 * elastic) {
-            // Art (44pt)
-            Button(action: onOpenNowPlaying) {
-                if let current = engine.currentItem {
-                    artwork(for: current)
-                        .frame(width: artFrame, height: artFrame)
-                } else {
-                    Rectangle()
-                        .fill(ResonantColors.ink4)
-                        .frame(width: artFrame, height: artFrame)
+            HStack(spacing: 16 * elastic) {
+                Button(action: onOpenNowPlaying) {
+                    if let current = engine.currentItem {
+                        artwork(for: current)
+                            .frame(width: artSize, height: artSize)
+                    } else {
+                        Rectangle()
+                            .fill(ResonantColors.ink4)
+                            .frame(width: artSize, height: artSize)
+                    }
                 }
-            }
-            .buttonStyle(.plain)
-            .frame(width: artBox, alignment: .leading)
+                .buttonStyle(.plain)
+                .accessibilityLabel("Open Now Playing")
 
-            // Meta rotator
-            Button(action: onOpenNowPlaying) {
-                ZStack(alignment: .leading) {
-                    RotatorView(state: viewState(for: .now)) { nowView }
-                    RotatorView(state: viewState(for: .upNext)) { upNextView }
+                Button(action: onOpenNowPlaying) {
+                    nowView
+                        .frame(maxWidth: metaWidth, minHeight: metaHeight, alignment: .leading)
                 }
-                .frame(width: metaWidth, height: metaHeight, alignment: .leading)
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
+            .frame(maxWidth: .infinity, alignment: .leading)
 
-            // Scrubber center
-            scrubber
-                .frame(maxWidth: .infinity)
+            if showsNextPreview, let upNext {
+                nextPreview(for: upNext)
+                    .accessibilityIdentifier("mini-player-next-preview")
+            }
 
-            // Transport right
             transport
         }
-        .padding(.horizontal, spacing.padX)
+        .padding(.horizontal, MiniPlayerLayout.horizontalPadding(windowWidth: windowSize.width))
         .padding(.vertical, rowVPad)
         .background(
             ResonantColors.paper
                 .overlay(Rectangle()
                     .fill(ResonantColors.ink4)
-                    .frame(height: 0.5),
+                    .frame(height: 1),
                     alignment: .top)
         )
-        .onAppear { startRotator() }
-        .onDisappear { rotatorTask?.cancel() }
-        .onChange(of: engine.state) { _, _ in startRotator() }
-        // upNext can flip from nil → set (or vice versa) while
-        // playback state stays `.playing` (queue change, advance).
-        // Restart the rotator so the tease activates the moment a
-        // next track exists.
-        .onChange(of: upNext?.id) { _, _ in startRotator() }
-        // M15.1: crossing the 1100pt window-width threshold starts or
-        // suppresses the up-next tease (constant on the unwired layout).
-        .onChange(of: windowSize.width) { _, _ in startRotator() }
+        .overlay(alignment: .top) {
+            scrubber
+                .frame(maxWidth: .infinity)
+                .offset(y: -ResonantScrubber.hitTargetHeight / 2)
+        }
     }
-
-    // MARK: - Now / Up-Next views
 
     private var nowView: some View {
         VStack(alignment: .leading, spacing: 4) {
-            ResonantText(engine.currentItem?.title ?? "—", style: .title1)
+            ResonantText(engine.currentItem?.title ?? "—", style: .title2)
                 .lineLimit(1)
                 .help(engine.currentItem?.title ?? "—")
             HStack(spacing: 8) {
                 if engine.state == .playing {
-                    Circle()
-                        .fill(ResonantColors.accent)
-                        .frame(width: 8, height: 8)
-                        .opacity(pulseOpacity)
+                    HStack(alignment: .bottom, spacing: 2) {
+                        Rectangle().frame(width: 2, height: 4)
+                        Rectangle().frame(width: 2, height: 8)
+                        Rectangle().frame(width: 2, height: 6)
+                    }
+                    .foregroundColor(ResonantColors.accent)
+                    .frame(width: 10, height: 8)
+                    .accessibilityHidden(true)
                 }
                 ResonantText(metaLine(for: engine.currentItem), style: .labelS, color: ResonantColors.ink2)
                     .lineLimit(1)
@@ -116,90 +117,41 @@ public struct MiniPlayer: View {
         }
     }
 
-    private var upNextView: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            ResonantText("↳ UP NEXT", style: .labelS, color: ResonantColors.accent)
-            ResonantText(upNext?.title ?? "—", style: .title1)
+    private func nextPreview(for track: Music) -> some View {
+        HStack(spacing: 10) {
+            ResonantText("NEXT", style: .labelS, color: ResonantColors.ink3)
+            artwork(for: track)
+                .frame(width: 28, height: 28)
+            ResonantText(track.title, style: .title3, color: ResonantColors.ink2)
                 .lineLimit(1)
-            ResonantText(metaLine(for: upNext), style: .labelS, color: ResonantColors.ink3)
-                .lineLimit(1)
+                .frame(maxWidth: 150, alignment: .leading)
+                .help(track.title)
         }
+        .frame(width: 210, alignment: .leading)
     }
 
-    @State private var pulseOpacity: Double = 1.0
     @State private var draggedTime: TimeInterval?
 
     private var displayedTime: TimeInterval {
         draggedTime ?? engine.currentTime
     }
 
-    private var displayedProgress: CGFloat {
-        guard engine.duration > 0 else { return 0 }
-        return CGFloat(min(max(displayedTime / engine.duration, 0), 1))
-    }
-
     private func metaLine(for track: Music?) -> String {
-        guard let t = track else { return "" }
-        let artist = t.artist ?? t.albumArtist ?? "Unknown Artist"
-        let album = t.albumTitle ?? ""
+        guard let track else { return "" }
+        let artist = track.artist ?? track.albumArtist ?? "Unknown Artist"
+        let album = track.albumTitle ?? ""
         return album.isEmpty ? artist : "\(artist) — \(album)"
     }
 
-    // MARK: - Scrubber
-
     private var scrubber: some View {
-        // Design: `.scrub .bar { height: 2px }`.
-        let barH: CGFloat = 2
-        return HStack(spacing: 10) {
-            ResonantText(format(displayedTime), style: .numeric, color: ResonantColors.ink3)
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Rectangle()
-                        .fill(ResonantColors.ink4)
-                        .frame(height: barH)
-                    let prog = displayedProgress
-                    ZStack(alignment: .trailing) {
-                        Rectangle()
-                            .fill(ResonantColors.accent)
-                            .frame(width: geo.size.width * prog, height: barH)
-                        Circle()
-                            .fill(ResonantColors.accent)
-                            .frame(width: 8, height: 8)
-                            .offset(x: 0, y: 0)
-                    }
-                    .frame(width: max(8, geo.size.width * prog), alignment: .leading)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
-                .gesture(
-                    DragGesture(minimumDistance: 0)
-                        .onChanged { value in
-                            draggedTime = time(at: value.location.x, width: geo.size.width)
-                        }
-                        .onEnded { value in
-                            let time = time(at: value.location.x, width: geo.size.width)
-                            draggedTime = nil
-                            engine.seek(to: time)
-                        }
-                )
-            }
-            .frame(height: 20)
-            ResonantText("-\(format(max(0, engine.duration - displayedTime)))", style: .numeric, color: ResonantColors.ink3)
-        }
+        ResonantScrubber(
+            currentTime: engine.currentTime,
+            duration: engine.duration,
+            restingTrackHeight: MiniPlayerLayout.restingScrubberHeight,
+            draggedTime: $draggedTime,
+            onSeek: engine.seek
+        )
     }
-
-    private func time(at x: CGFloat, width: CGFloat) -> TimeInterval {
-        guard width > 0, engine.duration > 0 else { return 0 }
-        return TimeInterval(min(max(x / width, 0), 1)) * engine.duration
-    }
-
-    private func format(_ seconds: TimeInterval) -> String {
-        guard seconds.isFinite, seconds >= 0 else { return "0:00" }
-        let total = Int(seconds.rounded(.down))
-        return String(format: "%d:%02d", total / 60, total % 60)
-    }
-
-    // MARK: - Transport
 
     private var transport: some View {
         HStack(spacing: 22 * elastic) {
@@ -210,6 +162,12 @@ public struct MiniPlayer: View {
             iconButton(symbol: engine.repeatMode == .one ? "repeat.1" : "repeat", active: engine.repeatMode != .off) {
                 engine.repeatMode = engine.repeatMode.next
             }
+            ResonantText(
+                "\(ResonantScrubber.formatTime(displayedTime)) / \(ResonantScrubber.formatTime(engine.duration))",
+                style: .numeric,
+                color: ResonantColors.ink3
+            )
+            .fixedSize()
             InlineVolumeControl(
                 engine: engine,
                 foregroundColor: ResonantColors.ink2,
@@ -247,110 +205,17 @@ public struct MiniPlayer: View {
         .buttonStyle(.plain)
     }
 
-    // MARK: - Rotator state machine
-
-    private enum RotatorMode { case now, upNext }
-
-    /// M15.1: on macOS the up-next tease is suppressed below 1100pt
-    /// window width so the narrow bar keeps a stable now-playing read.
-    /// Always allowed on the unwired (non-arrangement-driven) layout.
-    private var upNextAllowed: Bool {
-        !layout.arrangementDriven || windowSize.width >= 1100
-    }
-
-    private func viewState(for which: RotatorMode) -> RotatorState {
-        if engine.state != .playing || upNext == nil || !upNextAllowed {
-            return which == .now ? .active : .parked
-        }
-        if which == mode { return .active }
-        if which == exiting { return .exiting }
-        return .parked
-    }
-
-    private func startRotator() {
-        rotatorTask?.cancel()
-        guard engine.state == .playing, upNext != nil, upNextAllowed else {
-            // Snap back to "now" without animating — paused / no
-            // upNext means nothing to tease.
-            var t = Transaction()
-            t.disablesAnimations = true
-            withTransaction(t) {
-                mode = .now
-                exiting = nil
-            }
-            return
-        }
-        rotatorTask = Task { @MainActor in
-            while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: 5_500_000_000)
-                if Task.isCancelled { break }
-                // Cross-fade: bump both `exiting` and `mode` in the
-                // same animated transaction so SwiftUI batches them
-                // into one transition pass. The old mode slides out
-                // to the left, the new mode slides in from the right.
-                withAnimation(.timingCurve(0.22, 0.61, 0.36, 1, duration: 0.7)) {
-                    exiting = mode
-                    mode = (mode == .now) ? .upNext : .now
-                }
-                try? await Task.sleep(nanoseconds: 720_000_000)
-                if Task.isCancelled { break }
-                // Clear `exiting` WITHOUT animation so the re-armed
-                // view snaps back to the right edge (matches CSS's
-                // `transition: none` on the parked state). Without
-                // this guard the parked view would visibly slide
-                // right after fading out.
-                var t = Transaction()
-                t.disablesAnimations = true
-                withTransaction(t) { exiting = nil }
-            }
-        }
-    }
-
-    // MARK: - Artwork helper
-
     @ViewBuilder
     private func artwork(for track: Music) -> some View {
-        if let data = track.artworkData, let img = decodeImage(data) {
-            Image(nsImage: img).resizable().scaledToFill()
+        if let data = track.artworkData, let image = decodeImage(data) {
+            Image(nsImage: image).resizable().scaledToFill()
         } else {
-            // Fallback to synthesized cover from the album id (if known)
             CoverArt(seed: track.albumTitle ?? track.title,
                      palette: ResonantSynth.palette(for: track.albumTitle ?? track.title),
                      monogram: ResonantSynth.monogram(for: track.albumTitle ?? track.title),
-                     catalogTag: nil,)
+                     catalogTag: nil)
         }
     }
 
     private func decodeImage(_ data: Data) -> NSImage? { NSImage(data: data) }
-}
-
-// MARK: - Rotator view
-
-enum RotatorState { case parked, active, exiting }
-
-struct RotatorView<Content: View>: View {
-    typealias State = RotatorState
-    let state: State
-    let content: () -> Content
-
-    // Animation is owned by `startRotator()` via withAnimation /
-    // withTransaction, so the view just renders for the current
-    // state. Trying to drive the timing here too (via
-    // `.animation(_:value:)`) double-applied — when state went
-    // exiting → parked, the implicit animation would slide the
-    // view from x=-36 to x=+36 instead of snapping.
-    var body: some View {
-        content()
-            .opacity(state == .active ? 1 : 0)
-            .offset(x: offset)
-            .allowsHitTesting(state == .active)
-    }
-
-    private var offset: CGFloat {
-        switch state {
-        case .parked: return 36
-        case .active: return 0
-        case .exiting: return -36
-        }
-    }
 }

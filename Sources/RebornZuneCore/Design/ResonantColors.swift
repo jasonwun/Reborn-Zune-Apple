@@ -46,6 +46,7 @@ public enum ResonantColorTokens {
 
     public enum Scrim {
         public static let modal = ResonantColorValue(rgb: 0x000000, opacity: 0.56)
+        public static let artDim = ResonantColorValue(rgb: 0x0E0D0A, opacity: 0.62)
         public static let artTop = ResonantColorValue(rgb: 0x0E0D0A, opacity: 0.72)
         public static let artBottom = ResonantColorValue(rgb: 0x0E0D0A, opacity: 0.86)
         public static let panel = ResonantColorValue(rgb: 0x161512, opacity: 0.96)
@@ -81,6 +82,7 @@ public enum ResonantColors {
     public static let focusRing = ResonantColorTokens.focusRing.color
     public static let danger = ResonantColorTokens.danger.color
     public static let scrimModal = ResonantColorTokens.Scrim.modal.color
+    public static let scrimArtDim = ResonantColorTokens.Scrim.artDim.color
     public static let scrimPanel = ResonantColorTokens.Scrim.panel.color
 
     @available(*, deprecated, renamed: "accent")
