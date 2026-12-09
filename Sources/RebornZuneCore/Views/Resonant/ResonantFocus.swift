@@ -8,16 +8,19 @@ public enum ResonantFocusTokens {
 }
 
 private struct ResonantFocusable: ViewModifier {
+    let externalFocus: FocusState<Bool>.Binding?
     @FocusState private var focused: Bool
     @State private var focusVisible = false
+
+    private var focusBinding: FocusState<Bool>.Binding { externalFocus ?? $focused }
 
     func body(content: Content) -> some View {
         content
             .focusable()
-            .focused($focused)
+            .focused(focusBinding)
             .focusEffectDisabled()
-            .onChange(of: focused) { _, newValue in
-                focusVisible = newValue && NSApp.currentEvent?.type == .keyDown
+            .onChange(of: focusBinding.wrappedValue) { _, newValue in
+                focusVisible = newValue
             }
             .onKeyPress { _ in
                 focusVisible = focused
@@ -30,7 +33,11 @@ private struct ResonantFocusable: ViewModifier {
 
 extension View {
     public func resonantFocusable() -> some View {
-        modifier(ResonantFocusable())
+        modifier(ResonantFocusable(externalFocus: nil))
+    }
+
+    public func resonantFocusable(focused: FocusState<Bool>.Binding) -> some View {
+        modifier(ResonantFocusable(externalFocus: focused))
     }
 
     public func resonantFocusRing(visible: Bool) -> some View {

@@ -20,6 +20,34 @@ public struct TrackSnapshot: Sendable, Equatable {
     public var trackNumber: Int? = nil
     public var discNumber: Int? = nil
     public var genre: String? = nil
+
+    public init(
+        id: UUID, path: String, sourcePath: String, modificationDate: Date,
+        fileSize: Int64, volumeID: Data? = nil, fileID: Data? = nil,
+        title: String, artist: String? = nil, albumArtist: String? = nil,
+        albumTitle: String? = nil, year: Int? = nil, duration: Double,
+        hasArtwork: Bool, metadataVersion: Int, trackNumber: Int? = nil,
+        discNumber: Int? = nil, genre: String? = nil
+    ) {
+        self.id = id
+        self.path = path
+        self.sourcePath = sourcePath
+        self.modificationDate = modificationDate
+        self.fileSize = fileSize
+        self.volumeID = volumeID
+        self.fileID = fileID
+        self.title = title
+        self.artist = artist
+        self.albumArtist = albumArtist
+        self.albumTitle = albumTitle
+        self.year = year
+        self.duration = duration
+        self.hasArtwork = hasArtwork
+        self.metadataVersion = metadataVersion
+        self.trackNumber = trackNumber
+        self.discNumber = discNumber
+        self.genre = genre
+    }
 }
 
 /// What a scan decided for one file.

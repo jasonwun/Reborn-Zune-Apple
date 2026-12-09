@@ -47,7 +47,28 @@ final class PlaylistInteractionTests: XCTestCase {
         let state = PlaylistInteractionState()
         state.showAddedFeedback(to: "Late Night")
         XCTAssertEqual(state.addedFeedback, "Added to Late Night")
+        XCTAssertEqual(state.feedback?.duration, 4)
         state.clearFeedback("Added to Late Night")
         XCTAssertNil(state.addedFeedback)
+    }
+
+    func testUndoableFeedbackRunsLatestActionAndErrorsRemainUntilDismissed() {
+        let state = PlaylistInteractionState()
+        var undoCount = 0
+
+        state.showUndoableFeedback("Deleted Late Night") { undoCount += 1 }
+
+        XCTAssertEqual(state.feedback?.duration, 8)
+        XCTAssertEqual(state.feedback?.actionTitle, "Undo")
+        XCTAssertTrue(state.performUndo())
+        XCTAssertEqual(undoCount, 1)
+        XCTAssertNil(state.feedback)
+        XCTAssertFalse(state.performUndo())
+
+        state.showError("Couldn’t save playlist")
+        XCTAssertNil(state.feedback?.duration)
+        XCTAssertTrue(state.feedback?.isError == true)
+        state.dismissFeedback(state.feedback?.id)
+        XCTAssertNil(state.feedback)
     }
 }

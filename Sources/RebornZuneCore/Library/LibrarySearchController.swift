@@ -7,17 +7,20 @@ import Observation
 public struct LibrarySearchClient {
     public let search: (String) async throws -> LibrarySearchResults
     public let genres: () async throws -> [LibrarySearchGenre]
+    public let genreResults: (String) async throws -> LibrarySearchResults
     public let music: ([TrackSnapshot]) async -> [Music]
     public let artwork: ([UUID]) async -> [UUID: Data]
 
     public init(
         search: @escaping (String) async throws -> LibrarySearchResults,
         genres: @escaping () async throws -> [LibrarySearchGenre],
+        genreResults: @escaping (String) async throws -> LibrarySearchResults,
         music: @escaping ([TrackSnapshot]) async -> [Music],
         artwork: @escaping ([UUID]) async -> [UUID: Data]
     ) {
         self.search = search
         self.genres = genres
+        self.genreResults = genreResults
         self.music = music
         self.artwork = artwork
     }

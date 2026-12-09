@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 import AppKit
 import RebornZuneCore
 import UniformTypeIdentifiers
@@ -62,6 +63,76 @@ private struct SnapshotView: View {
 }
 #endif
 
+#if DEBUG
+@MainActor
+private func demoSearchClient(library: ResonantLibrary) -> LibrarySearchClient {
+    let tracks = library.albums.flatMap(\.tracks)
+    let ids = tracks.indices.map { index in
+        UUID(uuidString: String(format: "00000000-0000-0000-0000-%012x", index + 1))!
+    }
+    let snapshots = tracks.enumerated().map { index, track in
+        TrackSnapshot(
+            id: ids[index], path: track.url.path, sourcePath: "/demo",
+            modificationDate: Date(timeIntervalSince1970: 1), fileSize: 1,
+            volumeID: nil, fileID: nil, title: track.title, artist: track.artist,
+            albumArtist: track.albumArtist, albumTitle: track.albumTitle, year: track.year,
+            duration: track.duration, hasArtwork: track.artworkData != nil,
+            metadataVersion: currentMetadataVersion, trackNumber: track.trackNumber,
+            discNumber: track.discNumber, genre: track.genre
+        )
+    }
+    let tracksByID = Dictionary(uniqueKeysWithValues: zip(ids, tracks))
+    let snapshotsByTrackID = Dictionary(uniqueKeysWithValues: zip(tracks.map(\.id), snapshots))
+
+    func makeResults(from matching: [Music]) -> LibrarySearchResults {
+        let albums = LibraryGrouping.albums(from: matching)
+        let artists = LibraryGrouping.artists(from: albums)
+        return LibrarySearchResults(
+            songs: matching.compactMap { snapshotsByTrackID[$0.id] },
+            artists: artists.map {
+                LibrarySearchArtist(id: $0.id, name: $0.name, albumCount: $0.albums.count, genre: $0.genre)
+            },
+            albums: albums.map {
+                LibrarySearchAlbum(
+                    id: $0.id, title: $0.title, albumArtist: $0.albumArtist,
+                    year: $0.year, genre: $0.genre,
+                    artworkTrackID: $0.tracks.first.flatMap { track in
+                        tracks.firstIndex(of: track).map { ids[$0] }
+                    }
+                )
+            }
+        )
+    }
+
+    return LibrarySearchClient(
+        search: { query in
+            let tokens = LibrarySearchNormalizer.tokens(for: query)
+            return makeResults(from: tracks.filter { track in
+                let fields = [track.title, track.artist, track.albumArtist, track.albumTitle, track.genre]
+                    .compactMap { $0 }.map(LibrarySearchNormalizer.normalize)
+                return tokens.allSatisfy { token in fields.contains(where: { $0.contains(token) }) }
+            })
+        },
+        genres: {
+            let counts = tracks.compactMap(\.genre).reduce(into: [String: Int]()) { $0[$1, default: 0] += 1 }
+            return counts.keys.sorted().map { LibrarySearchGenre(name: $0, count: counts[$0] ?? 0) }
+        },
+        genreResults: { genre in
+            let normalized = LibrarySearchNormalizer.normalize(genre)
+            return makeResults(from: tracks.filter {
+                $0.genre.map(LibrarySearchNormalizer.normalize) == normalized
+            })
+        },
+        music: { snapshots in snapshots.compactMap { tracksByID[$0.id] } },
+        artwork: { requested in
+            Dictionary(uniqueKeysWithValues: requested.compactMap { id in
+                tracksByID[id]?.artworkData.map { (id, $0) }
+            })
+        }
+    )
+}
+#endif
+
 @MainActor
 private struct ResonantHost: View {
     let library: LibraryCoordinator
@@ -72,6 +143,7 @@ private struct ResonantHost: View {
     let appDelegate: MacAppDelegate
     let queueStore: QueueStore
     @Environment(\.openSettings) private var openSettings
+    @Environment(\.modelContext) private var modelContext
     /// Hardware screen size backing the M15.1 screen-fixed scale tokens.
     /// Re-derived only when the window moves to another screen — never
     /// on window resize. M16.3: initialized synchronously (was a
@@ -142,19 +214,32 @@ private struct ResonantHost: View {
                 playlistInteraction: playlistInteraction,
                 usesStoreBrowsing: !Self.usesDemoLibrary,
                 loadedTrackCount: library.tracks.count,
-                totalTrackCount: library.totalTrackCount,
+                totalTrackCount: Self.usesDemoLibrary
+                    ? resonantLibrary.albums.flatMap(\.tracks).count
+                    : library.totalTrackCount,
                 hasMoreTracks: library.hasMoreTracks,
                 onLoadMore: { Task { await library.loadNextPage() } },
                 onBrowse: { query in await library.browse(matching: query) },
                 resolveAlbum: { album in await library.loadAlbum(album) },
                 resolveArtist: { artist in await library.loadArtist(artist) },
-                resolveTracks: { ids in await library.loadTracks(withIDs: ids) },
-                resolvePlaylistPickerTracks: { query in
-                    await library.playlistPickerTracks(matching: query)
+                resolveTracks: { ids in
+                    if Self.usesDemoLibrary {
+                        return resonantLibrary.albums.flatMap(\.tracks).filter { ids.contains($0.id) }
+                    }
+                    return await library.loadTracks(withIDs: ids)
                 },
-                searchClient: LibrarySearchClient(
+                resolvePlaylistPickerTracks: { query in
+                    if Self.usesDemoLibrary {
+                        return resonantLibrary.albums.flatMap(\.tracks).filter {
+                            query.isEmpty || $0.title.localizedCaseInsensitiveContains(query)
+                        }
+                    }
+                    return await library.playlistPickerTracks(matching: query)
+                },
+                searchClient: Self.usesDemoLibrary ? demoSearchClient(library: resonantLibrary) : LibrarySearchClient(
                     search: { query in try await library.search(matching: query) },
                     genres: { try await library.searchGenres() },
+                    genreResults: { name in try await library.searchGenre(named: name) },
                     music: { snapshots in await library.searchMusic(from: snapshots) },
                     artwork: { ids in await library.searchArtwork(for: ids) }
                 ),
@@ -215,6 +300,9 @@ private struct ResonantHost: View {
                     grantAccess(to: path)
                 }
             }
+            #if DEBUG
+            showDebugUndoToastIfNeeded()
+            #endif
             if !didChangeQueueDuringScan, let snapshot = savedSnapshot {
                 let ids = Set(snapshot.originalTrackIDs + snapshot.activeTrackIDs).map(\.uuidString)
                 let tracks = await library.loadTracks(withIDs: ids)
@@ -250,6 +338,23 @@ private struct ResonantHost: View {
     private func grantAccess(to path: String) {
         MacLibraryAuthorization.requestAccess(to: path, library: library) { grantError = $0 }
     }
+
+    #if DEBUG
+    private func showDebugUndoToastIfNeeded() {
+        guard ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_TOAST"] == "undo" else { return }
+        let store = PlaylistStore(modelContext: modelContext)
+        do {
+            let playlist = try store.createPlaylist(named: "undo sample")
+            let snapshot = try store.deletePlaylist(playlist)
+            playlistInteraction.showUndoableFeedback("Deleted \(snapshot.name)") {
+                do { try store.restorePlaylist(snapshot) }
+                catch { print("Screenshot undo failed: \(error)") }
+            }
+        } catch {
+            print("Screenshot undo fixture failed: \(error)")
+        }
+    }
+    #endif
 
     private func updateScreenSize() {
         if let screen = NSApp.windows.first?.screen ?? NSScreen.main {

@@ -1,0 +1,180 @@
+import SwiftUI
+
+struct MacGenreResultsScreen: View {
+    let genre: String
+    let client: LibrarySearchClient
+    let engine: PlaybackEngine
+    let spacing: ResonantSpacing
+    let playlistActions: PlaylistActions
+    let committedRevision: Int
+    let onBack: () -> Void
+    let onOpenAlbum: (Album) -> Void
+    let onPlayAlbum: (Album) -> Void
+
+    @State private var results: LibrarySearchResults?
+    @State private var failure: String?
+    @State private var artwork: [UUID: Data] = [:]
+    @State private var selectedTrackID: String?
+    @Environment(\.resonantWindowSize) private var windowSize
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                ResonantButton("← Back", variant: .ghost, size: .s, action: onBack)
+                    .accessibilityIdentifier("genre-back-button")
+                Spacer()
+                ResonantText("GENRE · \(results?.songs.count ?? 0) TRACKS · \(results?.albums.count ?? 0) ALBUMS", style: .labelS, color: ResonantColors.ink2)
+            }
+            HStack(alignment: .bottom) {
+                ResonantText(genre, style: .pageTitle(for: windowSize))
+                    .lineLimit(1)
+                    .help(genre)
+                Spacer(minLength: 24)
+                ResonantButton("▶ play genre", variant: .primary, size: .m, action: playGenre)
+                    .disabled(results?.songs.isEmpty != false)
+                    .accessibilityIdentifier("genre-play-button")
+            }
+            .padding(.top, 12)
+            .padding(.bottom, 28)
+
+            if let failure {
+                VStack(alignment: .leading, spacing: 16) {
+                    ResonantText("Genre unavailable", style: .display4)
+                    ResonantText(failure, style: .bodyL, color: ResonantColors.ink2)
+                    ResonantButton("Retry", variant: .secondary, size: .m) {
+                        Task { await load() }
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            } else if let results {
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 32) {
+                        if !results.albums.isEmpty {
+                            ResonantText("ALBUMS", style: .labelM, color: ResonantColors.ink2)
+                            LazyVGrid(
+                                columns: [GridItem(.adaptive(minimum: 180, maximum: 240), spacing: 24)],
+                                spacing: 40
+                            ) {
+                                ForEach(results.albums) { album in
+                                    SearchAlbumCard(
+                                        album: album,
+                                        artwork: album.artworkTrackID.flatMap { artwork[$0] },
+                                        isSelected: false,
+                                        isFocusVisible: false,
+                                        onPlay: { onPlayAlbum(albumModel(album)) },
+                                        onOpen: { onOpenAlbum(albumModel(album)) }
+                                    )
+                                    .resonantFocusable()
+                                    .onKeyPress(.return) {
+                                        onOpenAlbum(albumModel(album))
+                                        return .handled
+                                    }
+                                    .task(id: album.artworkTrackID) {
+                                        if let id = album.artworkTrackID { await loadArtwork(id) }
+                                    }
+                                    .accessibilityIdentifier("genre-album-\(album.id)")
+                                }
+                            }
+                        }
+                        if !results.songs.isEmpty {
+                            ResonantText("TRACKS", style: .labelM, color: ResonantColors.ink2)
+                            ForEach(Array(results.songs.enumerated()), id: \.element.id) { index, song in
+                                ResonantTrackRow(
+                                    variant: .search,
+                                    track: music(song),
+                                    playing: engine.currentItem?.id == song.id.uuidString,
+                                    selected: selectedTrackID == song.id.uuidString,
+                                    playlistActions: playlistActions,
+                                    onPlay: { play(song, at: index) },
+                                    onSelect: { selectedTrackID = song.id.uuidString },
+                                    onPlayNext: { engine.playNext(music(song)) },
+                                    onPlayLater: { engine.playLater(music(song)) }
+                                )
+                                .task(id: song.id) { await loadArtwork(song.id) }
+                                .accessibilityIdentifier("genre-track-\(song.id.uuidString)")
+                            }
+                        }
+                        if results.isEmpty {
+                            ResonantText("No tracks in this genre", style: .display4)
+                            ResonantText("The genre may have changed after your latest Library scan.", style: .bodyL, color: ResonantColors.ink2)
+                        }
+                    }
+                    .padding(.horizontal, ResonantFocusTokens.layoutClearance)
+                    .padding(.bottom, 68)
+                }
+            } else {
+                ProgressView()
+                    .controlSize(.small)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .padding(.top, 8)
+        .padding(.horizontal, spacing.padX)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .task(id: "\(genre)-\(committedRevision)") { await load() }
+        .accessibilityIdentifier("genre-results-screen")
+    }
+
+    private func load() async {
+        failure = nil
+        do {
+            results = try await client.genreResults(genre)
+        } catch is CancellationError {
+        } catch {
+            failure = error.localizedDescription
+        }
+    }
+
+    private func playGenre() {
+        guard let results, !results.songs.isEmpty else { return }
+        Task {
+            let tracks = await client.music(results.songs)
+            guard tracks.count == results.songs.count else { return }
+            engine.setQueue(tracks)
+            engine.play()
+        }
+    }
+
+    private func play(_ song: TrackSnapshot, at index: Int) {
+        guard let results else { return }
+        Task {
+            let tracks = await client.music(results.songs)
+            guard tracks.count == results.songs.count else { return }
+            engine.setQueue(tracks, startingAt: index)
+            engine.play()
+        }
+    }
+
+    private func music(_ song: TrackSnapshot) -> Music {
+        Music(
+            id: song.id.uuidString,
+            url: URL(fileURLWithPath: song.path),
+            title: song.title,
+            artist: song.artist,
+            albumArtist: song.albumArtist,
+            albumTitle: song.albumTitle,
+            year: song.year,
+            trackNumber: song.trackNumber,
+            discNumber: song.discNumber,
+            genre: song.genre,
+            duration: song.duration,
+            artworkData: artwork[song.id]
+        )
+    }
+
+    private func albumModel(_ result: LibrarySearchAlbum) -> Album {
+        Album(
+            id: result.id,
+            title: result.title,
+            albumArtist: result.albumArtist,
+            year: result.year,
+            tracks: []
+        )
+    }
+
+    private func loadArtwork(_ id: UUID) async {
+        guard artwork[id] == nil else { return }
+        let loaded = await client.artwork([id])
+        if let data = loaded[id] { artwork[id] = data }
+    }
+}

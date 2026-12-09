@@ -164,13 +164,23 @@ public struct ResonantApp: View {
             })
     }
 
-    private func addTracks(_ tracks: [Music], to playlist: StoredPlaylist) {
+    @discardableResult
+    private func addTracks(_ tracks: [Music], to playlist: StoredPlaylist) -> Bool {
         do {
             try playlistStore.addTracks(tracks.map(\.id), to: playlist)
             playlistInteraction.showAddedFeedback(to: playlist.name)
+            return true
         } catch {
-            // SwiftData keeps the previous state when saving fails.
+            reportPlaylistError("Couldn’t add tracks to \(playlist.name)", error: error)
+            return false
         }
+    }
+
+    private func reportPlaylistError(_ action: String, error: Error) {
+        #if DEBUG
+        print("Playlist operation failed: \(action): \(error)")
+        #endif
+        playlistInteraction.showError("\(action). \(error.localizedDescription)")
     }
 
     private var upNext: [Music] { engine.upNext }
@@ -179,6 +189,13 @@ public struct ResonantApp: View {
         innerBody
             .preferredColorScheme(.dark)
             .task { await runAutoNav() }
+            .task {
+                #if DEBUG
+                if let query = ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_SEARCH_QUERY"] {
+                    searchController.updateQuery(query)
+                }
+                #endif
+            }
             .task {
                 guard usesStoreBrowsing else { return }
                 if router.route == .albums {
@@ -254,26 +271,39 @@ public struct ResonantApp: View {
                 Spacer(minLength: 0)
             }
 
-            macPlaylistOverlays
-            if let feedback = playlistInteraction.addedFeedback {
+            if let feedback = playlistInteraction.feedback {
                 VStack {
                     Spacer()
-                    MacPlaylistFeedback(message: feedback)
+                    MacPlaylistFeedback(feedback: feedback, interaction: playlistInteraction)
                         .padding(.bottom, 92)
                 }
                 .transition(.opacity)
-                .task(id: feedback) {
-                    try? await Task.sleep(nanoseconds: 2_000_000_000)
-                    guard !Task.isCancelled else { return }
-                    playlistInteraction.clearFeedback(feedback)
-                }
             }
+        }
+        .sheet(item: playlistSheetRoute) { route in
+            playlistSheet(route)
+                .presentationBackground(ResonantColors.surfaceElevated)
+                .presentationCornerRadius(0)
         }
     }
 
+    private var playlistSheetRoute: Binding<MacPlaylistSheetRoute?> {
+        Binding(
+            get: {
+                if let request = playlistInteraction.createRequest { return .create(request) }
+                if let request = playlistInteraction.renameRequest { return .rename(request) }
+                if let id = playlistInteraction.deletePlaylistID { return .delete(id) }
+                if let id = playlistInteraction.pickerPlaylistID { return .picker(id) }
+                return nil
+            },
+            set: { if $0 == nil { playlistInteraction.cancelSheets() } }
+        )
+    }
+
     @ViewBuilder
-    private var macPlaylistOverlays: some View {
-        if let request = playlistInteraction.createRequest {
+    private func playlistSheet(_ route: MacPlaylistSheetRoute) -> some View {
+        switch route {
+        case .create(let request):
             MacPlaylistNameSheet(
                 title: "New Playlist", confirmation: "Create",
                 onCancel: playlistInteraction.cancelSheets,
@@ -282,54 +312,76 @@ public struct ResonantApp: View {
                         let playlist = try playlistStore.createPlaylist(named: name)
                         if !request.trackIDs.isEmpty {
                             try playlistStore.addTracks(request.trackIDs, to: playlist)
-                            playlistInteraction.showAddedFeedback(to: playlist.name)
                         }
                         playlistInteraction.completeCreation(with: playlist.id, router: router)
-                    } catch {}
-                })
-                .id("\(request.opensAfterCreation)-\(request.trackIDs.joined(separator: ","))")
-        }
-        if let request = playlistInteraction.renameRequest,
-           let playlist = playlists.first(where: { $0.id == request.playlistID }) {
-            MacPlaylistNameSheet(
-                title: "Rename Playlist", confirmation: "Rename", initialName: request.currentName,
-                onCancel: playlistInteraction.cancelSheets,
-                onConfirm: { name in
-                    do {
-                        try playlistStore.renamePlaylist(playlist, to: name)
-                        playlistInteraction.cancelSheets()
-                    } catch {}
-                })
-                .id(request.playlistID)
-        }
-        if let playlistID = playlistInteraction.deletePlaylistID,
-           let playlist = playlists.first(where: { $0.id == playlistID }) {
-            MacDeletePlaylistSheet(
-                playlistName: playlist.name,
-                onCancel: playlistInteraction.cancelSheets,
-                onDelete: {
-                    do {
-                        try playlistStore.deletePlaylist(playlist)
-                        playlistInteraction.completeDeletion(router: router)
-                    } catch {}
-                })
-                .id(playlistID)
-        }
-        if let playlistID = playlistInteraction.pickerPlaylistID,
-           let playlist = playlists.first(where: { $0.id == playlistID }) {
-            MacPlaylistPicker(
-                loadTracks: {
-                    if let resolvePlaylistPickerTracks {
-                        return await resolvePlaylistPickerTracks("")
+                        playlistInteraction.showAddedFeedback(to: playlist.name)
+                    } catch {
+                        reportPlaylistError("Couldn’t create the Playlist", error: error)
                     }
-                    return library.albums.flatMap(\.tracks)
-                },
-                onCancel: playlistInteraction.cancelSheets,
-                onAdd: { tracks in
-                    addTracks(tracks, to: playlist)
-                    playlistInteraction.cancelSheets()
                 })
-                .id(playlistID)
+        case .rename(let request):
+            if let playlist = playlists.first(where: { $0.id == request.playlistID }) {
+                MacPlaylistNameSheet(
+                    title: "Rename Playlist", confirmation: "Rename", initialName: request.currentName,
+                    onCancel: playlistInteraction.cancelSheets,
+                    onConfirm: { name in
+                        do {
+                            try playlistStore.renamePlaylist(playlist, to: name)
+                            playlistInteraction.cancelSheets()
+                            playlistInteraction.showConfirmation("Renamed to \(name)")
+                        } catch {
+                            reportPlaylistError("Couldn’t rename the Playlist", error: error)
+                        }
+                    })
+            } else {
+                ResonantText("This Playlist no longer exists.", style: .bodyL, color: ResonantColors.ink2)
+                    .padding(32)
+            }
+        case .delete(let playlistID):
+            if let playlist = playlists.first(where: { $0.id == playlistID }) {
+                MacDeletePlaylistSheet(
+                    playlistName: playlist.name,
+                    trackCount: playlistStore.orderedEntries(for: playlist).count,
+                    onCancel: playlistInteraction.cancelSheets,
+                    onDelete: {
+                        do {
+                            let snapshot = try playlistStore.deletePlaylist(playlist)
+                            playlistInteraction.completeDeletion(router: router)
+                            playlistInteraction.showUndoableFeedback("Deleted \(snapshot.name)") {
+                                do {
+                                    try playlistStore.restorePlaylist(snapshot)
+                                    playlistInteraction.showConfirmation("Restored \(snapshot.name)")
+                                } catch {
+                                    reportPlaylistError("Couldn’t restore \(snapshot.name)", error: error)
+                                }
+                            }
+                        } catch {
+                            reportPlaylistError("Couldn’t delete \(playlist.name)", error: error)
+                        }
+                    })
+            } else {
+                ResonantText("This Playlist no longer exists.", style: .bodyL, color: ResonantColors.ink2)
+                    .padding(32)
+            }
+        case .picker(let playlistID):
+            if let playlist = playlists.first(where: { $0.id == playlistID }) {
+                MacPlaylistPicker(
+                    loadTracks: {
+                        if let resolvePlaylistPickerTracks {
+                            return await resolvePlaylistPickerTracks("")
+                        }
+                        return library.albums.flatMap(\.tracks)
+                    },
+                    onCancel: playlistInteraction.cancelSheets,
+                    onAdd: { tracks in
+                        if addTracks(tracks, to: playlist) {
+                            playlistInteraction.cancelSheets()
+                        }
+                    })
+            } else {
+                ResonantText("This Playlist no longer exists.", style: .bodyL, color: ResonantColors.ink2)
+                    .padding(32)
+            }
         }
     }
 
@@ -411,10 +463,26 @@ public struct ResonantApp: View {
                     },
                     onDelete: { playlistInteraction.requestDeletion(playlistID: $0.id) },
                     onRemoveEntry: { playlist, entry in
-                        try? playlistStore.removeEntry(entry, from: playlist)
+                        do {
+                            let snapshot = try playlistStore.removeEntry(entry, from: playlist)
+                            playlistInteraction.showUndoableFeedback("Removed a track from \(playlist.name)") {
+                                do {
+                                    try playlistStore.restoreEntry(snapshot, to: playlist)
+                                    playlistInteraction.showConfirmation("Track restored to \(playlist.name)")
+                                } catch {
+                                    reportPlaylistError("Couldn’t restore the track", error: error)
+                                }
+                            }
+                        } catch {
+                            reportPlaylistError("Couldn’t remove the track", error: error)
+                        }
                     },
                     onMoveEntry: { playlist, entry, destination in
-                        try? playlistStore.moveEntry(entry, to: destination, in: playlist)
+                        do {
+                            try playlistStore.moveEntry(entry, to: destination, in: playlist)
+                        } catch {
+                            reportPlaylistError("Couldn’t save the new track order", error: error)
+                        }
                     })
             case .artists:
                 MacArtistsScreen(library: library, spacing: spacing,
@@ -437,6 +505,24 @@ public struct ResonantApp: View {
                 }
             case .search:
                 searchRoute
+            case .genre(let name):
+                if let searchClient {
+                    MacGenreResultsScreen(
+                        genre: name,
+                        client: searchClient,
+                        engine: engine,
+                        spacing: spacing,
+                        playlistActions: playlistActions,
+                        committedRevision: committedRevision,
+                        onBack: { goBack(to: .search) },
+                        onOpenAlbum: openAlbum,
+                        onPlayAlbum: playAlbum
+                    )
+                } else {
+                    ResonantNotFoundView(
+                        itemDescription: "Genre results require a Library search index.",
+                        onBack: { goBack(to: .search) })
+                }
             case .nowPlaying:
                 NowPlayingScreen(tiles: tiles,
                                  lightingAnimator: lightingAnimator,
@@ -477,6 +563,23 @@ public struct ResonantApp: View {
                      },
                      onOpen: openAlbum,
                      onPlay: playAlbum)
+    }
+}
+
+private enum MacPlaylistSheetRoute: Identifiable {
+    case create(CreatePlaylistRequest)
+    case rename(RenamePlaylistRequest)
+    case delete(UUID)
+    case picker(UUID)
+
+    var id: String {
+        switch self {
+        case .create(let request):
+            return "create-\(request.opensAfterCreation)-\(request.trackIDs.joined(separator: ","))"
+        case .rename(let request): return "rename-\(request.playlistID.uuidString)"
+        case .delete(let id): return "delete-\(id.uuidString)"
+        case .picker(let id): return "picker-\(id.uuidString)"
+        }
     }
 }
 
@@ -592,7 +695,7 @@ private struct LibraryStatusView: View {
             case .empty(let path):
                 ResonantText("RESONANT · YOUR LIBRARY IS EMPTY", style: .labelS, color: ResonantColors.accent)
                 ResonantText("No music found", style: .display2)
-                ResonantText("There are no supported audio files (MP3, M4A, MP4, AAC, FLAC, WAV, AIFF) in \(path). Add some and relaunch, or scan again.", style: .bodyL, color: ResonantColors.ink2)
+                ResonantText("There are no supported audio files (MP3, M4A, MP4, AAC, FLAC, WAV, AIFF) in \(path). Add music to the folder, then scan again.", style: .bodyL, color: ResonantColors.ink2)
                     .frame(maxWidth: 540, alignment: .leading)
                 HStack(spacing: 18) {
                     retryButton("Scan again")
@@ -631,7 +734,7 @@ private struct FolderEmptyState: View {
             ResonantStack().frame(width: 88, height: 88)
             ResonantText("RESONANT · YOUR LIBRARY IS EMPTY", style: .labelS, color: ResonantColors.accent)
             ResonantText("Pick a folder", style: .display2)
-            ResonantText("Resonant scans the folder you choose for audio files and turns them into the panorama. Drag-and-drop is coming later.", style: .bodyL, color: ResonantColors.ink2)
+            ResonantText("Resonant recursively scans the folder you choose and adds its supported audio files to your Library.", style: .bodyL, color: ResonantColors.ink2)
                 .frame(maxWidth: 540, alignment: .leading)
             HStack(spacing: 12) {
                 ResonantButton("Choose folder…", variant: .primary, size: .m, action: onPickFolder)

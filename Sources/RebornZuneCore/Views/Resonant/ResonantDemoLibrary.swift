@@ -80,6 +80,7 @@ public enum ResonantDemoLibrary {
                     albumArtist: seed.artist,
                     albumTitle: seed.title,
                     year: seed.year,
+                    genre: ["Ambient", "Electronic", "Jazz", "City Pop"][albumIndex % 4],
                     duration: perTrack,
                     artworkData: artwork
                 ))

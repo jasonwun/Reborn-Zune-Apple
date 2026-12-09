@@ -85,6 +85,42 @@ final class ResonantComponentTests: XCTestCase {
         XCTAssertEqual(palette.title(playing: true, disabled: false), .accent)
     }
 
+    func testPlaylistMosaicUsesOneTwoThreeOrFourRealArtworkFramesWithoutBackfill() {
+        let size = CGSize(width: 200, height: 200)
+
+        XCTAssertTrue(CoverMosaicLayout.frames(count: 0, size: size).isEmpty)
+        XCTAssertEqual(CoverMosaicLayout.frames(count: 1, size: size), [CGRect(x: 0, y: 0, width: 200, height: 200)])
+        XCTAssertEqual(CoverMosaicLayout.frames(count: 2, size: size), [
+            CGRect(x: 0, y: 0, width: 100, height: 200),
+            CGRect(x: 100, y: 0, width: 100, height: 200),
+        ])
+        XCTAssertEqual(CoverMosaicLayout.frames(count: 3, size: size), [
+            CGRect(x: 0, y: 0, width: 100, height: 200),
+            CGRect(x: 100, y: 0, width: 100, height: 100),
+            CGRect(x: 100, y: 100, width: 100, height: 100),
+        ])
+        XCTAssertEqual(CoverMosaicLayout.frames(count: 4, size: size), [
+            CGRect(x: 0, y: 0, width: 100, height: 100),
+            CGRect(x: 100, y: 0, width: 100, height: 100),
+            CGRect(x: 0, y: 100, width: 100, height: 100),
+            CGRect(x: 100, y: 100, width: 100, height: 100),
+        ])
+        XCTAssertEqual(CoverMosaicLayout.frames(count: 8, size: size).count, 4)
+    }
+
+    func testPlaylistArtworkUsesOnlyUniqueAlbumsFromItsOrderedTracks() {
+        let first = Music(id: "one", url: URL(fileURLWithPath: "/one"), title: "One", artist: nil, albumArtist: "A", albumTitle: "First", year: nil, duration: 1, artworkData: nil)
+        let second = Music(id: "two", url: URL(fileURLWithPath: "/two"), title: "Two", artist: nil, albumArtist: "B", albumTitle: "Second", year: nil, duration: 1, artworkData: nil)
+        let albums = [
+            Album(id: "first", title: "First", albumArtist: "A", year: nil, tracks: [first]),
+            Album(id: "second", title: "Second", albumArtist: "B", year: nil, tracks: [second]),
+            Album(id: "unrelated", title: "Unrelated", albumArtist: "C", year: nil, tracks: []),
+        ]
+
+        XCTAssertEqual(PlaylistArtwork.entries(tracks: [], albums: albums), [])
+        XCTAssertEqual(PlaylistArtwork.entries(tracks: [second, first, second], albums: albums).map(\.seed), ["second", "first"])
+    }
+
     func testTrackRowUsesStableGeometryAcrossInteractionStates() {
         XCTAssertEqual(ResonantTrackRow.Variant.album.rowHeight, 56)
         XCTAssertEqual(ResonantTrackRow.Variant.upNext.rowHeight, 44)

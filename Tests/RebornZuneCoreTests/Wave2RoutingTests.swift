@@ -71,6 +71,18 @@ final class Wave2RoutingTests: XCTestCase {
             name: "Shared Name", resolved: [:], library: library))
     }
 
+    func testGenreRouteIsASearchDetailWithWorkingBackNavigation() {
+        let router = ResonantRouter(initial: .search)
+
+        router.go(.genre("Post-Rock"))
+
+        XCTAssertEqual(router.route, .genre("Post-Rock"))
+        XCTAssertEqual(router.activePivot, .search)
+        XCTAssertEqual(ResonantRouter.parse("genre:Post-Rock"), .genre("Post-Rock"))
+        router.back()
+        XCTAssertEqual(router.route, .search)
+    }
+
     func testForwardHistoryPairsWithBackAndClearsOnNewNavigation() {
         let router = ResonantRouter(initial: .home)
         router.go(.albums)

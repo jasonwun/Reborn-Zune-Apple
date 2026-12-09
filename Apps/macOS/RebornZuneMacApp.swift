@@ -40,7 +40,30 @@ struct RebornZuneMacApp: App {
             try? history?.record(signal)
         }
         _engine = State(initialValue: engine)
+        #if DEBUG
+        seedDebugPlaylistFixtureIfNeeded()
+        #endif
     }
+
+    #if DEBUG
+    private func seedDebugPlaylistFixtureIfNeeded() {
+        guard ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_PLAYLIST_FIXTURE"] == "1" else { return }
+        let context = ModelContext(modelContainer)
+        let store = PlaylistStore(modelContext: context)
+        do {
+            if try context.fetch(FetchDescriptor<StoredPlaylist>()).isEmpty {
+                for count in 0...4 {
+                    let playlist = try store.createPlaylist(named: ["empty", "one cover", "two covers", "three covers", "four covers"][count])
+                    if count > 0 {
+                        try store.addTracks((1...count).map { "a0\($0)-01" }, to: playlist)
+                    }
+                }
+            }
+        } catch {
+            print("Screenshot playlist fixture failed: \(error)")
+        }
+    }
+    #endif
 
     /// One container shared by SwiftUI (`.modelContainer`) and the Library
     /// coordinator, so both see the same store. DEBUG builds honor
@@ -108,7 +131,11 @@ struct RebornZuneMacApp: App {
                 engine: engine,
                 router: router,
                 playlistInteraction: playlistInteraction,
-                onUndo: { NSApp.keyWindow?.undoManager?.undo() }
+                onUndo: {
+                    if !playlistInteraction.performUndo() {
+                        NSApp.keyWindow?.undoManager?.undo()
+                    }
+                }
             )
         }
 

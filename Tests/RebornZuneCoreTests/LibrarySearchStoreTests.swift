@@ -120,6 +120,25 @@ final class LibrarySearchStoreTests: XCTestCase {
         XCTAssertEqual(genres.prefix(3).map(\.count), [3, 2, 1])
     }
 
+    func testGenreResultsMatchOnlyExactNormalizedGenreAndIncludeOwnedAlbums() async throws {
+        let context = ModelContext(container)
+        insertTrack(context, title: "Exact", artist: "Artist", albumArtist: "Album Artist", albumTitle: "Shared", genre: "Post-Rock")
+        insertTrack(context, title: "Also Exact", artist: "Artist", albumArtist: "Album Artist", albumTitle: "Shared", genre: " post-rock ")
+        insertTrack(context, title: "Rock in the Title", artist: "Post-Rock Artist", albumArtist: "Other", albumTitle: "Elsewhere", genre: "Rock")
+        try context.save()
+        let search = LibrarySearchStore(modelContainer: container)
+
+        let results = try await search.results(inGenre: "POST-ROCK")
+
+        XCTAssertEqual(results.songs.map(\.title), ["Also Exact", "Exact"])
+        XCTAssertEqual(results.albums.map(\.title), ["Shared"])
+        XCTAssertTrue(results.artists.isEmpty)
+        let rock = try await search.results(inGenre: "rock")
+        let partial = try await search.results(inGenre: "post")
+        XCTAssertEqual(rock.songs.map(\.title), ["Rock in the Title"])
+        XCTAssertTrue(partial.isEmpty)
+    }
+
     func testMoreThanOneBatchReturnsEverySongWithoutRepeating() async throws {
         let context = ModelContext(container)
         for index in 0..<1001 {

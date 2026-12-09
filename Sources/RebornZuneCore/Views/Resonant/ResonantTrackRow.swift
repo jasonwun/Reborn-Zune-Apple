@@ -109,7 +109,6 @@ public struct ResonantTrackRow: View {
 
     @State private var hovering = false
     @FocusState private var focused: Bool
-    @State private var focusVisible = false
 
     public init(
         variant: Variant,
@@ -193,34 +192,16 @@ public struct ResonantTrackRow: View {
         .overlay(alignment: .bottom) {
             Rectangle().fill(palette.divider.color).frame(height: 0.5)
         }
-        .overlay {
-            Rectangle()
-                .strokeBorder(ResonantColors.focusRing, lineWidth: 2)
-                .padding(-3)
-                .opacity(focusVisible ? 1 : 0)
-                .allowsHitTesting(false)
-        }
         .contentShape(Rectangle())
         .disabled(disabled)
         .modifier(ResonantTrackRowTapBehavior(onPlay: onPlay, onSelect: onSelect))
         .onHover { hovering = $0 }
-        .focusable()
-        .focused($focused)
-        .focusEffectDisabled()
-        .onChange(of: focused) { _, newValue in
-            focusVisible = newValue
-        }
+        .resonantFocusable(focused: $focused)
         .onKeyPress(.return) {
-            focusVisible = focused
             guard let onPlay else { return .ignored }
             onPlay()
             return .handled
         }
-        .onKeyPress { _ in
-            focusVisible = focused
-            return .ignored
-        }
-        .simultaneousGesture(TapGesture().onEnded { focusVisible = false })
         .contextMenu { menuItems }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(track.title), \(artistLine), \(ResonantSynth.runtime(seconds: track.duration))")
@@ -239,7 +220,7 @@ public struct ResonantTrackRow: View {
         } else if variant != .search {
             ZStack {
                 if playing {
-                    Circle().fill(ResonantColors.accent).frame(width: 8, height: 8)
+                    ResonantPlayingIndicator()
                 } else if let number {
                     ResonantText(String(format: "%02d", number), style: .numeric, color: palette.duration(disabled: disabled).color)
                 }

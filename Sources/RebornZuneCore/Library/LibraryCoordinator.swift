@@ -369,6 +369,10 @@ public final class LibraryCoordinator {
         try await searchStore.genres()
     }
 
+    public func searchGenre(named name: String) async throws -> LibrarySearchResults {
+        try await searchStore.results(inGenre: name)
+    }
+
     /// Converts a complete ranked Song snapshot without fetching artwork for
     /// every result. Playback receives exactly this same ordered snapshot.
     public func searchMusic(from snapshots: [TrackSnapshot]) async -> [Music] {

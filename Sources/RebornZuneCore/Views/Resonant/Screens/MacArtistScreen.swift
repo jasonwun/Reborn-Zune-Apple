@@ -70,7 +70,7 @@ struct MacArtistScreen: View {
 
     private func topTracks(proxy: ScrollViewProxy) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            ResonantText("TOP TRACKS", style: .labelS, color: ResonantColors.ink2)
+            ResonantText("TRACKS", style: .labelS, color: ResonantColors.ink2)
                 .padding(.bottom, 12)
             ForEach(Array(tracks.prefix(5).enumerated()), id: \.offset) { index, track in
                 ResonantTrackRow(

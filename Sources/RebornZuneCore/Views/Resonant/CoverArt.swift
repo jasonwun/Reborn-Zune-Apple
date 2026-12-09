@@ -8,15 +8,18 @@ public struct CoverArt: View {
     public let palette: [Color]
     public let monogram: String
     public let catalogTag: String?
+    public let castsShadow: Bool
 
     public init(seed: String,
                 palette: [Color],
                 monogram: String,
-                catalogTag: String? = nil) {
+                catalogTag: String? = nil,
+                castsShadow: Bool = true) {
         self.seed = seed
         self.palette = palette
         self.monogram = monogram
         self.catalogTag = catalogTag
+        self.castsShadow = castsShadow
     }
 
     public var body: some View {
@@ -68,7 +71,7 @@ public struct CoverArt: View {
             }
             .frame(width: size, height: size)
             .clipped()
-            .shadow(color: .black.opacity(0.45), radius: 32, x: 0, y: 12)
+            .resonantArtShadow(enabled: castsShadow)
         }
         .aspectRatio(1, contentMode: .fit)
     }
