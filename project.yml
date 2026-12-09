@@ -4,8 +4,6 @@ options:
   createIntermediateGroups: true
   deploymentTarget:
     macOS: "27.0"
-    iOS: "17.0"
-    tvOS: "17.0"
 
 settings:
   base:
@@ -50,66 +48,3 @@ targets:
         CODE_SIGNING_ALLOWED: YES
         CODE_SIGNING_REQUIRED: NO
 
-  RebornZune-iPadOS:
-    type: application
-    platform: iOS
-    deploymentTarget: "17.0"
-    sources:
-      - path: Apps/iPadOS
-    dependencies:
-      - package: RebornZuneCore
-        product: RebornZuneCore
-    info:
-      path: Apps/iPadOS/Info.plist
-      properties:
-        CFBundleDisplayName: Reborn Zune
-        CFBundleName: Reborn Zune
-        UILaunchScreen:
-          UIColorName: ""
-        UIBackgroundModes:
-          - audio
-        UISupportedInterfaceOrientations:
-          - UIInterfaceOrientationPortrait
-          - UIInterfaceOrientationLandscapeLeft
-          - UIInterfaceOrientationLandscapeRight
-    settings:
-      base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.yjd.rebornzune.ipados
-        PRODUCT_NAME: "Reborn Zune"
-        TARGETED_DEVICE_FAMILY: "2"
-        GENERATE_INFOPLIST_FILE: NO
-        SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
-        SUPPORTS_MACCATALYST: NO
-
-  RebornZune-tvOS:
-    type: application
-    platform: tvOS
-    deploymentTarget: "17.0"
-    sources:
-      - path: Apps/tvOS
-        excludes:
-          - "Resources/**"
-      - path: Apps/tvOS/Resources/silence.m4a
-        buildPhase: resources
-      # User-supplied music (symlink to ~/Music; gitignored so the
-      # 1.2 GB of audio is never committed). xcodegen treats this as a
-      # folder reference; adding/removing files in ~/Music auto-
-      # propagates into the next build without re-running xcodegen.
-      - path: Apps/tvOS/Resources/UserMusic
-        buildPhase: resources
-        type: folder
-    dependencies:
-      - package: RebornZuneCore
-        product: RebornZuneCore
-    info:
-      path: Apps/tvOS/Info.plist
-      properties:
-        CFBundleDisplayName: Reborn Zune
-        CFBundleName: Reborn Zune
-        UIBackgroundModes:
-          - audio
-    settings:
-      base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.yjd.rebornzune.tvos
-        PRODUCT_NAME: "Reborn Zune"
-        GENERATE_INFOPLIST_FILE: NO

@@ -1,5 +1,5 @@
-#if os(macOS)
 import XCTest
+
 @testable import RebornZuneCore
 
 /// M17.2: `WindowActivityMonitor`'s suspension accounting behind
@@ -49,4 +49,3 @@ final class WallTimeTests: XCTestCase {
         XCTAssertLessThan(advanced, rawElapsed - 0.2)
     }
 }
-#endif

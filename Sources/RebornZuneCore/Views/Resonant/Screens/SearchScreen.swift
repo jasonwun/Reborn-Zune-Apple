@@ -41,29 +41,12 @@ public struct SearchScreen: View {
     }
 
     private var matches: [Album] {
-        #if os(macOS)
         if usesStoreBrowsing { return library.albums }
         return RealLibraryPresentation.albums(matching: query, in: library)
-        #else
-        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
-        guard !q.isEmpty else { return [] }
-        return library.albums.filter {
-            $0.title.lowercased().contains(q) ||
-            $0.albumArtist.lowercased().contains(q) ||
-            $0.resonantGenre.lowercased().contains(q)
-        }
-        #endif
     }
 
     private var genrePool: [String] {
-        #if os(macOS)
         return RealLibraryPresentation.genres(in: library)
-        #else
-        return [
-            "Indie","Ambient","Electronic","Pop","Hip-hop","Experimental",
-            "World","R&B","Rock","Folk","Jazz","Classical","Punk","House","Soul"
-        ]
-        #endif
     }
 
     public var body: some View {
@@ -121,15 +104,9 @@ public struct SearchScreen: View {
                                         .tracking(-0.22)
                                         .foregroundColor(ResonantColors.ink)
                                         .lineLimit(1)
-                                    #if os(macOS)
                                     Text(RealLibraryPresentation.albumSubtitle(for: album))
                                         .resonantTag(size: 10, tracking: 1.2)
                                         .padding(.top, 4)
-                                    #else
-                                    Text("\(album.albumArtist) · \(album.year.map(String.init) ?? "—")")
-                                        .resonantTag(size: 10, tracking: 1.2)
-                                        .padding(.top, 4)
-                                    #endif
                                 }
                             }
                             .buttonStyle(.plain)
@@ -142,13 +119,9 @@ public struct SearchScreen: View {
                 }
             }
             .padding(.horizontal, 8)
-            #if os(macOS)
-            // See ArtistScreen: end-of-scroll clearance ≈
+            // See MacArtistScreen: end-of-scroll clearance ≈
             // MiniPlayer height on macOS (M15 R2).
             .padding(.bottom, 68 * layout.windowScale)
-            #else
-            .padding(.bottom, 16)
-            #endif
         }
         .padding(.top, 12)
         .padding(.horizontal, spacing.padX)

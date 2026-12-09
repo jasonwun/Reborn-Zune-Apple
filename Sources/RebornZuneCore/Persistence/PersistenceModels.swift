@@ -4,9 +4,7 @@ import CryptoKit
 
 // MARK: - Playlist
 
-/// A user-created playlist. M8 spec says playlists live on macOS/iPadOS
-/// only — tvOS skips persistence entirely (its bundle is read-only and
-/// the showcase doesn't need playlist editing UI).
+/// A user-created playlist.
 @Model
 public final class StoredPlaylist {
     @Attribute(.unique) public var id: UUID
@@ -127,11 +125,6 @@ public final class StoredAppSettings {
 
 /// Constructs the application's `ModelContainer`. Call once per app and
 /// pass the result via `.modelContainer(...)` to a SwiftUI `Scene`.
-///
-/// On tvOS the persistent store is created in the app's caches directory
-/// (where SwiftData writes by default) but no app code currently
-/// references the entities — the container exists so the app can grow
-/// into per-device persistence later without a schema-migration cliff.
 public enum RebornZunePersistence {
     public static let schema = Schema([
         StoredPlaylist.self,
@@ -155,7 +148,7 @@ public enum RebornZunePersistence {
     }
 
     /// Persistent on-disk container at the platform default location
-    /// (`Application Support/default.store` on macOS/iPadOS).
+    /// (`Application Support/default.store`).
     public static func makePersistentContainer() throws -> ModelContainer {
         try makeContainerAndBackfillEntryIDs()
     }

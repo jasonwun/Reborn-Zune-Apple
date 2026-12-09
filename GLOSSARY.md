@@ -1,6 +1,6 @@
 # Reborn Zune
 
-A Zune-style local music player (macOS / iPadOS / tvOS). Canonical terms below are English; the Chinese equivalents are what the user says in conversation.
+A Zune-style local music player (macOS). Canonical terms below are English; the Chinese equivalents are what the user says in conversation.
 
 ## Language
 

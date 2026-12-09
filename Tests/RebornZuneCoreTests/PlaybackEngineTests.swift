@@ -1,5 +1,6 @@
 import XCTest
 import MediaPlayer
+
 @testable import RebornZuneCore
 
 @MainActor
@@ -90,7 +91,7 @@ final class PlaybackEngineTests: XCTestCase {
             .deletingLastPathComponent()
         return Music(
             id: UUID().uuidString,
-            url: repositoryRoot.appendingPathComponent("Apps/tvOS/Resources/silence.m4a"),
+            url: repositoryRoot.appendingPathComponent("Tests/RebornZuneCoreTests/Fixtures/silence.m4a"),
             title: name,
             artist: nil,
             albumArtist: nil,
@@ -112,7 +113,7 @@ final class PlaybackEngineTests: XCTestCase {
             .deletingLastPathComponent()
             .deletingLastPathComponent()
             .deletingLastPathComponent()
-        let audioURL = repositoryRoot.appendingPathComponent("Apps/tvOS/Resources/silence.m4a")
+        let audioURL = repositoryRoot.appendingPathComponent("Tests/RebornZuneCoreTests/Fixtures/silence.m4a")
         let tracks = (0..<5).map { index in
             Music(id: UUID().uuidString, url: audioURL, title: "scope\(index)",
                   artist: nil, albumArtist: nil, albumTitle: nil, year: nil,

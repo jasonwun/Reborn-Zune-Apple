@@ -1,3 +1,5 @@
+> **Superseded in part by [ADR-0011](0011-macos-only-platform-scope.md)** — macOS is now the only supported platform; iPadOS and tvOS were removed.
+
 # Scope tiers and explicit non-goals
 
 Scope is tiered: **α (tvOS)** is the tile wall only — auto-shuffled bundled

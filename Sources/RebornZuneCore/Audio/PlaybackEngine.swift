@@ -1,11 +1,9 @@
 import Foundation
 import AVFoundation
 import Observation
-import os
 
 /// Observable, SwiftUI-friendly wrapper around `AVQueuePlayer` that drives
-/// app-level playback. Wires Now Playing + remote commands and configures
-/// the iOS/iPadOS/tvOS audio session for backgrounded playback.
+/// app-level playback. Wires Now Playing + remote commands.
 ///
 /// Single source of truth for the queue: the engine retains the unshuffled
 /// `originalQueue` plus the active (possibly shuffled) `queue`. The
@@ -90,12 +88,6 @@ public final class PlaybackEngine {
 
     @ObservationIgnored
     private let nowPlaying: any NowPlayingCentering
-
-    @ObservationIgnored
-    private var sessionConfigured = false
-
-    @ObservationIgnored
-    private let logger = Logger(subsystem: "dev.yjd.rebornzune", category: "PlaybackEngine")
 
     /// Called after transport, Queue, and seek changes so hosts can persist a snapshot.
     @ObservationIgnored
@@ -390,7 +382,6 @@ public final class PlaybackEngine {
             guard !queue.isEmpty, let i = currentIndex else { return }
             rebuildPlayer(startingAt: i)
         }
-        configureSessionIfNeeded()
         if activeStartID == nil {
             emitStart(reason: .actual)
         } else if state != .playing {
@@ -585,17 +576,6 @@ public final class PlaybackEngine {
         let rate = actualRate ?? ((state == .playing) ? 1.0 : 0.0)
         nowPlaying.update(item: currentItem, currentTime: currentTime, duration: duration, rate: rate)
         queuePersistenceHandler?(persistenceSnapshot)
-    }
-
-    private func configureSessionIfNeeded() {
-        guard !sessionConfigured else { return }
-        sessionConfigured = true
-        do {
-            try AudioSessionConfigurator.configureForPlayback()
-        } catch {
-            // Per spec: silently swallow session-config errors; logging only.
-            logger.error("Audio session config failed: \(error.localizedDescription, privacy: .public)")
-        }
     }
 
     private func rebuildQueueForShuffleChange() {

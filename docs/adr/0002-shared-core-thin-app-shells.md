@@ -1,3 +1,5 @@
+> **Superseded in part by [ADR-0011](0011-macos-only-platform-scope.md)** — macOS is now the only supported platform; iPadOS and tvOS were removed.
+
 # Shared Swift package core with three thin app targets
 
 All library code lives in a single Swift package, `RebornZuneCore`; the macOS,

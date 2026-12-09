@@ -1,3 +1,5 @@
+> **Note ([ADR-0011](0011-macos-only-platform-scope.md))** — macOS is now the only supported platform; iPadOS and tvOS references below are historical.
+
 > **Superseded by [ADR-0009](0009-stable-track-identity-and-persisted-library.md)** — Library metadata is now persisted.
 
 # SwiftData persistence limited to playlists and settings on macOS/iPadOS

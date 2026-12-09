@@ -1,4 +1,3 @@
-#if os(macOS)
 import SwiftUI
 
 /// Layout-stable volume control shared by the macOS player surfaces.
@@ -46,4 +45,3 @@ struct InlineVolumeControl: View {
         }
     }
 }
-#endif

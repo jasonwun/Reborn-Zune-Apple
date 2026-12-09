@@ -1,3 +1,5 @@
+> **Note ([ADR-0011](0011-macos-only-platform-scope.md))** — macOS is now the only supported platform; iPadOS and tvOS references below are historical.
+
 # Stable Track Identity and a persisted Library
 
 Supersedes ADR-0004. The Library's lightweight metadata is persisted in the

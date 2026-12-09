@@ -1,3 +1,5 @@
+> **Superseded in part by [ADR-0011](0011-macos-only-platform-scope.md)** — macOS is now the only supported platform; iPadOS and tvOS were removed.
+
 # Native Swift/SwiftUI across macOS 27+, iPadOS 17+, tvOS 17+
 
 The app is a port of the UWP "Reborn-Zune" music player. We build it in native

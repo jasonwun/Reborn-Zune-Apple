@@ -63,10 +63,7 @@ jobs:
         run: brew install xcodegen
 
       - name: Generate Xcode project
-        run: |
-          # The user-supplied folder is intentionally not committed.
-          mkdir -p Apps/tvOS/Resources/UserMusic
-          xcodegen generate
+        run: xcodegen generate
 
       - name: Build Swift package
         run: swift build
@@ -77,8 +74,3 @@ jobs:
       - name: Build macOS app
         run: xcodebuild -project RebornZune.xcodeproj -scheme RebornZune-macOS -destination 'platform=macOS' build
 
-      - name: Build iPadOS app
-        run: xcodebuild -project RebornZune.xcodeproj -scheme RebornZune-iPadOS -destination 'generic/platform=iOS Simulator' build
-
-      - name: Build tvOS app
-        run: xcodebuild -project RebornZune.xcodeproj -scheme RebornZune-tvOS -destination 'generic/platform=tvOS Simulator' build

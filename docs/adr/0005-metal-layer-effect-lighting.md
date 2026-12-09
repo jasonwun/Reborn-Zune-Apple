@@ -1,3 +1,5 @@
+> **Note ([ADR-0011](0011-macos-only-platform-scope.md))** — macOS is now the only supported platform; iPadOS and tvOS references below are historical.
+
 # Metal `.layerEffect` shader for composition lighting parity
 
 The defining feature of the original app is a tile wall lit by two animated

@@ -15,10 +15,6 @@ import Foundation
 @MainActor
 enum WallTime {
     static var now: TimeInterval {
-        #if os(macOS)
         WindowActivityMonitor.shared.wallNow
-        #else
-        Date.timeIntervalSinceReferenceDate
-        #endif
     }
 }

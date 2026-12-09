@@ -41,8 +41,8 @@ extension Text {
     ///
     /// Returns `some View` rather than `Text` because the underlying
     /// modifier reads `@Environment(\.resonantLayout)` to scale the
-    /// font size per device class (1.0× on compact / Mac default,
-    /// 1.15× on regular iPad, 1.25× on expanded iPad Pro 13).
+    /// font size by the layout's `textScale` (screen-fixed on macOS,
+    /// 1.15× on the unwired default).
     /// Tracking is multiplied too so the optical letterspacing
     /// stays balanced at the new size.
     public func resonantTag(size: CGFloat = 10, tracking: CGFloat = 1.6,
@@ -74,8 +74,7 @@ private struct ResonantTagModifier: ViewModifier {
 extension View {
     /// Chainable replacement for `.font(.system(size:weight:design:))`
     /// on small/secondary text. Reads `\.resonantLayout` and scales
-    /// the size so 10–12pt text feels right on iPad Pro 13 the same
-    /// way it does on a Mac window.
+    /// the size so 10–12pt text feels right across Mac screen sizes.
     public func resonantScaledFont(_ size: CGFloat,
                                    weight: Font.Weight = .regular,
                                    design: Font.Design = .default,

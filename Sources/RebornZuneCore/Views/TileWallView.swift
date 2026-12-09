@@ -125,7 +125,7 @@ public struct TileWallView: View {
                     .frame(width: panel.width, height: panel.height)
                     // M16.5: light field = hardware screen (fall back to
                     // the frozen panel when no screen is injected, e.g.
-                    // iPad/tvOS where window == screen anyway). The wall is
+                    // previews and tests). The wall is
                     // screen-anchored, so screen-space light coordinates
                     // line up with wall pixels 1:1.
                     .modifier(OptionalLightingModifier(
@@ -292,7 +292,6 @@ public struct TileWallView: View {
                let v = Double(s), v > 0 { return v }
             return 12.0
         }()
-        #if os(macOS)
         let cache = expansionCache
         let unit = unitSize
         flipCoordinator.start(tileCount: totalTiles, period: period, jitter: 2.5) {
@@ -307,9 +306,6 @@ public struct TileWallView: View {
             let eligible = max(1, Int(Double(visible.count) * 0.8))
             return Array(visible.prefix(eligible))
         }
-        #else
-        flipCoordinator.start(tileCount: totalTiles, period: period, jitter: 2.5)
-        #endif
     }
 
     /// M16: deterministic UUID for a synthesized expansion tile. Same

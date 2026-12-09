@@ -1,4 +1,3 @@
-#if os(macOS)
 import SwiftUI
 import AppKit
 
@@ -509,4 +508,3 @@ public final class WindowActivityMonitor {
         }
     }
 }
-#endif

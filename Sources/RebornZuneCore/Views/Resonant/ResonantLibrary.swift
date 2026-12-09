@@ -58,11 +58,7 @@ extension Artist {
         let suffix = String(id.suffix(2)).uppercased()
         return "[AR-\(suffix)]"
     }
-    public var resonantMonthly: String { ResonantSynth.monthlyListeners(for: id) }
     public var resonantGenre: String { albums.first?.resonantGenre ?? "Various" }
-    public var resonantCity: String { ResonantSynth.city(for: id) }
-    public var resonantSince: Int { ResonantSynth.since(for: id) }
-    public var resonantBio: String { ResonantSynth.bio(for: name, city: resonantCity, genre: resonantGenre) }
 
     public var monogramEntry: ArtistMonogram.Entry {
         ArtistMonogram.Entry(
@@ -126,40 +122,5 @@ enum ResonantSynth {
         let pool = ["Indie","Ambient","Electronic","Pop","Hip-hop","Experimental",
                     "World","R&B","Rock","Folk","Jazz","Classical"]
         return pool[Int(hash(seed)) % pool.count]
-    }
-
-    static func monthlyListeners(for seed: String) -> String {
-        let h = hash(seed)
-        let raw = 80_000 + Int(h % 2_500_000)
-        if raw >= 1_000_000 {
-            return String(format: "%.1fM", Double(raw) / 1_000_000)
-        }
-        return "\(raw / 1000)K"
-    }
-
-    static func city(for seed: String) -> String {
-        let pool = ["Brooklyn","Kyoto","Geneva","Berlin","Lagos","Reykjavík",
-                    "Mumbai","Lisbon","Toronto","Glasgow","Asheville","Tokyo","Oakland","Naarm","Mexico City"]
-        return pool[Int(hash(seed)) % pool.count]
-    }
-
-    static func since(for seed: String) -> Int {
-        let h = hash(seed)
-        return 2008 + Int(h % 16)
-    }
-
-    static func bio(for name: String, city: String, genre: String) -> String {
-        let snippets = [
-            "Records mostly at night, mostly to tape.",
-            "Long pieces, minimal palette, room for the listener to move around in.",
-            "Writes like a proof — every voice has a reason to be there.",
-            "Already a stadium proposition — though still prefers the small rooms.",
-            "Low end you can feel through the floor; verses that earn the runtime.",
-            "Pulling from classical, dub, and four-on-the-floor in roughly equal measure.",
-            "Warm guitars, careful arrangements, no wasted bars.",
-            "Writes in the dark, mixes at four in the morning, sleeps once the record is done."
-        ]
-        let idx = Int(hash(name)) % snippets.count
-        return "\(genre) out of \(city). \(snippets[idx])"
     }
 }

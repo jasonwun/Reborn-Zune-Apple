@@ -1,10 +1,10 @@
 import SwiftUI
+import AppKit
 
 public enum ResonantColors {
-    // Warm near-black paper on every platform — the design CSS specced
-    // true #000000 for iPad/tvOS but in practice the warmer #0E0D0A
-    // reads gentler against the magenta accents and feels less harsh
-    // on OLED panels too. macOS, iPad, and tvOS now share one ramp.
+    // Warm near-black paper — the design CSS specced true #000000 in
+    // places, but the warmer #0E0D0A reads gentler against the magenta
+    // accents and feels less harsh on OLED panels too.
     public static let paper       = Color(light: 0xF4F1EC, dark: 0x0E0D0A)
     public static let paper2      = Color(light: 0xEAE5DD, dark: 0x161512)
     public static let paper3      = Color(light: 0xDED7CB, dark: 0x1F1D19)
@@ -29,39 +29,13 @@ extension Color {
     }
 
     init(light: UInt32, dark: UInt32) {
-        #if canImport(UIKit)
-        self.init(uiColor: UIColor { trait in
-            trait.userInterfaceStyle == .dark
-                ? UIColor(rgb: dark)
-                : UIColor(rgb: light)
-        })
-        #elseif canImport(AppKit)
         self.init(nsColor: NSColor(name: nil) { appearance in
             let isDark = appearance.bestMatch(from: [.darkAqua, .vibrantDark]) != nil
             return isDark ? NSColor(rgb: dark) : NSColor(rgb: light)
         })
-        #else
-        self.init(rgb: light)
-        #endif
     }
 }
 
-#if canImport(UIKit)
-import UIKit
-extension UIColor {
-    fileprivate convenience init(rgb: UInt32) {
-        self.init(
-            red:   CGFloat((rgb >> 16) & 0xFF) / 255,
-            green: CGFloat((rgb >>  8) & 0xFF) / 255,
-            blue:  CGFloat( rgb        & 0xFF) / 255,
-            alpha: 1
-        )
-    }
-}
-#endif
-
-#if canImport(AppKit)
-import AppKit
 extension NSColor {
     fileprivate convenience init(rgb: UInt32) {
         self.init(
@@ -72,4 +46,3 @@ extension NSColor {
         )
     }
 }
-#endif

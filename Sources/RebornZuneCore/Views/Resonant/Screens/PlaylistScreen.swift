@@ -63,8 +63,6 @@ public struct PlaylistScreen: View {
         ResonantSynth.runtime(seconds: resolvedTracks.reduce(0) { $0 + $1.duration })
     }
 
-    private var mood: String { ResonantSynth.genre(for: playlist.id.uuidString) }
-
     private var artistSummary: String {
         let uniqueArtists = NSMutableOrderedSet()
         for track in resolvedTracks.prefix(8) {
@@ -75,11 +73,7 @@ public struct PlaylistScreen: View {
     }
 
     private var emptyInstructions: String {
-        #if os(macOS)
         "Use + add tracks to choose songs from your Library. You can also add tracks from album and track menus."
-        #else
-        "Hop over to albums or artists, find a song you like, and drop it here. Or click + add tracks above to build one from a daily mix."
-        #endif
     }
 
     public var body: some View {
@@ -88,15 +82,9 @@ public struct PlaylistScreen: View {
                 CoverMosaic(entries: coverEntries)
                     .frame(width: 240, height: 240)
                 VStack(alignment: .leading, spacing: 0) {
-                    #if os(macOS)
                     Text("PLAYLIST · \(resolvedTracks.count) TRACKS · \(totalRuntime)")
                         .resonantTag(size: 10, tracking: 2.2)
                         .padding(.bottom, 14)
-                    #else
-                    Text("PLAYLIST · \(resolvedTracks.count) TRACKS · \(totalRuntime) · \(mood.uppercased())")
-                        .resonantTag(size: 10, tracking: 2.2)
-                        .padding(.bottom, 14)
-                    #endif
                     Text(playlist.name)
                         .font(ResonantFont.display(130, weight: .ultraLight))
                         .tracking(-2.6)
@@ -114,13 +102,10 @@ public struct PlaylistScreen: View {
                             engine.setQueue(resolvedTracks)
                             engine.play()
                         }
-                        #if os(macOS)
                         .disabled(resolvedTracks.isEmpty)
-                        #endif
                         .accessibilityIdentifier("playlist-play-button")
                         secondaryButton(label: "+ add tracks", action: onAddTracks)
                             .accessibilityIdentifier("playlist-add-tracks-button")
-                        #if os(macOS)
                         if let playlistActions {
                             Menu {
                                 managementMenuItems
@@ -132,14 +117,6 @@ public struct PlaylistScreen: View {
                             .menuIndicator(.hidden)
                             .accessibilityIdentifier("playlist-more-menu")
                         }
-                        #else
-                        Text("· share")
-                            .resonantTag(size: 10, tracking: 2.2)
-                            .padding(.leading, 8)
-                        Spacer()
-                        Text("··· more")
-                            .resonantTag(size: 10, tracking: 2.2)
-                        #endif
                     }
                     .padding(.top, 22)
                 }
@@ -147,14 +124,11 @@ public struct PlaylistScreen: View {
             }
             .padding(.top, 12)
             .padding(.bottom, 20)
-            #if os(macOS)
             .contextMenu { managementMenuItems }
-            #endif
 
             if resolvedTracks.isEmpty {
                 ScrollView { emptyState }
             } else {
-                #if os(macOS)
                 List {
                     ForEach(Array(resolvedEntries.enumerated()), id: \.element.id) { index, resolved in
                         MacPlaylistEntryRow(
@@ -178,21 +152,6 @@ public struct PlaylistScreen: View {
                 .scrollContentBackground(.hidden)
                 .padding(.top, 8)
                 .padding(.bottom, 68 * layout.windowScale)
-                #else
-                ScrollView {
-                    LazyVStack(spacing: 0) {
-                        Rectangle().fill(ResonantColors.ink4).frame(height: 0.5)
-                        ForEach(Array(resolvedTracks.enumerated()), id: \.offset) { index, track in
-                            LegacyPlaylistTrackRow(index: index, track: track, library: library) {
-                                engine.setQueue(resolvedTracks, startingAt: index)
-                                engine.play()
-                            }
-                        }
-                    }
-                    .padding(.top, 8)
-                    .padding(.bottom, 16)
-                }
-                #endif
             }
         }
         .padding(.top, 8)
@@ -200,7 +159,6 @@ public struct PlaylistScreen: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
-    #if os(macOS)
     @ViewBuilder
     private var managementMenuItems: some View {
         QueueActionButtons(
@@ -224,7 +182,6 @@ public struct PlaylistScreen: View {
         let finalDestination = source < destination ? destination - 1 : destination
         onMoveEntry(playlist, entries[source].entry, finalDestination)
     }
-    #endif
 
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -247,7 +204,6 @@ public struct PlaylistScreen: View {
     }
 }
 
-#if os(macOS)
 private struct MacPlaylistEntryRow: View {
     let index: Int
     let resolved: PlaylistResolvedEntry
@@ -296,24 +252,6 @@ private struct MacPlaylistEntryRow: View {
             Button("Remove from Playlist", action: onRemove)
         }
         .accessibilityIdentifier("playlist-entry-\(resolved.id.uuidString)")
-    }
-}
-#endif
-
-private struct LegacyPlaylistTrackRow: View {
-    let index: Int
-    let track: Music
-    let library: ResonantLibrary
-    let onPlay: () -> Void
-
-    var body: some View {
-        let album = library.albums.first { $0.tracks.contains { $0.id == track.id } }
-        PlaylistTrackRowContent(
-            index: index, track: track, coverEntry: album?.coverEntry, showsCover: true,
-            playing: false, hover: false, onPlay: onPlay
-        ) {
-            EmptyView()
-        }
     }
 }
 
