@@ -56,9 +56,7 @@ struct TrackPlaylistMenu: View {
             }
             AddToPlaylistMenu(actions: actions, tracks: tracks)
         } label: {
-            Text("⋯")
-                .font(.system(size: 18, weight: .medium))
-                .foregroundColor(ResonantColors.ink2)
+            ResonantText("···", style: .labelM, color: ResonantColors.ink2)
                 .frame(width: 32, height: 32)
                 .contentShape(Rectangle())
         }

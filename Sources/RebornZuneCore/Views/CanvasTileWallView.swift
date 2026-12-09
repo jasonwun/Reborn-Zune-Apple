@@ -136,9 +136,7 @@ public struct CanvasTileWallView: View {
         // redraws beyond the 15 fps lighting pass.
         let clockRunning = (entryAnimating || !activeFlips.isEmpty) && !activitySuspended
         return ZStack {
-            // M5.26: background grey (~0.20 luminance) — gaps between tiles
-            // and the window frame are visibly grey, not black.
-            Color(white: 0.10).ignoresSafeArea()
+            ResonantColors.paper.ignoresSafeArea()
             GeometryReader { geo in
                 let panel = frozenPanelSize ?? geo.size
                 let renderTiles = expansionCache.tiles(

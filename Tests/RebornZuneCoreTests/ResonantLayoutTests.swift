@@ -8,6 +8,11 @@ import SwiftUI
 /// against regression.
 final class ResonantLayoutTests: XCTestCase {
 
+    func testHiddenTitleBarDragAndTrafficLightTokens() {
+        XCTAssertEqual(ResonantWindowTokens.titlebarDragHeight, 28)
+        XCTAssertEqual(ResonantWindowTokens.trafficLightClearX, 96)
+    }
+
     // MARK: - mac(screen:) anchor
 
     func testMacScaleAnchorsAtDesignWidth() {

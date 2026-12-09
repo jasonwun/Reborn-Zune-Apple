@@ -11,7 +11,7 @@ struct AlbumStripOverflow: View {
         let remaining = max(0, artist.albums.count - shown.count)
         HStack(spacing: 8) {
             ForEach(shown, id: \.id) { album in
-                CoverArt(entry: album.coverEntry, bordered: true)
+                CoverArt(entry: album.coverEntry)
                     .frame(width: size, height: size)
             }
             if remaining > 0, let base = shown.last ?? artist.albums.first {
@@ -29,7 +29,7 @@ private struct FadeOverflowTile: View {
 
     var body: some View {
         ZStack(alignment: .trailing) {
-            CoverArt(entry: base.coverEntry, bordered: false)
+            CoverArt(entry: base.coverEntry)
                 .frame(width: size, height: size)
                 .mask(
                     LinearGradient(
@@ -42,9 +42,7 @@ private struct FadeOverflowTile: View {
                         endPoint: .trailing
                     )
                 )
-            Text("+\(count)")
-                .font(.system(size: max(11, size * 0.28), weight: .semibold, design: .monospaced))
-                .foregroundColor(hover ? ResonantColors.magenta : ResonantColors.ink2)
+            ResonantText("+\(count)", style: .numeric, color: hover ? ResonantColors.accent : ResonantColors.ink2)
                 .padding(.trailing, max(4, size * 0.08))
         }
         .frame(width: size + size * 0.6, height: size)

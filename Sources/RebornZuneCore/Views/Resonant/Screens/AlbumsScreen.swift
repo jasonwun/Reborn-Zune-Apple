@@ -13,6 +13,7 @@ public struct AlbumsScreen: View {
 
     @State private var sort: AlbumSort = .title
     @Environment(\.resonantLayout) private var layout
+    @Environment(\.resonantWindowSize) private var windowSize
 
     public enum AlbumSort: Hashable, Sendable {
         case title, artist, year
@@ -72,15 +73,14 @@ public struct AlbumsScreen: View {
         let scale = layout.displayFontScale
         return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(usesStoreOrdering
+                ResonantText(usesStoreOrdering
                      ? "COLLECTION · \(totalTrackCount ?? 0) TRACKS · \(sortLabel)"
-                     : "COLLECTION · \(library.albums.count) ALBUMS · \(sortLabel)")
-                    .resonantTag(size: 10, tracking: 2.2)
+                     : "COLLECTION · \(library.albums.count) ALBUMS · \(sortLabel)",
+                     style: .labelS,
+                     color: ResonantColors.ink2)
                     .padding(.leading, 12)
-                    .padding(.bottom, 12 * scale)
-                Text("albums")
-                    .font(ResonantFont.display(180 * scale, weight: .ultraLight))
-                    .tracking(-4.5 * scale)
+                    .padding(.bottom, 12)
+                ResonantText("albums", style: .pageTitle(for: windowSize))
                     .lineLimit(1)
                     .offset(x: -4)
             }
@@ -160,11 +160,11 @@ struct AlbumTile: View {
                         .aspectRatio(1, contentMode: .fit)
                     if hover {
                         Circle()
-                            .fill(ResonantColors.magenta)
+                            .fill(ResonantColors.accent)
                             .frame(width: 36, height: 36)
                             .overlay(
                                 Image(systemName: "play.fill")
-                                    .foregroundColor(ResonantColors.paper)
+                                    .foregroundColor(ResonantColors.onAccent)
                                     .font(.system(size: 12))
                             )
                             .padding(10)
@@ -172,13 +172,10 @@ struct AlbumTile: View {
                     }
                 }
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(album.title)
-                        .font(ResonantFont.display(26, weight: .light))
-                        .tracking(-0.26)
-                        .foregroundColor(hover ? ResonantColors.magenta : ResonantColors.ink)
-                        .lineLimit(1)
-                    Text("\(album.albumArtist) · \(album.year.map(String.init) ?? "—")")
-                        .resonantTag(size: 10, tracking: 1.2)
+                    ResonantText(album.title, style: .title1, color: hover ? ResonantColors.accent : ResonantColors.ink)
+                        .lineLimit(2)
+                        .help(album.title)
+                    ResonantText("\(album.albumArtist) · \(album.year.map(String.init) ?? "—")", style: .labelS, color: ResonantColors.ink2)
                         .lineLimit(1)
                 }
             }

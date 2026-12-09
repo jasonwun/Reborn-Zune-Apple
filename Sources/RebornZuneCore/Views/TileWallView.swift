@@ -94,10 +94,7 @@ public struct TileWallView: View {
 
     public var body: some View {
         ZStack {
-            // M5.26: background grey (~0.20 luminance) matches the
-            // Zune-original recording — the gaps between tiles and the
-            // window frame are visibly grey, not black.
-            Color(white: 0.10).ignoresSafeArea()
+            ResonantColors.paper.ignoresSafeArea()
             // M5.6/M16.11: tiles are grayscaled at the image level
             // (GrayscaleImage, applied in `expanded(...)`) — equivalent to
             // the UWP `BackdropSaturationBrush(Saturation=0)`, but without

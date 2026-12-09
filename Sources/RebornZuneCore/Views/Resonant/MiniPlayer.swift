@@ -100,22 +100,17 @@ public struct MiniPlayer: View {
 
     private var nowView: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(engine.currentItem?.title ?? "—")
-                .font(ResonantFont.display(22, weight: .light))
-                .tracking(-0.22)
-                .foregroundColor(ResonantColors.ink)
+            ResonantText(engine.currentItem?.title ?? "—", style: .title1)
                 .lineLimit(1)
+                .help(engine.currentItem?.title ?? "—")
             HStack(spacing: 8) {
                 if engine.state == .playing {
                     Circle()
-                        .fill(ResonantColors.magenta)
+                        .fill(ResonantColors.accent)
                         .frame(width: 8, height: 8)
                         .opacity(pulseOpacity)
                 }
-                Text(metaLine(for: engine.currentItem))
-                    .resonantScaledFont(10, weight: .medium, design: .monospaced, tracking: 1.6)
-                    .textCase(.uppercase)
-                    .foregroundColor(ResonantColors.ink2)
+                ResonantText(metaLine(for: engine.currentItem), style: .labelS, color: ResonantColors.ink2)
                     .lineLimit(1)
             }
         }
@@ -123,18 +118,10 @@ public struct MiniPlayer: View {
 
     private var upNextView: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("↳ UP NEXT")
-                .resonantScaledFont(10, weight: .semibold, design: .monospaced, tracking: 2.8)
-                .foregroundColor(ResonantColors.magenta)
-            Text(upNext?.title ?? "—")
-                .font(ResonantFont.display(22, weight: .light))
-                .tracking(-0.22)
-                .foregroundColor(ResonantColors.ink)
+            ResonantText("↳ UP NEXT", style: .labelS, color: ResonantColors.accent)
+            ResonantText(upNext?.title ?? "—", style: .title1)
                 .lineLimit(1)
-            Text(metaLine(for: upNext))
-                .resonantScaledFont(9, weight: .medium, design: .monospaced, tracking: 1.6)
-                .textCase(.uppercase)
-                .foregroundColor(ResonantColors.ink3)
+            ResonantText(metaLine(for: upNext), style: .labelS, color: ResonantColors.ink3)
                 .lineLimit(1)
         }
     }
@@ -164,9 +151,7 @@ public struct MiniPlayer: View {
         // Design: `.scrub .bar { height: 2px }`.
         let barH: CGFloat = 2
         return HStack(spacing: 10) {
-            Text(format(displayedTime))
-                .resonantScaledFont(10, design: .monospaced, tracking: 0.8)
-                .foregroundColor(ResonantColors.ink2)
+            ResonantText(format(displayedTime), style: .numeric, color: ResonantColors.ink3)
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Rectangle()
@@ -175,10 +160,10 @@ public struct MiniPlayer: View {
                     let prog = displayedProgress
                     ZStack(alignment: .trailing) {
                         Rectangle()
-                            .fill(ResonantColors.magenta)
+                            .fill(ResonantColors.accent)
                             .frame(width: geo.size.width * prog, height: barH)
                         Circle()
-                            .fill(ResonantColors.magenta)
+                            .fill(ResonantColors.accent)
                             .frame(width: 8, height: 8)
                             .offset(x: 0, y: 0)
                     }
@@ -199,9 +184,7 @@ public struct MiniPlayer: View {
                 )
             }
             .frame(height: 20)
-            Text("-\(format(max(0, engine.duration - displayedTime)))")
-                .resonantScaledFont(10, design: .monospaced, tracking: 0.8)
-                .foregroundColor(ResonantColors.ink2)
+            ResonantText("-\(format(max(0, engine.duration - displayedTime)))", style: .numeric, color: ResonantColors.ink3)
         }
     }
 
@@ -230,7 +213,7 @@ public struct MiniPlayer: View {
             InlineVolumeControl(
                 engine: engine,
                 foregroundColor: ResonantColors.ink2,
-                accentColor: ResonantColors.magenta
+                accentColor: ResonantColors.accent
             )
         }
         .foregroundColor(ResonantColors.ink)
@@ -242,9 +225,9 @@ public struct MiniPlayer: View {
         } label: {
             Image(systemName: engine.state == .playing ? "pause.fill" : "play.fill")
                 .font(.system(size: 13 * elastic, weight: .medium))
-                .foregroundColor(ResonantColors.paper)
+                .foregroundColor(ResonantColors.onAccent)
                 .frame(width: playSize, height: playSize)
-                .background(Circle().fill(ResonantColors.ink))
+                .background(Circle().fill(ResonantColors.accent))
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
@@ -257,7 +240,7 @@ public struct MiniPlayer: View {
         } label: {
             Image(systemName: symbol)
                 .font(.system(size: ctrlGlyph, weight: .regular))
-                .foregroundColor(active ? ResonantColors.magenta : ResonantColors.ink)
+                .foregroundColor(active ? ResonantColors.accent : ResonantColors.ink)
                 .frame(width: ctrlSize, height: ctrlSize)
                 .contentShape(Rectangle())
         }
@@ -334,8 +317,7 @@ public struct MiniPlayer: View {
             CoverArt(seed: track.albumTitle ?? track.title,
                      palette: ResonantSynth.palette(for: track.albumTitle ?? track.title),
                      monogram: ResonantSynth.monogram(for: track.albumTitle ?? track.title),
-                     catalogTag: nil,
-                     bordered: false)
+                     catalogTag: nil,)
         }
     }
 

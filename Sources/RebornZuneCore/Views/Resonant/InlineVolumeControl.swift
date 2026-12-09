@@ -30,9 +30,7 @@ struct InlineVolumeControl: View {
                 .accessibilityLabel("Volume")
                 .accessibilityValue("\(percentage) percent")
 
-            Text("\(percentage)")
-                .font(.system(size: 10, design: .monospaced).monospacedDigit())
-                .foregroundColor(foregroundColor)
+            ResonantText("\(percentage)", style: .numeric, color: foregroundColor)
                 .frame(width: 26, alignment: .trailing)
         }
     }

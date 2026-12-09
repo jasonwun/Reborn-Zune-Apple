@@ -32,19 +32,10 @@ public struct NowPlayingScreen: View {
     }
 
     private var showUpNext: Bool { upNextInteraction.isOpen }
+    private func toggleUpNext() { upNextInteraction.toggle() }
+    private func dismissUpNext() { upNextInteraction.dismissOverlay(at: windowSize.width) }
 
-    private func toggleUpNext() {
-        upNextInteraction.toggle()
-    }
-
-    private func dismissUpNext() {
-        upNextInteraction.dismissOverlay(at: windowSize.width)
-    }
-
-    private var displayedTime: TimeInterval {
-        draggedTime ?? engine.currentTime
-    }
-
+    private var displayedTime: TimeInterval { draggedTime ?? engine.currentTime }
     private var displayedProgress: CGFloat {
         guard engine.duration > 0 else { return 0 }
         return CGFloat(min(max(displayedTime / engine.duration, 0), 1))
@@ -52,24 +43,14 @@ public struct NowPlayingScreen: View {
 
     public var body: some View {
         ZStack {
-            // 1. Existing tile wall + ambient lighting — preserved from M5.
-            // M16.8: the wall is hosted in an AppKit container that
-            // repositions the wall's layer directly on window move/resize
-            // (screen-anchored viewport model) — SwiftUI's update loop is
-            // no longer involved in window drags, which restores the
-            // wall's frame rate during manual title-bar drags.
             ScreenAnchorContainer(
                 wallSize: TileWallView.frozenPanelSize(
                     entry: windowSize,
                     screen: screenSize,
-                    unitSize: 50   // tile wall's default unit size
+                    unitSize: 50
                 ),
                 screenSize: screenSize
             ) {
-                // M17: single-Canvas wall — no ~965-view subtree, adaptive
-                // frame rate, wall-clock driven animations. Debug fallback:
-                // REBORN_ZUNE_DEBUG_VIEW_WALL=1 restores the view-tree wall
-                // for A/B comparison.
                 if ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_VIEW_WALL"] == "1" {
                     TileWallView(tiles: tiles, lightingAnimator: lightingAnimator)
                 } else {
@@ -78,29 +59,17 @@ public struct NowPlayingScreen: View {
             }
             .ignoresSafeArea()
 
-            // 2. (removed M16.10) Sepia/olive multiply tint — user
-            // evaluated both looks side by side and preferred the raw lit
-            // grayscale wall; the layer is gone for good, not flagged.
+            ResonantColors.scrimArtTop.ignoresSafeArea().allowsHitTesting(false)
+            ResonantColors.scrimArtBottom.ignoresSafeArea().allowsHitTesting(false)
 
-            // 3. (removed in M16.3) The magenta radial wash used to be a
-            // static fake light source at bottom-left. With the real
-            // two-light shader now driving the wall, it read as a foggy
-            // extra light blurring the tiles.
-
-            // 4. (removed M16.10) Vignette top + bottom — same evaluation
-            // as the sepia layer.
-
-            // 5. Oversized off-canvas back button (top-left)
             VStack {
                 HStack {
-                    bigBackButton
-                        .offset(x: -backButtonCrop, y: -backButtonCrop)
+                    bigBackButton.offset(x: -backButtonCrop, y: -backButtonCrop)
                     Spacer()
                 }
                 Spacer()
             }
 
-            // 6. Bottom-left meta card
             VStack {
                 Spacer()
                 HStack(alignment: .bottom, spacing: 18) {
@@ -109,23 +78,14 @@ public struct NowPlayingScreen: View {
                         CoverArt(entry: album.coverEntry)
                             .frame(width: 120, height: 120)
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(track.title)
-                                .font(ResonantFont.display(26, weight: .light))
-                                .tracking(-0.26)
-                                .foregroundColor(Color(red: 244/255, green: 241/255, blue: 236/255))
+                            ResonantText(track.title, style: .display3, color: ResonantColors.OnArt.v100)
                                 .lineLimit(2)
-                                // Cap wrap width at 520 (spec safety net) WITHOUT
-                                // forcing the frame to expand to 520 — fixedSize
-                                // keeps the title hugging its content so the
-                                // trailing heart sits next to the text instead of
-                                // being pushed ~520pt to the right.
                                 .frame(maxWidth: 520, alignment: .leading)
                                 .fixedSize(horizontal: true, vertical: false)
-                            Text("\(track.albumArtist ?? track.artist ?? "Unknown Artist") · \(ResonantSynth.runtime(seconds: track.duration))")
-                                .font(.system(size: 10, weight: .medium, design: .monospaced))
-                                .tracking(1.8)
-                                .textCase(.uppercase)
-                                .foregroundColor(Color(red: 244/255, green: 241/255, blue: 236/255).opacity(0.7))
+                                .help(track.title)
+                            ResonantText(track.albumArtist ?? track.artist ?? "Unknown Artist", style: .title1, color: ResonantColors.OnArt.v72)
+                                .lineLimit(1)
+                            ResonantText(ResonantSynth.runtime(seconds: track.duration), style: .numeric, color: ResonantColors.OnArt.v55)
                         }
                         .padding(.bottom, 6)
                         likeButton
@@ -136,8 +96,6 @@ public struct NowPlayingScreen: View {
                 .padding(.bottom, 140)
             }
 
-            // 7. One editable Up Next surface on macOS. The wide rail stays
-            // in the view tree while fade/slide toggling; narrow uses an overlay.
             if windowSize.width >= 1000 {
                 VStack {
                     Spacer()
@@ -154,11 +112,6 @@ public struct NowPlayingScreen: View {
                 }
             }
 
-            // 8. Scrubber — absolutely anchored at bottom 88 (per M9 §5.9).
-            // Kept in its OWN bottom-anchored overlay rather than stacked
-            // above the transport: stacking made the scrubber's real offset
-            // 28 + transportHeight + 88 ≈ 172pt, riding up into the meta card
-            // and Up Next rail.
             VStack {
                 Spacer()
                 scrubberRow
@@ -166,7 +119,6 @@ public struct NowPlayingScreen: View {
                     .padding(.bottom, 88)
             }
 
-            // 9. Transport — absolutely anchored at bottom 28 (per M9 §5.9).
             VStack {
                 Spacer()
                 transportRow
@@ -176,7 +128,7 @@ public struct NowPlayingScreen: View {
 
             if windowSize.width < 1000, showUpNext {
                 Button(action: dismissUpNext) {
-                    Color.black.opacity(0.48).ignoresSafeArea()
+                    ResonantColors.scrimModal.ignoresSafeArea()
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Dismiss Up Next")
@@ -191,7 +143,7 @@ public struct NowPlayingScreen: View {
                 .ignoresSafeArea()
             }
         }
-        .background(Color(red: 14/255, green: 13/255, blue: 10/255))
+        .background(ResonantColors.paper)
         .animation(.easeInOut(duration: 0.3), value: showUpNext)
         .background(EscapeKeyMonitor(isActive: windowSize.width < 1000 && showUpNext) {
             dismissUpNext()
@@ -199,53 +151,34 @@ public struct NowPlayingScreen: View {
         .onAppear { PerfProbe.mark("nowplaying.appear") }
     }
 
-    // MARK: - Subviews
-
-    /// Off-canvas crop for the oversized back ring (M15 R2). The 42pt
-    /// crop is a design token at the 1440pt anchor and keeps scaling
-    /// with `windowScale` for s ≥ 1, so 1440×900 renders bit-identical
-    /// to R1 and the unwired layout (windowScale == 1) is untouched by
-    /// construction.
-    /// Below s = 0.8 the crop ramps linearly to zero: at the 900pt
-    /// window floor the proportional crop (31.5pt on a 126pt ring) let
-    /// both window edges guillotine the circle, so the ring now renders
-    /// fully on-canvas near the floor (acceptance #4). The ramp is
-    /// continuous — no pop during a resize drag across the boundary.
     private var backButtonCrop: CGFloat {
         let s = layout.windowScale
         return 42 * (s >= 1 ? s : max(0, (s - 0.8) / 0.2))
     }
 
     private var bigBackButton: some View {
-        // 168pt ring + floored off-canvas crop + 11pt border are one
-        // design token — scale together with `windowScale` so the crop
-        // proportion survives narrow windows down to s = 0.8; below
-        // that the crop floors at 0 (see `backButtonCrop`).
         let s = layout.windowScale
         return Button(action: onBack) {
             Image(systemName: "chevron.left")
                 .font(.system(size: 88 * s, weight: .light))
-                .foregroundColor(backHover ? ResonantColors.magenta : Color(red: 244/255, green: 241/255, blue: 236/255))
+                .foregroundColor(backHover ? ResonantColors.accent : ResonantColors.OnArt.v100)
         }
         .frame(width: 168 * s, height: 168 * s)
-        .background(Circle().fill(Color(red: 244/255, green: 241/255, blue: 236/255).opacity(0.06)))
-        .overlay(
-            Circle().strokeBorder(
-                backHover ? ResonantColors.magenta : Color(red: 244/255, green: 241/255, blue: 236/255),
-                lineWidth: 11 * s)
-        )
+        .background(Circle().fill(ResonantColors.OnArt.v05))
+        .overlay(Circle().strokeBorder(
+            backHover ? ResonantColors.accent : ResonantColors.OnArt.v100,
+            lineWidth: 11 * s
+        ))
         .clipShape(Circle())
         .buttonStyle(.plain)
         .onHover { backHover = $0 }
     }
 
     private var likeButton: some View {
-        Button {
-            liked.toggle()
-        } label: {
+        Button { liked.toggle() } label: {
             Image(systemName: liked ? "heart.fill" : "heart")
                 .font(.system(size: 22))
-                .foregroundColor(liked ? ResonantColors.magenta : Color(red: 244/255, green: 241/255, blue: 236/255).opacity(0.85))
+                .foregroundColor(liked ? ResonantColors.accent : ResonantColors.OnArt.v72)
         }
         .padding(.bottom, 4)
         .buttonStyle(.plain)
@@ -254,31 +187,30 @@ public struct NowPlayingScreen: View {
     private var upNextEditor: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text("UP NEXT")
-                    .font(.system(size: 10, weight: .medium, design: .monospaced))
-                    .tracking(2.0)
+                ResonantText("UP NEXT", style: .labelS, color: ResonantColors.OnArt.v100)
                 Spacer()
-                Button("Clear") { engine.clearUpNext() }
+                Button(action: engine.clearUpNext) {
+                    ResonantText("Clear", style: .labelS, color: engine.upNext.isEmpty ? ResonantColors.OnArt.v40 : ResonantColors.accent)
+                }
                     .buttonStyle(.plain)
-                    .font(.system(size: 10, weight: .medium, design: .monospaced))
-                    .foregroundColor(engine.upNext.isEmpty ? ResonantColors.ink3 : ResonantColors.magenta)
                     .disabled(engine.upNext.isEmpty)
                     .accessibilityLabel("Clear Up Next")
             }
             .padding(16)
 
             if engine.upNext.isEmpty {
-                Text("No upcoming tracks")
-                    .font(.system(size: 13))
-                    .foregroundColor(ResonantColors.ink3)
+                ResonantText("No upcoming tracks", style: .body, color: ResonantColors.OnArt.v55)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .padding(16)
             } else {
                 List {
                     ForEach(Array(engine.upNext.enumerated()), id: \.offset) { index, track in
-                        UpNextTrackRow(
+                        ResonantTrackRow(
+                            variant: .upNext,
+                            palette: .onArt,
                             number: index + 1,
                             track: track,
+                            playing: engine.currentItem?.id == track.id,
                             onRemove: { engine.removeUpNext(at: index) }
                         )
                         .listRowInsets(EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12))
@@ -294,32 +226,28 @@ public struct NowPlayingScreen: View {
                 .background(Color.clear)
             }
         }
-        .foregroundColor(Color(red: 244/255, green: 241/255, blue: 236/255))
-        .background(Color(red: 22/255, green: 20/255, blue: 18/255).opacity(0.97))
-        .overlay(Rectangle().stroke(Color.white.opacity(0.12), lineWidth: 0.5))
+        .foregroundColor(ResonantColors.OnArt.v100)
+        .background(ResonantColors.scrimPanel)
+        .overlay(Rectangle().stroke(ResonantColors.OnArt.v12, lineWidth: 0.5))
         .accessibilityLabel("Up Next")
         .accessibilityIdentifier("up-next-editor")
     }
 
     private var scrubberRow: some View {
         HStack(spacing: 18) {
-            Text(format(displayedTime))
-                .font(.system(size: 11, design: .monospaced))
-                .tracking(0.88)
-                .foregroundColor(Color(red: 244/255, green: 241/255, blue: 236/255).opacity(0.8))
+            ResonantText(format(displayedTime), style: .numeric, color: ResonantColors.OnArt.v55)
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
                     Rectangle()
-                        .fill(Color(red: 244/255, green: 241/255, blue: 236/255).opacity(0.25))
+                        .fill(ResonantColors.OnArt.v24)
                         .frame(height: 2)
                     let prog = displayedProgress
                     Rectangle()
-                        .fill(ResonantColors.magenta)
+                        .fill(ResonantColors.accent)
                         .frame(width: geo.size.width * prog, height: 2)
                     Circle()
-                        .fill(ResonantColors.magenta)
+                        .fill(ResonantColors.accent)
                         .frame(width: 10, height: 10)
-                        .shadow(color: ResonantColors.magenta.opacity(0.25), radius: 4)
                         .offset(x: geo.size.width * prog - 5)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -337,10 +265,7 @@ public struct NowPlayingScreen: View {
                 )
             }
             .frame(height: 20)
-            Text("-\(format(max(0, engine.duration - displayedTime)))")
-                .font(.system(size: 11, design: .monospaced))
-                .tracking(0.88)
-                .foregroundColor(Color(red: 244/255, green: 241/255, blue: 236/255).opacity(0.8))
+            ResonantText("-\(format(max(0, engine.duration - displayedTime)))", style: .numeric, color: ResonantColors.OnArt.v55)
         }
     }
 
@@ -356,15 +281,12 @@ public struct NowPlayingScreen: View {
 
             HStack(spacing: 26) {
                 npButton(symbol: "backward.fill", active: false) { engine.previous() }
-                Button {
-                    engine.togglePlayPause()
-                } label: {
+                Button { engine.togglePlayPause() } label: {
                     Image(systemName: engine.state == .playing ? "pause.fill" : "play.fill")
                         .font(.system(size: 16))
-                        .foregroundColor(Color(red: 14/255, green: 13/255, blue: 10/255))
+                        .foregroundColor(ResonantColors.onAccent)
                         .frame(width: 52, height: 52)
-                        .background(Circle().fill(ResonantColors.magenta))
-                        .overlay(Circle().stroke(ResonantColors.magenta.opacity(0.18), lineWidth: 8))
+                        .background(Circle().fill(ResonantColors.accent))
                         .contentShape(Circle())
                 }
                 .buttonStyle(.plain)
@@ -385,15 +307,15 @@ public struct NowPlayingScreen: View {
     private var volumeWidget: some View {
         InlineVolumeControl(
             engine: engine,
-            foregroundColor: Color(red: 244/255, green: 241/255, blue: 236/255).opacity(0.85),
-            accentColor: ResonantColors.magenta
+            foregroundColor: ResonantColors.OnArt.v72,
+            accentColor: ResonantColors.accent
         )
     }
 
     private var repeatSymbol: String {
         switch engine.repeatMode {
-        case .one: return "repeat.1"
-        default: return "repeat"
+        case .one: "repeat.1"
+        default: "repeat"
         }
     }
 
@@ -401,7 +323,7 @@ public struct NowPlayingScreen: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 18))
-                .foregroundColor(active ? ResonantColors.magenta : Color(red: 244/255, green: 241/255, blue: 236/255).opacity(0.85))
+                .foregroundColor(active ? ResonantColors.accent : ResonantColors.OnArt.v72)
                 .frame(width: 28, height: 28)
                 .contentShape(Rectangle())
         }
@@ -429,10 +351,7 @@ private struct EscapeKeyMonitor: NSViewRepresentable {
     let isActive: Bool
     let onEscape: () -> Void
 
-    final class Coordinator {
-        var monitor: Any?
-    }
-
+    final class Coordinator { var monitor: Any? }
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeNSView(context: Context) -> NSView {
@@ -441,9 +360,7 @@ private struct EscapeKeyMonitor: NSViewRepresentable {
         return view
     }
 
-    func updateNSView(_ nsView: NSView, context: Context) {
-        updateMonitor(context: context)
-    }
+    func updateNSView(_ nsView: NSView, context: Context) { updateMonitor(context: context) }
 
     private func updateMonitor(context: Context) {
         if !isActive, let monitor = context.coordinator.monitor {
@@ -463,56 +380,8 @@ private struct EscapeKeyMonitor: NSViewRepresentable {
     }
 }
 
-private struct UpNextTrackRow: View {
-    let number: Int
-    let track: Music
-    let onRemove: () -> Void
-    @State private var hover = false
-
-    var body: some View {
-        HStack(spacing: 10) {
-            Text(String(format: "%02d", number))
-                .font(.system(size: 9, design: .monospaced))
-                .foregroundColor(.white.opacity(0.45))
-                .frame(width: 22, alignment: .leading)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(track.title)
-                    .font(ResonantFont.display(17, weight: .light))
-                    .lineLimit(1)
-                Text(track.albumArtist ?? track.artist ?? "Unknown Artist")
-                    .font(.system(size: 9))
-                    .foregroundColor(.white.opacity(0.5))
-                    .lineLimit(1)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Text(ResonantSynth.runtime(seconds: track.duration))
-                .font(.system(size: 9, design: .monospaced))
-                .foregroundColor(.white.opacity(0.55))
-            if hover {
-                Button(action: onRemove) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 10, weight: .medium))
-                        .frame(width: 22, height: 22)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Remove \(track.title) from Up Next")
-            }
-        }
-        .padding(.vertical, 10)
-        .padding(.horizontal, 4)
-        .background(Color.white.opacity(hover ? 0.045 : 0))
-        .contentShape(Rectangle())
-        .onHover { hover = $0 }
-    }
-}
-
-// Helper — kept separate so we don't reach into the existing builder.
 enum MusicTileBuilderHelper {
     static func album(for track: Music) -> Album? {
-        // Fabricate a single-track album entry on the fly so we get a
-        // matching CoverArt entry on the now-playing screen even when the
-        // surrounding library facade isn't reachable.
         Album(
             id: Album.makeID(title: track.albumTitle ?? track.title,
                              albumArtist: track.albumArtist ?? track.artist ?? "Unknown Artist"),

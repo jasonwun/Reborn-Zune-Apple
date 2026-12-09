@@ -11,6 +11,7 @@ struct MacArtistsScreen: View {
 
     @State private var sort: ArtistSort = .az
     @Environment(\.resonantLayout) private var layout
+    @Environment(\.resonantWindowSize) private var windowSize
 
     enum ArtistSort: Hashable { case az, albums }
 
@@ -48,14 +49,13 @@ struct MacArtistsScreen: View {
         let scale = layout.displayFontScale
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(totalTrackCount.map { "COLLECTION · \($0) TRACKS" }
-                     ?? "COLLECTION · \(library.artists.count) ARTISTS")
-                    .resonantTag(size: 10, tracking: 2.2)
+                ResonantText(totalTrackCount.map { "COLLECTION · \($0) TRACKS" }
+                     ?? "COLLECTION · \(library.artists.count) ARTISTS",
+                     style: .labelS,
+                     color: ResonantColors.ink2)
                     .padding(.leading, 12)
-                    .padding(.bottom, 12 * scale)
-                Text("artists")
-                    .font(ResonantFont.display(180 * scale, weight: .ultraLight))
-                    .tracking(-4.5 * scale)
+                    .padding(.bottom, 12)
+                ResonantText("artists", style: .pageTitle(for: windowSize))
                     .lineLimit(1)
                     .offset(x: -4)
             }
@@ -102,23 +102,20 @@ private struct MacArtistRow: View {
                 ArtistMonogram(entry: artist.monogramEntry)
                     .frame(width: 88, height: 88)
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(artist.name)
-                        .font(ResonantFont.display(36, weight: .light))
-                        .tracking(-0.36)
-                        .foregroundColor(hover ? ResonantColors.magenta : ResonantColors.ink)
+                    ResonantText(artist.name, style: .display5, color: hover ? ResonantColors.accent : ResonantColors.ink)
                         .lineLimit(1)
-                    Text([artist.genre?.uppercased(), "\(artist.albums.count) ALBUMS"]
-                        .compactMap { $0 }.joined(separator: " · "))
-                        .resonantTag(size: 10, tracking: 1.8)
+                        .help(artist.name)
+                    ResonantText([artist.genre, "\(artist.albums.count) ALBUMS"]
+                        .compactMap { $0 }.joined(separator: " · "),
+                        style: .labelS,
+                        color: ResonantColors.ink2)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 AlbumStripOverflow(artist: artist, size: 44, maxVisible: 3, hover: hover)
-                Text("OPEN →")
-                    .resonantTag(size: 10, tracking: 2.2,
-                                 color: hover ? ResonantColors.magenta : ResonantColors.ink3)
+                ResonantText("OPEN →", style: .labelS, color: hover ? ResonantColors.accent : ResonantColors.ink3)
             }
             .padding(.vertical, 18)
-            .padding(.leading, hover ? 12 : 0)
+            .background(hover ? ResonantColors.surfaceHover : .clear)
             .overlay(Rectangle().fill(ResonantColors.ink4).frame(height: 0.5), alignment: .bottom)
             .contentShape(Rectangle())
             .animation(.timingCurve(0.22, 0.61, 0.36, 1, duration: 0.28), value: hover)

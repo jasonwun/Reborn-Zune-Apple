@@ -45,23 +45,20 @@ public struct SearchScreen: View {
         return RealLibraryPresentation.albums(matching: query, in: library)
     }
 
-    private var genrePool: [String] {
-        return RealLibraryPresentation.genres(in: library)
-    }
+    private var genrePool: [String] { RealLibraryPresentation.genres(in: library) }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(query.isEmpty
+            ResonantText(query.isEmpty
                  ? "TYPE TO SEARCH ALBUMS · ARTISTS · GENRES"
-                 : "\(usesStoreBrowsing ? (totalTrackCount ?? 0) : matches.count) RESULTS")
-                .resonantTag(size: 10, tracking: 2.2)
+                 : "\(usesStoreBrowsing ? (totalTrackCount ?? 0) : matches.count) RESULTS",
+                 style: .labelS,
+                 color: ResonantColors.ink2)
                 .padding(.bottom, 14)
 
             TextField("search…", text: $query)
                 .textFieldStyle(.plain)
-                .font(ResonantFont.display(160, weight: .ultraLight))
-                .tracking(-3.2)
-                .foregroundColor(ResonantColors.ink)
+                .resonantText(.display3, text: query)
                 .focused($focused)
                 .onAppear { focused = true }
                 .onChange(of: router.searchFocusRequestID) { _, _ in focused = true }
@@ -78,16 +75,13 @@ public struct SearchScreen: View {
                         columns: [GridItem(.adaptive(minimum: 180 * layout.windowScale), spacing: 12)],
                         spacing: 12
                     ) {
-                        ForEach(Array(genrePool.enumerated()), id: \.offset) { idx, g in
-                            GenreTile(name: g, idx: idx, onTap: { query = g })
+                        ForEach(Array(genrePool.enumerated()), id: \.offset) { index, genre in
+                            GenreTile(name: genre, idx: index, onTap: { query = genre })
                         }
                     }
                     .padding(.top, 8)
                 } else if matches.isEmpty {
-                    Text("No matches. Try a different word.")
-                        .font(ResonantFont.display(48, weight: .light))
-                        .tracking(-0.5)
-                        .foregroundColor(ResonantColors.ink2)
+                    ResonantText("No matches. Try a different word.", style: .display4, color: ResonantColors.ink2)
                         .padding(.top, 8)
                 } else {
                     LazyVGrid(
@@ -99,13 +93,10 @@ public struct SearchScreen: View {
                                 VStack(alignment: .leading, spacing: 12) {
                                     CoverArt(entry: album.coverEntry)
                                         .aspectRatio(1, contentMode: .fit)
-                                    Text(album.title)
-                                        .font(ResonantFont.display(22, weight: .light))
-                                        .tracking(-0.22)
-                                        .foregroundColor(ResonantColors.ink)
-                                        .lineLimit(1)
-                                    Text(RealLibraryPresentation.albumSubtitle(for: album))
-                                        .resonantTag(size: 10, tracking: 1.2)
+                                    ResonantText(album.title, style: .title1)
+                                        .lineLimit(2)
+                                        .help(album.title)
+                                    ResonantText(RealLibraryPresentation.albumSubtitle(for: album), style: .labelS, color: ResonantColors.ink2)
                                         .padding(.top, 4)
                                 }
                             }
@@ -119,8 +110,6 @@ public struct SearchScreen: View {
                 }
             }
             .padding(.horizontal, 8)
-            // See MacArtistScreen: end-of-scroll clearance ≈
-            // MiniPlayer height on macOS (M15 R2).
             .padding(.bottom, 68 * layout.windowScale)
         }
         .padding(.top, 12)
@@ -133,7 +122,7 @@ private struct GenreTile: View {
     let name: String
     let idx: Int
     let onTap: () -> Void
-    @State private var hover = false
+    @State private var hovering = false
 
     private static let hues: [UInt32] = [
         0x15140F, 0xFF0080, 0x2A4D5E, 0xA52A2A, 0x3D2C5E, 0x4A1A6D, 0x243240,
@@ -144,27 +133,20 @@ private struct GenreTile: View {
         Button(action: onTap) {
             VStack(alignment: .leading, spacing: 0) {
                 Spacer(minLength: 0)
-                Text(name)
-                    .font(ResonantFont.display(44, weight: .ultraLight))
-                    .tracking(-0.44)
-                    .foregroundColor(.white)
+                ResonantText(name, style: .display5, color: ResonantColors.OnArt.v100)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
-                Text("GENRE · \(String(format: "%02d", idx + 1))")
-                    .font(.system(size: 9, design: .monospaced))
-                    .tracking(1.8)
-                    .foregroundColor(.white.opacity(0.7))
-                    .textCase(.uppercase)
+                ResonantText("GENRE · \(String(format: "%02d", idx + 1))", style: .labelS, color: ResonantColors.OnArt.v72)
                     .padding(.top, 8)
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
             .aspectRatio(1.2, contentMode: .fit)
             .background(Color(rgb: Self.hues[idx % Self.hues.count]))
-            .offset(y: hover ? -3 : 0)
-            .animation(.timingCurve(0.22, 0.61, 0.36, 1, duration: 0.28), value: hover)
+            .offset(y: hovering ? -3 : 0)
+            .animation(.timingCurve(0.22, 0.61, 0.36, 1, duration: 0.14), value: hovering)
         }
         .buttonStyle(.plain)
-        .onHover { hover = $0 }
+        .onHover { hovering = $0 }
     }
 }

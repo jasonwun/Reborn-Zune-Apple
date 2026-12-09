@@ -13,11 +13,9 @@ struct LibrarySourcesSettingsView: View {
             Section {
                 if library.sources.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
-                        Text("No Library Sources")
-                            .font(.headline)
-                        Text("Add a folder to build your Library. Reborn Zune never recreates a removed source automatically.")
-                            .foregroundStyle(.secondary)
-                        Button("Add Library Source…", action: addSource)
+                        ResonantText("No Library Sources", style: .title2)
+                        ResonantText("Add a folder to build your Library. Reborn Zune never recreates a removed source automatically.", style: .body, color: ResonantColors.ink2)
+                        ResonantButton("Add Library Source…", variant: .secondary, size: .s, action: addSource)
                     }
                     .padding(.vertical, 8)
                 } else {
@@ -26,17 +24,17 @@ struct LibrarySourcesSettingsView: View {
                     }
                 }
             } header: {
-                Text("Library Sources")
+                ResonantText("Library Sources", style: .labelM, color: ResonantColors.ink2)
             } footer: {
-                Text("Every source is scanned recursively. Sources cannot contain or overlap one another.")
+                ResonantText("Every source is scanned recursively. Sources cannot contain or overlap one another.", style: .body, color: ResonantColors.ink2)
             }
 
             Section {
                 HStack {
-                    Button("Add Library Source…", action: addSource)
+                    ResonantButton("Add Library Source…", variant: .secondary, size: .s, action: addSource)
                         .disabled(library.isScanning)
                     Spacer()
-                    Button("Scan All Sources Now") {
+                    ResonantButton("Scan All Sources Now", variant: .secondary, size: .s) {
                         Task { await library.refresh() }
                     }
                     .disabled(library.isScanning || library.sources.isEmpty)
@@ -45,19 +43,17 @@ struct LibrarySourcesSettingsView: View {
                     HStack(spacing: 10) {
                         ProgressView()
                             .controlSize(.small)
-                        Text("Discovered \(library.discoveredTrackCount) tracks")
-                            .foregroundStyle(.secondary)
+                        ResonantText("Discovered \(library.discoveredTrackCount) tracks", style: .numeric, color: ResonantColors.ink2)
                         Spacer()
-                        Button("Cancel") { library.cancelScan() }
+                        ResonantButton("Cancel", variant: .ghost, size: .s) { library.cancelScan() }
                     }
                 }
                 if let scanError = library.scanError {
                     HStack(alignment: .top) {
-                        Text(scanError)
-                            .foregroundStyle(.red)
+                        ResonantText(scanError, style: .body, color: ResonantColors.danger)
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer()
-                        Button("Retry") { Task { await library.retry() } }
+                        ResonantButton("Retry", variant: .ghost, size: .s) { Task { await library.retry() } }
                             .disabled(library.isScanning)
                     }
                 }
@@ -74,12 +70,12 @@ struct LibrarySourcesSettingsView: View {
                 }
             }
         } message: { source in
-            Text("This removes \(source.path), its tracks, and linked app data from Reborn Zune. Audio files on disk are not deleted.")
+            ResonantText("This removes \(source.path), its tracks, and linked app data from Reborn Zune. Audio files on disk are not deleted.", style: .body)
         }
         .alert("Library Source", isPresented: errorBinding) {
             Button("OK") {}
         } message: {
-            Text(operationError ?? "")
+            ResonantText(operationError ?? "", style: .body)
         }
     }
 
@@ -87,19 +83,17 @@ struct LibrarySourcesSettingsView: View {
         let availability = source.isAvailable ? "Available" : "Unavailable"
         return HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(source.path)
-                    .font(.system(.body, design: .monospaced))
+                ResonantText(source.path, style: .body)
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("\(availability) · \(source.committedTrackCount) tracks")
-                    .foregroundStyle(source.isAvailable ? Color.secondary : Color.orange)
+                ResonantText("\(availability) · \(source.committedTrackCount) tracks", style: .numeric, color: source.isAvailable ? ResonantColors.ink2 : ResonantColors.accent)
             }
             Spacer(minLength: 16)
             if library.sourcePathsRequiringAuthorization.contains(source.path) || !source.isAvailable {
-                Button("Grant Access…") { grantAccess(to: source) }
+                ResonantButton("Grant Access…", variant: .ghost, size: .s) { grantAccess(to: source) }
                     .disabled(library.isScanning)
             }
-            Button("Remove…", role: .destructive) {
+            ResonantButton("Remove…", variant: .ghost, size: .s, role: .destructive) {
                 sourceToRemove = source
             }
             .disabled(library.isScanning)

@@ -51,7 +51,7 @@ extension Album {
 
 extension Artist {
     public var resonantPalette: [Color] {
-        albums.first?.resonantPalette ?? [ResonantColors.ink, ResonantColors.paper2, ResonantColors.magenta]
+        albums.first?.resonantPalette ?? [ResonantColors.ink, ResonantColors.surfaceElevated, ResonantColors.accent]
     }
     public var resonantMonogram: String { ResonantSynth.monogram(for: name) }
     public var resonantCatalogTag: String {
@@ -86,7 +86,7 @@ enum ResonantSynth {
     static func monogram(for str: String) -> String {
         let parts = str.split { $0.isWhitespace }
         let initials = parts.prefix(2).compactMap { $0.first.map(String.init) }.joined()
-        return initials.isEmpty ? String(str.prefix(2)) : initials.uppercased()
+        return initials.isEmpty ? String(str.prefix(2)) : ResonantTextStyle.labelS.transformedText(initials)
     }
 
     static func palette(for seed: String) -> [Color] {

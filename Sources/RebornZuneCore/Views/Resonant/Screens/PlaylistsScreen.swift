@@ -11,6 +11,7 @@ public struct PlaylistsScreen: View {
     let resolveTracks: (([String]) async -> [Music])?
     @Query(sort: \StoredPlaylist.createdAt, order: .reverse) var playlists: [StoredPlaylist]
     @Environment(\.resonantLayout) private var layout
+    @Environment(\.resonantWindowSize) private var windowSize
 
     public init(library: ResonantLibrary,
                 spacing: ResonantSpacing,
@@ -29,56 +30,39 @@ public struct PlaylistsScreen: View {
     }
 
     public var body: some View {
-        let scale = layout.displayFontScale
-        return VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .bottom) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("YOUR LISTS · \(playlists.count) TOTAL")
-                        .resonantTag(size: 10, tracking: 2.2)
+                    ResonantText("YOUR LISTS · \(playlists.count) TOTAL", style: .labelS, color: ResonantColors.ink2)
                         .padding(.leading, 12)
-                        .padding(.bottom, 12 * scale)
-                    Text("playlists")
-                        .font(ResonantFont.display(180 * scale, weight: .ultraLight))
-                        .tracking(-4.5 * scale)
+                        .padding(.bottom, 12)
+                    ResonantText("playlists", style: .pageTitle(for: windowSize))
                         .lineLimit(1)
                         .offset(x: -4)
                 }
                 Spacer(minLength: 32)
-                Button(action: onCreateTapped) {
-                    Text("+ new playlist")
-                        .font(.system(size: 10, weight: .medium, design: .monospaced))
-                        .tracking(2.2)
-                        .textCase(.uppercase)
-                        .foregroundColor(ResonantColors.paper)
-                        .padding(.horizontal, 22)
-                        .padding(.vertical, 12)
-                }
-                .background(ResonantColors.ink)
-                .buttonStyle(.plain)
+                ResonantButton("+ new playlist", variant: .secondary, size: .m, action: onCreateTapped)
             }
-            .padding(.top, 12 * scale)
-            .padding(.bottom, 28 * scale)
+            .padding(.top, 12)
+            .padding(.bottom, 28)
 
             ScrollView {
                 LazyVGrid(
-                    columns: [GridItem(.adaptive(minimum: 200 * layout.windowScale),
-                                       spacing: spacing.gap)],
+                    columns: [GridItem(.adaptive(minimum: 200 * layout.windowScale), spacing: spacing.gap)],
                     spacing: 48
                 ) {
-                    ForEach(playlists) { p in
-                        PlaylistTile(playlist: p, library: library, onClick: { onOpen(p) },
-                                     onRename: { onRename(p) }, onDelete: { onDelete(p) },
+                    ForEach(playlists) { playlist in
+                        PlaylistTile(playlist: playlist, library: library, onClick: { onOpen(playlist) },
+                                     onRename: { onRename(playlist) }, onDelete: { onDelete(playlist) },
                                      resolveTracks: resolveTracks)
                     }
                 }
                 .padding(.top, 4)
                 .padding(.horizontal, 8)
-                // See MacArtistScreen: end-of-scroll clearance ≈
-                // MiniPlayer height on macOS (M15 R2).
                 .padding(.bottom, 68 * layout.windowScale)
             }
         }
-        .padding(.top, 8 * scale)
+        .padding(.top, 8)
         .padding(.horizontal, spacing.padX)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
@@ -101,8 +85,6 @@ struct PlaylistTile: View {
     }
 
     private var coverEntries: [CoverArt.Entry] {
-        // Resolve entries to album ids that exist in the library; fall back to
-        // arbitrary albums if the playlist is empty so we still show art.
         let sourceAlbums = availableTracks.map { LibraryGrouping.albums(from: $0) } ?? library.albums
         let albums = store.orderedEntries(for: playlist)
             .compactMap { entry -> Album? in
@@ -111,8 +93,7 @@ struct PlaylistTile: View {
         let uniqued = Array(NSOrderedSet(array: albums.map { $0.id })) as? [String] ?? []
         let resolved = uniqued.compactMap { id in sourceAlbums.first { $0.id == id } }
         let backfill = sourceAlbums.prefix(4)
-        let final = (resolved + backfill).prefix(4).map { $0.coverEntry }
-        return Array(final)
+        return Array((resolved + backfill).prefix(4).map { $0.coverEntry })
     }
 
     private var subtitle: String {
@@ -132,11 +113,11 @@ struct PlaylistTile: View {
                         .aspectRatio(1, contentMode: .fit)
                     if hover {
                         Circle()
-                            .fill(ResonantColors.magenta)
+                            .fill(ResonantColors.accent)
                             .frame(width: 36, height: 36)
                             .overlay(
                                 Image(systemName: "play.fill")
-                                    .foregroundColor(ResonantColors.paper)
+                                    .foregroundColor(ResonantColors.onAccent)
                                     .font(.system(size: 12))
                             )
                             .padding(10)
@@ -144,13 +125,10 @@ struct PlaylistTile: View {
                     }
                 }
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(playlist.name)
-                        .font(ResonantFont.display(26, weight: .light))
-                        .tracking(-0.26)
-                        .foregroundColor(hover ? ResonantColors.magenta : ResonantColors.ink)
+                    ResonantText(playlist.name, style: .title1, color: hover ? ResonantColors.accent : ResonantColors.ink)
                         .lineLimit(1)
-                    Text(subtitle)
-                        .resonantTag(size: 10, tracking: 1.2)
+                        .help(playlist.name)
+                    ResonantText(subtitle, style: .labelS, color: ResonantColors.ink2)
                         .lineLimit(1)
                 }
             }

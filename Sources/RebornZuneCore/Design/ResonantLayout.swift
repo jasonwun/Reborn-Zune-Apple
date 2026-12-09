@@ -5,6 +5,11 @@ import SwiftUI
 /// Published as an `@Environment` value by the macOS app root as a
 /// screen-fixed layout (`mac(screen:)`). Views rendered without that
 /// injection (previews, tests) see `unwiredDefault`.
+public enum ResonantWindowTokens {
+    public static let titlebarDragHeight: CGFloat = 28
+    public static let trafficLightClearX: CGFloat = 96
+}
+
 public struct ResonantLayout: Equatable, Sendable {
     /// Multiplier for non-display text (body, mono tags, meta lines,
     /// rail copy, eyebrows). Display type (HUGE TITLE, pivot row,
