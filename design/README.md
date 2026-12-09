@@ -1,0 +1,14 @@
+# design/
+
+Resonant design system for Reborn Zune (macOS only, dark theme).
+
+| Path | Contents |
+|---|---|
+| `DESIGN_SYSTEM.md` | Principles, tokens, component specs, state matrix, a11y, SwiftUI migration checklist (Chinese) |
+| `UX_CRITIQUE.md` | macOS UX critique graded P0/P1/P2 with source references (Chinese) |
+| `system/tokens.json` | Source-of-truth design tokens |
+| `system/tokens.css` | CSS custom properties (`--rz-*`) generated from the same values |
+| `canvas/` | OpenDesign DC canvas: `canvas.json` + four `.dc.html` artboards, shared `ds/` styles, `_runtime/` |
+| `tools/build_canvas.py` | Regenerates the artboards: `python3 design/tools/build_canvas.py` |
+
+All sample albums, artists and tracks in the canvas are fictional.

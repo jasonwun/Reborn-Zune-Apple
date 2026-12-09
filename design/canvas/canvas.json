@@ -1,0 +1,61 @@
+{
+  "artboards": [
+    {
+      "file": "01-Foundations.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 2200,
+      "h": 5240,
+      "title": "01 \u00b7 Foundations \u2014 color, contrast, type, space, motion",
+      "page": "system"
+    },
+    {
+      "file": "02-Components.dc.html",
+      "x": 2400,
+      "y": 0,
+      "w": 2200,
+      "h": 6120,
+      "title": "02 \u00b7 Components \u2014 buttons, rows, cards, sheets, states",
+      "page": "system"
+    },
+    {
+      "file": "03-Home-Browse.dc.html",
+      "x": 4800,
+      "y": 0,
+      "w": 3120,
+      "h": 4840,
+      "title": "03 \u00b7 Home & Browse \u2014 panorama, albums, detail, playlists, artists, search",
+      "page": "system"
+    },
+    {
+      "file": "04-Player-NowPlaying.dc.html",
+      "x": 8120,
+      "y": 0,
+      "w": 3120,
+      "h": 3200,
+      "title": "04 \u00b7 Player \u2014 mini player, now playing, up next",
+      "page": "system"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "head",
+      "kind": "title1",
+      "maxW": 8000,
+      "page": "system",
+      "text": "Resonant \u2014 Reborn Zune design system (macOS, dark)",
+      "w": 640,
+      "x": 0,
+      "y": -300
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [
+    {
+      "id": "system",
+      "name": "Resonant"
+    }
+  ]
+}

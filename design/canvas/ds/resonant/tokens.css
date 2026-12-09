@@ -1,0 +1,141 @@
+/* Resonant design tokens — Reborn Zune (macOS).
+ * Source of truth: design/system/tokens.json. Dark-only today; every
+ * component reads semantic variables so a light theme only redefines
+ * the [data-theme] block below. 1 CSS px == 1 pt at 1x.
+ */
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@200;300;400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap");
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* ---- color · semantic ---- */
+  --rz-paper: #0E0D0A;
+  --rz-surface-elevated: #161512;
+  --rz-surface-hover: #1F1D19;
+  --rz-ink: #F4F1EC;
+  --rz-ink-2: #8A847B;
+  --rz-ink-3: #736D64;            /* raised from #4A463F: 3.79:1 on paper */
+  --rz-ink-4: #2A2722;            /* hairlines only, never text */
+  --rz-accent: #FF0080;
+  --rz-accent-hover: #FF2E96;
+  --rz-accent-pressed: #D6006B;
+  --rz-on-accent: #0E0D0A;
+  --rz-focus-ring: #F4F1EC;
+  --rz-danger: var(--rz-accent);
+
+  /* onArt opacity tiers (NowPlaying, cover overlays) */
+  --rz-on-art-100: rgba(244, 241, 236, 1);
+  --rz-on-art-72: rgba(244, 241, 236, 0.72);
+  --rz-on-art-55: rgba(244, 241, 236, 0.55);
+  --rz-on-art-40: rgba(244, 241, 236, 0.40);
+  --rz-on-art-24: rgba(244, 241, 236, 0.24);
+  --rz-on-art-12: rgba(244, 241, 236, 0.12);
+  --rz-on-art-05: rgba(244, 241, 236, 0.05);
+
+  /* scrims */
+  --rz-scrim-modal: rgba(0, 0, 0, 0.56);
+  --rz-scrim-art-bottom: linear-gradient(180deg, rgba(14, 13, 10, 0) 40%, rgba(14, 13, 10, 0.86) 100%);
+  --rz-scrim-art-top: linear-gradient(180deg, rgba(14, 13, 10, 0.72) 0%, rgba(14, 13, 10, 0) 22%);
+  --rz-scrim-panel: rgba(22, 21, 18, 0.96);
+}
+
+:root {
+  /* ---- typography ---- */
+  --rz-font-display: "Barlow Condensed", "SF Pro Display Condensed", "PingFang SC", "Hiragino Sans", sans-serif;
+  --rz-font-label: "JetBrains Mono", "SF Mono", Menlo, monospace;
+  --rz-font-body: -apple-system, "SF Pro Text", "PingFang SC", "Hiragino Sans", sans-serif;
+
+  --rz-display-1: 200 128px/0.86 var(--rz-font-display);
+  --rz-display-1-tracking: -0.035em;
+  --rz-display-2: 200 96px/0.88 var(--rz-font-display);
+  --rz-display-2-tracking: -0.03em;
+  --rz-display-3: 300 72px/0.9 var(--rz-font-display);
+  --rz-display-3-tracking: -0.025em;
+  --rz-display-4: 300 48px/0.95 var(--rz-font-display);
+  --rz-display-4-tracking: -0.02em;
+  --rz-display-5: 300 32px/1 var(--rz-font-display);
+  --rz-display-5-tracking: -0.015em;
+  --rz-title-1: 400 24px/1.1 var(--rz-font-display);
+  --rz-title-1-tracking: -0.005em;
+  --rz-title-2: 400 20px/1.15 var(--rz-font-display);
+  --rz-title-2-tracking: 0em;
+  --rz-title-3: 500 17px/1.2 var(--rz-font-display);
+  --rz-title-3-tracking: 0.005em;
+  --rz-label-l: 500 12px/1.33 var(--rz-font-label);
+  --rz-label-l-tracking: 0.14em;
+  --rz-label-m: 500 11px/1.45 var(--rz-font-label);
+  --rz-label-m-tracking: 0.16em;
+  --rz-label-s: 500 10px/1.6 var(--rz-font-label);
+  --rz-label-s-tracking: 0.18em;
+  --rz-numeric: 400 12px/1.33 var(--rz-font-label);
+  --rz-body: 400 13px/1.54 var(--rz-font-body);
+  --rz-body-l: 400 15px/1.47 var(--rz-font-body);
+
+  /* ---- space (4pt base) ---- */
+  --rz-space-1: 4px;
+  --rz-space-2: 8px;
+  --rz-space-3: 12px;
+  --rz-space-4: 16px;
+  --rz-space-5: 24px;
+  --rz-space-6: 32px;
+  --rz-space-7: 48px;
+  --rz-space-8: 64px;
+  --rz-space-9: 96px;
+
+  /* ---- layout ---- */
+  --rz-gutter-compact: 32px;
+  --rz-gutter-regular: 40px;
+  --rz-gutter-wide: 56px;
+  --rz-titlebar-h: 28px;
+  --rz-traffic-clear-x: 96px;
+  --rz-pivot-h: 64px;
+  --rz-miniplayer-h: 72px;
+  --rz-upnext-rail-w: 320px;
+  --rz-upnext-drawer-w: 360px;
+  --rz-card-min: 180px;
+  --rz-card-max: 240px;
+  --rz-row-min-h: 56px;
+  --rz-row-compact-h: 44px;
+  --rz-hit-min: 28px;
+  --rz-hit-comfy: 36px;
+
+  /* ---- stroke / radius ---- */
+  --rz-stroke-hairline: 1px solid var(--rz-ink-4);
+  --rz-stroke-rule: 1px solid var(--rz-ink-3);
+  --rz-stroke-strong: 2px solid var(--rz-ink);
+  --rz-stroke-underline: 2px solid var(--rz-accent);
+  --rz-focus-width: 2px;
+  --rz-focus-offset: 2px;
+  --rz-radius: 0px;
+
+  /* ---- elevation ---- */
+  --rz-shadow-overlay: 0 24px 64px rgba(0, 0, 0, 0.55);
+  --rz-shadow-art: 0 12px 32px rgba(0, 0, 0, 0.45);
+
+  /* ---- motion ---- */
+  --rz-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --rz-ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
+  --rz-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --rz-dur-instant: 80ms;
+  --rz-dur-fast: 140ms;
+  --rz-dur-base: 220ms;
+  --rz-dur-slow: 360ms;
+  --rz-dur-panorama: 600ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --rz-dur-fast: 0ms;
+    --rz-dur-base: 0ms;
+    --rz-dur-slow: 0ms;
+    --rz-dur-panorama: 0ms;
+  }
+}
+
+/* Keyboard focus only. Never painted for pointer interaction. */
+:where(button, a, [tabindex], input):focus { outline: none; }
+:where(button, a, [tabindex], input):focus-visible {
+  outline: var(--rz-focus-width) solid var(--rz-focus-ring);
+  outline-offset: var(--rz-focus-offset);
+}
