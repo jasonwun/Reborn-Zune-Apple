@@ -6,9 +6,16 @@ import RebornZuneCore
 struct MacSystemCommands: Commands {
     let engine: PlaybackEngine
     let router: ResonantRouter
+    let playlistInteraction: PlaylistInteractionState
+    let onUndo: () -> Void
 
     private var handler: MacCommandHandler {
-        MacCommandHandler(engine: engine, router: router)
+        MacCommandHandler(
+            engine: engine,
+            router: router,
+            playlistInteraction: playlistInteraction,
+            onUndo: onUndo
+        )
     }
 
     var body: some Commands {
@@ -58,6 +65,18 @@ struct MacSystemCommands: Commands {
                 .keyboardShortcut("l", modifiers: .command)
         }
 
+        CommandGroup(replacing: .newItem) {
+            Button("New Playlist") { perform(.newPlaylist) }
+                .keyboardShortcut("n", modifiers: .command)
+        }
+
+        CommandGroup(replacing: .undoRedo) {
+            Button("Undo") { perform(.undo) }
+                .keyboardShortcut("z", modifiers: .command)
+            Button("Redo") { NSApp.keyWindow?.undoManager?.redo() }
+                .keyboardShortcut("z", modifiers: [.command, .shift])
+        }
+
         CommandGroup(after: .sidebar) {
             Button("Home") { perform(.showHome) }
                 .keyboardShortcut("1", modifiers: .command)
@@ -77,6 +96,9 @@ struct MacSystemCommands: Commands {
             Button("Back") { perform(.back) }
                 .keyboardShortcut("[", modifiers: .command)
                 .disabled(!router.canGoBack)
+            Button("Forward") { perform(.forward) }
+                .keyboardShortcut("]", modifiers: .command)
+                .disabled(!router.canGoForward)
         }
     }
 

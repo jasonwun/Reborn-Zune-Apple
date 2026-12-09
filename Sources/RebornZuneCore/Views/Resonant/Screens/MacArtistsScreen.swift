@@ -122,5 +122,11 @@ private struct MacArtistRow: View {
         }
         .buttonStyle(.plain)
         .onHover { hover = $0 }
+        .resonantFocusable()
+        .onKeyPress(.return) {
+            onClick()
+            return .handled
+        }
+        .padding(ResonantFocusTokens.layoutClearance)
     }
 }

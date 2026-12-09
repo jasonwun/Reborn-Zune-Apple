@@ -5,6 +5,7 @@ public struct PlaylistsScreen: View {
     let library: ResonantLibrary
     let spacing: ResonantSpacing
     let onOpen: (StoredPlaylist) -> Void
+    let onPlay: (StoredPlaylist) -> Void
     let onCreateTapped: () -> Void
     let onRename: (StoredPlaylist) -> Void
     let onDelete: (StoredPlaylist) -> Void
@@ -16,6 +17,7 @@ public struct PlaylistsScreen: View {
     public init(library: ResonantLibrary,
                 spacing: ResonantSpacing,
                 onOpen: @escaping (StoredPlaylist) -> Void,
+                onPlay: @escaping (StoredPlaylist) -> Void,
                 onCreateTapped: @escaping () -> Void,
                 onRename: @escaping (StoredPlaylist) -> Void = { _ in },
                 onDelete: @escaping (StoredPlaylist) -> Void = { _ in },
@@ -23,6 +25,7 @@ public struct PlaylistsScreen: View {
         self.library = library
         self.spacing = spacing
         self.onOpen = onOpen
+        self.onPlay = onPlay
         self.onCreateTapped = onCreateTapped
         self.onRename = onRename
         self.onDelete = onDelete
@@ -46,20 +49,28 @@ public struct PlaylistsScreen: View {
             .padding(.top, 12)
             .padding(.bottom, 28)
 
-            ScrollView {
-                LazyVGrid(
-                    columns: [GridItem(.adaptive(minimum: 200 * layout.windowScale), spacing: spacing.gap)],
-                    spacing: 48
-                ) {
-                    ForEach(playlists) { playlist in
-                        PlaylistTile(playlist: playlist, library: library, onClick: { onOpen(playlist) },
-                                     onRename: { onRename(playlist) }, onDelete: { onDelete(playlist) },
-                                     resolveTracks: resolveTracks)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVGrid(
+                        columns: [GridItem(.adaptive(minimum: 200 * layout.windowScale), spacing: spacing.gap)],
+                        spacing: 48
+                    ) {
+                        ForEach(playlists) { playlist in
+                            PlaylistTile(playlist: playlist, library: library, onClick: { onOpen(playlist) },
+                                         onPlay: { onPlay(playlist) },
+                                         onRename: { onRename(playlist) }, onDelete: { onDelete(playlist) },
+                                         resolveTracks: resolveTracks,
+                                         onFocus: { focused in
+                                             guard focused else { return }
+                                             withAnimation { proxy.scrollTo(playlist.id, anchor: .center) }
+                                         })
+                                .id(playlist.id)
+                        }
                     }
+                    .padding(.top, 4)
+                    .padding(.horizontal, 8)
+                    .padding(.bottom, 68 * layout.windowScale)
                 }
-                .padding(.top, 4)
-                .padding(.horizontal, 8)
-                .padding(.bottom, 68 * layout.windowScale)
             }
         }
         .padding(.top, 8)
@@ -72,10 +83,14 @@ struct PlaylistTile: View {
     let playlist: StoredPlaylist
     let library: ResonantLibrary
     let onClick: () -> Void
+    let onPlay: () -> Void
     let onRename: () -> Void
     let onDelete: () -> Void
     let resolveTracks: (([String]) async -> [Music])?
+    var onFocus: (Bool) -> Void = { _ in }
     @State private var hover = false
+    @State private var focusVisible = false
+    @FocusState private var focused: Bool
     @State private var availableTracks: [Music]?
     @Environment(\.modelContext) private var modelContext
     private var store: PlaylistStore { PlaylistStore(modelContext: modelContext) }
@@ -112,18 +127,12 @@ struct PlaylistTile: View {
                     CoverMosaic(entries: coverEntries)
                         .aspectRatio(1, contentMode: .fit)
                     if hover {
-                        Circle()
-                            .fill(ResonantColors.accent)
-                            .frame(width: 36, height: 36)
-                            .overlay(
-                                Image(systemName: "play.fill")
-                                    .foregroundColor(ResonantColors.onAccent)
-                                    .font(.system(size: 12))
-                            )
-                            .padding(10)
-                            .shadow(color: .black.opacity(0.25), radius: 6, x: 0, y: 6)
+                        ResonantPlayDisc(title: "Play \(playlist.name)", action: onPlay)
+                            .padding(12)
                     }
                 }
+                .resonantFocusRing(visible: focusVisible)
+                .padding(ResonantFocusTokens.layoutClearance)
                 VStack(alignment: .leading, spacing: 4) {
                     ResonantText(playlist.name, style: .title1, color: hover ? ResonantColors.accent : ResonantColors.ink)
                         .lineLimit(1)
@@ -138,6 +147,24 @@ struct PlaylistTile: View {
         }
         .buttonStyle(.plain)
         .onHover { hover = $0 }
+        .focusable()
+        .focused($focused)
+        .focusEffectDisabled()
+        .onChange(of: focused) { _, newValue in
+            focusVisible = newValue
+            onFocus(newValue)
+        }
+        .onKeyPress(.return) {
+            focusVisible = focused
+            onClick()
+            return .handled
+        }
+        .onKeyPress { _ in
+            focusVisible = focused
+            return .ignored
+        }
+        .simultaneousGesture(TapGesture().onEnded { focusVisible = false })
+        .padding(ResonantFocusTokens.layoutClearance)
         .contextMenu {
             Button("Rename…", action: onRename)
             Button("Delete Playlist…", role: .destructive, action: onDelete)

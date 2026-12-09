@@ -1,6 +1,34 @@
 import AppKit
 import SwiftUI
 
+public struct ResonantTrackInteractionState: Equatable, Sendable {
+    public enum Event: Sendable {
+        case singleClick
+        case doubleClick
+        case returnKey
+    }
+
+    public enum Action: Equatable, Sendable {
+        case select
+        case play
+    }
+
+    public private(set) var selectedTrackID: String?
+
+    public init(selectedTrackID: String? = nil) {
+        self.selectedTrackID = selectedTrackID
+    }
+
+    @discardableResult
+    public mutating func handle(_ event: Event, trackID: String) -> Action {
+        selectedTrackID = trackID
+        switch event {
+        case .singleClick: return .select
+        case .doubleClick, .returnKey: return .play
+        }
+    }
+}
+
 public struct ResonantTrackRow: View {
     public enum Variant: Sendable {
         case album
@@ -116,6 +144,7 @@ public struct ResonantTrackRow: View {
     }
 
     public static func horizontalInset(hovering: Bool) -> CGFloat { 0 }
+    public static let contentLeadingInset: CGFloat = 8
 
     private var showsActions: Bool { hovering || selected || focused }
     private var titleColor: Color {
@@ -153,6 +182,7 @@ public struct ResonantTrackRow: View {
             actions
         }
         .padding(.horizontal, Self.horizontalInset(hovering: hovering))
+        .padding(.leading, Self.contentLeadingInset)
         .frame(minHeight: variant.rowHeight)
         .background(selected ? ResonantColors.surfaceElevated : hovering ? palette.hoverBackground.color : .clear)
         .overlay(alignment: .leading) {
@@ -166,7 +196,7 @@ public struct ResonantTrackRow: View {
         .overlay {
             Rectangle()
                 .strokeBorder(ResonantColors.focusRing, lineWidth: 2)
-                .padding(2)
+                .padding(-3)
                 .opacity(focusVisible ? 1 : 0)
                 .allowsHitTesting(false)
         }
@@ -178,7 +208,13 @@ public struct ResonantTrackRow: View {
         .focused($focused)
         .focusEffectDisabled()
         .onChange(of: focused) { _, newValue in
-            focusVisible = newValue && NSApp.currentEvent?.type == .keyDown
+            focusVisible = newValue
+        }
+        .onKeyPress(.return) {
+            focusVisible = focused
+            guard let onPlay else { return .ignored }
+            onPlay()
+            return .handled
         }
         .onKeyPress { _ in
             focusVisible = focused
@@ -300,12 +336,8 @@ private struct ResonantTrackRowTapBehavior: ViewModifier {
 
     @ViewBuilder
     func body(content: Content) -> some View {
-        if let onSelect {
-            content
-                .onTapGesture(count: 2) { onPlay?() }
-                .onTapGesture(perform: onSelect)
-        } else {
-            content.onTapGesture { onPlay?() }
-        }
+        content
+            .onTapGesture(count: 2) { onPlay?() }
+            .onTapGesture { onSelect?() }
     }
 }

@@ -16,6 +16,7 @@ struct MacSearchScreen: View {
     let onRetryLibrary: () -> Void
     let onOpenAlbum: (Album) -> Void
     let onOpenArtist: (Artist) -> Void
+    let onPlayAlbum: (Album) -> Void
 
     private enum Focus: Hashable {
         case field
@@ -27,6 +28,8 @@ struct MacSearchScreen: View {
     @State private var keyMonitor: Any?
     @State private var keyHandler = MacSearchKeyHandler()
     @State private var scrollContext = MacSearchScrollContext()
+    @State private var keyboardFocusVisible = false
+    @State private var suppressRestoredFocusRing = false
     @Environment(\.resonantLayout) private var layout
 
     private let cardColumns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 5)
@@ -41,9 +44,9 @@ struct MacSearchScreen: View {
         .padding(.horizontal, spacing.padX)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .onAppear {
+            suppressRestoredFocusRing = controller.selectedResultID != nil
             focus = controller.selectedResultID.map(Focus.result) ?? .field
             keyHandler.move = { move($0, proxy: nil) }
-            keyHandler.activate = activateSelection
             keyHandler.isFieldFocused = focus == .field
             if keyMonitor == nil {
                 keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
@@ -56,8 +59,6 @@ struct MacSearchScreen: View {
                         DispatchQueue.main.async { keyHandler.move(.left) }
                     case 124 where controller.selectedResultID != nil && !keyHandler.isFieldFocused:
                         DispatchQueue.main.async { keyHandler.move(.right) }
-                    case 36 where controller.selectedResultID != nil:
-                        DispatchQueue.main.async { keyHandler.activate() }
                     default:
                         return event
                     }
@@ -75,20 +76,34 @@ struct MacSearchScreen: View {
         }
         .onChange(of: focus) { _, newValue in
             keyHandler.isFieldFocused = newValue == .field
+            if suppressRestoredFocusRing {
+                keyboardFocusVisible = false
+                suppressRestoredFocusRing = false
+            } else {
+                keyboardFocusVisible = newValue != nil && newValue != .field
+            }
+            if case .result(let id)? = newValue {
+                DispatchQueue.main.async {
+                    self.scrollContext.proxy?.scrollTo(id, anchor: .center)
+                }
+            }
         }
         .onChange(of: controller.results) { _, _ in
             keyHandler.move = { move($0, proxy: nil) }
-            keyHandler.activate = activateSelection
         }
         .onChange(of: controller.mode) { _, _ in
             keyHandler.move = { move($0, proxy: nil) }
-            keyHandler.activate = activateSelection
         }
         .onKeyPress(.escape) {
             controller.escape()
             focus = .field
             return .handled
         }
+        .onKeyPress { _ in
+            keyboardFocusVisible = focus != nil && focus != .field
+            return .ignored
+        }
+        .simultaneousGesture(TapGesture().onEnded { keyboardFocusVisible = false })
     }
 
     private var header: some View {
@@ -119,10 +134,6 @@ struct MacSearchScreen: View {
         .resonantText(.display3, text: controller.query)
         .focused($focus, equals: .field)
         .accessibilityIdentifier("global-search-field")
-        .onKeyPress(.downArrow) {
-            move(.down, proxy: nil)
-            return .handled
-        }
         .padding(.bottom, 14)
     }
 
@@ -173,17 +184,17 @@ struct MacSearchScreen: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 28) {
                     if controller.mode == .grouped {
-                        songGroup(Array(controller.results.songs.prefix(10)), proxy: proxy)
-                        artistGroup(Array(controller.results.artists.prefix(5)), proxy: proxy)
-                        albumGroup(Array(controller.results.albums.prefix(5)), proxy: proxy)
+                        songGroup(Array(controller.results.songs.prefix(10)))
+                        artistGroup(Array(controller.results.artists.prefix(5)))
+                        albumGroup(Array(controller.results.albums.prefix(5)))
                     } else {
                         switch controller.mode {
                         case .songs:
-                            songGroup(controller.results.songs, proxy: proxy, showHeader: false)
+                            songGroup(controller.results.songs, showHeader: false)
                         case .artists:
-                            artistGroup(controller.results.artists, proxy: proxy, showHeader: false)
+                            artistGroup(controller.results.artists, showHeader: false)
                         case .albums:
-                            albumGroup(controller.results.albums, proxy: proxy, showHeader: false)
+                            albumGroup(controller.results.albums, showHeader: false)
                         case .grouped:
                             EmptyView()
                         }
@@ -205,8 +216,7 @@ struct MacSearchScreen: View {
     }
 
     @ViewBuilder
-    private func songGroup(_ songs: [TrackSnapshot], proxy: ScrollViewProxy,
-                           showHeader: Bool = true) -> some View {
+    private func songGroup(_ songs: [TrackSnapshot], showHeader: Bool = true) -> some View {
         if !songs.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
                 if showHeader {
@@ -226,15 +236,8 @@ struct MacSearchScreen: View {
                     )
                     .accessibilityIdentifier("search-song-\(song.id.uuidString)")
                     .id(id)
-                    .focused($focus, equals: .result(id))
                     .focusable()
-                    .onKeyPress(keys: [.upArrow, .downArrow, .leftArrow, .rightArrow]) { press in
-                        handleArrow(press, proxy: proxy)
-                    }
-                    .onKeyPress(.return) {
-                        play(song: song)
-                        return .handled
-                    }
+                    .focused($focus, equals: .result(id))
                     .task(id: song.id) { await loadArtwork(song.id) }
                     if index < songs.count - 1 {
                         Divider().overlay(ResonantColors.ink4)
@@ -245,8 +248,7 @@ struct MacSearchScreen: View {
     }
 
     @ViewBuilder
-    private func artistGroup(_ artists: [LibrarySearchArtist], proxy: ScrollViewProxy,
-                             showHeader: Bool = true) -> some View {
+    private func artistGroup(_ artists: [LibrarySearchArtist], showHeader: Bool = true) -> some View {
         if !artists.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 if showHeader {
@@ -255,15 +257,15 @@ struct MacSearchScreen: View {
                 LazyVGrid(columns: cardColumns, spacing: 12) {
                     ForEach(artists) { artist in
                         let id = resultID(artist: artist)
-                        SearchArtistCard(artist: artist, isSelected: controller.selectedResultID == id) {
-                            open(artist: artist)
-                        }
+                        SearchArtistCard(
+                            artist: artist,
+                            isSelected: controller.selectedResultID == id,
+                            isFocusVisible: keyboardFocusVisible && focus == .result(id),
+                            onOpen: { open(artist: artist) })
                         .id(id)
-                        .focused($focus, equals: .result(id))
                         .focusable()
-                        .onKeyPress(keys: [.upArrow, .downArrow, .leftArrow, .rightArrow]) { press in
-                            handleArrow(press, proxy: proxy)
-                        }
+                        .focused($focus, equals: .result(id))
+                        .focusEffectDisabled()
                         .onKeyPress(.return) {
                             open(artist: artist)
                             return .handled
@@ -275,8 +277,7 @@ struct MacSearchScreen: View {
     }
 
     @ViewBuilder
-    private func albumGroup(_ albums: [LibrarySearchAlbum], proxy: ScrollViewProxy,
-                            showHeader: Bool = true) -> some View {
+    private func albumGroup(_ albums: [LibrarySearchAlbum], showHeader: Bool = true) -> some View {
         if !albums.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 if showHeader {
@@ -288,14 +289,15 @@ struct MacSearchScreen: View {
                         SearchAlbumCard(
                             album: album,
                             artwork: album.artworkTrackID.flatMap { artwork[$0] },
-                            isSelected: controller.selectedResultID == id
-                        ) { open(album: album) }
+                            isSelected: controller.selectedResultID == id,
+                            isFocusVisible: keyboardFocusVisible && focus == .result(id),
+                            onPlay: { play(album: album) },
+                            onOpen: { open(album: album) }
+                        )
                         .id(id)
-                        .focused($focus, equals: .result(id))
                         .focusable()
-                        .onKeyPress(keys: [.upArrow, .downArrow, .leftArrow, .rightArrow]) { press in
-                            handleArrow(press, proxy: proxy)
-                        }
+                        .focused($focus, equals: .result(id))
+                        .focusEffectDisabled()
                         .onKeyPress(.return) {
                             open(album: album)
                             return .handled
@@ -384,19 +386,6 @@ struct MacSearchScreen: View {
         }
     }
 
-    private func handleArrow(_ press: KeyPress, proxy: ScrollViewProxy) -> KeyPress.Result {
-        let direction: LibrarySearchDirection
-        switch press.key {
-        case .upArrow: direction = .up
-        case .downArrow: direction = .down
-        case .leftArrow: direction = .left
-        case .rightArrow: direction = .right
-        default: return .ignored
-        }
-        move(direction, proxy: proxy)
-        return .handled
-    }
-
     private func move(_ direction: LibrarySearchDirection, proxy: ScrollViewProxy?) {
         let destination = LibrarySearchNavigation.move(
             from: controller.selectedResultID, direction: direction, in: navigationItems)
@@ -406,6 +395,8 @@ struct MacSearchScreen: View {
             return
         }
         select(id: destination)
+        focus = .result(destination)
+        keyboardFocusVisible = true
         keyHandler.isFieldFocused = false
         let visibleProxy = proxy ?? scrollContext.proxy
         visibleProxy?.scrollTo(destination, anchor: .center)
@@ -428,18 +419,8 @@ struct MacSearchScreen: View {
 
     private func select(id: String, song: TrackSnapshot) {
         controller.select(songID: song.id)
+        keyboardFocusVisible = false
         keyHandler.isFieldFocused = false
-    }
-
-    private func activateSelection() {
-        guard let id = controller.selectedResultID else { return }
-        if let song = controller.results.songs.first(where: { resultID(song: $0) == id }) {
-            play(song: song)
-        } else if let artist = controller.results.artists.first(where: { resultID(artist: $0) == id }) {
-            open(artist: artist)
-        } else if let album = controller.results.albums.first(where: { resultID(album: $0) == id }) {
-            open(album: album)
-        }
     }
 
     private func play(song: TrackSnapshot) {
@@ -465,6 +446,12 @@ struct MacSearchScreen: View {
                           year: result.year, tracks: []))
     }
 
+    private func play(album result: LibrarySearchAlbum) {
+        controller.select(albumID: result.id)
+        onPlayAlbum(Album(id: result.id, title: result.title, albumArtist: result.albumArtist,
+                          year: result.year, tracks: []))
+    }
+
     private func music(_ song: TrackSnapshot, artwork: Data?) -> Music {
         Music(id: song.id.uuidString, url: URL(fileURLWithPath: song.path), title: song.title,
               artist: song.artist, albumArtist: song.albumArtist, albumTitle: song.albumTitle,
@@ -486,6 +473,7 @@ struct MacSearchScreen: View {
 private struct SearchArtistCard: View {
     let artist: LibrarySearchArtist
     let isSelected: Bool
+    let isFocusVisible: Bool
     let onOpen: () -> Void
 
     var body: some View {
@@ -496,6 +484,8 @@ private struct SearchArtistCard: View {
                     monogram: String(artist.name.prefix(2)), catalogTag: nil))
                     .frame(maxWidth: .infinity)
                     .aspectRatio(1, contentMode: .fit)
+                    .resonantFocusRing(visible: isFocusVisible)
+                    .padding(ResonantFocusTokens.layoutClearance)
                 ResonantText(artist.name, style: .title1)
                     .lineLimit(2)
                     .help(artist.name)
@@ -508,6 +498,7 @@ private struct SearchArtistCard: View {
             .background(isSelected ? ResonantColors.ink4.opacity(0.45) : .clear)
         }
         .buttonStyle(.plain)
+        .padding(ResonantFocusTokens.layoutClearance)
     }
 }
 
@@ -515,12 +506,23 @@ private struct SearchAlbumCard: View {
     let album: LibrarySearchAlbum
     let artwork: Data?
     let isSelected: Bool
+    let isFocusVisible: Bool
+    let onPlay: () -> Void
     let onOpen: () -> Void
+    @State private var hovering = false
 
     var body: some View {
         Button(action: onOpen) {
             VStack(alignment: .leading, spacing: 10) {
-                SearchArtwork(data: artwork, seed: album.id, monogram: String(album.title.prefix(2)))
+                ZStack(alignment: .bottomTrailing) {
+                    SearchArtwork(data: artwork, seed: album.id, monogram: String(album.title.prefix(2)))
+                    if hovering {
+                        ResonantPlayDisc(title: "Play \(album.title)", action: onPlay)
+                            .padding(12)
+                    }
+                }
+                .resonantFocusRing(visible: isFocusVisible)
+                .padding(ResonantFocusTokens.layoutClearance)
                 ResonantText(album.title, style: .title1)
                     .lineLimit(2)
                     .help(album.title)
@@ -534,6 +536,8 @@ private struct SearchAlbumCard: View {
             .background(isSelected ? ResonantColors.ink4.opacity(0.45) : .clear)
         }
         .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .padding(ResonantFocusTokens.layoutClearance)
     }
 }
 
@@ -563,7 +567,6 @@ private final class MacSearchScrollContext {
 
 private final class MacSearchKeyHandler {
     var move: (LibrarySearchDirection) -> Void = { _ in }
-    var activate: () -> Void = {}
     var isFieldFocused = false
 }
 
@@ -585,5 +588,11 @@ private struct MacGenreTile: View {
             .background(Color(rgb: 0x15140F))
         }
         .buttonStyle(.plain)
+        .resonantFocusable()
+        .onKeyPress(.return) {
+            onTap()
+            return .handled
+        }
+        .padding(ResonantFocusTokens.layoutClearance)
     }
 }

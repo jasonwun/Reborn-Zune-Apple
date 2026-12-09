@@ -8,6 +8,7 @@ struct ContentView: View {
     let engine: PlaybackEngine
     let history: PlayHistory
     let router: ResonantRouter
+    let playlistInteraction: PlaylistInteractionState
     let appDelegate: MacAppDelegate
     let queueStore: QueueStore
 
@@ -17,11 +18,13 @@ struct ContentView: View {
             SnapshotView(outputPath: path)
         } else {
             ResonantHost(library: library, engine: engine, history: history,
-                         router: router, appDelegate: appDelegate, queueStore: queueStore)
+                         router: router, playlistInteraction: playlistInteraction,
+                         appDelegate: appDelegate, queueStore: queueStore)
         }
         #else
         ResonantHost(library: library, engine: engine, history: history,
-                     router: router, appDelegate: appDelegate, queueStore: queueStore)
+                     router: router, playlistInteraction: playlistInteraction,
+                     appDelegate: appDelegate, queueStore: queueStore)
         #endif
     }
 }
@@ -65,6 +68,7 @@ private struct ResonantHost: View {
     let engine: PlaybackEngine
     let history: PlayHistory
     let router: ResonantRouter
+    let playlistInteraction: PlaylistInteractionState
     let appDelegate: MacAppDelegate
     let queueStore: QueueStore
     @Environment(\.openSettings) private var openSettings
@@ -75,9 +79,24 @@ private struct ResonantHost: View {
     /// first-layout freeze never sees a stale screen size.
     @State private var screenSize = NSScreen.main?.frame.size ?? CGSize(width: 1440, height: 900)
     @State private var grantError: String?
-    @State private var resonantLibrary = ResonantLibrary(albums: [], artists: [])
-    @State private var libraryTiles: [TileWallEntry] = []
+    @State private var resonantLibrary = ResonantHost.initialPresentationLibrary
+    @State private var libraryTiles = MusicTileBuilder.tiles(
+        from: ResonantHost.initialPresentationLibrary.albums.flatMap(\.tracks))
     @State private var derivationTask: Task<Void, Never>?
+
+    private static var usesDemoLibrary: Bool {
+        #if DEBUG
+        ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_DEMO_LIBRARY"] == "1"
+        #else
+        false
+        #endif
+    }
+
+    private static var initialPresentationLibrary: ResonantLibrary {
+        usesDemoLibrary
+            ? ResonantLibrary.from(tracks: ResonantDemoLibrary.makeMusic())
+            : ResonantLibrary(albums: [], artists: [])
+    }
 
     var body: some View {
         let _ = PerfProbe.once("app.body")
@@ -86,11 +105,12 @@ private struct ResonantHost: View {
             ? nil
             : LightingAnimator()
 
-        let tilesToShow = library.totalTrackCount == 0
+        let tilesToShow = !Self.usesDemoLibrary && library.totalTrackCount == 0
             ? SyntheticTiles.sample(count: 250)
             : libraryTiles
 
         let status: LibraryStatus? = {
+            if Self.usesDemoLibrary { return nil }
             switch library.phase {
             case .ready: return nil
             case .loading: return .loading
@@ -110,7 +130,7 @@ private struct ResonantHost: View {
                 tiles: tilesToShow,
                 lightingAnimator: lighting,
                 density: .cozy,
-                needsLibraryFolder: library.sources.isEmpty && status == nil,
+                needsLibraryFolder: !Self.usesDemoLibrary && library.sources.isEmpty && status == nil,
                 onPickFolder: { openSettings() },
                 libraryStatus: status,
                 scanBanner: banner,
@@ -119,7 +139,8 @@ private struct ResonantHost: View {
                     ? nil
                     : { grantAccess() },
                 router: router,
-                usesStoreBrowsing: true,
+                playlistInteraction: playlistInteraction,
+                usesStoreBrowsing: !Self.usesDemoLibrary,
                 loadedTrackCount: library.tracks.count,
                 totalTrackCount: library.totalTrackCount,
                 hasMoreTracks: library.hasMoreTracks,
@@ -159,6 +180,7 @@ private struct ResonantHost: View {
             updateScreenSize()
         }
         .onChange(of: library.tracks) { _, tracks in
+            guard !Self.usesDemoLibrary else { return }
             derivePresentation(from: tracks)
         }
         .onChange(of: library.committedRevision) { _, _ in
@@ -187,9 +209,11 @@ private struct ResonantHost: View {
                 try? queueStore.save(snapshot)
             }
             let savedSnapshot = try? queueStore.load()
-            await library.start()
-            if let path = await library.consumeInitialAuthorizationRequest() {
-                grantAccess(to: path)
+            if !Self.usesDemoLibrary {
+                await library.start()
+                if let path = await library.consumeInitialAuthorizationRequest() {
+                    grantAccess(to: path)
+                }
             }
             if !didChangeQueueDuringScan, let snapshot = savedSnapshot {
                 let ids = Set(snapshot.originalTrackIDs + snapshot.activeTrackIDs).map(\.uuidString)

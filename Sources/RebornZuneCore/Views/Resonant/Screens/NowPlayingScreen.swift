@@ -145,8 +145,12 @@ public struct NowPlayingScreen: View {
         }
         .background(ResonantColors.paper)
         .animation(.easeInOut(duration: 0.3), value: showUpNext)
-        .background(EscapeKeyMonitor(isActive: windowSize.width < 1000 && showUpNext) {
-            dismissUpNext()
+        .background(EscapeKeyMonitor(isActive: true) {
+            if windowSize.width < 1000 && showUpNext {
+                dismissUpNext()
+            } else {
+                onBack()
+            }
         })
         .onAppear { PerfProbe.mark("nowplaying.appear") }
     }

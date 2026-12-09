@@ -5,6 +5,7 @@ public struct SearchScreen: View {
     let spacing: ResonantSpacing
     let router: ResonantRouter
     let onOpen: (Album) -> Void
+    let onPlay: (Album) -> Void
     let totalTrackCount: Int?
     let hasMoreTracks: Bool
     let loadedTrackCount: Int
@@ -26,10 +27,12 @@ public struct SearchScreen: View {
         usesStoreBrowsing: Bool = false,
         onLoadMore: @escaping () -> Void = {},
         onSearch: @escaping (String) async -> Void = { _ in },
-        onOpen: @escaping (Album) -> Void
+        onOpen: @escaping (Album) -> Void,
+        onPlay: @escaping (Album) -> Void
     ) {
         self.library = library
         self.spacing = spacing
+        self.onPlay = onPlay
         self.totalTrackCount = totalTrackCount
         self.hasMoreTracks = hasMoreTracks
         self.loadedTrackCount = loadedTrackCount
@@ -69,48 +72,47 @@ public struct SearchScreen: View {
                     await onSearch(query)
                 }
 
-            ScrollView {
-                if query.trimmingCharacters(in: .whitespaces).isEmpty {
-                    LazyVGrid(
-                        columns: [GridItem(.adaptive(minimum: 180 * layout.windowScale), spacing: 12)],
-                        spacing: 12
-                    ) {
-                        ForEach(Array(genrePool.enumerated()), id: \.offset) { index, genre in
-                            GenreTile(name: genre, idx: index, onTap: { query = genre })
-                        }
-                    }
-                    .padding(.top, 8)
-                } else if matches.isEmpty {
-                    ResonantText("No matches. Try a different word.", style: .display4, color: ResonantColors.ink2)
-                        .padding(.top, 8)
-                } else {
-                    LazyVGrid(
-                        columns: [GridItem(.adaptive(minimum: 200 * layout.windowScale), spacing: spacing.gap)],
-                        spacing: 48
-                    ) {
-                        ForEach(matches) { album in
-                            Button(action: { onOpen(album) }) {
-                                VStack(alignment: .leading, spacing: 12) {
-                                    CoverArt(entry: album.coverEntry)
-                                        .aspectRatio(1, contentMode: .fit)
-                                    ResonantText(album.title, style: .title1)
-                                        .lineLimit(2)
-                                        .help(album.title)
-                                    ResonantText(RealLibraryPresentation.albumSubtitle(for: album), style: .labelS, color: ResonantColors.ink2)
-                                        .padding(.top, 4)
-                                }
+            ScrollViewReader { proxy in
+                ScrollView {
+                    if query.trimmingCharacters(in: .whitespaces).isEmpty {
+                        LazyVGrid(
+                            columns: [GridItem(.adaptive(minimum: 180 * layout.windowScale), spacing: 12)],
+                            spacing: 12
+                        ) {
+                            ForEach(Array(genrePool.enumerated()), id: \.offset) { index, genre in
+                                GenreTile(name: genre, idx: index, onTap: { query = genre })
                             }
-                            .buttonStyle(.plain)
                         }
-                        if hasMoreTracks {
-                            StoreLoadMoreSentinel(loadedTrackCount: loadedTrackCount, onLoadMore: onLoadMore)
+                        .padding(.top, 8)
+                    } else if matches.isEmpty {
+                        ResonantText("No matches. Try a different word.", style: .display4, color: ResonantColors.ink2)
+                            .padding(.top, 8)
+                    } else {
+                        LazyVGrid(
+                            columns: [GridItem(.adaptive(minimum: 200 * layout.windowScale), spacing: spacing.gap)],
+                            spacing: 48
+                        ) {
+                            ForEach(matches) { album in
+                                AlbumTile(
+                                    album: album,
+                                    onClick: { onOpen(album) },
+                                    onPlay: { onPlay(album) },
+                                    onFocus: { focused in
+                                        guard focused else { return }
+                                        withAnimation { proxy.scrollTo(album.id, anchor: .center) }
+                                    })
+                                    .id(album.id)
+                            }
+                            if hasMoreTracks {
+                                StoreLoadMoreSentinel(loadedTrackCount: loadedTrackCount, onLoadMore: onLoadMore)
+                            }
                         }
+                        .padding(.top, 8)
                     }
-                    .padding(.top, 8)
                 }
+                .padding(.horizontal, 8)
+                .padding(.bottom, 68 * layout.windowScale)
             }
-            .padding(.horizontal, 8)
-            .padding(.bottom, 68 * layout.windowScale)
         }
         .padding(.top, 12)
         .padding(.horizontal, spacing.padX)
@@ -148,5 +150,11 @@ private struct GenreTile: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
+        .resonantFocusable()
+        .onKeyPress(.return) {
+            onTap()
+            return .handled
+        }
+        .padding(ResonantFocusTokens.layoutClearance)
     }
 }

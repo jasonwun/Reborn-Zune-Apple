@@ -19,6 +19,9 @@ public enum MacCommand: Sendable, Equatable {
     case focusSearch
     case showNowPlaying
     case back
+    case forward
+    case newPlaylist
+    case undo
 
     var isPlaybackShortcut: Bool {
         switch self {
@@ -26,7 +29,8 @@ public enum MacCommand: Sendable, Equatable {
              .skipBackward, .increaseVolume, .decreaseVolume:
             return true
         case .toggleShuffle, .setRepeat, .showHome, .showAlbums, .showPlaylists,
-             .showArtists, .showSearch, .focusSearch, .showNowPlaying, .back:
+             .showArtists, .showSearch, .focusSearch, .showNowPlaying, .back,
+             .forward, .newPlaylist, .undo:
             return false
         }
     }
@@ -42,10 +46,19 @@ public enum MacCommandSource: Sendable, Equatable {
 public struct MacCommandHandler {
     private let engine: PlaybackEngine
     private let router: ResonantRouter
+    private let playlistInteraction: PlaylistInteractionState?
+    private let onUndo: (() -> Void)?
 
-    public init(engine: PlaybackEngine, router: ResonantRouter) {
+    public init(
+        engine: PlaybackEngine,
+        router: ResonantRouter,
+        playlistInteraction: PlaylistInteractionState? = nil,
+        onUndo: (() -> Void)? = nil
+    ) {
         self.engine = engine
         self.router = router
+        self.playlistInteraction = playlistInteraction
+        self.onUndo = onUndo
     }
 
     public func perform(
@@ -91,6 +104,12 @@ public struct MacCommandHandler {
             router.go(.nowPlaying)
         case .back:
             router.back()
+        case .forward:
+            router.forward()
+        case .newPlaylist:
+            playlistInteraction?.requestCreate(opensAfterCreation: true)
+        case .undo:
+            onUndo?()
         }
     }
 }

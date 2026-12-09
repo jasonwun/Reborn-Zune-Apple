@@ -92,5 +92,6 @@ final class ResonantComponentTests: XCTestCase {
         XCTAssertEqual(ResonantTrackRow.Variant.playlist.coverSize, 40)
         XCTAssertEqual(ResonantTrackRow.horizontalInset(hovering: false), 0)
         XCTAssertEqual(ResonantTrackRow.horizontalInset(hovering: true), 0)
+        XCTAssertEqual(ResonantTrackRow.contentLeadingInset, 8)
     }
 }
