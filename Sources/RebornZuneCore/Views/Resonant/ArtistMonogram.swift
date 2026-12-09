@@ -5,11 +5,9 @@ import SwiftUI
 /// bleeding monogram + top-right accent dot + optional `[AR-NN]` catalog tag.
 public struct ArtistMonogram: View {
     public let entry: Entry
-    public let bordered: Bool
 
-    public init(entry: Entry, bordered: Bool = true) {
+    public init(entry: Entry) {
         self.entry = entry
-        self.bordered = bordered
     }
 
     public var body: some View {
@@ -103,11 +101,7 @@ public struct ArtistMonogram: View {
             }
             .frame(width: size, height: size)
             .clipped()
-            .overlay(
-                bordered ? Rectangle().strokeBorder(ResonantColors.artBorder, lineWidth: 2) : nil
-            )
-            .shadow(color: .black.opacity(0.18), radius: 16, x: 0, y: 12)
-            .shadow(color: .black.opacity(0.12), radius: 2, x: 0, y: 2)
+            .shadow(color: .black.opacity(0.45), radius: 32, x: 0, y: 12)
         }
         .aspectRatio(1, contentMode: .fit)
     }

@@ -37,11 +37,9 @@ struct MacPlaylistNameSheet: View {
                 HStack {
                     ResonantText("↵ ENTER TO CONFIRM · ESC TO CANCEL", style: .labelS, color: ResonantColors.ink3)
                     Spacer()
-                    Button("Cancel", action: onCancel)
-                        .buttonStyle(.resonant(.ghost, size: .s))
+                    ResonantButton("Cancel", variant: .ghost, size: .s, action: onCancel)
                         .accessibilityIdentifier("playlist-name-cancel")
-                    Button(confirmation, action: submit)
-                        .buttonStyle(.resonant(.primary, size: .s))
+                    ResonantButton(confirmation, variant: .primary, size: .s, action: submit)
                         .disabled(trimmedName.isEmpty)
                         .accessibilityIdentifier("playlist-name-confirm")
                 }
@@ -78,11 +76,9 @@ struct MacDeletePlaylistSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
                 HStack {
                     Spacer()
-                    Button("Cancel", action: onCancel)
-                        .buttonStyle(.resonant(.ghost, size: .s))
+                    ResonantButton("Cancel", variant: .ghost, size: .s, action: onCancel)
                         .accessibilityIdentifier("playlist-delete-cancel")
-                    Button("Delete Playlist", role: .destructive, action: onDelete)
-                        .buttonStyle(.resonant(.primary, size: .s))
+                    ResonantButton("Delete Playlist", variant: .primary, size: .s, role: .destructive, action: onDelete)
                         .accessibilityIdentifier("playlist-delete-confirm")
                 }
             }
@@ -154,12 +150,10 @@ struct MacPlaylistPicker: View {
                     }
                 }
                 HStack {
-                    Button("Cancel", action: onCancel)
-                        .buttonStyle(.resonant(.ghost, size: .s))
+                    ResonantButton("Cancel", variant: .ghost, size: .s, action: onCancel)
                         .accessibilityIdentifier("playlist-picker-cancel")
                     Spacer()
-                    Button("Add Selected Tracks") { onAdd(picker.selectedTracks) }
-                        .buttonStyle(.resonant(.primary, size: .s))
+                    ResonantButton("Add Selected Tracks", variant: .primary, size: .s) { onAdd(picker.selectedTracks) }
                         .disabled(picker.selectedTrackIDs.isEmpty)
                         .accessibilityIdentifier("playlist-picker-confirm")
                 }

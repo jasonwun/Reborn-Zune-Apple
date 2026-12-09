@@ -101,6 +101,7 @@ private struct PivotButton: View {
                 .opacity(focusVisible ? 1 : 0)
                 .allowsHitTesting(false)
         }
+        .padding(4)
     }
 }
 

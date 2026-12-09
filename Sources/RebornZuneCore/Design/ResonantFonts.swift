@@ -103,9 +103,12 @@ public enum ResonantTextStyle: String, CaseIterable, Sendable {
         case .display5: 1.0
         case .title1: 1.1
         case .title2: 1.15
-        case .title3, .labelL, .labelM, .labelS, .numeric: 1.2
-        case .body: 20 / 13
-        case .bodyL: 22 / 15
+        case .title3: 1.2
+        case .labelL, .numeric: 1.33
+        case .labelM: 1.45
+        case .labelS: 1.6
+        case .body: 1.54
+        case .bodyL: 1.47
         }
     }
 
@@ -117,8 +120,9 @@ public enum ResonantTextStyle: String, CaseIterable, Sendable {
         case .display4: -0.02
         case .display5: -0.015
         case .title1: -0.005
-        case .title2, .numeric, .body, .bodyL: 0
+        case .title2, .body, .bodyL: 0
         case .title3: 0.005
+        case .numeric: 0.02
         case .labelL: 0.14
         case .labelM: 0.16
         case .labelS: 0.18
@@ -205,7 +209,7 @@ public struct ResonantText: View {
 extension View {
     public func resonantText(
         _ style: ResonantTextStyle,
-        text: String = "",
+        text: String,
         color: Color = ResonantColors.ink
     ) -> some View {
         modifier(ResonantTextModifier(style: style, text: text, color: color))

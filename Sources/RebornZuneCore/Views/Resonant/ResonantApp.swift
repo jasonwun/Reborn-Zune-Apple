@@ -542,11 +542,9 @@ private struct ScanBanner: View {
                 .lineLimit(2)
             Spacer(minLength: 12)
             if let onGrantAccess {
-                Button("Grant Access…", action: onGrantAccess)
-                    .buttonStyle(.resonant(.ghost, size: .s))
+                ResonantButton("Grant Access…", variant: .ghost, size: .s, action: onGrantAccess)
             }
-            Button("Retry", action: onRetry)
-                .buttonStyle(.resonant(.ghost, size: .s))
+            ResonantButton("Retry", variant: .ghost, size: .s, action: onRetry)
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 8)
@@ -574,8 +572,7 @@ private struct LibraryStatusView: View {
                     .frame(maxWidth: 540, alignment: .leading)
                 HStack(spacing: 18) {
                     retryButton("Scan again")
-                    Button("Manage Sources", action: onPickFolder)
-                        .buttonStyle(.resonant(.ghost, size: .s))
+                    ResonantButton("Manage Sources", variant: .ghost, size: .s, action: onPickFolder)
                         .padding(.top, 8)
                 }
             case .failed(let message):
@@ -586,8 +583,7 @@ private struct LibraryStatusView: View {
                 HStack(spacing: 18) {
                     retryButton("Retry")
                     if let onGrantAccess {
-                        Button("Grant Access…", action: onGrantAccess)
-                            .buttonStyle(.resonant(.ghost, size: .s))
+                        ResonantButton("Grant Access…", variant: .ghost, size: .s, action: onGrantAccess)
                             .padding(.top, 8)
                     }
                 }
@@ -598,8 +594,7 @@ private struct LibraryStatusView: View {
     }
 
     private func retryButton(_ title: String) -> some View {
-        Button(title, action: onRetry)
-            .buttonStyle(.resonant(.primary, size: .m))
+        ResonantButton(title, variant: .primary, size: .m, action: onRetry)
             .padding(.top, 8)
     }
 }
@@ -615,8 +610,7 @@ private struct FolderEmptyState: View {
             ResonantText("Resonant scans the folder you choose for audio files and turns them into the panorama. Drag-and-drop is coming later.", style: .bodyL, color: ResonantColors.ink2)
                 .frame(maxWidth: 540, alignment: .leading)
             HStack(spacing: 12) {
-                Button("Choose folder…", action: onPickFolder)
-                    .buttonStyle(.resonant(.primary, size: .m))
+                ResonantButton("Choose folder…", variant: .primary, size: .m, action: onPickFolder)
             }
             .padding(.top, 8)
         }

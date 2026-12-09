@@ -3,11 +3,9 @@ import SwiftUI
 /// 2×2 mosaic of up to 4 `CoverArt`s, used as a playlist tile.
 public struct CoverMosaic: View {
     public let entries: [CoverArt.Entry]
-    public let bordered: Bool
 
-    public init(entries: [CoverArt.Entry], bordered: Bool = true) {
+    public init(entries: [CoverArt.Entry]) {
         self.entries = entries
-        self.bordered = bordered
     }
 
     public var body: some View {
@@ -17,20 +15,16 @@ public struct CoverMosaic: View {
             let padded = paddedEntries
             VStack(spacing: 0) {
                 HStack(spacing: 0) {
-                    CoverArt(entry: padded[0], bordered: false).frame(width: cell, height: cell)
-                    CoverArt(entry: padded[1], bordered: false).frame(width: cell, height: cell)
+                    CoverArt(entry: padded[0]).frame(width: cell, height: cell)
+                    CoverArt(entry: padded[1]).frame(width: cell, height: cell)
                 }
                 HStack(spacing: 0) {
-                    CoverArt(entry: padded[2], bordered: false).frame(width: cell, height: cell)
-                    CoverArt(entry: padded[3], bordered: false).frame(width: cell, height: cell)
+                    CoverArt(entry: padded[2]).frame(width: cell, height: cell)
+                    CoverArt(entry: padded[3]).frame(width: cell, height: cell)
                 }
             }
             .frame(width: size, height: size)
-            .overlay(
-                bordered ? Rectangle().strokeBorder(ResonantColors.artBorder, lineWidth: 2) : nil
-            )
-            .shadow(color: .black.opacity(0.18), radius: 16, x: 0, y: 12)
-            .shadow(color: .black.opacity(0.12), radius: 2, x: 0, y: 2)
+            .shadow(color: .black.opacity(0.45), radius: 32, x: 0, y: 12)
         }
         .aspectRatio(1, contentMode: .fit)
     }
@@ -68,11 +62,10 @@ extension CoverArt {
         )
     }
 
-    public init(entry: Entry, bordered: Bool = true) {
+    public init(entry: Entry) {
         self.init(seed: entry.seed,
                   palette: entry.palette,
                   monogram: entry.monogram,
-                  catalogTag: entry.catalogTag,
-                  bordered: bordered)
+                  catalogTag: entry.catalogTag)
     }
 }

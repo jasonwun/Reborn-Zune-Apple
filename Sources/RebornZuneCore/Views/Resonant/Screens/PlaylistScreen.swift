@@ -95,16 +95,14 @@ public struct PlaylistScreen: View {
                          color: ResonantColors.ink2)
                         .padding(.top, 8)
                     HStack(spacing: 12) {
-                        Button("▶ play list") {
+                        ResonantButton("▶ play list", variant: .primary, size: .m) {
                             guard !resolvedTracks.isEmpty else { return }
                             engine.setQueue(resolvedTracks)
                             engine.play()
                         }
-                        .buttonStyle(.resonant(.primary, size: .m))
                         .disabled(resolvedTracks.isEmpty)
                         .accessibilityIdentifier("playlist-play-button")
-                        Button("+ add tracks", action: onAddTracks)
-                            .buttonStyle(.resonant(.secondary, size: .m))
+                        ResonantButton("+ add tracks", variant: .secondary, size: .m, action: onAddTracks)
                             .accessibilityIdentifier("playlist-add-tracks-button")
                         if playlistActions != nil {
                             Menu { managementMenuItems } label: {

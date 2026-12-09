@@ -104,7 +104,7 @@ public enum ResonantDemoLibrary {
             catalogTag: "[ALB-\(String(id.suffix(3)).uppercased())]"
         )
         let renderer = ImageRenderer(content:
-            CoverArt(entry: entry, bordered: false)
+            CoverArt(entry: entry)
                 .frame(width: 512, height: 512)
         )
         renderer.scale = 1

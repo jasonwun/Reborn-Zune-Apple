@@ -101,11 +101,10 @@ struct MacSearchScreen: View {
                     .accessibilityLabel("Searching")
             }
             if controller.mode != .grouped {
-                Button("Back to Results") {
+                ResonantButton("Back to Results", variant: .ghost, size: .s) {
                     controller.backToResults()
                     focus = .field
                 }
-                .buttonStyle(.resonant(.ghost, size: .s))
             }
         }
         .padding(.bottom, 14)
@@ -314,8 +313,7 @@ struct MacSearchScreen: View {
         HStack {
             ResonantText("\(title) · \(count)", style: .labelM, color: ResonantColors.ink2)
             Spacer()
-            Button("Show All") { controller.showAll(mode) }
-                .buttonStyle(.resonant(.ghost, size: .s))
+            ResonantButton("Show All", variant: .ghost, size: .s) { controller.showAll(mode) }
         }
         .padding(.bottom, 10)
     }
@@ -327,8 +325,7 @@ struct MacSearchScreen: View {
                 ResonantText(subtitle, style: .bodyL, color: ResonantColors.ink2)
             }
             if retry {
-                Button("Retry") { Task { await controller.retry() } }
-                    .buttonStyle(.resonant(.secondary, size: .s))
+                ResonantButton("Retry", variant: .secondary, size: .s) { Task { await controller.retry() } }
             }
         }
         .padding(8)
@@ -338,11 +335,10 @@ struct MacSearchScreen: View {
     private func failureState(searchFailure: Bool) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             ResonantText("Search unavailable. Try again.", style: .display4)
-            Button("Retry") {
+            ResonantButton("Retry", variant: .secondary, size: .s) {
                 if searchFailure { Task { await controller.retry() } }
                 else { onRetryLibrary() }
             }
-            .buttonStyle(.resonant(.secondary, size: .s))
         }
         .padding(8)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -556,7 +552,7 @@ private struct SearchArtwork: View {
         } else {
             CoverArt(entry: CoverArt.Entry(
                 seed: seed, palette: [ResonantColors.ink, ResonantColors.surfaceElevated, ResonantColors.accent],
-                monogram: monogram, catalogTag: nil), bordered: false)
+                monogram: monogram, catalogTag: nil))
         }
     }
 }

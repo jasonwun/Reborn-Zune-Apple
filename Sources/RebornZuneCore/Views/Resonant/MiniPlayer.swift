@@ -317,8 +317,7 @@ public struct MiniPlayer: View {
             CoverArt(seed: track.albumTitle ?? track.title,
                      palette: ResonantSynth.palette(for: track.albumTitle ?? track.title),
                      monogram: ResonantSynth.monogram(for: track.albumTitle ?? track.title),
-                     catalogTag: nil,
-                     bordered: false)
+                     catalogTag: nil,)
         }
     }
 

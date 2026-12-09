@@ -102,11 +102,10 @@ public struct AlbumScreen: View {
             .buttonStyle(.plain)
 
             HStack(spacing: 12) {
-                Button("▶ play album") {
+                ResonantButton("▶ play album", variant: .primary, size: .m) {
                     engine.setQueue(album.tracks)
                     engine.play()
                 }
-                .buttonStyle(.resonant(.primary, size: .m))
                 if let playlistActions {
                     AddToPlaylistMenu(actions: playlistActions, tracks: album.tracks)
                         .menuStyle(.borderlessButton)

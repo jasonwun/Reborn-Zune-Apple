@@ -15,8 +15,7 @@ struct LibrarySourcesSettingsView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         ResonantText("No Library Sources", style: .title2)
                         ResonantText("Add a folder to build your Library. Reborn Zune never recreates a removed source automatically.", style: .body, color: ResonantColors.ink2)
-                        Button("Add Library Source…", action: addSource)
-                            .buttonStyle(.resonant(.secondary, size: .s))
+                        ResonantButton("Add Library Source…", variant: .secondary, size: .s, action: addSource)
                     }
                     .padding(.vertical, 8)
                 } else {
@@ -32,14 +31,12 @@ struct LibrarySourcesSettingsView: View {
 
             Section {
                 HStack {
-                    Button("Add Library Source…", action: addSource)
-                        .buttonStyle(.resonant(.secondary, size: .s))
+                    ResonantButton("Add Library Source…", variant: .secondary, size: .s, action: addSource)
                         .disabled(library.isScanning)
                     Spacer()
-                    Button("Scan All Sources Now") {
+                    ResonantButton("Scan All Sources Now", variant: .secondary, size: .s) {
                         Task { await library.refresh() }
                     }
-                    .buttonStyle(.resonant(.secondary, size: .s))
                     .disabled(library.isScanning || library.sources.isEmpty)
                 }
                 if library.isScanning {
@@ -48,8 +45,7 @@ struct LibrarySourcesSettingsView: View {
                             .controlSize(.small)
                         ResonantText("Discovered \(library.discoveredTrackCount) tracks", style: .numeric, color: ResonantColors.ink2)
                         Spacer()
-                        Button("Cancel") { library.cancelScan() }
-                            .buttonStyle(.resonant(.ghost, size: .s))
+                        ResonantButton("Cancel", variant: .ghost, size: .s) { library.cancelScan() }
                     }
                 }
                 if let scanError = library.scanError {
@@ -57,8 +53,7 @@ struct LibrarySourcesSettingsView: View {
                         ResonantText(scanError, style: .body, color: ResonantColors.danger)
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer()
-                        Button("Retry") { Task { await library.retry() } }
-                            .buttonStyle(.resonant(.ghost, size: .s))
+                        ResonantButton("Retry", variant: .ghost, size: .s) { Task { await library.retry() } }
                             .disabled(library.isScanning)
                     }
                 }
@@ -95,14 +90,12 @@ struct LibrarySourcesSettingsView: View {
             }
             Spacer(minLength: 16)
             if library.sourcePathsRequiringAuthorization.contains(source.path) || !source.isAvailable {
-                Button("Grant Access…") { grantAccess(to: source) }
-                    .buttonStyle(.resonant(.ghost, size: .s))
+                ResonantButton("Grant Access…", variant: .ghost, size: .s) { grantAccess(to: source) }
                     .disabled(library.isScanning)
             }
-            Button("Remove…", role: .destructive) {
+            ResonantButton("Remove…", variant: .ghost, size: .s, role: .destructive) {
                 sourceToRemove = source
             }
-            .buttonStyle(.resonant(.ghost, size: .s))
             .disabled(library.isScanning)
         }
         .padding(.vertical, 6)

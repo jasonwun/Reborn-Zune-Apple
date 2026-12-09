@@ -43,8 +43,7 @@ struct MacArtistScreen: View {
                         .padding(.top, 18)
                 }
                 HStack {
-                    Button("▶ Shuffle artist") { engine.shuffleArtist(tracks) }
-                        .buttonStyle(.resonant(.primary, size: .m))
+                    ResonantButton("▶ Shuffle artist", variant: .primary, size: .m) { engine.shuffleArtist(tracks) }
                         .disabled(tracks.isEmpty)
                 }
                 .padding(.top, 22)

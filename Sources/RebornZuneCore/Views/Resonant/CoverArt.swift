@@ -8,18 +8,15 @@ public struct CoverArt: View {
     public let palette: [Color]
     public let monogram: String
     public let catalogTag: String?
-    public let bordered: Bool
 
     public init(seed: String,
                 palette: [Color],
                 monogram: String,
-                catalogTag: String? = nil,
-                bordered: Bool = true) {
+                catalogTag: String? = nil) {
         self.seed = seed
         self.palette = palette
         self.monogram = monogram
         self.catalogTag = catalogTag
-        self.bordered = bordered
     }
 
     public var body: some View {
@@ -71,11 +68,7 @@ public struct CoverArt: View {
             }
             .frame(width: size, height: size)
             .clipped()
-            .overlay(
-                bordered ? Rectangle().strokeBorder(ResonantColors.artBorder, lineWidth: 2) : nil
-            )
-            .shadow(color: .black.opacity(0.18), radius: 16, x: 0, y: 12)
-            .shadow(color: .black.opacity(0.12), radius: 2, x: 0, y: 2)
+            .shadow(color: .black.opacity(0.45), radius: 32, x: 0, y: 12)
         }
         .aspectRatio(1, contentMode: .fit)
     }

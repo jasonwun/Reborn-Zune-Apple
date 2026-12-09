@@ -20,6 +20,60 @@ public struct ResonantButtonAppearance: Equatable, Sendable {
     }
 }
 
+public struct ResonantButton: View {
+    let title: String
+    let variant: ResonantButtonStyle.Variant
+    let size: ResonantButtonStyle.Size
+    let role: ButtonRole?
+    let action: () -> Void
+
+    @FocusState private var focused: Bool
+    @State private var focusVisible = false
+
+    var displayTitle: String { size.textStyle.transformedText(title) }
+    var tracking: CGFloat { size.textStyle.trackingPoints(for: title) }
+
+    public init(
+        _ title: String,
+        variant: ResonantButtonStyle.Variant,
+        size: ResonantButtonStyle.Size = .m,
+        role: ButtonRole? = nil,
+        action: @escaping () -> Void
+    ) {
+        self.title = title
+        self.variant = variant
+        self.size = size
+        self.role = role
+        self.action = action
+    }
+
+    public var body: some View {
+        Button(role: role, action: action) {
+            Text(displayTitle)
+        }
+        .buttonStyle(ResonantButtonStyle(variant, size: size, title: title))
+        .focusable()
+        .focused($focused)
+        .focusEffectDisabled()
+        .onChange(of: focused) { _, newValue in
+            focusVisible = newValue && NSApp.currentEvent?.type == .keyDown
+        }
+        .onKeyPress { _ in
+            focusVisible = focused
+            return .ignored
+        }
+        .simultaneousGesture(TapGesture().onEnded { focusVisible = false })
+        .overlay {
+            Rectangle()
+                .strokeBorder(ResonantColors.focusRing, lineWidth: ResonantButtonStyle.focusRingWidth)
+                .padding(-(ResonantButtonStyle.focusRingOffset + ResonantButtonStyle.focusRingWidth / 2))
+                .opacity(focusVisible ? 1 : 0)
+                .allowsHitTesting(false)
+        }
+        .padding(ResonantButtonStyle.focusRingOffset + ResonantButtonStyle.focusRingWidth)
+    }
+}
+
 public struct ResonantButtonStyle: ButtonStyle {
     public enum Variant: Sendable {
         case primary
@@ -58,10 +112,12 @@ public struct ResonantButtonStyle: ButtonStyle {
 
     let variant: Variant
     let size: Size
+    let title: String
 
-    public init(_ variant: Variant, size: Size = .m) {
+    public init(_ variant: Variant, size: Size = .m, title: String) {
         self.variant = variant
         self.size = size
+        self.title = title
     }
 
     public static func appearance(
@@ -102,8 +158,6 @@ public struct ResonantButtonStyle: ButtonStyle {
 
     @Environment(\.isEnabled) private var isEnabled
     @State private var hovering = false
-    @FocusState private var focused: Bool
-    @State private var focusVisible = false
 
     public func makeBody(configuration: Configuration) -> some View {
         let appearance = Self.appearance(
@@ -113,8 +167,7 @@ public struct ResonantButtonStyle: ButtonStyle {
             enabled: isEnabled
         )
         configuration.label
-            .textCase(.uppercase)
-            .resonantText(size.textStyle, color: appearance.foreground.color)
+            .resonantText(size.textStyle, text: title, color: appearance.foreground.color)
             .padding(.horizontal, size.horizontalPadding)
             .frame(minHeight: size.height)
             .background(appearance.background?.color ?? .clear)
@@ -126,34 +179,7 @@ public struct ResonantButtonStyle: ButtonStyle {
             .offset(y: appearance.verticalOffset)
             .contentShape(Rectangle())
             .onHover { hovering = $0 }
-            .focusable()
-            .focused($focused)
-            .focusEffectDisabled()
-            .onChange(of: focused) { _, newValue in
-                focusVisible = newValue && NSApp.currentEvent?.type == .keyDown
-            }
-            .onKeyPress { _ in
-                focusVisible = focused
-                return .ignored
-            }
-            .simultaneousGesture(TapGesture().onEnded { focusVisible = false })
-            .overlay {
-                Rectangle()
-                    .strokeBorder(ResonantColors.focusRing, lineWidth: Self.focusRingWidth)
-                    .padding(-(Self.focusRingOffset + Self.focusRingWidth / 2))
-                    .opacity(focusVisible ? 1 : 0)
-                    .allowsHitTesting(false)
-            }
             .animation(.easeInOut(duration: 0.14), value: hovering)
             .animation(.easeInOut(duration: 0.08), value: configuration.isPressed)
-    }
-}
-
-public extension ButtonStyle where Self == ResonantButtonStyle {
-    static func resonant(
-        _ variant: ResonantButtonStyle.Variant,
-        size: ResonantButtonStyle.Size = .m
-    ) -> ResonantButtonStyle {
-        ResonantButtonStyle(variant, size: size)
     }
 }

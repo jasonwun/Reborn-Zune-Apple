@@ -4,31 +4,30 @@ import XCTest
 
 final class ResonantTypographyTests: XCTestCase {
     func testDocumentedTypeScaleMatchesDesignSystem() {
-        let expected: [(ResonantTextStyle, CGFloat, Font.Weight, Double)] = [
-            (.display1, 128, .ultraLight, -0.035),
-            (.display2, 96, .ultraLight, -0.03),
-            (.display3, 72, .light, -0.025),
-            (.display4, 48, .light, -0.02),
-            (.display5, 32, .light, -0.015),
-            (.title1, 24, .regular, -0.005),
-            (.title2, 20, .regular, 0),
-            (.title3, 17, .medium, 0.005),
-            (.labelL, 12, .medium, 0.14),
-            (.labelM, 11, .medium, 0.16),
-            (.labelS, 10, .medium, 0.18),
-            (.numeric, 12, .regular, 0),
-            (.body, 13, .regular, 0),
-            (.bodyL, 15, .regular, 0),
+        let expected: [(ResonantTextStyle, CGFloat, Font.Weight, CGFloat, Double)] = [
+            (.display1, 128, .ultraLight, 0.86, -0.035),
+            (.display2, 96, .ultraLight, 0.88, -0.03),
+            (.display3, 72, .light, 0.90, -0.025),
+            (.display4, 48, .light, 0.95, -0.02),
+            (.display5, 32, .light, 1.0, -0.015),
+            (.title1, 24, .regular, 1.1, -0.005),
+            (.title2, 20, .regular, 1.15, 0),
+            (.title3, 17, .medium, 1.2, 0.005),
+            (.labelL, 12, .medium, 1.33, 0.14),
+            (.labelM, 11, .medium, 1.45, 0.16),
+            (.labelS, 10, .medium, 1.6, 0.18),
+            (.numeric, 12, .regular, 1.33, 0.02),
+            (.body, 13, .regular, 1.54, 0),
+            (.bodyL, 15, .regular, 1.47, 0),
         ]
         XCTAssertEqual(ResonantTextStyle.allCases.count, 14)
-        for (style, size, weight, tracking) in expected {
+        for (style, size, weight, lineHeight, tracking) in expected {
             XCTAssertEqual(style.size, size, "\(style)")
             XCTAssertEqual(style.weight, weight, "\(style)")
+            XCTAssertEqual(style.lineHeight, lineHeight, accuracy: 0.000_001, "\(style)")
             XCTAssertEqual(style.trackingEm, tracking, accuracy: 0.000_001, "\(style)")
             XCTAssertGreaterThanOrEqual(style.size, 10, "\(style)")
         }
-        XCTAssertEqual(ResonantTextStyle.body.size, 13)
-        XCTAssertEqual(ResonantTextStyle.bodyL.size, 15)
     }
 
     func testLabelsAndNumericsUseTabularNumerals() {
@@ -43,7 +42,7 @@ final class ResonantTypographyTests: XCTestCase {
     func testTrackingIsConvertedFromEmToPoints() {
         XCTAssertEqual(ResonantTextStyle.labelM.trackingPoints(for: "ARTIST"), 1.76, accuracy: 0.000_001)
         XCTAssertEqual(ResonantTextStyle.display2.trackingPoints(for: "albums"), -2.88, accuracy: 0.000_001)
-        XCTAssertEqual(ResonantTextStyle.numeric.trackingPoints(for: "03:42"), 0, accuracy: 0.000_001)
+        XCTAssertEqual(ResonantTextStyle.numeric.trackingPoints(for: "03:42"), 0.24, accuracy: 0.000_001)
     }
 
     func testCJKDisablesCaseTransformsAndTracking() {

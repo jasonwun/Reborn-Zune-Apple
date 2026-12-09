@@ -31,7 +31,41 @@ public struct ResonantTrackRow: View {
         }
     }
 
+    public enum Palette: Sendable {
+        case standard
+        case onArt
+
+        func title(playing: Bool, disabled: Bool) -> ResonantColorValue {
+            if disabled { return disabledColor }
+            if playing { return .accent }
+            return self == .onArt ? ResonantColorTokens.OnArt.v100 : .ink
+        }
+
+        func secondary(disabled: Bool) -> ResonantColorValue {
+            if disabled { return disabledColor }
+            return self == .onArt ? ResonantColorTokens.OnArt.v72 : .ink2
+        }
+
+        func duration(disabled: Bool) -> ResonantColorValue {
+            if disabled { return disabledColor }
+            return self == .onArt ? ResonantColorTokens.OnArt.v55 : .ink3
+        }
+
+        var disabledColor: ResonantColorValue {
+            self == .onArt ? ResonantColorTokens.OnArt.v40 : .ink3
+        }
+
+        var divider: ResonantColorValue {
+            self == .onArt ? ResonantColorTokens.OnArt.v12 : .ink4
+        }
+
+        var hoverBackground: ResonantColorValue {
+            self == .onArt ? ResonantColorTokens.OnArt.v05 : .surfaceHover
+        }
+    }
+
     let variant: Variant
+    let palette: Palette
     let number: Int?
     let track: Music
     let coverEntry: CoverArt.Entry?
@@ -51,6 +85,7 @@ public struct ResonantTrackRow: View {
 
     public init(
         variant: Variant,
+        palette: Palette = .standard,
         number: Int? = nil,
         track: Music,
         coverEntry: CoverArt.Entry? = nil,
@@ -65,6 +100,7 @@ public struct ResonantTrackRow: View {
         onRemove: (() -> Void)? = nil
     ) {
         self.variant = variant
+        self.palette = palette
         self.number = number
         self.track = track
         self.coverEntry = coverEntry
@@ -83,7 +119,7 @@ public struct ResonantTrackRow: View {
 
     private var showsActions: Bool { hovering || selected || focused }
     private var titleColor: Color {
-        disabled ? ResonantColors.ink3 : playing ? ResonantColors.accent : ResonantColors.ink
+        palette.title(playing: playing, disabled: disabled).color
     }
 
     public var body: some View {
@@ -97,35 +133,35 @@ public struct ResonantTrackRow: View {
                 ResonantText(track.title, style: variant.titleStyle, color: titleColor)
                     .lineLimit(1)
                 if variant != .album {
-                    ResonantText(artistLine, style: .labelS, color: disabled ? ResonantColors.ink3 : ResonantColors.ink2)
+                    ResonantText(artistLine, style: .labelS, color: palette.secondary(disabled: disabled).color)
                         .lineLimit(1)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if variant == .album {
-                ResonantText(track.genre ?? "—", style: .labelS, color: disabled ? ResonantColors.ink3 : ResonantColors.ink2)
+                ResonantText(track.genre ?? "—", style: .labelS, color: palette.secondary(disabled: disabled).color)
                     .lineLimit(1)
             } else if variant == .playlist || variant == .artist {
-                ResonantText(track.albumTitle ?? "—", style: .labelS, color: disabled ? ResonantColors.ink3 : ResonantColors.ink2)
+                ResonantText(track.albumTitle ?? "—", style: .labelS, color: palette.secondary(disabled: disabled).color)
                     .lineLimit(1)
                     .frame(maxWidth: 180, alignment: .leading)
             }
             if disabled {
-                ResonantText("MISSING", style: .labelS, color: ResonantColors.ink3)
+                ResonantText("MISSING", style: .labelS, color: palette.disabledColor.color)
             }
-            ResonantText(ResonantSynth.runtime(seconds: track.duration), style: .numeric, color: ResonantColors.ink3)
+            ResonantText(ResonantSynth.runtime(seconds: track.duration), style: .numeric, color: palette.duration(disabled: disabled).color)
             actions
         }
         .padding(.horizontal, Self.horizontalInset(hovering: hovering))
         .frame(minHeight: variant.rowHeight)
-        .background(selected ? ResonantColors.surfaceElevated : hovering ? ResonantColors.surfaceHover : .clear)
+        .background(selected ? ResonantColors.surfaceElevated : hovering ? palette.hoverBackground.color : .clear)
         .overlay(alignment: .leading) {
             if selected {
                 Rectangle().fill(ResonantColors.accent).frame(width: 2)
             }
         }
         .overlay(alignment: .bottom) {
-            Rectangle().fill(ResonantColors.ink4).frame(height: 0.5)
+            Rectangle().fill(palette.divider.color).frame(height: 0.5)
         }
         .overlay {
             Rectangle()
@@ -162,14 +198,14 @@ public struct ResonantTrackRow: View {
         if variant.showsDragHandle {
             Image(systemName: "line.3.horizontal")
                 .font(.system(size: 12))
-                .foregroundColor(ResonantColors.ink3)
+                .foregroundColor(palette.duration(disabled: disabled).color)
                 .frame(width: 20)
         } else if variant != .search {
             ZStack {
                 if playing {
                     Circle().fill(ResonantColors.accent).frame(width: 8, height: 8)
                 } else if let number {
-                    ResonantText(String(format: "%02d", number), style: .numeric, color: ResonantColors.ink3)
+                    ResonantText(String(format: "%02d", number), style: .numeric, color: palette.duration(disabled: disabled).color)
                 }
             }
             .frame(width: 28, alignment: .leading)
@@ -189,7 +225,7 @@ public struct ResonantTrackRow: View {
                 palette: ResonantSynth.palette(for: track.albumTitle ?? track.title),
                 monogram: ResonantSynth.monogram(for: track.albumTitle ?? track.title),
                 catalogTag: nil
-            ), bordered: false)
+            ))
         }
     }
 
@@ -199,6 +235,7 @@ public struct ResonantTrackRow: View {
             Button(action: onRemove) {
                 Image(systemName: "xmark")
                     .font(.system(size: 12, weight: .medium))
+                    .foregroundColor(palette.secondary(disabled: disabled).color)
                     .frame(width: 28, height: 28)
                     .contentShape(Rectangle())
             }

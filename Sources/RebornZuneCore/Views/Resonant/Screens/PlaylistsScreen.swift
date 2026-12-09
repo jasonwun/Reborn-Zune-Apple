@@ -41,8 +41,7 @@ public struct PlaylistsScreen: View {
                         .offset(x: -4)
                 }
                 Spacer(minLength: 32)
-                Button("+ new playlist", action: onCreateTapped)
-                    .buttonStyle(.resonant(.secondary, size: .m))
+                ResonantButton("+ new playlist", variant: .secondary, size: .m, action: onCreateTapped)
             }
             .padding(.top, 12)
             .padding(.bottom, 28)

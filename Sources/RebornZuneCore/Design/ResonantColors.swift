@@ -82,7 +82,6 @@ public enum ResonantColors {
     public static let danger = ResonantColorTokens.danger.color
     public static let scrimModal = ResonantColorTokens.Scrim.modal.color
     public static let scrimPanel = ResonantColorTokens.Scrim.panel.color
-    public static let artBorder = Color(rgb: 0xC5C0B8)
 
     @available(*, deprecated, renamed: "accent")
     public static let magenta = accent

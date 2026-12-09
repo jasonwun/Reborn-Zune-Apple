@@ -15,6 +15,19 @@ final class ResonantComponentTests: XCTestCase {
         XCTAssertEqual(ResonantButtonStyle.Size.l.textStyle, .labelL)
     }
 
+    func testButtonTitlesPreserveCJKAndDisableTracking() {
+        let pureCJK = ResonantButton("夜の音楽", variant: .primary, size: .m) {}
+        let mixed = ResonantButton("Play 夜の音楽", variant: .secondary, size: .m) {}
+        let latin = ResonantButton("Play album", variant: .ghost, size: .m) {}
+
+        XCTAssertEqual(pureCJK.displayTitle, "夜の音楽")
+        XCTAssertEqual(pureCJK.tracking, 0)
+        XCTAssertEqual(mixed.displayTitle, "Play 夜の音楽")
+        XCTAssertEqual(mixed.tracking, 0)
+        XCTAssertEqual(latin.displayTitle, "PLAY ALBUM")
+        XCTAssertEqual(latin.tracking, 1.76, accuracy: 0.000_001)
+    }
+
     func testPrimaryButtonInteractionStates() {
         XCTAssertEqual(
             ResonantButtonStyle.appearance(for: .primary),
@@ -56,6 +69,20 @@ final class ResonantComponentTests: XCTestCase {
         XCTAssertEqual(ResonantButtonStyle.focusRingWidth, 2)
         XCTAssertEqual(ResonantButtonStyle.focusRingOffset, 2)
         XCTAssertEqual(ResonantColorTokens.focusRing, .ink)
+    }
+
+    func testUpNextTrackRowUsesOnArtPalette() {
+        let palette = ResonantTrackRow.Palette.onArt
+
+        XCTAssertEqual(palette.title(playing: false, disabled: false), ResonantColorTokens.OnArt.v100)
+        XCTAssertEqual(palette.secondary(disabled: false), ResonantColorTokens.OnArt.v72)
+        XCTAssertEqual(palette.duration(disabled: false), ResonantColorTokens.OnArt.v55)
+        XCTAssertEqual(palette.title(playing: false, disabled: true), ResonantColorTokens.OnArt.v40)
+        XCTAssertEqual(palette.secondary(disabled: true), ResonantColorTokens.OnArt.v40)
+        XCTAssertEqual(palette.duration(disabled: true), ResonantColorTokens.OnArt.v40)
+        XCTAssertEqual(palette.divider, ResonantColorTokens.OnArt.v12)
+        XCTAssertEqual(palette.hoverBackground, ResonantColorTokens.OnArt.v05)
+        XCTAssertEqual(palette.title(playing: true, disabled: false), .accent)
     }
 
     func testTrackRowUsesStableGeometryAcrossInteractionStates() {

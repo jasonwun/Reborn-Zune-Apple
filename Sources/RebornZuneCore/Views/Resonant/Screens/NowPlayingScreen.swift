@@ -189,9 +189,10 @@ public struct NowPlayingScreen: View {
             HStack {
                 ResonantText("UP NEXT", style: .labelS, color: ResonantColors.OnArt.v100)
                 Spacer()
-                Button("Clear") { engine.clearUpNext() }
+                Button(action: engine.clearUpNext) {
+                    ResonantText("Clear", style: .labelS, color: engine.upNext.isEmpty ? ResonantColors.OnArt.v40 : ResonantColors.accent)
+                }
                     .buttonStyle(.plain)
-                    .resonantText(.labelS, color: engine.upNext.isEmpty ? ResonantColors.OnArt.v40 : ResonantColors.accent)
                     .disabled(engine.upNext.isEmpty)
                     .accessibilityLabel("Clear Up Next")
             }
@@ -206,6 +207,7 @@ public struct NowPlayingScreen: View {
                     ForEach(Array(engine.upNext.enumerated()), id: \.offset) { index, track in
                         ResonantTrackRow(
                             variant: .upNext,
+                            palette: .onArt,
                             number: index + 1,
                             track: track,
                             playing: engine.currentItem?.id == track.id,

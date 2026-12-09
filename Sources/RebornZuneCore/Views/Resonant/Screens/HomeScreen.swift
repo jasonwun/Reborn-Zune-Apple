@@ -348,10 +348,8 @@ private struct HomePickPanel: View {
                 ResonantText(pick.reason, style: .title2, color: ResonantColors.ink2)
                     .frame(maxWidth: 520 * elastic, alignment: .leading)
                 HStack(spacing: 10) {
-                    Button(pick.primaryLabel, action: pick.onPrimary)
-                        .buttonStyle(.resonant(.primary, size: .m))
-                    Button(pick.secondaryLabel, action: pick.onSecondary)
-                        .buttonStyle(.resonant(.secondary, size: .m))
+                    ResonantButton(pick.primaryLabel, variant: .primary, size: .m, action: pick.onPrimary)
+                    ResonantButton(pick.secondaryLabel, variant: .secondary, size: .m, action: pick.onSecondary)
                 }
                 .padding(.top, 4)
                 if stackRail { rail }
