@@ -74,6 +74,7 @@ public struct AlbumsScreen: View {
 
     public var body: some View {
         let scale = layout.displayFontScale
+        let compactHeight = windowSize.height <= 600
         return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 ResonantText(usesStoreOrdering
@@ -88,7 +89,7 @@ public struct AlbumsScreen: View {
                     .offset(x: -4)
             }
             .padding(.top, 12 * scale)
-            .padding(.bottom, 12 * scale)
+            .padding(.bottom, (compactHeight ? 0 : 12) * scale)
 
             FilterChipRow(
                 label: "SORT",
@@ -103,36 +104,46 @@ public struct AlbumsScreen: View {
             )
             .padding(.leading, 12)
             .padding(.top, 4 * scale)
-            .padding(.bottom, 20 * scale)
+            .padding(.bottom, (compactHeight ? 0 : 20) * scale)
 
-            ScrollView {
-                // Adaptive floor scales with `windowScale` (= display
-                // scale on Mac, 1.0 on the unwired layout) so tiles stay
-                // readable at the 900pt window floor instead of
-                // squeezing to a hard 200pt minimum.
-                LazyVStack {
-                    LazyVGrid(
-                        columns: [GridItem(.adaptive(minimum: 200 * layout.windowScale,
-                                                     maximum: 280 * layout.windowScale),
-                                           spacing: spacing.gap)],
-                        spacing: 48
-                    ) {
-                        ForEach(sorted) { album in
-                            AlbumTile(album: album, onClick: { onOpen(album) }, onPlay: { onPlay(album) })
+            ScrollViewReader { proxy in
+                ScrollView {
+                    // Adaptive floor scales with `windowScale` (= display
+                    // scale on Mac, 1.0 on the unwired layout) so tiles stay
+                    // readable at the 900pt window floor instead of
+                    // squeezing to a hard 200pt minimum.
+                    LazyVStack {
+                        LazyVGrid(
+                            columns: [GridItem(.adaptive(minimum: 200 * layout.windowScale,
+                                                         maximum: 280 * layout.windowScale),
+                                               spacing: spacing.gap)],
+                            spacing: 48
+                        ) {
+                            ForEach(sorted) { album in
+                                AlbumTile(
+                                    album: album,
+                                    onClick: { onOpen(album) },
+                                    onPlay: { onPlay(album) },
+                                    onFocus: { focused in
+                                        guard focused else { return }
+                                        withAnimation { proxy.scrollTo(album.id, anchor: .center) }
+                                    })
+                                    .id(album.id)
+                            }
+                        }
+                        if hasMoreTracks {
+                            StoreLoadMoreSentinel(loadedTrackCount: loadedTrackCount, onLoadMore: onLoadMore)
                         }
                     }
-                    if hasMoreTracks {
-                        StoreLoadMoreSentinel(loadedTrackCount: loadedTrackCount, onLoadMore: onLoadMore)
-                    }
+                    .padding(.top, 4)
+                    .padding(.horizontal, 8)
+                    // See MacArtistScreen: end-of-scroll clearance ≈
+                    // MiniPlayer height on macOS (M15 R2).
+                    .padding(.bottom, 68 * layout.windowScale)
                 }
-                .padding(.top, 4)
-                .padding(.horizontal, 8)
-                // See MacArtistScreen: end-of-scroll clearance ≈
-                // MiniPlayer height on macOS (M15 R2).
-                .padding(.bottom, 68 * layout.windowScale)
             }
         }
-        .padding(.top, 8 * scale)
+        .padding(.top, (compactHeight ? 0 : 8) * scale)
         .padding(.horizontal, spacing.padX)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
@@ -154,7 +165,10 @@ struct AlbumTile: View {
     let album: Album
     let onClick: () -> Void
     let onPlay: () -> Void
+    var onFocus: (Bool) -> Void = { _ in }
     @State private var hover = false
+    @State private var focusVisible = false
+    @FocusState private var focused: Bool
 
     var body: some View {
         Button(action: onClick) {
@@ -167,6 +181,8 @@ struct AlbumTile: View {
                             .padding(12)
                     }
                 }
+                .resonantFocusRing(visible: focusVisible)
+                .padding(ResonantFocusTokens.layoutClearance)
                 VStack(alignment: .leading, spacing: 4) {
                     ResonantText(album.title, style: .title1, color: hover ? ResonantColors.accent : ResonantColors.ink)
                         .lineLimit(2)
@@ -181,11 +197,23 @@ struct AlbumTile: View {
         }
         .buttonStyle(.plain)
         .onHover { hover = $0 }
-        .resonantFocusable()
+        .focusable()
+        .focused($focused)
+        .focusEffectDisabled()
+        .onChange(of: focused) { _, newValue in
+            focusVisible = newValue
+            onFocus(newValue)
+        }
         .onKeyPress(.return) {
+            focusVisible = focused
             onClick()
             return .handled
         }
+        .onKeyPress { _ in
+            focusVisible = focused
+            return .ignored
+        }
+        .simultaneousGesture(TapGesture().onEnded { focusVisible = false })
         .padding(ResonantFocusTokens.layoutClearance)
     }
 }

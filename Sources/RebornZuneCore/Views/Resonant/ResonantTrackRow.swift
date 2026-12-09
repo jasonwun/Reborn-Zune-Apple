@@ -144,6 +144,7 @@ public struct ResonantTrackRow: View {
     }
 
     public static func horizontalInset(hovering: Bool) -> CGFloat { 0 }
+    public static let contentLeadingInset: CGFloat = 8
 
     private var showsActions: Bool { hovering || selected || focused }
     private var titleColor: Color {
@@ -181,6 +182,7 @@ public struct ResonantTrackRow: View {
             actions
         }
         .padding(.horizontal, Self.horizontalInset(hovering: hovering))
+        .padding(.leading, Self.contentLeadingInset)
         .frame(minHeight: variant.rowHeight)
         .background(selected ? ResonantColors.surfaceElevated : hovering ? palette.hoverBackground.color : .clear)
         .overlay(alignment: .leading) {
@@ -206,7 +208,7 @@ public struct ResonantTrackRow: View {
         .focused($focused)
         .focusEffectDisabled()
         .onChange(of: focused) { _, newValue in
-            focusVisible = newValue && NSApp.currentEvent?.type == .keyDown
+            focusVisible = newValue
         }
         .onKeyPress(.return) {
             focusVisible = focused

@@ -279,7 +279,7 @@ private struct HomePickPanel: View {
                 // (PivotNav / MiniPlayer / HUD stay pinned).
                 let s = dScale
                 let stackRail = innerW < 700
-                let stripH = 220 * s + (stackRail ? 130 * s : 0)
+                let stripH = 220 * s
                 let stripY = max(geo.size.height - 80 - stripH,
                                  titleBudget + minGap)
                 let contentH = stripY + stripH + 80

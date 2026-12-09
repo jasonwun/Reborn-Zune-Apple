@@ -28,6 +28,49 @@ final class Wave2RoutingTests: XCTestCase {
             name: "", resolved: [:], library: library))
     }
 
+    func testWhitespaceOnlyDetailRoutesAreRejected() {
+        let library = ResonantLibrary(
+            albums: albums,
+            artists: [Artist(id: "known-artist", name: "Known Artist", albums: albums)]
+        )
+
+        XCTAssertNil(ResonantDetailRouteResolver.album(
+            id: " \t\n", resolved: [:], library: library))
+        XCTAssertNil(ResonantDetailRouteResolver.artist(
+            name: " \t\n", resolved: [:], library: library))
+    }
+
+    func testPartialAlbumAndArtistNamesDoNotResolve() {
+        let library = ResonantLibrary(
+            albums: albums,
+            artists: [Artist(id: "known-artist", name: "Known Artist", albums: albums)]
+        )
+
+        XCTAssertNil(ResonantDetailRouteResolver.album(
+            id: "Known", resolved: [:], library: library))
+        XCTAssertNil(ResonantDetailRouteResolver.artist(
+            name: "Known", resolved: [:], library: library))
+    }
+
+    func testAmbiguousExactNamesDoNotResolveToAnArbitraryItem() {
+        let duplicateAlbums = [
+            Album(id: "album-a", title: "Shared Title", albumArtist: "Artist", year: nil, tracks: []),
+            Album(id: "album-b", title: "Shared Title", albumArtist: "Artist", year: nil, tracks: []),
+        ]
+        let library = ResonantLibrary(
+            albums: duplicateAlbums,
+            artists: [
+                Artist(id: "artist-a", name: "Shared Name", albums: []),
+                Artist(id: "artist-b", name: "Shared Name", albums: []),
+            ]
+        )
+
+        XCTAssertNil(ResonantDetailRouteResolver.album(
+            id: "Shared Title", resolved: [:], library: library))
+        XCTAssertNil(ResonantDetailRouteResolver.artist(
+            name: "Shared Name", resolved: [:], library: library))
+    }
+
     func testForwardHistoryPairsWithBackAndClearsOnNewNavigation() {
         let router = ResonantRouter(initial: .home)
         router.go(.albums)

@@ -49,21 +49,28 @@ public struct PlaylistsScreen: View {
             .padding(.top, 12)
             .padding(.bottom, 28)
 
-            ScrollView {
-                LazyVGrid(
-                    columns: [GridItem(.adaptive(minimum: 200 * layout.windowScale), spacing: spacing.gap)],
-                    spacing: 48
-                ) {
-                    ForEach(playlists) { playlist in
-                        PlaylistTile(playlist: playlist, library: library, onClick: { onOpen(playlist) },
-                                     onPlay: { onPlay(playlist) },
-                                     onRename: { onRename(playlist) }, onDelete: { onDelete(playlist) },
-                                     resolveTracks: resolveTracks)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVGrid(
+                        columns: [GridItem(.adaptive(minimum: 200 * layout.windowScale), spacing: spacing.gap)],
+                        spacing: 48
+                    ) {
+                        ForEach(playlists) { playlist in
+                            PlaylistTile(playlist: playlist, library: library, onClick: { onOpen(playlist) },
+                                         onPlay: { onPlay(playlist) },
+                                         onRename: { onRename(playlist) }, onDelete: { onDelete(playlist) },
+                                         resolveTracks: resolveTracks,
+                                         onFocus: { focused in
+                                             guard focused else { return }
+                                             withAnimation { proxy.scrollTo(playlist.id, anchor: .center) }
+                                         })
+                                .id(playlist.id)
+                        }
                     }
+                    .padding(.top, 4)
+                    .padding(.horizontal, 8)
+                    .padding(.bottom, 68 * layout.windowScale)
                 }
-                .padding(.top, 4)
-                .padding(.horizontal, 8)
-                .padding(.bottom, 68 * layout.windowScale)
             }
         }
         .padding(.top, 8)
@@ -80,7 +87,10 @@ struct PlaylistTile: View {
     let onRename: () -> Void
     let onDelete: () -> Void
     let resolveTracks: (([String]) async -> [Music])?
+    var onFocus: (Bool) -> Void = { _ in }
     @State private var hover = false
+    @State private var focusVisible = false
+    @FocusState private var focused: Bool
     @State private var availableTracks: [Music]?
     @Environment(\.modelContext) private var modelContext
     private var store: PlaylistStore { PlaylistStore(modelContext: modelContext) }
@@ -121,6 +131,8 @@ struct PlaylistTile: View {
                             .padding(12)
                     }
                 }
+                .resonantFocusRing(visible: focusVisible)
+                .padding(ResonantFocusTokens.layoutClearance)
                 VStack(alignment: .leading, spacing: 4) {
                     ResonantText(playlist.name, style: .title1, color: hover ? ResonantColors.accent : ResonantColors.ink)
                         .lineLimit(1)
@@ -135,11 +147,23 @@ struct PlaylistTile: View {
         }
         .buttonStyle(.plain)
         .onHover { hover = $0 }
-        .resonantFocusable()
+        .focusable()
+        .focused($focused)
+        .focusEffectDisabled()
+        .onChange(of: focused) { _, newValue in
+            focusVisible = newValue
+            onFocus(newValue)
+        }
         .onKeyPress(.return) {
+            focusVisible = focused
             onClick()
             return .handled
         }
+        .onKeyPress { _ in
+            focusVisible = focused
+            return .ignored
+        }
+        .simultaneousGesture(TapGesture().onEnded { focusVisible = false })
         .padding(ResonantFocusTokens.layoutClearance)
         .contextMenu {
             Button("Rename…", action: onRename)

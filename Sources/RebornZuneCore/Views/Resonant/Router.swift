@@ -7,9 +7,10 @@ public enum ResonantDetailRouteResolver {
         resolved: [String: Album],
         library: ResonantLibrary
     ) -> Album? {
-        resolved[id]
-            ?? library.albums.first(where: { $0.id == id })
-            ?? library.albums.first(where: { $0.title.lowercased().contains(id.lowercased()) })
+        guard !id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        if let album = resolved[id] { return album }
+        let matches = library.albums.filter { $0.id == id || $0.title == id }
+        return matches.count == 1 ? matches[0] : nil
     }
 
     public static func artist(
@@ -17,9 +18,10 @@ public enum ResonantDetailRouteResolver {
         resolved: [String: Artist],
         library: ResonantLibrary
     ) -> Artist? {
-        resolved[name]
-            ?? library.artists.first(where: { $0.name == name })
-            ?? library.artists.first(where: { $0.name.lowercased().contains(name.lowercased()) })
+        guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+        if let artist = resolved[name] { return artist }
+        let matches = library.artists.filter { $0.name == name }
+        return matches.count == 1 ? matches[0] : nil
     }
 }
 

@@ -72,37 +72,47 @@ public struct SearchScreen: View {
                     await onSearch(query)
                 }
 
-            ScrollView {
-                if query.trimmingCharacters(in: .whitespaces).isEmpty {
-                    LazyVGrid(
-                        columns: [GridItem(.adaptive(minimum: 180 * layout.windowScale), spacing: 12)],
-                        spacing: 12
-                    ) {
-                        ForEach(Array(genrePool.enumerated()), id: \.offset) { index, genre in
-                            GenreTile(name: genre, idx: index, onTap: { query = genre })
+            ScrollViewReader { proxy in
+                ScrollView {
+                    if query.trimmingCharacters(in: .whitespaces).isEmpty {
+                        LazyVGrid(
+                            columns: [GridItem(.adaptive(minimum: 180 * layout.windowScale), spacing: 12)],
+                            spacing: 12
+                        ) {
+                            ForEach(Array(genrePool.enumerated()), id: \.offset) { index, genre in
+                                GenreTile(name: genre, idx: index, onTap: { query = genre })
+                            }
                         }
-                    }
-                    .padding(.top, 8)
-                } else if matches.isEmpty {
-                    ResonantText("No matches. Try a different word.", style: .display4, color: ResonantColors.ink2)
                         .padding(.top, 8)
-                } else {
-                    LazyVGrid(
-                        columns: [GridItem(.adaptive(minimum: 200 * layout.windowScale), spacing: spacing.gap)],
-                        spacing: 48
-                    ) {
-                        ForEach(matches) { album in
-                            AlbumTile(album: album, onClick: { onOpen(album) }, onPlay: { onPlay(album) })
+                    } else if matches.isEmpty {
+                        ResonantText("No matches. Try a different word.", style: .display4, color: ResonantColors.ink2)
+                            .padding(.top, 8)
+                    } else {
+                        LazyVGrid(
+                            columns: [GridItem(.adaptive(minimum: 200 * layout.windowScale), spacing: spacing.gap)],
+                            spacing: 48
+                        ) {
+                            ForEach(matches) { album in
+                                AlbumTile(
+                                    album: album,
+                                    onClick: { onOpen(album) },
+                                    onPlay: { onPlay(album) },
+                                    onFocus: { focused in
+                                        guard focused else { return }
+                                        withAnimation { proxy.scrollTo(album.id, anchor: .center) }
+                                    })
+                                    .id(album.id)
+                            }
+                            if hasMoreTracks {
+                                StoreLoadMoreSentinel(loadedTrackCount: loadedTrackCount, onLoadMore: onLoadMore)
+                            }
                         }
-                        if hasMoreTracks {
-                            StoreLoadMoreSentinel(loadedTrackCount: loadedTrackCount, onLoadMore: onLoadMore)
-                        }
+                        .padding(.top, 8)
                     }
-                    .padding(.top, 8)
                 }
+                .padding(.horizontal, 8)
+                .padding(.bottom, 68 * layout.windowScale)
             }
-            .padding(.horizontal, 8)
-            .padding(.bottom, 68 * layout.windowScale)
         }
         .padding(.top, 12)
         .padding(.horizontal, spacing.padX)
