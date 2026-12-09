@@ -6,6 +6,7 @@ import SwiftData
 struct RebornZuneMacApp: App {
     @NSApplicationDelegateAdaptor(MacAppDelegate.self) private var appDelegate
     @State private var router = ResonantRouter(initial: ResonantRouter.envInitialRoute())
+    @State private var playlistInteraction = PlaylistInteractionState()
 
     /// Persistent SwiftData container holding playlists + app settings.
     /// Failure to open falls back to an in-memory container so the app
@@ -80,7 +81,8 @@ struct RebornZuneMacApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView(library: library, engine: engine, history: history,
-                        router: router, appDelegate: appDelegate, queueStore: queueStore)
+                        router: router, playlistInteraction: playlistInteraction,
+                        appDelegate: appDelegate, queueStore: queueStore)
                 // Window floor 900 × 600: below ~900pt the panorama's
                 // three-column bottom strip has no honest layout, so
                 // the window refuses to shrink further
@@ -102,7 +104,12 @@ struct RebornZuneMacApp: App {
         // lights stay (functional necessity) and float over content.
         .windowStyle(.hiddenTitleBar)
         .commands {
-            MacSystemCommands(engine: engine, router: router)
+            MacSystemCommands(
+                engine: engine,
+                router: router,
+                playlistInteraction: playlistInteraction,
+                onUndo: { NSApp.keyWindow?.undoManager?.undo() }
+            )
         }
 
         Settings {

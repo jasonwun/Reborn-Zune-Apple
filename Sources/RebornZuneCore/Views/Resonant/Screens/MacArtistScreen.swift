@@ -9,6 +9,8 @@ struct MacArtistScreen: View {
     let onArtist: (Artist) -> Void
     let playlistActions: PlaylistActions?
 
+    @State private var trackInteraction = ResonantTrackInteractionState()
+    @FocusState private var focusedTrackID: String?
     @Environment(\.resonantLayout) private var layout
     @Environment(\.resonantWindowSize) private var windowSize
 
@@ -17,16 +19,18 @@ struct MacArtistScreen: View {
     private var stackHero: Bool { layout.arrangementDriven && windowSize.width < 1000 }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                hero
-                topTracks
-                discography
-                if !similar.isEmpty { similarArtists }
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    hero
+                    topTracks(proxy: proxy)
+                    discography
+                    if !similar.isEmpty { similarArtists }
+                }
+                .padding(.top, 8)
+                .padding(.horizontal, spacing.padX)
+                .padding(.bottom, 68 * layout.windowScale)
             }
-            .padding(.top, 8)
-            .padding(.horizontal, spacing.padX)
-            .padding(.bottom, 68 * layout.windowScale)
         }
     }
 
@@ -64,7 +68,7 @@ struct MacArtistScreen: View {
         }
     }
 
-    private var topTracks: some View {
+    private func topTracks(proxy: ScrollViewProxy) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             ResonantText("TOP TRACKS", style: .labelS, color: ResonantColors.ink2)
                 .padding(.bottom, 12)
@@ -75,19 +79,43 @@ struct MacArtistScreen: View {
                     track: track,
                     coverEntry: artist.albums.first(where: { $0.tracks.contains(where: { $0.id == track.id }) })?.coverEntry,
                     playing: engine.currentItem?.id == track.id,
+                    selected: trackInteraction.selectedTrackID == track.id,
                     playlistActions: playlistActions,
                     onPlay: {
+                        trackInteraction.handle(.returnKey, trackID: track.id)
                         engine.setQueue(tracks, startingAt: index)
                         engine.play()
                     },
+                    onSelect: { trackInteraction.handle(.singleClick, trackID: track.id) },
                     onPlayNext: { engine.playNext(track) },
                     onPlayLater: { engine.playLater(track) }
                 )
+                .id(track.id)
+                .focused($focusedTrackID, equals: track.id)
+                .onKeyPress(keys: [.upArrow, .downArrow]) { press in
+                    moveTrackFocus(from: track.id, press: press, proxy: proxy)
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.bottom, 24)
         .overlay(Rectangle().fill(ResonantColors.ink4).frame(height: 0.5), alignment: .bottom)
+    }
+
+    private func moveTrackFocus(
+        from trackID: String,
+        press: KeyPress,
+        proxy: ScrollViewProxy
+    ) -> KeyPress.Result {
+        let ids = tracks.prefix(5).map(\.id)
+        guard let index = ids.firstIndex(of: trackID) else { return .ignored }
+        let offset = press.key == .upArrow ? -1 : 1
+        let destination = min(max(0, index + offset), ids.count - 1)
+        let id = ids[destination]
+        focusedTrackID = id
+        trackInteraction.handle(.singleClick, trackID: id)
+        proxy.scrollTo(id, anchor: .center)
+        return .handled
     }
 
     private var discography: some View {
@@ -109,6 +137,12 @@ struct MacArtistScreen: View {
                             }
                         }
                         .buttonStyle(.plain)
+                        .resonantFocusable()
+                        .onKeyPress(.return) {
+                            onAlbum(album)
+                            return .handled
+                        }
+                        .padding(ResonantFocusTokens.layoutClearance)
                     }
                 }
                 .padding(.bottom, 4)
@@ -135,6 +169,12 @@ struct MacArtistScreen: View {
                         }
                     }
                     .buttonStyle(.plain)
+                    .resonantFocusable()
+                    .onKeyPress(.return) {
+                        onArtist(similarArtist)
+                        return .handled
+                    }
+                    .padding(ResonantFocusTokens.layoutClearance)
                 }
             }
         }

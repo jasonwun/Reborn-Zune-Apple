@@ -6,6 +6,7 @@ public struct PivotNav: View {
     let spacing: ResonantSpacing
 
     @Environment(\.resonantLayout) private var layout
+    @Environment(\.resonantWindowSize) private var windowSize
 
     public init(router: ResonantRouter, spacing: ResonantSpacing) {
         self.router = router
@@ -13,6 +14,9 @@ public struct PivotNav: View {
     }
 
     public var body: some View {
+        let compact = windowSize.width < 1000
+        let topPadding = compact ? 24 : 56 * layout.windowScale
+        let bottomPadding = compact ? 4 : 8 * layout.windowScale
         let row = HStack(spacing: 56) {
             BackChevron(router: router)
             ForEach(PivotID.allCases) { pivot in
@@ -25,14 +29,14 @@ public struct PivotNav: View {
             ScrollView(.horizontal, showsIndicators: false) { row }
                 .padding(.leading, spacing.padX)
                 .padding(.trailing, spacing.padX)
-                .padding(.top, 56 * layout.windowScale)
-                .padding(.bottom, 8 * layout.windowScale)
+                .padding(.top, topPadding)
+                .padding(.bottom, bottomPadding)
         } else {
             row
                 .padding(.leading, spacing.padX)
                 .padding(.trailing, spacing.padX)
-                .padding(.top, 56 * layout.windowScale)
-                .padding(.bottom, 8 * layout.windowScale)
+                .padding(.top, topPadding)
+                .padding(.bottom, bottomPadding)
         }
     }
 }
@@ -89,6 +93,14 @@ private struct PivotButton: View {
         .onChange(of: focused) { _, newValue in
             focusVisible = newValue && NSApp.currentEvent?.type == .keyDown
         }
+        .onKeyPress(.leftArrow) {
+            move(by: -1)
+            return .handled
+        }
+        .onKeyPress(.rightArrow) {
+            move(by: 1)
+            return .handled
+        }
         .onKeyPress { _ in
             focusVisible = focused
             return .ignored
@@ -102,6 +114,13 @@ private struct PivotButton: View {
                 .allowsHitTesting(false)
         }
         .padding(4)
+    }
+
+    private func move(by offset: Int) {
+        let pivots = PivotID.allCases
+        guard let index = pivots.firstIndex(of: pivot) else { return }
+        let destination = min(max(0, index + offset), pivots.count - 1)
+        router.go(pivots[destination].route)
     }
 }
 
@@ -126,6 +145,8 @@ private struct BackChevron: View {
         .buttonStyle(.plain)
         .disabled(!active)
         .onHover { hovering = $0 }
+        .resonantFocusable()
+        .padding(ResonantFocusTokens.layoutClearance)
         .help(active
               ? (router.backLabel.map { "Back to \($0.lowercased())" } ?? "Back")
               : "")

@@ -7,6 +7,9 @@ public struct FilterChipRow<Value: Hashable>: View {
     public let options: [(Value, String)]
     public let onChange: (Value) -> Void
 
+    @FocusState private var focusedIndex: Int?
+    @State private var focusVisible = false
+
     public init(label: String, value: Value,
                 options: [(Value, String)],
                 onChange: @escaping (Value) -> Void) {
@@ -22,16 +25,48 @@ public struct FilterChipRow<Value: Hashable>: View {
                 .frame(width: 74, alignment: .leading)
 
             FlowLayout(spacing: 8, lineSpacing: 8) {
-                ForEach(Array(options.enumerated()), id: \.offset) { _, pair in
+                ForEach(Array(options.enumerated()), id: \.offset) { index, pair in
                     ResonantFilterChip(
                         label: pair.1,
                         selected: pair.0 == value,
                         action: { onChange(pair.0) }
                     )
+                    .focusable()
+                    .focused($focusedIndex, equals: index)
+                    .focusEffectDisabled()
+                    .resonantFocusRing(visible: focusVisible && focusedIndex == index)
+                    .onKeyPress(.leftArrow) {
+                        moveFocus(from: index, by: -1)
+                        return .handled
+                    }
+                    .onKeyPress(.rightArrow) {
+                        moveFocus(from: index, by: 1)
+                        return .handled
+                    }
+                    .onKeyPress(.space) {
+                        onChange(pair.0)
+                        return .handled
+                    }
+                    .onKeyPress { _ in
+                        focusVisible = focusedIndex != nil
+                        return .ignored
+                    }
+                    .simultaneousGesture(TapGesture().onEnded { focusVisible = false })
+                    .padding(ResonantFocusTokens.layoutClearance)
                 }
             }
         }
         .frame(minHeight: 44, alignment: .center)
+        .onChange(of: focusedIndex) { _, newValue in
+            focusVisible = newValue != nil && NSApp.currentEvent?.type == .keyDown
+        }
+    }
+
+    private func moveFocus(from index: Int, by offset: Int) {
+        let destination = min(max(0, index + offset), options.count - 1)
+        focusedIndex = destination
+        focusVisible = true
+        onChange(options[destination].0)
     }
 }
 
@@ -40,8 +75,6 @@ private struct ResonantFilterChip: View {
     let selected: Bool
     let action: () -> Void
     @State private var hovering = false
-    @FocusState private var focused: Bool
-    @State private var focusVisible = false
     @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
@@ -60,24 +93,6 @@ private struct ResonantFilterChip: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .focusable()
-        .focused($focused)
-        .focusEffectDisabled()
-        .onChange(of: focused) { _, newValue in
-            focusVisible = newValue && NSApp.currentEvent?.type == .keyDown
-        }
-        .onKeyPress { _ in
-            focusVisible = focused
-            return .ignored
-        }
-        .simultaneousGesture(TapGesture().onEnded { focusVisible = false })
-        .overlay {
-            Rectangle()
-                .strokeBorder(ResonantColors.focusRing, lineWidth: 2)
-                .padding(-3)
-                .opacity(focusVisible ? 1 : 0)
-                .allowsHitTesting(false)
-        }
         .animation(.easeInOut(duration: 0.14), value: hovering)
     }
 

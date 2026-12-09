@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 public struct HomeScreen: View {
@@ -8,7 +9,7 @@ public struct HomeScreen: View {
     let onArtist: (Artist) -> Void
     let onPlayAlbum: ((Album) -> Void)?
 
-    @State private var idx: Int = 0
+    @State private var panorama = ResonantPanoramaState(panelCount: 0)
     @State private var dragDX: CGFloat = 0
     @Environment(\.resonantLayout) private var layout
 
@@ -68,6 +69,8 @@ public struct HomeScreen: View {
         }
     }
 
+    private var idx: Int { panorama.index }
+
     /// Width of the next-panel peek strip on the right. A 1440pt-canvas
     /// fossil: scales with `windowScale` (= `displayFontScale` on Mac,
     /// 1.0 on the unwired layout) so the strip keeps its
@@ -120,12 +123,25 @@ public struct HomeScreen: View {
                                    dragDX: $dragDX,
                                    onSwipe: { dx in
                                        if dx < -80 {
-                                           idx = min(total - 1, idx + 1)
+                                           panorama.move(.forward)
                                        } else if dx > 80 {
-                                           idx = max(0, idx - 1)
+                                           panorama.move(.backward)
                                        }
                                    }))
+            .background(PanoramaScrollWheel { panorama.scroll(horizontalDelta: $0) })
+            .resonantFocusable()
+            .onKeyPress(.leftArrow) {
+                panorama.move(.backward)
+                return .handled
+            }
+            .onKeyPress(.rightArrow) {
+                panorama.move(.forward)
+                return .handled
+            }
+            .padding(ResonantFocusTokens.layoutClearance)
             .clipped()
+            .onAppear { panorama.updatePanelCount(total) }
+            .onChange(of: total) { _, count in panorama.updatePanelCount(count) }
         }
     }
 
@@ -170,23 +186,32 @@ public struct HomeScreen: View {
         HStack {
             HStack(spacing: 18) {
                 HStack(spacing: 4) {
-                    ResonantText(String(format: "%02d", idx + 1), style: .numeric, color: ResonantColors.ink2)
+                    ResonantText(String(format: "%02d", total == 0 ? 0 : idx + 1), style: .numeric, color: ResonantColors.ink2)
                     ResonantText("/ \(String(format: "%02d", total))", style: .numeric, color: ResonantColors.ink3)
                 }
                 HStack(spacing: 6) {
                     ForEach(0..<total, id: \.self) { i in
-                        Rectangle()
-                            .fill(i == idx ? ResonantColors.accent : ResonantColors.ink3)
-                            .frame(width: i == idx ? 28 : 8, height: 2)
-                            .animation(.timingCurve(0.22, 0.61, 0.36, 1, duration: 0.32), value: idx)
-                            .onTapGesture { idx = i }
+                        Button { panorama.selectPanel(i) } label: {
+                            ZStack {
+                                Color.clear
+                                Rectangle()
+                                    .fill(i == idx ? ResonantColors.accent : ResonantColors.ink3)
+                                    .frame(width: i == idx ? 28 : 8, height: 2)
+                            }
+                            .frame(width: i == idx ? 28 : 12, height: ResonantPanoramaState.pagerHitHeight)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .resonantFocusable()
+                        .accessibilityLabel("Go to panel \(i + 1)")
+                        .accessibilityIdentifier("home-pager-\(i)")
                     }
                 }
             }
             Spacer()
             HStack(spacing: 8) {
-                arrowButton(direction: -1, disabled: idx == 0) { idx = max(0, idx - 1) }
-                arrowButton(direction: 1, disabled: idx >= total - 1) { idx = min(total - 1, idx + 1) }
+                arrowButton(direction: -1, disabled: idx == 0) { panorama.move(.backward) }
+                arrowButton(direction: 1, disabled: idx >= total - 1) { panorama.move(.forward) }
             }
         }
         .padding(.horizontal, spacing.padX)
@@ -216,6 +241,7 @@ public struct HomeScreen: View {
         .buttonStyle(.plain)
         .disabled(disabled)
         .opacity(disabled ? 0.3 : 1)
+        .resonantFocusable()
     }
 }
 
@@ -388,5 +414,66 @@ private struct HomePickPanel: View {
         case .monogram(let entry):
             ArtistMonogram(entry: entry)
         }
+    }
+}
+
+
+private struct PanoramaScrollWheel: NSViewRepresentable {
+    let onScroll: (CGFloat) -> Void
+
+    final class Coordinator {
+        var monitor: Any?
+        weak var view: NSView?
+        var onScroll: ((CGFloat) -> Void)?
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        context.coordinator.view = view
+        context.coordinator.onScroll = onScroll
+        installMonitor(context.coordinator)
+        return view
+    }
+
+    func updateNSView(_ view: NSView, context: Context) {
+        context.coordinator.view = view
+        context.coordinator.onScroll = onScroll
+    }
+
+    private func installMonitor(_ coordinator: Coordinator) {
+        guard coordinator.monitor == nil else { return }
+        coordinator.monitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { event in
+            guard let view = coordinator.view, let window = view.window, event.window == window else {
+                return event
+            }
+            guard event.momentumPhase == [] else { return nil }
+            let location = view.convert(event.locationInWindow, from: nil)
+            guard view.bounds.contains(location) else { return event }
+
+            let horizontal = event.scrollingDeltaX
+            let vertical = event.scrollingDeltaY
+            let shifted = event.modifierFlags.contains(.shift)
+            let delta: CGFloat
+            if abs(horizontal) > abs(vertical) {
+                delta = horizontal
+            } else if shifted, horizontal == 0 {
+                delta = vertical
+            } else {
+                return event
+            }
+            guard delta != 0 else { return event }
+            let onScroll = coordinator.onScroll
+            Task { @MainActor in onScroll?(delta) }
+            return nil
+        }
+    }
+
+    static func dismantleNSView(_ view: NSView, coordinator: Coordinator) {
+        if let monitor = coordinator.monitor {
+            NSEvent.removeMonitor(monitor)
+        }
+        coordinator.monitor = nil
     }
 }

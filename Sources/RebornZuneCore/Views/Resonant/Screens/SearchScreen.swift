@@ -5,6 +5,7 @@ public struct SearchScreen: View {
     let spacing: ResonantSpacing
     let router: ResonantRouter
     let onOpen: (Album) -> Void
+    let onPlay: (Album) -> Void
     let totalTrackCount: Int?
     let hasMoreTracks: Bool
     let loadedTrackCount: Int
@@ -26,10 +27,12 @@ public struct SearchScreen: View {
         usesStoreBrowsing: Bool = false,
         onLoadMore: @escaping () -> Void = {},
         onSearch: @escaping (String) async -> Void = { _ in },
-        onOpen: @escaping (Album) -> Void
+        onOpen: @escaping (Album) -> Void,
+        onPlay: @escaping (Album) -> Void
     ) {
         self.library = library
         self.spacing = spacing
+        self.onPlay = onPlay
         self.totalTrackCount = totalTrackCount
         self.hasMoreTracks = hasMoreTracks
         self.loadedTrackCount = loadedTrackCount
@@ -89,18 +92,7 @@ public struct SearchScreen: View {
                         spacing: 48
                     ) {
                         ForEach(matches) { album in
-                            Button(action: { onOpen(album) }) {
-                                VStack(alignment: .leading, spacing: 12) {
-                                    CoverArt(entry: album.coverEntry)
-                                        .aspectRatio(1, contentMode: .fit)
-                                    ResonantText(album.title, style: .title1)
-                                        .lineLimit(2)
-                                        .help(album.title)
-                                    ResonantText(RealLibraryPresentation.albumSubtitle(for: album), style: .labelS, color: ResonantColors.ink2)
-                                        .padding(.top, 4)
-                                }
-                            }
-                            .buttonStyle(.plain)
+                            AlbumTile(album: album, onClick: { onOpen(album) }, onPlay: { onPlay(album) })
                         }
                         if hasMoreTracks {
                             StoreLoadMoreSentinel(loadedTrackCount: loadedTrackCount, onLoadMore: onLoadMore)
@@ -148,5 +140,11 @@ private struct GenreTile: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
+        .resonantFocusable()
+        .onKeyPress(.return) {
+            onTap()
+            return .handled
+        }
+        .padding(ResonantFocusTokens.layoutClearance)
     }
 }

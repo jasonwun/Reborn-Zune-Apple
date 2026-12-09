@@ -1,6 +1,29 @@
 import SwiftUI
 
 @MainActor
+public enum ResonantDetailRouteResolver {
+    public static func album(
+        id: String,
+        resolved: [String: Album],
+        library: ResonantLibrary
+    ) -> Album? {
+        resolved[id]
+            ?? library.albums.first(where: { $0.id == id })
+            ?? library.albums.first(where: { $0.title.lowercased().contains(id.lowercased()) })
+    }
+
+    public static func artist(
+        name: String,
+        resolved: [String: Artist],
+        library: ResonantLibrary
+    ) -> Artist? {
+        resolved[name]
+            ?? library.artists.first(where: { $0.name == name })
+            ?? library.artists.first(where: { $0.name.lowercased().contains(name.lowercased()) })
+    }
+}
+
+@MainActor
 @Observable
 public final class ResonantRouter {
     public enum Route: Equatable, Hashable, Sendable {
@@ -44,6 +67,7 @@ public final class ResonantRouter {
     /// Changes on every explicit Search-focus command, including repeated Cmd-F.
     public private(set) var searchFocusRequestID: UInt = 0
     private var history: [Route] = []
+    private var forwardHistory: [Route] = []
     private let historyMax = 50
 
     public init(initial: Route? = nil) {
@@ -79,7 +103,9 @@ public final class ResonantRouter {
     }
 
     public var canGoBack: Bool { !history.isEmpty }
+    public var canGoForward: Bool { !forwardHistory.isEmpty }
     public var backLabel: String? { history.last?.label }
+    public var forwardLabel: String? { forwardHistory.last?.label }
     public var activePivot: Route? { route.pivot }
 
     public func go(_ next: Route) {
@@ -90,6 +116,7 @@ public final class ResonantRouter {
             history.removeFirst(history.count - historyMax)
         }
         route = next
+        forwardHistory.removeAll()
     }
 
     /// Open Search and ask its field to take focus, even when already selected.
@@ -100,6 +127,19 @@ public final class ResonantRouter {
 
     public func back() {
         guard let prev = history.popLast() else { return }
+        forwardHistory.append(route)
+        if forwardHistory.count > historyMax {
+            forwardHistory.removeFirst(forwardHistory.count - historyMax)
+        }
         route = prev
+    }
+
+    public func forward() {
+        guard let next = forwardHistory.popLast() else { return }
+        history.append(route)
+        if history.count > historyMax {
+            history.removeFirst(history.count - historyMax)
+        }
+        route = next
     }
 }

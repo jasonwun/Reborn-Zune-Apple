@@ -30,7 +30,7 @@ public struct ResonantApp: View {
 
     @State private var router: ResonantRouter
     @State private var searchController: LibrarySearchController
-    @State private var playlistInteraction = PlaylistInteractionState()
+    let playlistInteraction: PlaylistInteractionState
     @State private var resolvedAlbums: [String: Album] = [:]
     @State private var resolvedArtists: [String: Artist] = [:]
     @Environment(\.modelContext) private var modelContext
@@ -48,6 +48,7 @@ public struct ResonantApp: View {
                 onRetry: @escaping () -> Void = {},
                 onGrantAccess: (() -> Void)? = nil,
                 router: ResonantRouter? = nil,
+                playlistInteraction: PlaylistInteractionState? = nil,
                 usesStoreBrowsing: Bool = false,
                 loadedTrackCount: Int = 0,
                 totalTrackCount: Int? = nil,
@@ -73,6 +74,7 @@ public struct ResonantApp: View {
         self.onRetry = onRetry
         self.onGrantAccess = onGrantAccess
         _router = State(initialValue: router ?? ResonantRouter(initial: ResonantRouter.envInitialRoute()))
+        self.playlistInteraction = playlistInteraction ?? PlaylistInteractionState()
         self.usesStoreBrowsing = usesStoreBrowsing
         self.loadedTrackCount = loadedTrackCount
         self.totalTrackCount = totalTrackCount
@@ -114,15 +116,38 @@ public struct ResonantApp: View {
     }
 
     private func openArtist(named name: String) {
-        openArtist(resolvedArtists[name]
-            ?? library.artists.first { $0.name == name }
-            ?? Artist(id: Artist.makeID(name: name), name: name, albums: []))
+        guard let artist = resolvedArtists[name] ?? library.artists.first(where: { $0.name == name }) else {
+            router.go(.artist(name))
+            return
+        }
+        openArtist(artist)
+    }
+
+    private func goBack(to fallback: ResonantRouter.Route) {
+        if router.canGoBack { router.back() }
+        else { router.go(fallback) }
     }
 
     private func playAlbum(_ album: Album) {
         Task {
             let resolved = await resolveAlbum(album) ?? album
             engine.setQueue(resolved.tracks)
+            engine.play()
+        }
+    }
+
+    private func playPlaylist(_ playlist: StoredPlaylist) {
+        Task {
+            let entryIDs = PlaylistEntryOrdering.sorted(playlist.entries).map(\.resolvedTrackID)
+            let tracks: [Music]
+            if let resolveTracks {
+                tracks = await resolveTracks(entryIDs)
+            } else {
+                tracks = playlistStore.resolvedEntries(
+                    for: playlist, tracks: library.albums.flatMap(\.tracks)).map(\.track)
+            }
+            guard !tracks.isEmpty else { return }
+            engine.setQueue(tracks)
             engine.play()
         }
     }
@@ -215,6 +240,7 @@ public struct ResonantApp: View {
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if router.route != .nowPlaying {
                     miniPlayer
+                        .frame(height: ResonantWindowTokens.miniPlayerHeight)
                 }
             }
 
@@ -342,26 +368,24 @@ public struct ResonantApp: View {
                              onSort: { sort in
                                  await onBrowse(LibraryTrackQuery(sort: sort.trackSort))
                              },
-                             onOpen: openAlbum)
+                             onOpen: openAlbum,
+                             onPlay: playAlbum)
             case .album(let id):
-                // Resolve by exact id, fall back to title prefix match (for
-                // env-driven test routes), then to the first album so the
-                // screen always renders when the library has content.
-                let resolved = resolvedAlbums[id]
-                    ?? library.albums.first(where: { $0.id == id })
-                    ?? library.albums.first(where: { $0.title.lowercased().contains(id.lowercased()) })
-                    ?? library.albums.first
-                if let album = resolved {
+                if let album = ResonantDetailRouteResolver.album(
+                    id: id, resolved: resolvedAlbums, library: library) {
                     AlbumScreen(album: album, spacing: spacing, engine: engine,
                                 onArtist: openArtist(named:),
                                 playlistActions: playlistActions)
                 } else {
-                    Text("Album not found.").foregroundColor(ResonantColors.ink2)
+                    ResonantNotFoundView(
+                        itemDescription: "The album “\(id)” is missing or no longer exists in your Library.",
+                        onBack: { goBack(to: .albums) })
                 }
             case .playlists:
                 PlaylistsScreen(
                     library: library, spacing: spacing,
                     onOpen: { router.go(.playlist($0.id.uuidString)) },
+                    onPlay: playPlaylist,
                     onCreateTapped: {
                         playlistInteraction.requestCreate(opensAfterCreation: true)
                     },
@@ -379,6 +403,7 @@ public struct ResonantApp: View {
                     engine: engine,
                     resolveTracks: resolveTracks,
                     playlistActions: playlistActions,
+                    onBack: { goBack(to: .playlists) },
                     onAddTracks: { playlistInteraction.requestPicker(playlistID: UUID(uuidString: id) ?? UUID()) },
                     onRename: { playlist in
                         playlistInteraction.requestRename(
@@ -399,17 +424,16 @@ public struct ResonantApp: View {
                                  onLoadMore: onLoadMore,
                                  onOpen: openArtist)
             case .artist(let name):
-                let resolved = resolvedArtists[name]
-                    ?? library.artists.first(where: { $0.name == name })
-                    ?? library.artists.first(where: { $0.name.lowercased().contains(name.lowercased()) })
-                    ?? library.artists.first
-                if let artist = resolved {
+                if let artist = ResonantDetailRouteResolver.artist(
+                    name: name, resolved: resolvedArtists, library: library) {
                     MacArtistScreen(artist: artist, library: library, spacing: spacing, engine: engine,
                                     onAlbum: openAlbum,
                                     onArtist: openArtist,
                                     playlistActions: playlistActions)
                 } else {
-                    Text("Artist not found.").foregroundColor(ResonantColors.ink2)
+                    ResonantNotFoundView(
+                        itemDescription: "The artist “\(name)” is missing or no longer exists in your Library.",
+                        onBack: { goBack(to: .artists) })
                 }
             case .search:
                 searchRoute
@@ -435,7 +459,7 @@ public struct ResonantApp: View {
                 spacing: spacing, router: router, playlistActions: playlistActions,
                 libraryStatus: libraryStatus, isScanning: isScanning,
                 totalTrackCount: totalTrackCount ?? 0, onRetryLibrary: onRetry,
-                onOpenAlbum: openAlbum, onOpenArtist: openArtist)
+                onOpenAlbum: openAlbum, onOpenArtist: openArtist, onPlayAlbum: playAlbum)
         } else {
             legacySearchRoute
         }
@@ -451,7 +475,8 @@ public struct ResonantApp: View {
                      onSearch: { query in
                          await onBrowse(LibraryTrackQuery(searchText: query))
                      },
-                     onOpen: openAlbum)
+                     onOpen: openAlbum,
+                     onPlay: playAlbum)
     }
 }
 
@@ -462,6 +487,7 @@ private struct PlaylistByIDScreen: View {
     let engine: PlaybackEngine
     let resolveTracks: (([String]) async -> [Music])?
     let playlistActions: PlaylistActions?
+    let onBack: () -> Void
     let onAddTracks: () -> Void
     let onRename: (StoredPlaylist) -> Void
     let onDelete: (StoredPlaylist) -> Void
@@ -512,11 +538,9 @@ private struct PlaylistByIDScreen: View {
                 resolvedEntryIDs = entryIDs
             }
         } else {
-            VStack {
-                Text("Playlist not found.")
-                    .foregroundColor(ResonantColors.ink2)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            ResonantNotFoundView(
+                itemDescription: "This Playlist is missing or no longer exists.",
+                onBack: onBack)
         }
     }
 }

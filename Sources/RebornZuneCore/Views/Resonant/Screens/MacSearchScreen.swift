@@ -16,6 +16,7 @@ struct MacSearchScreen: View {
     let onRetryLibrary: () -> Void
     let onOpenAlbum: (Album) -> Void
     let onOpenArtist: (Artist) -> Void
+    let onPlayAlbum: (Album) -> Void
 
     private enum Focus: Hashable {
         case field
@@ -231,10 +232,6 @@ struct MacSearchScreen: View {
                     .onKeyPress(keys: [.upArrow, .downArrow, .leftArrow, .rightArrow]) { press in
                         handleArrow(press, proxy: proxy)
                     }
-                    .onKeyPress(.return) {
-                        play(song: song)
-                        return .handled
-                    }
                     .task(id: song.id) { await loadArtwork(song.id) }
                     if index < songs.count - 1 {
                         Divider().overlay(ResonantColors.ink4)
@@ -288,8 +285,10 @@ struct MacSearchScreen: View {
                         SearchAlbumCard(
                             album: album,
                             artwork: album.artworkTrackID.flatMap { artwork[$0] },
-                            isSelected: controller.selectedResultID == id
-                        ) { open(album: album) }
+                            isSelected: controller.selectedResultID == id,
+                            onPlay: { play(album: album) },
+                            onOpen: { open(album: album) }
+                        )
                         .id(id)
                         .focused($focus, equals: .result(id))
                         .focusable()
@@ -465,6 +464,12 @@ struct MacSearchScreen: View {
                           year: result.year, tracks: []))
     }
 
+    private func play(album result: LibrarySearchAlbum) {
+        controller.select(albumID: result.id)
+        onPlayAlbum(Album(id: result.id, title: result.title, albumArtist: result.albumArtist,
+                          year: result.year, tracks: []))
+    }
+
     private func music(_ song: TrackSnapshot, artwork: Data?) -> Music {
         Music(id: song.id.uuidString, url: URL(fileURLWithPath: song.path), title: song.title,
               artist: song.artist, albumArtist: song.albumArtist, albumTitle: song.albumTitle,
@@ -508,6 +513,8 @@ private struct SearchArtistCard: View {
             .background(isSelected ? ResonantColors.ink4.opacity(0.45) : .clear)
         }
         .buttonStyle(.plain)
+        .resonantFocusRing(visible: isSelected)
+        .padding(ResonantFocusTokens.layoutClearance)
     }
 }
 
@@ -515,12 +522,20 @@ private struct SearchAlbumCard: View {
     let album: LibrarySearchAlbum
     let artwork: Data?
     let isSelected: Bool
+    let onPlay: () -> Void
     let onOpen: () -> Void
+    @State private var hovering = false
 
     var body: some View {
         Button(action: onOpen) {
             VStack(alignment: .leading, spacing: 10) {
-                SearchArtwork(data: artwork, seed: album.id, monogram: String(album.title.prefix(2)))
+                ZStack(alignment: .bottomTrailing) {
+                    SearchArtwork(data: artwork, seed: album.id, monogram: String(album.title.prefix(2)))
+                    if hovering {
+                        ResonantPlayDisc(title: "Play \(album.title)", action: onPlay)
+                            .padding(12)
+                    }
+                }
                 ResonantText(album.title, style: .title1)
                     .lineLimit(2)
                     .help(album.title)
@@ -534,6 +549,9 @@ private struct SearchAlbumCard: View {
             .background(isSelected ? ResonantColors.ink4.opacity(0.45) : .clear)
         }
         .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .resonantFocusRing(visible: isSelected)
+        .padding(ResonantFocusTokens.layoutClearance)
     }
 }
 
@@ -585,5 +603,11 @@ private struct MacGenreTile: View {
             .background(Color(rgb: 0x15140F))
         }
         .buttonStyle(.plain)
+        .resonantFocusable()
+        .onKeyPress(.return) {
+            onTap()
+            return .handled
+        }
+        .padding(ResonantFocusTokens.layoutClearance)
     }
 }

@@ -8,6 +8,7 @@ import SwiftUI
 public enum ResonantWindowTokens {
     public static let titlebarDragHeight: CGFloat = 28
     public static let trafficLightClearX: CGFloat = 96
+    public static let miniPlayerHeight: CGFloat = 72
 }
 
 public struct ResonantLayout: Equatable, Sendable {

@@ -4,6 +4,7 @@ public struct AlbumsScreen: View {
     let library: ResonantLibrary
     let spacing: ResonantSpacing
     let onOpen: (Album) -> Void
+    let onPlay: (Album) -> Void
     let totalTrackCount: Int?
     let hasMoreTracks: Bool
     let loadedTrackCount: Int
@@ -36,10 +37,12 @@ public struct AlbumsScreen: View {
         usesStoreOrdering: Bool = false,
         onLoadMore: @escaping () -> Void = {},
         onSort: @escaping (AlbumSort) async -> Void = { _ in },
-        onOpen: @escaping (Album) -> Void
+        onOpen: @escaping (Album) -> Void,
+        onPlay: @escaping (Album) -> Void
     ) {
         self.library = library
         self.spacing = spacing
+        self.onPlay = onPlay
         self.totalTrackCount = totalTrackCount
         self.hasMoreTracks = hasMoreTracks
         self.loadedTrackCount = loadedTrackCount
@@ -115,7 +118,7 @@ public struct AlbumsScreen: View {
                         spacing: 48
                     ) {
                         ForEach(sorted) { album in
-                            AlbumTile(album: album, onClick: { onOpen(album) })
+                            AlbumTile(album: album, onClick: { onOpen(album) }, onPlay: { onPlay(album) })
                         }
                     }
                     if hasMoreTracks {
@@ -150,6 +153,7 @@ struct StoreLoadMoreSentinel: View {
 struct AlbumTile: View {
     let album: Album
     let onClick: () -> Void
+    let onPlay: () -> Void
     @State private var hover = false
 
     var body: some View {
@@ -159,16 +163,8 @@ struct AlbumTile: View {
                     CoverArt(entry: album.coverEntry)
                         .aspectRatio(1, contentMode: .fit)
                     if hover {
-                        Circle()
-                            .fill(ResonantColors.accent)
-                            .frame(width: 36, height: 36)
-                            .overlay(
-                                Image(systemName: "play.fill")
-                                    .foregroundColor(ResonantColors.onAccent)
-                                    .font(.system(size: 12))
-                            )
-                            .padding(10)
-                            .shadow(color: .black.opacity(0.25), radius: 6, x: 0, y: 6)
+                        ResonantPlayDisc(title: "Play \(album.title)", action: onPlay)
+                            .padding(12)
                     }
                 }
                 VStack(alignment: .leading, spacing: 4) {
@@ -185,5 +181,11 @@ struct AlbumTile: View {
         }
         .buttonStyle(.plain)
         .onHover { hover = $0 }
+        .resonantFocusable()
+        .onKeyPress(.return) {
+            onClick()
+            return .handled
+        }
+        .padding(ResonantFocusTokens.layoutClearance)
     }
 }
