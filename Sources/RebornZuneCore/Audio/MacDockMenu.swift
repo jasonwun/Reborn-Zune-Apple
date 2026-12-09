@@ -1,4 +1,3 @@
-#if os(macOS)
 import AppKit
 
 /// Builds the macOS Dock menu from current playback and Recently Played public state.
@@ -72,4 +71,3 @@ private final class MacDockRecentTrackAction: NSObject {
         engine.play()
     }
 }
-#endif

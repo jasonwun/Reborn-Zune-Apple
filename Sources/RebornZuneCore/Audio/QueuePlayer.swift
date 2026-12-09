@@ -70,7 +70,6 @@ final class AVQueuePlayerAdapter: QueuePlayer {
         ) { [weak self] _ in
             Task { @MainActor in self?.onItemEnd?() }
         }
-        #if os(macOS)
         playerObservations = [
             player.observe(\.rate) { [weak self] _, _ in
                 Task { @MainActor in self?.publishPlaybackStatus() }
@@ -85,7 +84,6 @@ final class AVQueuePlayerAdapter: QueuePlayer {
                 }
             }
         ]
-        #endif
     }
 
     func replaceItems(with urls: [URL]) {

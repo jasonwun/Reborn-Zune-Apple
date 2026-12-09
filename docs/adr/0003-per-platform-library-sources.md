@@ -1,3 +1,5 @@
+> **Superseded in part by [ADR-0011](0011-macos-only-platform-scope.md)** — macOS is now the only supported platform; iPadOS and tvOS were removed.
+
 # Per-platform library sources; bundled music on tvOS
 
 Music discovery differs per platform behind a common `LibrarySource` protocol.

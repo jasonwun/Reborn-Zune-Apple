@@ -7,7 +7,6 @@ public struct HomeScreen: View {
     let onOpen: (Album) -> Void
     let onArtist: (Artist) -> Void
     let onPlayAlbum: ((Album) -> Void)?
-    let showArrows: Bool
 
     @State private var idx: Int = 0
     @State private var dragDX: CGFloat = 0
@@ -16,14 +15,12 @@ public struct HomeScreen: View {
     public init(library: ResonantLibrary,
                 spacing: ResonantSpacing,
                 engine: PlaybackEngine,
-                showArrows: Bool = true,
                 onOpen: @escaping (Album) -> Void,
                 onArtist: @escaping (Artist) -> Void,
                 onPlayAlbum: ((Album) -> Void)? = nil) {
         self.library = library
         self.spacing = spacing
         self.engine = engine
-        self.showArrows = showArrows
         self.onOpen = onOpen
         self.onArtist = onArtist
         self.onPlayAlbum = onPlayAlbum
@@ -49,33 +46,7 @@ public struct HomeScreen: View {
         let rail: [(label: String, lines: [String])]
     }
 
-    // Eyebrow date in the design ("TODAY · 14 MAY · PICK OF THE DAY") —
-    // formatted DD MMM uppercase. Computed once per `picks` access; no
-    // need to refresh sub-second.
-    private static let eyebrowDateFormatter: DateFormatter = {
-        let f = DateFormatter()
-        f.dateFormat = "d MMM"
-        f.locale = Locale(identifier: "en_US_POSIX")
-        return f
-    }()
-    private var todayLabel: String {
-        Self.eyebrowDateFormatter.string(from: Date()).uppercased()
-    }
-
-    /// Split the panorama title across two display lines the way the
-    /// design's curated picks do (`title: 'Long Island'` / `sub: 'City'`).
-    /// Splits on whitespace: last word goes to the dim sub line. Single-
-    /// word titles render unchanged with no sub.
-    fileprivate static func splitTitleForPanorama(_ title: String) -> (String, String?) {
-        let parts = title.split(whereSeparator: { $0.isWhitespace }).map(String.init)
-        guard parts.count >= 2 else { return (title, nil) }
-        let tail = parts.last!
-        let head = parts.dropLast().joined(separator: " ")
-        return (head, tail)
-    }
-
     private var picks: [Pick] {
-        #if os(macOS)
         return RealLibraryPresentation.homePanels(in: library).map { panel in
             Pick(
                 id: "album-\(panel.id)",
@@ -95,118 +66,11 @@ public struct HomeScreen: View {
                 rail: panel.details.map { ($0.label, $0.lines) }
             )
         }
-        #else
-        var list: [Pick] = []
-        if let a0 = library.albums.first {
-            let (titleHead, titleTail) = Self.splitTitleForPanorama(a0.title)
-            list.append(Pick(
-                id: "pick-\(a0.id)",
-                eyebrow: "TODAY · \(todayLabel) · PICK OF THE DAY",
-                title: titleHead,
-                sub: titleTail,
-                meta: "\(a0.albumArtist)  ·  \(a0.tracks.count) TRACKS · \(a0.resonantRuntime) · \(a0.resonantGenre.uppercased())",
-                reason: "Because it's at the top of your library.",
-                visual: .cover(a0),
-                primaryLabel: "▶ Play album",
-                secondaryLabel: "View tracks",
-                onPrimary: { engine.setQueue(a0.tracks); engine.play() },
-                onSecondary: { onOpen(a0) },
-                rail: [
-                    ("MOOD", [a0.resonantGenre, "Mellow"]),
-                    ("BEST FOR", ["Walking", "Headphones"])
-                ]
-            ))
-        }
-        if library.albums.count >= 4 {
-            let mosaicAlbums = Array(library.albums.prefix(4))
-            let entries = mosaicAlbums.map { $0.coverEntry }
-            let first = mosaicAlbums[1]
-            list.append(Pick(
-                id: "mix",
-                eyebrow: "DAILY MIX 01 · BUILT FOR YOU",
-                title: "Daily Mix",
-                sub: "01",
-                meta: "\(mosaicAlbums.count * 4) TRACKS · 02:00 · CALM",
-                reason: "Built from this week — leans calm, slightly nocturnal",
-                visual: .mosaic(entries),
-                primaryLabel: "▶ Play mix",
-                secondaryLabel: "See tracks",
-                onPrimary: { engine.setQueue(first.tracks); engine.play() },
-                onSecondary: { onOpen(first) },
-                rail: [
-                    ("SPANS", mosaicAlbums.prefix(3).map { $0.resonantGenre }),
-                    ("UPDATED", ["Today, 06:00"])
-                ]
-            ))
-        }
-        if let newest = library.albums.sorted(by: { ($0.year ?? 0) > ($1.year ?? 0) }).first {
-            let (titleHead, titleTail) = Self.splitTitleForPanorama(newest.title)
-            list.append(Pick(
-                id: "new-\(newest.id)",
-                eyebrow: "NEW THIS WEEK · \(todayLabel)",
-                title: titleHead,
-                sub: titleTail,
-                meta: "\(newest.albumArtist)  ·  \(newest.tracks.count) TRACKS · \(newest.resonantRuntime) · \(newest.resonantGenre.uppercased())",
-                reason: "Just added to your library.",
-                visual: .cover(newest),
-                primaryLabel: "▶ Play album",
-                secondaryLabel: "View tracks",
-                onPrimary: { engine.setQueue(newest.tracks); engine.play() },
-                onSecondary: { onOpen(newest) },
-                rail: [
-                    ("RELEASE", [newest.year.map(String.init) ?? "—"]),
-                    ("LABEL", ["—"]),
-                    ("TAGS", [newest.resonantGenre])
-                ]
-            ))
-        }
-        if let artist = library.artists.first {
-            list.append(Pick(
-                id: "artist-\(artist.id)",
-                eyebrow: "DISCOVERY · BASED ON YOUR HISTORY",
-                title: artist.name.split { $0.isWhitespace }.first.map(String.init) ?? artist.name,
-                sub: artist.name.split { $0.isWhitespace }.dropFirst().joined(separator: " "),
-                meta: "\(artist.resonantGenre.uppercased()) · \(artist.resonantCity.uppercased()) · \(artist.resonantMonthly) MONTHLY LISTENERS",
-                reason: artist.resonantBio,
-                visual: .monogram(artist.monogramEntry),
-                primaryLabel: "▶ Top tracks",
-                secondaryLabel: "Artist page",
-                onPrimary: { if let first = artist.albums.first { engine.setQueue(first.tracks); engine.play() } },
-                onSecondary: { onArtist(artist) },
-                rail: [
-                    ("ALBUMS", [String(artist.albums.count)]),
-                    ("LATEST", [artist.albums.first?.title ?? "—"]),
-                    ("SIMILAR", library.artists.filter { $0.id != artist.id }.prefix(2).map { $0.name })
-                ]
-            ))
-        }
-        if let resume = library.albums.first {
-            let (titleHead, titleTail) = Self.splitTitleForPanorama(resume.title)
-            list.append(Pick(
-                id: "resume-\(resume.id)",
-                eyebrow: "RESUME · LAST PAUSED 14 MIN AGO",
-                title: titleHead,
-                sub: titleTail,
-                meta: "\(resume.albumArtist)  ·  TRACK 01 · 00:00 / \(resume.resonantRuntime)",
-                reason: "Pick up where you left off.",
-                visual: .cover(resume),
-                primaryLabel: "▶ Resume",
-                secondaryLabel: "Restart",
-                onPrimary: { engine.setQueue(resume.tracks); engine.play() },
-                onSecondary: { onOpen(resume) },
-                rail: [
-                    ("PROGRESS", ["Track 01 of \(resume.tracks.count)"]),
-                    ("STARTED", ["Today, 14:32"])
-                ]
-            ))
-        }
-        return list
-        #endif
     }
 
     /// Width of the next-panel peek strip on the right. A 1440pt-canvas
     /// fossil: scales with `windowScale` (= `displayFontScale` on Mac,
-    /// 1.0 on bucketed iPad/tvOS surfaces) so the strip keeps its
+    /// 1.0 on the unwired layout) so the strip keeps its
     /// proportion of the window instead of crowding narrow windows.
     private var peek: CGFloat { 173 * layout.windowScale }
 
@@ -265,7 +129,7 @@ public struct HomeScreen: View {
         }
     }
 
-    /// Panorama swipe. On bucketed surfaces (iPad) it stays a
+    /// Panorama swipe. On the unwired layout it stays a
     /// high-priority gesture — bit-identical interaction. On macOS
     /// (M15.1) panels can scroll vertically when the composition
     /// exceeds the window height, so the swipe runs as a simultaneous
@@ -277,18 +141,13 @@ public struct HomeScreen: View {
         let onSwipe: (CGFloat) -> Void
 
         func body(content: Content) -> some View {
-            #if os(tvOS)
-            content
-            #else
             if highPriority {
                 content.highPriorityGesture(drag)
             } else {
                 content.simultaneousGesture(drag)
             }
-            #endif
         }
 
-        #if !os(tvOS)
         private var drag: some Gesture {
             DragGesture(minimumDistance: 8)
                 .onChanged { v in
@@ -305,7 +164,6 @@ public struct HomeScreen: View {
                     dragDX = 0
                 }
         }
-        #endif
     }
 
     private func hud(total: Int) -> some View {
@@ -328,11 +186,9 @@ public struct HomeScreen: View {
                 }
             }
             Spacer()
-            if showArrows {
-                HStack(spacing: 8) {
-                    arrowButton(direction: -1, disabled: idx == 0) { idx = max(0, idx - 1) }
-                    arrowButton(direction: 1, disabled: idx >= total - 1) { idx = min(total - 1, idx + 1) }
-                }
+            HStack(spacing: 8) {
+                arrowButton(direction: -1, disabled: idx == 0) { idx = max(0, idx - 1) }
+                arrowButton(direction: 1, disabled: idx >= total - 1) { idx = min(total - 1, idx + 1) }
             }
         }
         .padding(.horizontal, spacing.padX)
@@ -415,7 +271,7 @@ private struct HomePickPanel: View {
                            alignment: .topLeading)
                 }
             } else {
-                // Bucketed surfaces (iPad/tvOS) — legacy M15 R2 path,
+                // Unwired layout — legacy M15 R2 path,
                 // bit-identical: estimate the painted title height
                 // honestly (eyebrow tag at textScale, 12pt gap, 129pt
                 // baseline offset + a 1.12em line box per display line),
@@ -457,9 +313,8 @@ private struct HomePickPanel: View {
     /// fit factor) so the block shrinks proportionally when the window
     /// floor forces the vertical budget to compress.
     private func titleBlock(scale: CGFloat) -> some View {
-        // Layout-aware HUGE TITLE size: 150pt is calibrated for
-        // 1366pt+ surfaces and overwhelms the iPad mini, so the
-        // compact bucket scales it to ~105pt. tracking and the
+        // Layout-aware HUGE TITLE size: 150pt is calibrated for the
+        // 1440pt design canvas and scales with the layout. tracking and the
         // sub-line ZStack offset (150 × 0.86 = 129pt) scale
         // proportionally so the line-height-0.86 relationship
         // survives the resize.
@@ -511,12 +366,12 @@ private struct HomePickPanel: View {
     }
 
     /// Cover / meta / rail strip. Cover size tracks the panel scale so
-    /// the visual hierarchy matches the HUGE TITLE on compact surfaces
-    /// (iPad mini); on macOS (M15.1) the scale is screen-fixed and the
+    /// the visual hierarchy matches the HUGE TITLE; on macOS (M15.1) the
+    /// scale is screen-fixed and the
     /// strip instead reflows: `stackRail` (narrow panels) moves the
     /// rail column under the meta block. The fixed gaps, the meta wrap
     /// cap, and the rail column are 1440pt-canvas fossils that scale
-    /// with `windowScale` (1.0 on bucketed surfaces). The primary meta
+    /// with `windowScale` (1.0 on the unwired layout). The primary meta
     /// line may wrap to two lines (M15 R2, evaluator-sanctioned).
     private func bottomStrip(scale: CGFloat, stackRail: Bool) -> some View {
         let coverSize: CGFloat = 220 * scale

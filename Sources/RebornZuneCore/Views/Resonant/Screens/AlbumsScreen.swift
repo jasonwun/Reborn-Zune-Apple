@@ -104,7 +104,7 @@ public struct AlbumsScreen: View {
 
             ScrollView {
                 // Adaptive floor scales with `windowScale` (= display
-                // scale on Mac, 1.0 on bucketed surfaces) so tiles stay
+                // scale on Mac, 1.0 on the unwired layout) so tiles stay
                 // readable at the 900pt window floor instead of
                 // squeezing to a hard 200pt minimum.
                 LazyVStack {
@@ -124,13 +124,9 @@ public struct AlbumsScreen: View {
                 }
                 .padding(.top, 4)
                 .padding(.horizontal, 8)
-                #if os(macOS)
-                // See ArtistScreen: end-of-scroll clearance ≈
+                // See MacArtistScreen: end-of-scroll clearance ≈
                 // MiniPlayer height on macOS (M15 R2).
                 .padding(.bottom, 68 * layout.windowScale)
-                #else
-                .padding(.bottom, 16)
-                #endif
             }
         }
         .padding(.top, 8 * scale)

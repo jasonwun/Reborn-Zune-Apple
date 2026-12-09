@@ -1,8 +1,6 @@
 import SwiftUI
 import CoreGraphics
-#if os(macOS)
 import AppKit
-#endif
 
 /// M17: the tile wall re-implemented as Canvas views, replacing
 /// `TileWallView`'s ~965-view subtree on macOS.
@@ -132,11 +130,7 @@ public struct CanvasTileWallView: View {
     }
 
     public var body: some View {
-        #if os(macOS)
         let activitySuspended = WindowActivityMonitor.shared.isActive
-        #else
-        let activitySuspended = false
-        #endif
         // The display clock runs only while the entry wave or a flip is
         // active, and never during window drags (M16.9): idle wall = zero
         // redraws beyond the 15 fps lighting pass.
@@ -213,11 +207,7 @@ public struct CanvasTileWallView: View {
 
     @ViewBuilder
     private func wallLayers(panel: CGSize, renderTiles: [TileWallEntry]) -> some View {
-        #if os(macOS)
         let suspended = WindowActivityMonitor.shared.isActive
-        #else
-        let suspended = false
-        #endif
         // ANIMATED layer: driven by `DisplayClock` (CADisplayLink), NOT a
         // TimelineView — on macOS `.animation` schedules with no
         // minimumInterval go quiescent without live SwiftUI animation
@@ -494,7 +484,6 @@ public struct CanvasTileWallView: View {
                let v = Double(s), v > 0 { return v }
             return 12.0
         }()
-        #if os(macOS)
         let cache = expansionCache
         let unit = unitSize
         flipCoordinator.start(tileCount: totalTiles, period: period, jitter: 2.5) {
@@ -508,9 +497,6 @@ public struct CanvasTileWallView: View {
             let eligible = max(1, Int(Double(visible.count) * 0.8))
             return Array(visible.prefix(eligible))
         }
-        #else
-        flipCoordinator.start(tileCount: totalTiles, period: period, jitter: 2.5)
-        #endif
     }
 }
 
@@ -720,7 +706,6 @@ enum WallFPSProbe {
     }
 }
 
-
 // MARK: - Display-refresh clock
 
 /// M17.1: drives the animated layer at the display's refresh rate via
@@ -747,13 +732,9 @@ final class DisplayClock: NSObject {
     func start() {
         guard link == nil else { return }
         now = WallTime.now
-        #if os(macOS)
         // macOS has no CADisplayLink(target:) initializer — NSScreen vends
         // one. The wall is anchored to the primary screen anyway (M16.8).
         link = NSScreen.main?.displayLink(target: self, selector: #selector(fire(_:)))
-        #else
-        link = CADisplayLink(target: self, selector: #selector(fire(_:)))
-        #endif
         // The vended link is NOT scheduled — it must be added to a run
         // loop explicitly or it never fires.
         if let link {

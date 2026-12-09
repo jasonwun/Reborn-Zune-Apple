@@ -1,6 +1,5 @@
 import SwiftUI
 
-#if os(macOS)
 struct QueueActionButtons: View {
     let onPlayNext: () -> Void
     let onPlayLater: () -> Void
@@ -31,4 +30,3 @@ struct QueueHoverMenu: View {
         .accessibilityLabel("Queue actions")
     }
 }
-#endif

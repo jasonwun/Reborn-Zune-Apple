@@ -1,11 +1,11 @@
 import SwiftUI
+import AppKit
 
 public struct MiniPlayer: View {
     @Bindable var engine: PlaybackEngine
     let spacing: ResonantSpacing
     let onOpenNowPlaying: () -> Void
     let upNext: Music?
-    let isTouch: Bool
 
     @State private var mode: RotatorMode = .now
     @State private var exiting: RotatorMode? = nil
@@ -16,35 +16,30 @@ public struct MiniPlayer: View {
     public init(engine: PlaybackEngine,
                 spacing: ResonantSpacing,
                 upNext: Music? = nil,
-                isTouch: Bool = false,
                 onOpenNowPlaying: @escaping () -> Void) {
         self._engine = Bindable(wrappedValue: engine)
         self.spacing = spacing
         self.upNext = upNext
-        self.isTouch = isTouch
         self.onOpenNowPlaying = onOpenNowPlaying
     }
 
-    // Touch-sized metrics per styles.css#[data-platform="ipad"] .mini.
-    // On the macOS side the design's `.mini { padding: 12px }` + 44pt
+    // The design's `.mini { padding: 12px }` + 44pt
     // art makes the row 68pt tall — Swift used to wrap the 44pt art in
     // a 56pt artBox, which inflated the row to 80pt and stole 12pt
     // from the panorama panel above. artBox now matches artFrame on
     // macOS so the row height is exactly the design's.
     //
-    // The non-touch (macOS) values are 1440pt-canvas fossils: they
-    // multiply by `windowScale` so the chrome rhythm tracks the window
-    // width. `windowScale` is 1.0 on bucketed surfaces and the touch
-    // branch is untouched, so iPad renders bit-identically.
+    // These values are 1440pt-canvas fossils: they multiply by
+    // `windowScale` so the chrome rhythm tracks the window width.
     private var elastic: CGFloat { layout.windowScale }
-    private var artBox: CGFloat   { isTouch ? 64 : 44 * elastic }
-    private var artFrame: CGFloat { isTouch ? 52 : 44 * elastic }
-    private var metaWidth: CGFloat { isTouch ? 320 : 280 * elastic }
-    private var metaHeight: CGFloat { isTouch ? 56 : 44 * elastic }
-    private var playSize: CGFloat { isTouch ? 48 : 38 * elastic }
-    private var ctrlSize: CGFloat { isTouch ? 32 : 22 * elastic }
-    private var ctrlGlyph: CGFloat { isTouch ? 20 : 14 * elastic }
-    private var rowVPad: CGFloat { isTouch ? 14 : 12 * elastic }
+    private var artBox: CGFloat   { 44 * elastic }
+    private var artFrame: CGFloat { 44 * elastic }
+    private var metaWidth: CGFloat { 280 * elastic }
+    private var metaHeight: CGFloat { 44 * elastic }
+    private var playSize: CGFloat { 38 * elastic }
+    private var ctrlSize: CGFloat { 22 * elastic }
+    private var ctrlGlyph: CGFloat { 14 * elastic }
+    private var rowVPad: CGFloat { 12 * elastic }
 
     public var body: some View {
         HStack(spacing: 24 * elastic) {
@@ -97,7 +92,7 @@ public struct MiniPlayer: View {
         // next track exists.
         .onChange(of: upNext?.id) { _, _ in startRotator() }
         // M15.1: crossing the 1100pt window-width threshold starts or
-        // suppresses the up-next tease (constant on bucketed surfaces).
+        // suppresses the up-next tease (constant on the unwired layout).
         .onChange(of: windowSize.width) { _, _ in startRotator() }
     }
 
@@ -166,10 +161,8 @@ public struct MiniPlayer: View {
     // MARK: - Scrubber
 
     private var scrubber: some View {
-        // Design: `.scrub .bar { height: 2px }` on mac, `3px` on iPad
-        // (`[data-platform="ipad"] .scrub .bar { height: 3px }`) — the
-        // thicker bar makes the drag target friendlier for fingers.
-        let barH: CGFloat = isTouch ? 3 : 2
+        // Design: `.scrub .bar { height: 2px }`.
+        let barH: CGFloat = 2
         return HStack(spacing: 10) {
             Text(format(displayedTime))
                 .resonantScaledFont(10, design: .monospaced, tracking: 0.8)
@@ -193,7 +186,6 @@ public struct MiniPlayer: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
-                #if os(macOS)
                 .gesture(
                     DragGesture(minimumDistance: 0)
                         .onChanged { value in
@@ -205,7 +197,6 @@ public struct MiniPlayer: View {
                             engine.seek(to: time)
                         }
                 )
-                #endif
             }
             .frame(height: 20)
             Text("-\(format(max(0, engine.duration - displayedTime)))")
@@ -229,15 +220,10 @@ public struct MiniPlayer: View {
 
     private var transport: some View {
         HStack(spacing: 22 * elastic) {
-            #if os(macOS)
             iconButton(symbol: "shuffle", active: engine.isShuffling) { engine.isShuffling.toggle() }
-            #else
-            iconButton(symbol: "shuffle")
-            #endif
             iconButton(symbol: "backward.fill") { engine.previous() }
             playButton
             iconButton(symbol: "forward.fill") { engine.next() }
-            #if os(macOS)
             iconButton(symbol: engine.repeatMode == .one ? "repeat.1" : "repeat", active: engine.repeatMode != .off) {
                 engine.repeatMode = engine.repeatMode.next
             }
@@ -246,9 +232,6 @@ public struct MiniPlayer: View {
                 foregroundColor: ResonantColors.ink2,
                 accentColor: ResonantColors.magenta
             )
-            #else
-            iconButton(symbol: "repeat")
-            #endif
         }
         .foregroundColor(ResonantColors.ink)
     }
@@ -258,7 +241,7 @@ public struct MiniPlayer: View {
             engine.togglePlayPause()
         } label: {
             Image(systemName: engine.state == .playing ? "pause.fill" : "play.fill")
-                .font(.system(size: isTouch ? 18 : 13 * elastic, weight: .medium))
+                .font(.system(size: 13 * elastic, weight: .medium))
                 .foregroundColor(ResonantColors.paper)
                 .frame(width: playSize, height: playSize)
                 .background(Circle().fill(ResonantColors.ink))
@@ -287,7 +270,7 @@ public struct MiniPlayer: View {
 
     /// M15.1: on macOS the up-next tease is suppressed below 1100pt
     /// window width so the narrow bar keeps a stable now-playing read.
-    /// Always allowed on bucketed surfaces (bit-identical iPad).
+    /// Always allowed on the unwired (non-arrangement-driven) layout.
     private var upNextAllowed: Bool {
         !layout.arrangementDriven || windowSize.width >= 1100
     }
@@ -345,11 +328,7 @@ public struct MiniPlayer: View {
     @ViewBuilder
     private func artwork(for track: Music) -> some View {
         if let data = track.artworkData, let img = decodeImage(data) {
-            #if canImport(AppKit)
             Image(nsImage: img).resizable().scaledToFill()
-            #elseif canImport(UIKit)
-            Image(uiImage: img).resizable().scaledToFill()
-            #endif
         } else {
             // Fallback to synthesized cover from the album id (if known)
             CoverArt(seed: track.albumTitle ?? track.title,
@@ -360,18 +339,8 @@ public struct MiniPlayer: View {
         }
     }
 
-    #if canImport(AppKit)
     private func decodeImage(_ data: Data) -> NSImage? { NSImage(data: data) }
-    #elseif canImport(UIKit)
-    private func decodeImage(_ data: Data) -> UIImage? { UIImage(data: data) }
-    #endif
 }
-
-#if canImport(AppKit)
-import AppKit
-#elseif canImport(UIKit)
-import UIKit
-#endif
 
 // MARK: - Rotator view
 

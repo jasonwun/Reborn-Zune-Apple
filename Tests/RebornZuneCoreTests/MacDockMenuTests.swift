@@ -1,6 +1,6 @@
-#if os(macOS)
 import XCTest
 import AppKit
+
 @testable import RebornZuneCore
 
 @MainActor
@@ -67,4 +67,3 @@ final class MacDockMenuTests: XCTestCase {
         XCTAssertEqual(emptyRecent?.items.first?.isEnabled, false)
     }
 }
-#endif

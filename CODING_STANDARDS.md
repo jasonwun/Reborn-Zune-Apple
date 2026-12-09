@@ -6,22 +6,15 @@ Every change must leave these commands exiting 0 (run all that apply to the
 change's scope):
 
 ```sh
-# Create the gitignored tvOS user-music folder (same as CI)
-mkdir -p Apps/tvOS/Resources/UserMusic
-
 # Generate Xcode project from project.yml
-mkdir -p Apps/tvOS/Resources/UserMusic
 xcodegen generate
 
 # Swift Package (core, runs on the host)
 swift build
 swift test
 
-# App targets (run sequentially after xcodegen; parallel xcodebuild
-# invocations can lock the shared DerivedData build database)
+# App target (run after xcodegen)
 xcodebuild -project RebornZune.xcodeproj -scheme RebornZune-macOS -destination 'platform=macOS' build
-xcodebuild -project RebornZune.xcodeproj -scheme RebornZune-iPadOS -destination 'generic/platform=iOS Simulator' build
-xcodebuild -project RebornZune.xcodeproj -scheme RebornZune-tvOS -destination 'generic/platform=tvOS Simulator' build
 ```
 
 Run `xcodebuild` commands sequentially when they share DerivedData. For parallel
@@ -100,8 +93,6 @@ not just by green builds and tests:
   hover control or text focus is visible before clicking or typing. Use scaled
   screenshot coordinates only when accessibility geometry is unavailable.
 - Capture screenshots of the affected surface:
-  - iOS/iPadOS/tvOS simulators: `xcrun simctl io <UDID> screenshot output.png`
-    (reads the simulator framebuffer directly; no permissions required).
   - macOS: `screencapture -x output.png` full-screen, or
     `screencapture -x -R x,y,w,h output.png` for a region. Screen Recording
     permission has been granted to the harness terminal, so this works. macOS

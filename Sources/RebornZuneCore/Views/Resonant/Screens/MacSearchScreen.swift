@@ -1,8 +1,8 @@
-#if os(macOS)
 import AppKit
 import SwiftUI
 
-/// macOS Global Search. iPadOS/tvOS continue to use SearchScreen unchanged.
+/// macOS Global Search. `SearchScreen` remains the fallback when no
+/// `LibrarySearchClient` is supplied.
 struct MacSearchScreen: View {
     let controller: LibrarySearchController
     let client: LibrarySearchClient
@@ -667,4 +667,3 @@ private struct MacGenreTile: View {
         .buttonStyle(.plain)
     }
 }
-#endif

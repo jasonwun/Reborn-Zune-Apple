@@ -1,10 +1,8 @@
 import Foundation
 
 /// Persists the last user-picked music library folder so the app can restore
-/// it on next launch. Uses a security-scoped bookmark on macOS / iPadOS so the
-/// URL stays valid across launches.
-///
-/// tvOS targets have no user filesystem and never reach this code path.
+/// it on next launch. Uses a security-scoped bookmark so the URL stays valid
+/// across launches.
 public enum LibraryFolderStore {
     private static let key = "RebornZune.libraryFolderBookmark"
 
@@ -12,13 +10,7 @@ public enum LibraryFolderStore {
     /// next launch. Stores a security-scoped bookmark; failures are silently
     /// dropped (the worst outcome is the user re-picking next launch).
     public static func write(_ folder: URL) {
-        #if os(macOS)
         let options: URL.BookmarkCreationOptions = [.withSecurityScope]
-        #elseif os(iOS)
-        let options: URL.BookmarkCreationOptions = []
-        #else
-        let options: URL.BookmarkCreationOptions = []
-        #endif
 
         guard let data = try? folder.bookmarkData(
             options: options,
@@ -37,11 +29,7 @@ public enum LibraryFolderStore {
         guard let data = UserDefaults.standard.data(forKey: key) else { return nil }
 
         var stale = false
-        #if os(macOS)
         let options: URL.BookmarkResolutionOptions = [.withSecurityScope]
-        #else
-        let options: URL.BookmarkResolutionOptions = []
-        #endif
 
         guard let url = try? URL(
             resolvingBookmarkData: data,

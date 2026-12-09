@@ -1,10 +1,11 @@
 import XCTest
 import SwiftUI
+
 @testable import RebornZuneCore
 
 /// M15.1 — pins the screen-fixed macOS scale (anchor, clamps,
-/// monotonicity in **screen** width) and guards the iPad bucketed
-/// lookup tables against regression.
+/// monotonicity in **screen** width) and guards the unwired default
+/// against regression.
 final class ResonantLayoutTests: XCTestCase {
 
     // MARK: - mac(screen:) anchor
@@ -104,42 +105,16 @@ final class ResonantLayoutTests: XCTestCase {
         XCTAssertEqual(env.resonantWindowSize, CGSize(width: 1440, height: 900))
     }
 
-    // MARK: - iPad bucketed init regression guard (M13 table values)
-
-    func testBucketedInitKeepsDocumentedTableValues() {
-        let compact = ResonantLayout(deviceClass: .compact, orientation: .portrait)
-        XCTAssertEqual(compact.textScale, 1.0, accuracy: 1e-9)
-        XCTAssertEqual(compact.displayFontScale, 0.7, accuracy: 1e-9)
-        XCTAssertEqual(compact.windowScale, 1.0, accuracy: 1e-9)
-
-        let regular = ResonantLayout(deviceClass: .regular, orientation: .landscape)
-        XCTAssertEqual(regular.textScale, 1.15, accuracy: 1e-9)
-        XCTAssertEqual(regular.displayFontScale, 0.92, accuracy: 1e-9)
-        XCTAssertEqual(regular.windowScale, 1.0, accuracy: 1e-9)
-
-        let expanded = ResonantLayout(deviceClass: .expanded, orientation: .landscape)
-        XCTAssertEqual(expanded.textScale, 1.25, accuracy: 1e-9)
-        XCTAssertEqual(expanded.displayFontScale, 1.0, accuracy: 1e-9)
-        XCTAssertEqual(expanded.windowScale, 1.0, accuracy: 1e-9)
-    }
-
-    func testFromSizeBucketingUnchanged() {
-        // iPad mini (744pt min) → compact; iPad 10.9 (820pt min) →
-        // regular; iPad Pro 13 (1024pt min) → expanded.
-        XCTAssertEqual(ResonantLayout.from(size: CGSize(width: 744, height: 1133)).deviceClass, .compact)
-        XCTAssertEqual(ResonantLayout.from(size: CGSize(width: 820, height: 1180)).deviceClass, .regular)
-        XCTAssertEqual(ResonantLayout.from(size: CGSize(width: 1366, height: 1024)).deviceClass, .expanded)
-        XCTAssertEqual(ResonantLayout.from(size: CGSize(width: 820, height: 1180)).orientation, .portrait)
-        XCTAssertEqual(ResonantLayout.from(size: CGSize(width: 1366, height: 1024)).orientation, .landscape)
-    }
+    // MARK: - unwired environment default
 
     func testEnvironmentDefaultUnchanged() {
         // The unwired default (pre-M15 Mac behavior) must stay
-        // `.regular .landscape` with the regular table values.
+        // the M13 regular table values, proportional (not arrangement-
+        // driven).
         let env = EnvironmentValues()
         let def = env.resonantLayout
-        XCTAssertEqual(def.deviceClass, .regular)
-        XCTAssertEqual(def.orientation, .landscape)
+        XCTAssertEqual(def, .unwiredDefault)
+        XCTAssertFalse(def.arrangementDriven)
         XCTAssertEqual(def.textScale, 1.15, accuracy: 1e-9)
         XCTAssertEqual(def.displayFontScale, 0.92, accuracy: 1e-9)
         XCTAssertEqual(def.windowScale, 1.0, accuracy: 1e-9)

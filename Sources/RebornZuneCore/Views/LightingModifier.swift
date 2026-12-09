@@ -46,11 +46,7 @@ public struct LightingModifier: ViewModifier {
         // relative to the screen during a drag, so the frozen light frame
         // is visually correct — and skipping the 15 fps full-wall Metal
         // re-render leaves WindowServer/GPU headroom for move compositing.
-        #if os(macOS)
         let suspended = WindowActivityMonitor.shared.isActive
-        #else
-        let suspended = false
-        #endif
         if let fieldSize {
             TimelineView(.animation(minimumInterval: Self.frameInterval, paused: suspended)) { _ in
                 let parameters = animator.parameters(

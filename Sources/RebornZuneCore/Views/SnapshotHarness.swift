@@ -1,13 +1,6 @@
 import Foundation
 import SwiftUI
-
-#if canImport(AppKit)
 import AppKit
-#endif
-
-#if canImport(UIKit)
-import UIKit
-#endif
 
 #if DEBUG
 /// Headless snapshot harness used by the apps' DEBUG `ContentView` to render
@@ -16,9 +9,8 @@ import UIKit
 ///
 /// The harness is best-effort. SwiftUI's `ImageRenderer` is known to skip
 /// Metal `.colorEffect` shaders in some configurations; if that happens the
-/// PNG will show the underlying tile wall without the lighting wash. The
-/// alternative path is `xcrun simctl io <UDID> screenshot` against an
-/// iOS/tvOS sim, which always renders Metal correctly.
+/// PNG will show the underlying tile wall without the lighting wash. Use a
+/// native `screencapture` of the running app to verify Metal output.
 public enum SnapshotHarness {
     /// Reads `REBORN_ZUNE_SNAPSHOT_PATH` from the environment.
     /// If set, returns the path; the app should render the configured view
@@ -67,7 +59,6 @@ public enum SnapshotHarness {
 
     @MainActor
     private static func pngData(from renderer: ImageRenderer<some View>) -> Data? {
-        #if canImport(AppKit)
         if let nsImage = renderer.nsImage,
            let tiff = nsImage.tiffRepresentation,
            let rep = NSBitmapImageRep(data: tiff),
@@ -78,33 +69,11 @@ public enum SnapshotHarness {
             return pngData(fromCGImage: cgImage)
         }
         return nil
-        #elseif canImport(UIKit)
-        if let uiImage = renderer.uiImage,
-           let png = uiImage.pngData() {
-            return png
-        }
-        if let cgImage = renderer.cgImage {
-            return pngData(fromCGImage: cgImage)
-        }
-        return nil
-        #else
-        if let cgImage = renderer.cgImage {
-            return pngData(fromCGImage: cgImage)
-        }
-        return nil
-        #endif
     }
 
     private static func pngData(fromCGImage cgImage: CGImage) -> Data? {
-        #if canImport(AppKit)
         let rep = NSBitmapImageRep(cgImage: cgImage)
         return rep.representation(using: .png, properties: [:])
-        #elseif canImport(UIKit)
-        let uiImage = UIImage(cgImage: cgImage)
-        return uiImage.pngData()
-        #else
-        return nil
-        #endif
     }
 }
 #endif

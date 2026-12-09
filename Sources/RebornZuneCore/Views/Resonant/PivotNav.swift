@@ -16,7 +16,7 @@ public struct PivotNav: View {
         // ~1000pt window width the row can exceed the window — let it
         // scroll horizontally instead of clipping "search" off the
         // trailing edge. At comfortable widths nothing scrolls.
-        // Bucketed surfaces keep the plain row (bit-identical).
+        // The unwired layout keeps the plain row (bit-identical).
         let row = HStack(spacing: 56) {
             BackChevron(router: router)
             ForEach(PivotID.allCases) { p in
@@ -37,10 +37,9 @@ public struct PivotNav: View {
             row
             .padding(.leading, spacing.padX)
             .padding(.trailing, spacing.padX)
-            // Pivot row top padding: 56pt on every platform. Mac chrome=off
-            // recovers the missing traffic-light gutter with 56pt; iPad
-            // landed on the same value after iterative tightening from
-            // the design CSS spec of 48 (and several user tweaks).
+            // Pivot row top padding: 56pt. Mac chrome=off recovers the
+            // missing traffic-light gutter with 56pt, tightened from the
+            // design CSS spec of 48 (and several user tweaks).
             .padding(.top, 56 * layout.windowScale)
             .padding(.bottom, 8 * layout.windowScale)
         }
@@ -132,13 +131,7 @@ private struct BackChevron: View {
                 .foregroundColor(
                     active && hover ? ResonantColors.magenta : ResonantColors.ink
                 )
-                // iPad nudges the chevron 8pt right for touch comfort
-                // and to clear the device top-left corner radius.
-                #if os(macOS)
                 .offset(x: active && hover ? -3 : 0, y: 6)
-                #else
-                .offset(x: 16 + (active && hover ? -3 : 0), y: 6)
-                #endif
                 .opacity(active ? 1 : 0.25)
                 .animation(.easeInOut(duration: 0.28), value: hover)
                 .contentShape(Rectangle())

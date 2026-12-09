@@ -5,8 +5,6 @@ let package = Package(
     name: "RebornZuneCore",
     platforms: [
         .macOS("27.0"),
-        .iOS(.v17),
-        .tvOS(.v17),
     ],
     products: [
         .library(

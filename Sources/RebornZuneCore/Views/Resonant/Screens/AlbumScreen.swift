@@ -27,7 +27,7 @@ public struct AlbumScreen: View {
             // M15.1: below 1000pt window width the fixed-size title
             // block can't sit beside the 280pt cover without clipping,
             // so the header stacks (cover above, info below) instead of
-            // shrinking anything. Bucketed surfaces keep the side-by-side
+            // shrinking anything. The unwired layout keeps the side-by-side
             // header bit-identically.
             if layout.arrangementDriven && windowSize.width < 1000 {
                 VStack(alignment: .leading, spacing: 24) {
@@ -52,7 +52,6 @@ public struct AlbumScreen: View {
                     Rectangle()
                         .fill(ResonantColors.ink4)
                         .frame(height: 0.5)
-                    #if os(macOS)
                     ForEach(album.trackPresentation) { (row: AlbumTrackPresentation) in
                         if let heading = row.discHeading {
                             Text(heading.uppercased())
@@ -76,30 +75,11 @@ public struct AlbumScreen: View {
                             onPlayLater: { engine.playLater(row.track) }
                         )
                     }
-                    #else
-                    ForEach(Array(album.tracks.enumerated()), id: \.offset) { idx, track in
-                        TrackRow(
-                            number: idx + 1,
-                            title: track.title,
-                            meta: "—",
-                            time: ResonantSynth.runtime(seconds: track.duration),
-                            playing: engine.currentItem?.id == track.id,
-                            onPlay: {
-                                engine.setQueue(album.tracks, startingAt: idx)
-                                engine.play()
-                            }
-                        )
-                    }
-                    #endif
                 }
                 .padding(.top, 8)
-                #if os(macOS)
-                // See ArtistScreen: end-of-scroll clearance ≈
+                // See MacArtistScreen: end-of-scroll clearance ≈
                 // MiniPlayer height on macOS (M15 R2).
                 .padding(.bottom, 68 * layout.windowScale)
-                #else
-                .padding(.bottom, 16)
-                #endif
             }
         }
         .padding(.top, 8)
@@ -111,16 +91,10 @@ public struct AlbumScreen: View {
     /// out beside or below the cover depending on window width (M15.1).
     private var headerInfo: some View {
         VStack(alignment: .leading, spacing: 0) {
-            #if os(macOS)
             Text(["ALBUM", album.year.map(String.init), album.genre?.uppercased()]
                 .compactMap { $0 }.joined(separator: " · "))
                 .resonantTag(size: 10, tracking: 2.2)
                 .padding(.bottom, 14)
-            #else
-            Text("ALBUM · \(album.year.map(String.init) ?? "—") · \(album.resonantGenre.uppercased())")
-                .resonantTag(size: 10, tracking: 2.2)
-                .padding(.bottom, 14)
-            #endif
 
             Text(album.title)
                 .font(ResonantFont.display(140, weight: .ultraLight))
@@ -146,7 +120,6 @@ public struct AlbumScreen: View {
                     engine.setQueue(album.tracks)
                     engine.play()
                 }
-                #if os(macOS)
                 if let playlistActions {
                     AddToPlaylistMenu(actions: playlistActions, tracks: album.tracks)
                         .menuStyle(.borderlessButton)
@@ -155,9 +128,6 @@ public struct AlbumScreen: View {
                         onPlayNext: { engine.playNext(album.tracks) },
                         onPlayLater: { engine.playLater(album.tracks) })
                 }
-                #else
-                secondaryButton(label: "+ add to library") {}
-                #endif
                 Text("\(album.tracks.count) TRACKS · \(album.resonantRuntime)")
                     .resonantTag(size: 10, tracking: 2.2)
                     .padding(.leading, 16)
@@ -165,7 +135,6 @@ public struct AlbumScreen: View {
             .padding(.top, 22)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        #if os(macOS)
         .onHover { headerHover = $0 }
         .contextMenu {
             QueueActionButtons(
@@ -176,7 +145,6 @@ public struct AlbumScreen: View {
                 AddToPlaylistMenu(actions: playlistActions, tracks: album.tracks)
             }
         }
-        #endif
     }
 }
 
@@ -235,7 +203,6 @@ struct TrackRow: View {
             Text(time)
                 .resonantScaledFont(11, design: .monospaced)
                 .foregroundColor(ResonantColors.ink2)
-            #if os(macOS)
             if let track {
                 if let playlistActions {
                     TrackPlaylistMenu(
@@ -250,21 +217,13 @@ struct TrackRow: View {
                         .allowsHitTesting(hover)
                 }
             }
-            #endif
         }
-        // Design: `.track-row { padding: 14px 0 }` on mac,
-        // `[data-platform="ipad"] .track-row { padding: 18px 0 }` —
-        // bigger row height for touch comfort.
-        #if os(macOS)
+        // Design: `.track-row { padding: 14px 0 }`.
         .padding(.vertical, 14)
-        #else
-        .padding(.vertical, 18)
-        #endif
         .padding(.leading, hover ? 12 : 0)
         .overlay(Rectangle().fill(ResonantColors.ink4).frame(height: 0.5), alignment: .bottom)
         .contentShape(Rectangle())
         .onTapGesture(perform: onPlay)
-        #if os(macOS)
         .contextMenu {
             if let track {
                 QueueActionButtons(
@@ -276,7 +235,6 @@ struct TrackRow: View {
                 AddToPlaylistMenu(actions: playlistActions, tracks: [track])
             }
         }
-        #endif
         .onHover { hover = $0 }
         .animation(.timingCurve(0.22, 0.61, 0.36, 1, duration: 0.28), value: hover)
     }

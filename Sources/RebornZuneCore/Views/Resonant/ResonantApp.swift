@@ -1,12 +1,6 @@
 import SwiftUI
 import SwiftData
 
-public enum ResonantPlatform: Sendable {
-    case mac
-    case ipad
-    case tv
-}
-
 @MainActor
 public struct ResonantApp: View {
     let engine: PlaybackEngine
@@ -14,7 +8,6 @@ public struct ResonantApp: View {
     let tiles: [TileWallEntry]
     let lightingAnimator: LightingAnimator?
     let density: ResonantDensity
-    let platform: ResonantPlatform
     let needsLibraryFolder: Bool
     let onPickFolder: () -> Void
     let libraryStatus: LibraryStatus?
@@ -37,7 +30,6 @@ public struct ResonantApp: View {
 
     @State private var router: ResonantRouter
     @State private var searchController: LibrarySearchController
-    @State private var showCreatePlaylist = false
     @State private var playlistInteraction = PlaylistInteractionState()
     @State private var resolvedAlbums: [String: Album] = [:]
     @State private var resolvedArtists: [String: Artist] = [:]
@@ -49,7 +41,6 @@ public struct ResonantApp: View {
                 tiles: [TileWallEntry],
                 lightingAnimator: LightingAnimator?,
                 density: ResonantDensity = .cozy,
-                platform: ResonantPlatform = .mac,
                 needsLibraryFolder: Bool = false,
                 onPickFolder: @escaping () -> Void = {},
                 libraryStatus: LibraryStatus? = nil,
@@ -75,7 +66,6 @@ public struct ResonantApp: View {
         self.tiles = tiles
         self.lightingAnimator = lightingAnimator
         self.density = density
-        self.platform = platform
         self.needsLibraryFolder = needsLibraryFolder
         self.onPickFolder = onPickFolder
         self.libraryStatus = libraryStatus
@@ -173,7 +163,6 @@ public struct ResonantApp: View {
                 }
             }
             .onChange(of: committedRevision) { _, _ in
-                guard platform == .mac else { return }
                 Task { await searchController.refreshForLibraryUpdate() }
             }
             .onChange(of: router.route) { previous, current in
@@ -206,43 +195,29 @@ public struct ResonantApp: View {
         ZStack {
             ResonantColors.paper.ignoresSafeArea()
 
-            if platform == .mac {
-                // macOS: the MiniPlayer is pinned to the window's bottom
-                // edge via safeAreaInset so shrinking the window HEIGHT can
-                // never push it off-screen (a VStack sibling gets pushed out
-                // whenever the content's fixed-height chain exceeds the
-                // window — the content scales with window WIDTH, so a
-                // wide-but-short window overflows). Overflow now compresses
-                // the content's safe area instead.
-                VStack(spacing: 0) {
-                    if router.route != .nowPlaying {
-                        PivotNav(router: router, spacing: spacing)
-                    }
-                    if let scanBanner {
-                        ScanBanner(message: scanBanner, onRetry: onRetry, onGrantAccess: onGrantAccess)
-                    }
-                    content
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // macOS: the MiniPlayer is pinned to the window's bottom
+            // edge via safeAreaInset so shrinking the window HEIGHT can
+            // never push it off-screen (a VStack sibling gets pushed out
+            // whenever the content's fixed-height chain exceeds the
+            // window — the content scales with window WIDTH, so a
+            // wide-but-short window overflows). Overflow now compresses
+            // the content's safe area instead.
+            VStack(spacing: 0) {
+                if router.route != .nowPlaying {
+                    PivotNav(router: router, spacing: spacing)
                 }
-                .safeAreaInset(edge: .bottom, spacing: 0) {
-                    if router.route != .nowPlaying {
-                        miniPlayer
-                    }
+                if let scanBanner {
+                    ScanBanner(message: scanBanner, onRetry: onRetry, onGrantAccess: onGrantAccess)
                 }
-            } else {
-                VStack(spacing: 0) {
-                    if router.route != .nowPlaying {
-                        PivotNav(router: router, spacing: spacing)
-                    }
-                    content
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    if router.route != .nowPlaying {
-                        miniPlayer
-                    }
+                content
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if router.route != .nowPlaying {
+                    miniPlayer
                 }
             }
 
-            #if os(macOS)
             macPlaylistOverlays
             if let feedback = playlistInteraction.addedFeedback {
                 VStack {
@@ -257,25 +232,9 @@ public struct ResonantApp: View {
                     playlistInteraction.clearFeedback(feedback)
                 }
             }
-            #else
-            if showCreatePlaylist {
-                CreatePlaylistSheet(
-                    onCancel: { showCreatePlaylist = false },
-                    onCreate: { name, _ in
-                        let newPlaylist = StoredPlaylist(name: name)
-                        modelContext.insert(newPlaylist)
-                        try? modelContext.save()
-                        showCreatePlaylist = false
-                        router.go(.playlist(newPlaylist.id.uuidString))
-                    }
-                )
-                .transition(.opacity)
-            }
-            #endif
         }
     }
 
-    #if os(macOS)
     @ViewBuilder
     private var macPlaylistOverlays: some View {
         if let request = playlistInteraction.createRequest {
@@ -337,19 +296,17 @@ public struct ResonantApp: View {
                 .id(playlistID)
         }
     }
-    #endif
 
     private var miniPlayer: some View {
         MiniPlayer(engine: engine,
                    spacing: spacing,
                    upNext: upNext.first,
-                   isTouch: platform == .ipad,
                    onOpenNowPlaying: { router.go(.nowPlaying) })
     }
 
     @ViewBuilder
     private var content: some View {
-        if platform == .mac && router.route == .search {
+        if router.route == .search {
             searchRoute
         } else if let libraryStatus {
             LibraryStatusView(status: libraryStatus, onRetry: onRetry, onPickFolder: onPickFolder,
@@ -362,7 +319,6 @@ public struct ResonantApp: View {
                 HomeScreen(library: library,
                            spacing: spacing,
                            engine: engine,
-                           showArrows: platform == .mac,
                            onOpen: openAlbum,
                            onArtist: openArtist,
                            onPlayAlbum: playAlbum)
@@ -388,7 +344,7 @@ public struct ResonantApp: View {
                 if let album = resolved {
                     AlbumScreen(album: album, spacing: spacing, engine: engine,
                                 onArtist: openArtist(named:),
-                                playlistActions: platform == .mac ? playlistActions : nil)
+                                playlistActions: playlistActions)
                 } else {
                     Text("Album not found.").foregroundColor(ResonantColors.ink2)
                 }
@@ -397,11 +353,7 @@ public struct ResonantApp: View {
                     library: library, spacing: spacing,
                     onOpen: { router.go(.playlist($0.id.uuidString)) },
                     onCreateTapped: {
-                        #if os(macOS)
                         playlistInteraction.requestCreate(opensAfterCreation: true)
-                        #else
-                        showCreatePlaylist = true
-                        #endif
                     },
                     onRename: { playlist in
                         playlistInteraction.requestRename(
@@ -416,7 +368,7 @@ public struct ResonantApp: View {
                     spacing: spacing,
                     engine: engine,
                     resolveTracks: resolveTracks,
-                    playlistActions: platform == .mac ? playlistActions : nil,
+                    playlistActions: playlistActions,
                     onAddTracks: { playlistInteraction.requestPicker(playlistID: UUID(uuidString: id) ?? UUID()) },
                     onRename: { playlist in
                         playlistInteraction.requestRename(
@@ -430,33 +382,22 @@ public struct ResonantApp: View {
                         try? playlistStore.moveEntry(entry, to: destination, in: playlist)
                     })
             case .artists:
-                #if os(macOS)
                 MacArtistsScreen(library: library, spacing: spacing,
                                  totalTrackCount: totalTrackCount,
                                  hasMoreTracks: hasMoreTracks,
                                  loadedTrackCount: loadedTrackCount,
                                  onLoadMore: onLoadMore,
                                  onOpen: openArtist)
-                #else
-                ArtistsScreen(library: library, spacing: spacing,
-                              onOpen: { router.go(.artist($0.name)) })
-                #endif
             case .artist(let name):
                 let resolved = resolvedArtists[name]
                     ?? library.artists.first(where: { $0.name == name })
                     ?? library.artists.first(where: { $0.name.lowercased().contains(name.lowercased()) })
                     ?? library.artists.first
                 if let artist = resolved {
-                    #if os(macOS)
                     MacArtistScreen(artist: artist, library: library, spacing: spacing, engine: engine,
                                     onAlbum: openAlbum,
                                     onArtist: openArtist,
                                     playlistActions: playlistActions)
-                    #else
-                    ArtistScreen(artist: artist, library: library, spacing: spacing,
-                                 onAlbum: openAlbum,
-                                 onArtist: openArtist)
-                    #endif
                 } else {
                     Text("Artist not found.").foregroundColor(ResonantColors.ink2)
                 }
@@ -478,7 +419,6 @@ public struct ResonantApp: View {
 
     @ViewBuilder
     private var searchRoute: some View {
-        #if os(macOS)
         if let searchClient {
             MacSearchScreen(
                 controller: searchController, client: searchClient, engine: engine,
@@ -489,9 +429,6 @@ public struct ResonantApp: View {
         } else {
             legacySearchRoute
         }
-        #else
-        legacySearchRoute
-        #endif
     }
 
     private var legacySearchRoute: some View {

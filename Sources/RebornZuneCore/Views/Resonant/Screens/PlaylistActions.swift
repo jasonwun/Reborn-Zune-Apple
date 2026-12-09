@@ -16,7 +16,6 @@ public struct PlaylistActions {
     }
 }
 
-#if os(macOS)
 struct AddToPlaylistMenuItems: View {
     let actions: PlaylistActions
     let tracks: [Music]
@@ -72,4 +71,3 @@ struct TrackPlaylistMenu: View {
         .accessibilityIdentifier("track-actions-menu")
     }
 }
-#endif

@@ -73,13 +73,9 @@ public struct PlaylistsScreen: View {
                 }
                 .padding(.top, 4)
                 .padding(.horizontal, 8)
-                #if os(macOS)
-                // See ArtistScreen: end-of-scroll clearance ≈
+                // See MacArtistScreen: end-of-scroll clearance ≈
                 // MiniPlayer height on macOS (M15 R2).
                 .padding(.bottom, 68 * layout.windowScale)
-                #else
-                .padding(.bottom, 16)
-                #endif
             }
         }
         .padding(.top, 8 * scale)
@@ -122,19 +118,10 @@ struct PlaylistTile: View {
     private var subtitle: String {
         let tracks = availableTracks ?? store
             .resolvedEntries(for: playlist, tracks: library.albums.flatMap(\.tracks)).map(\.track)
-        #if os(macOS)
         let count = tracks.count
-        #else
-        let count = playlist.entries.count
-        #endif
         let totalSeconds = tracks.reduce(0) { $0 + $1.duration }
         let hours = ResonantSynth.runtime(seconds: totalSeconds)
-        #if os(macOS)
         return "\(count) tracks · \(hours)"
-        #else
-        let mood = ResonantSynth.genre(for: playlist.id.uuidString)
-        return "\(mood) · \(count) tracks · \(hours)"
-        #endif
     }
 
     var body: some View {
@@ -173,12 +160,10 @@ struct PlaylistTile: View {
         }
         .buttonStyle(.plain)
         .onHover { hover = $0 }
-        #if os(macOS)
         .contextMenu {
             Button("Rename…", action: onRename)
             Button("Delete Playlist…", role: .destructive, action: onDelete)
         }
-        #endif
         .task(id: entryIDs) {
             guard let resolveTracks else { return }
             availableTracks = await resolveTracks(entryIDs)

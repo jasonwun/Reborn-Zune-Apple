@@ -1,4 +1,3 @@
-#if os(macOS)
 import SwiftUI
 
 /// macOS real-Library Artist surface. Unlike the legacy shared ArtistScreen,
@@ -29,6 +28,10 @@ struct MacArtistScreen: View {
             }
             .padding(.top, 8)
             .padding(.horizontal, spacing.padX)
+            // End-of-scroll clearance ≈ MiniPlayer height (68pt at the
+            // 1440pt anchor, scaling with windowScale) so the last
+            // section scrolls fully clear of the player chrome instead
+            // of resting 16pt above it (M15 R2, acceptance #4).
             .padding(.bottom, 68 * layout.windowScale)
         }
     }
@@ -197,4 +200,3 @@ private struct MacArtistTrackRow: View {
         }
     }
 }
-#endif

@@ -34,30 +34,18 @@ public struct SystemLibraryBookmarkAccess: LibraryBookmarkAccessing {
     public init() {}
 
     public var allowsAutomaticBookmarkCreation: Bool {
-        #if os(macOS)
         false
-        #else
-        true
-        #endif
     }
 
     public func createBookmark(for url: URL) throws -> Data {
         let url = url.standardizedFileURL.resolvingSymlinksInPath()
-        #if os(macOS)
         let options: URL.BookmarkCreationOptions = [.withSecurityScope]
-        #else
-        let options: URL.BookmarkCreationOptions = []
-        #endif
         return try url.bookmarkData(options: options, includingResourceValuesForKeys: nil, relativeTo: nil)
     }
 
     public func startAccessing(bookmark: Data, at url: URL) throws -> any LibraryBookmarkSession {
         var stale = false
-        #if os(macOS)
         let options: URL.BookmarkResolutionOptions = [.withSecurityScope]
-        #else
-        let options: URL.BookmarkResolutionOptions = []
-        #endif
         let accessURL = try URL(resolvingBookmarkData: bookmark, options: options,
                                 relativeTo: nil, bookmarkDataIsStale: &stale)
             .standardizedFileURL

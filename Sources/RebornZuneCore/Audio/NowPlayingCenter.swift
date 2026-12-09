@@ -1,11 +1,6 @@
 import Foundation
 import MediaPlayer
-
-#if canImport(UIKit)
-import UIKit
-#elseif canImport(AppKit)
 import AppKit
-#endif
 
 struct RemoteCommandHandlers {
     let play: () -> Void
@@ -26,7 +21,7 @@ protocol NowPlayingCentering: AnyObject {
 
 /// Wraps `MPNowPlayingInfoCenter` + `MPRemoteCommandCenter` so the engine
 /// can publish track info and receive remote commands (lock-screen,
-/// AirPods, Siri Remote, Control Center). Intentionally `internal` —
+/// AirPods, Control Center). Intentionally `internal` —
 /// engine owns the lifecycle; external callers don't touch it.
 @MainActor
 final class NowPlayingCenter: NowPlayingCentering {
@@ -49,11 +44,9 @@ final class NowPlayingCenter: NowPlayingCentering {
         center.togglePlayPauseCommand.isEnabled = true
         center.nextTrackCommand.isEnabled = true
         center.previousTrackCommand.isEnabled = true
-        #if os(macOS)
         center.changePlaybackPositionCommand.isEnabled = true
         center.changeShuffleModeCommand.isEnabled = true
         center.changeRepeatModeCommand.isEnabled = true
-        #endif
 
         center.playCommand.addTarget { [weak self] _ in
             guard let self else { return .commandFailed }
@@ -80,7 +73,6 @@ final class NowPlayingCenter: NowPlayingCentering {
             Task { @MainActor in self.handlers?.previous() }
             return .success
         }
-        #if os(macOS)
         center.changePlaybackPositionCommand.addTarget { [weak self] event in
             guard let self, let event = event as? MPChangePlaybackPositionCommandEvent else {
                 return .commandFailed
@@ -110,7 +102,6 @@ final class NowPlayingCenter: NowPlayingCentering {
             Task { @MainActor in self.handlers?.repeat(mode) }
             return .success
         }
-        #endif
     }
 
     /// Update Now Playing info on track change. Pass nil to clear.
@@ -153,18 +144,9 @@ final class NowPlayingCenter: NowPlayingCentering {
         // (which is Sendable). The NSImage / UIImage is constructed inside
         // the closure on whatever queue MediaPlayer chose, then returned
         // by value — no MainActor crossing.
-        #if canImport(UIKit)
-        guard let probe = UIImage(data: data) else { return nil }
-        return MPMediaItemArtwork(boundsSize: probe.size) { @Sendable _ in
-            UIImage(data: data) ?? UIImage()
-        }
-        #elseif canImport(AppKit)
         guard let probe = NSImage(data: data) else { return nil }
         return MPMediaItemArtwork(boundsSize: probe.size) { @Sendable _ in
             NSImage(data: data) ?? NSImage()
         }
-        #else
-        return nil
-        #endif
     }
 }

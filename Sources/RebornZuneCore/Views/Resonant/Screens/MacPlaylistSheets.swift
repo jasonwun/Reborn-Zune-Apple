@@ -1,4 +1,3 @@
-#if os(macOS)
 import SwiftUI
 
 struct MacPlaylistNameSheet: View {
@@ -224,4 +223,3 @@ private func sheetBackground<Content: View>(@ViewBuilder content: () -> Content)
             .shadow(color: .black.opacity(0.35), radius: 30, y: 16)
     }
 }
-#endif

@@ -1,4 +1,3 @@
-#if os(macOS)
 import SwiftUI
 
 struct MacArtistsScreen: View {
@@ -128,4 +127,3 @@ private struct MacArtistRow: View {
         .onHover { hover = $0 }
     }
 }
-#endif

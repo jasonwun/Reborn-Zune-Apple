@@ -1,29 +1,11 @@
 import SwiftUI
 
 /// Captures the surface the app is being rendered into so spacing /
-/// typography can adapt without every view re-checking `UIScreen` or
-/// `horizontalSizeClass`. Published as an `@Environment` value by the
-/// app root: bucketed (`from(size:)`) on iPad, screen-fixed
-/// (`mac(screen:)`) on macOS, an explicit `.expanded .landscape`
-/// injection on tvOS.
+/// typography can adapt without every view re-checking the screen.
+/// Published as an `@Environment` value by the macOS app root as a
+/// screen-fixed layout (`mac(screen:)`). Views rendered without that
+/// injection (previews, tests) see `unwiredDefault`.
 public struct ResonantLayout: Equatable, Sendable {
-    /// Coarse iPad bucket. `compact` covers multitasking + mini;
-    /// `regular` covers iPad 10/11 and Air 11; `expanded` covers
-    /// Air 13 and Pro 13. Bucketed on min(width, height) so the
-    /// bucket survives rotation.
-    public enum DeviceClass: Equatable, Sendable {
-        case compact   // iPad mini, split-view, slide-over
-        case regular   // iPad 10/11", iPad Air 11"
-        case expanded  // iPad Air 13", iPad Pro 13"
-    }
-
-    public enum Orientation: Equatable, Sendable {
-        case portrait, landscape
-    }
-
-    public let deviceClass: DeviceClass
-    public let orientation: Orientation
-
     /// Multiplier for non-display text (body, mono tags, meta lines,
     /// rail copy, eyebrows). Display type (HUGE TITLE, pivot row,
     /// large ResonantFont.display sizes) uses `displayFontScale`
@@ -32,62 +14,41 @@ public struct ResonantLayout: Equatable, Sendable {
 
     /// Multiplier for display type — the panorama HUGE TITLE (150pt),
     /// pivot row labels (42pt), and the big "albums" / "playlists" /
-    /// "artists" page titles (180pt). Those numbers are calibrated
-    /// for 1366pt+ Mac / iPad Pro surfaces and overwhelm the smaller
-    /// 1133pt iPad mini, so the compact bucket scales them down.
+    /// "artists" page titles (180pt), calibrated for the 1440pt design
+    /// canvas.
     public let displayFontScale: CGFloat
 
     /// Elastic multiplier for fixed point sizes inherited from the
     /// 1440pt design canvas (panorama peek strip, rail columns, cover
-    /// frames, grid minimums, chrome paddings). **1.0 on bucketed
-    /// surfaces** (iPad / tvOS / unwired default) so M13/M14 visuals
-    /// stay bit-identical; on macOS it is fixed per hardware screen
-    /// (see `mac(screen:)`) — M15.1: window resizes reflow layout,
-    /// they never rescale sizes.
+    /// frames, grid minimums, chrome paddings). **1.0 on the unwired
+    /// default** so pre-M15 visuals stay bit-identical; on macOS it is
+    /// fixed per hardware screen (see `mac(screen:)`) — M15.1: window
+    /// resizes reflow layout, they never rescale sizes.
     public let windowScale: CGFloat
 
-    /// true only on macOS (M15.1): size tokens are screen-fixed and
-    /// views must respond to `\.resonantWindowSize` by reflowing
+    /// true for the macOS layout (M15.1): size tokens are screen-fixed
+    /// and views must respond to `\.resonantWindowSize` by reflowing
     /// arrangement (column counts, panel stacking, internal scrolling)
-    /// instead of scaling sizes. false on bucketed iPad/tvOS surfaces,
-    /// which keep their legacy proportional behavior bit-identically.
+    /// instead of scaling sizes. false on the unwired default, which
+    /// keeps the legacy proportional behavior bit-identically.
     public let arrangementDriven: Bool
 
-    public init(deviceClass: DeviceClass, orientation: Orientation) {
-        self.deviceClass = deviceClass
-        self.orientation = orientation
-        // Bucketed lookup tables — values are contractual (M13) and
-        // must stay bit-identical for the iPad regression guard.
-        switch deviceClass {
-        case .compact:  textScale = 1.0;  displayFontScale = 0.7
-        case .regular:  textScale = 1.15; displayFontScale = 0.92
-        case .expanded: textScale = 1.25; displayFontScale = 1.0
-        }
-        windowScale = 1.0
-        arrangementDriven = false
-    }
-
-    private init(deviceClass: DeviceClass, orientation: Orientation,
-                 textScale: CGFloat, displayFontScale: CGFloat,
-                 windowScale: CGFloat, arrangementDriven: Bool = false) {
-        self.deviceClass = deviceClass
-        self.orientation = orientation
+    private init(textScale: CGFloat, displayFontScale: CGFloat,
+                 windowScale: CGFloat, arrangementDriven: Bool) {
         self.textScale = textScale
         self.displayFontScale = displayFontScale
         self.windowScale = windowScale
         self.arrangementDriven = arrangementDriven
     }
 
-    /// Build a layout from a measured window size (iPad bucketing).
-    public static func from(size: CGSize) -> ResonantLayout {
-        let minDim = min(size.width, size.height)
-        let deviceClass: DeviceClass =
-            minDim < 800  ? .compact
-          : minDim < 950  ? .regular
-          : .expanded
-        let orientation: Orientation = size.width > size.height ? .landscape : .portrait
-        return ResonantLayout(deviceClass: deviceClass, orientation: orientation)
-    }
+    /// Layout seen by views rendered without a `.mac(screen:)` injection
+    /// (pre-M15 Mac behavior). Values are contractual (M13).
+    public static let unwiredDefault = ResonantLayout(
+        textScale: 1.15,
+        displayFontScale: 0.92,
+        windowScale: 1.0,
+        arrangementDriven: false
+    )
 
     /// Screen-fixed macOS scale (M15.1), derived **once** from the
     /// hardware screen the window is on:
@@ -102,10 +63,6 @@ public struct ResonantLayout: Equatable, Sendable {
     public static func mac(screen: CGSize) -> ResonantLayout {
         let scale = min(max(screen.width / 1440, 0.9), 1.15)
         return ResonantLayout(
-            // `deviceClass` is an iPad concept; nothing consumes it on
-            // macOS. `.regular` matches the historical Mac default.
-            deviceClass: .regular,
-            orientation: screen.width > screen.height ? .landscape : .portrait,
             textScale: min(scale, 1.1),
             displayFontScale: scale,
             windowScale: scale,
@@ -115,7 +72,7 @@ public struct ResonantLayout: Equatable, Sendable {
 }
 
 private struct ResonantLayoutKey: EnvironmentKey {
-    static let defaultValue = ResonantLayout(deviceClass: .regular, orientation: .landscape)
+    static let defaultValue = ResonantLayout.unwiredDefault
 }
 
 private struct ResonantWindowSizeKey: EnvironmentKey {
@@ -144,8 +101,7 @@ public extension EnvironmentValues {
         set { self[ResonantWindowSizeKey.self] = newValue }
     }
 
-    /// Hardware screen size (macOS root injects; nil on iPad/tvOS where
-    /// window == screen anyway).
+    /// Hardware screen size (macOS root injects; nil when unwired).
     var resonantScreenSize: CGSize? {
         get { self[ResonantScreenSizeKey.self] }
         set { self[ResonantScreenSizeKey.self] = newValue }

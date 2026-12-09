@@ -1,7 +1,5 @@
 import SwiftUI
-#if os(macOS)
 import AppKit
-#endif
 
 public struct NowPlayingScreen: View {
     let tiles: [TileWallEntry]
@@ -13,20 +11,11 @@ public struct NowPlayingScreen: View {
 
     @State private var liked = false
     @State private var upNextInteraction = UpNextInteractionState()
-    #if !os(macOS)
-    @State private var shuffle = false
-    @State private var repeatMode: RepeatMode = .off
-    @State private var volume: Double = 72
-    #endif
     @State private var draggedTime: TimeInterval?
     @State private var backHover = false
     @Environment(\.resonantLayout) private var layout
     @Environment(\.resonantWindowSize) private var windowSize
     @Environment(\.resonantScreenSize) private var screenSize
-
-    #if !os(macOS)
-    enum RepeatMode { case off, all, one }
-    #endif
 
     public init(tiles: [TileWallEntry],
                 lightingAnimator: LightingAnimator?,
@@ -64,7 +53,6 @@ public struct NowPlayingScreen: View {
     public var body: some View {
         ZStack {
             // 1. Existing tile wall + ambient lighting — preserved from M5.
-            #if os(macOS)
             // M16.8: the wall is hosted in an AppKit container that
             // repositions the wall's layer directly on window move/resize
             // (screen-anchored viewport model) — SwiftUI's update loop is
@@ -89,10 +77,6 @@ public struct NowPlayingScreen: View {
                 }
             }
             .ignoresSafeArea()
-            #else
-            TileWallView(tiles: tiles, lightingAnimator: lightingAnimator)
-                .ignoresSafeArea()
-            #endif
 
             // 2. (removed M16.10) Sepia/olive multiply tint — user
             // evaluated both looks side by side and preferred the raw lit
@@ -154,7 +138,6 @@ public struct NowPlayingScreen: View {
 
             // 7. One editable Up Next surface on macOS. The wide rail stays
             // in the view tree while fade/slide toggling; narrow uses an overlay.
-            #if os(macOS)
             if windowSize.width >= 1000 {
                 VStack {
                     Spacer()
@@ -170,20 +153,6 @@ public struct NowPlayingScreen: View {
                     }
                 }
             }
-            #else
-            if !layout.arrangementDriven || windowSize.width >= 1000 {
-                VStack {
-                    Spacer()
-                    HStack {
-                        Spacer()
-                        upNextRail
-                            .frame(width: 260 * layout.windowScale)
-                            .padding(.trailing, spacing.padX)
-                            .padding(.bottom, 140)
-                    }
-                }
-            }
-            #endif
 
             // 8. Scrubber — absolutely anchored at bottom 88 (per M9 §5.9).
             // Kept in its OWN bottom-anchored overlay rather than stacked
@@ -205,7 +174,6 @@ public struct NowPlayingScreen: View {
                     .padding(.bottom, 28)
             }
 
-            #if os(macOS)
             if windowSize.width < 1000, showUpNext {
                 Button(action: dismissUpNext) {
                     Color.black.opacity(0.48).ignoresSafeArea()
@@ -222,15 +190,12 @@ public struct NowPlayingScreen: View {
                 }
                 .ignoresSafeArea()
             }
-            #endif
         }
         .background(Color(red: 14/255, green: 13/255, blue: 10/255))
-        #if os(macOS)
         .animation(.easeInOut(duration: 0.3), value: showUpNext)
         .background(EscapeKeyMonitor(isActive: windowSize.width < 1000 && showUpNext) {
             dismissUpNext()
         })
-        #endif
         .onAppear { PerfProbe.mark("nowplaying.appear") }
     }
 
@@ -239,7 +204,8 @@ public struct NowPlayingScreen: View {
     /// Off-canvas crop for the oversized back ring (M15 R2). The 42pt
     /// crop is a design token at the 1440pt anchor and keeps scaling
     /// with `windowScale` for s ≥ 1, so 1440×900 renders bit-identical
-    /// to R1 and iPad (windowScale == 1) is untouched by construction.
+    /// to R1 and the unwired layout (windowScale == 1) is untouched by
+    /// construction.
     /// Below s = 0.8 the crop ramps linearly to zero: at the 900pt
     /// window floor the proportional crop (31.5pt on a 126pt ring) let
     /// both window edges guillotine the circle, so the ring now renders
@@ -285,41 +251,6 @@ public struct NowPlayingScreen: View {
         .buttonStyle(.plain)
     }
 
-    private var upNextRail: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("UP NEXT")
-                .font(.system(size: 9, weight: .medium, design: .monospaced))
-                .tracking(2.0)
-                .foregroundColor(Color(red: 244/255, green: 241/255, blue: 236/255).opacity(0.7))
-                .padding(.bottom, 12)
-            ForEach(Array(upNext.prefix(3).enumerated()), id: \.offset) { idx, track in
-                HStack(spacing: 12) {
-                    Text(String(format: "%02d", idx + 1))
-                        .font(.system(size: 9, design: .monospaced))
-                        .tracking(1.6)
-                        .foregroundColor(Color(red: 244/255, green: 241/255, blue: 236/255).opacity(0.5))
-                    Text(track.title)
-                        .font(ResonantFont.display(20, weight: .light))
-                        .tracking(-0.2)
-                        .lineLimit(1)
-                        .foregroundColor(Color(red: 244/255, green: 241/255, blue: 236/255))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Text(ResonantSynth.runtime(seconds: track.duration))
-                        .font(.system(size: 9, design: .monospaced))
-                        .foregroundColor(Color(red: 244/255, green: 241/255, blue: 236/255).opacity(0.6))
-                }
-                .padding(.vertical, 8)
-                .overlay(idx == 0
-                         ? Rectangle().fill(Color(red: 244/255, green: 241/255, blue: 236/255).opacity(0.2)).frame(height: 0.5)
-                         : nil,
-                         alignment: .top)
-                .overlay(Rectangle().fill(Color(red: 244/255, green: 241/255, blue: 236/255).opacity(0.2)).frame(height: 0.5),
-                         alignment: .bottom)
-            }
-        }
-    }
-
-    #if os(macOS)
     private var upNextEditor: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
@@ -369,7 +300,6 @@ public struct NowPlayingScreen: View {
         .accessibilityLabel("Up Next")
         .accessibilityIdentifier("up-next-editor")
     }
-    #endif
 
     private var scrubberRow: some View {
         HStack(spacing: 18) {
@@ -394,7 +324,6 @@ public struct NowPlayingScreen: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
-                #if os(macOS)
                 .gesture(
                     DragGesture(minimumDistance: 0)
                         .onChanged { value in
@@ -406,7 +335,6 @@ public struct NowPlayingScreen: View {
                             engine.seek(to: time)
                         }
                 )
-                #endif
             }
             .frame(height: 20)
             Text("-\(format(max(0, engine.duration - displayedTime)))")
@@ -419,17 +347,10 @@ public struct NowPlayingScreen: View {
     private var transportRow: some View {
         HStack {
             HStack(spacing: 22) {
-                #if os(macOS)
                 npButton(symbol: "shuffle", active: engine.isShuffling) { engine.isShuffling.toggle() }
                 npButton(symbol: repeatSymbol, active: engine.repeatMode != .off) {
                     engine.repeatMode = engine.repeatMode.next
                 }
-                #else
-                npButton(symbol: "shuffle", active: shuffle) { shuffle.toggle() }
-                npButton(symbol: repeatSymbol, active: repeatMode != .off) {
-                    repeatMode = repeatMode == .off ? .all : (repeatMode == .all ? .one : .off)
-                }
-                #endif
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -452,13 +373,9 @@ public struct NowPlayingScreen: View {
             }
 
             HStack(spacing: 22) {
-                #if os(macOS)
                 npButton(symbol: "list.bullet", active: showUpNext, action: toggleUpNext)
                     .accessibilityLabel("Up Next")
                     .accessibilityIdentifier("up-next-toggle")
-                #else
-                npButton(symbol: "list.bullet", active: false) {}
-                #endif
                 volumeWidget
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
@@ -466,46 +383,18 @@ public struct NowPlayingScreen: View {
     }
 
     private var volumeWidget: some View {
-        #if os(macOS)
         InlineVolumeControl(
             engine: engine,
             foregroundColor: Color(red: 244/255, green: 241/255, blue: 236/255).opacity(0.85),
             accentColor: ResonantColors.magenta
         )
-        #else
-        HStack(spacing: 10) {
-            Image(systemName: volume > 50 ? "speaker.wave.2" : (volume > 0 ? "speaker.wave.1" : "speaker"))
-                .font(.system(size: 14))
-                .foregroundColor(Color(red: 244/255, green: 241/255, blue: 236/255).opacity(0.85))
-            ZStack(alignment: .leading) {
-                Rectangle()
-                    .fill(Color(red: 244/255, green: 241/255, blue: 236/255).opacity(0.25))
-                    .frame(width: 72, height: 2)
-                Rectangle()
-                    .fill(Color(red: 244/255, green: 241/255, blue: 236/255))
-                    .frame(width: 72 * CGFloat(volume / 100), height: 2)
-            }
-            Text("\(Int(volume))")
-                .font(.system(size: 10, design: .monospaced))
-                .tracking(1.8)
-                .foregroundColor(Color(red: 244/255, green: 241/255, blue: 236/255).opacity(0.7))
-                .frame(width: 22, alignment: .trailing)
-        }
-        #endif
     }
 
     private var repeatSymbol: String {
-        #if os(macOS)
         switch engine.repeatMode {
         case .one: return "repeat.1"
         default: return "repeat"
         }
-        #else
-        switch repeatMode {
-        case .one: return "repeat.1"
-        default: return "repeat"
-        }
-        #endif
     }
 
     private func npButton(symbol: String, active: Bool, action: @escaping () -> Void) -> some View {
@@ -536,7 +425,6 @@ public struct NowPlayingScreen: View {
     }
 }
 
-#if os(macOS)
 private struct EscapeKeyMonitor: NSViewRepresentable {
     let isActive: Bool
     let onEscape: () -> Void
@@ -618,7 +506,6 @@ private struct UpNextTrackRow: View {
         .onHover { hover = $0 }
     }
 }
-#endif
 
 // Helper — kept separate so we don't reach into the existing builder.
 enum MusicTileBuilderHelper {
