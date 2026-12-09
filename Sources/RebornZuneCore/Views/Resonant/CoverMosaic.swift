@@ -63,7 +63,7 @@ extension CoverArt {
 
         public static let placeholder = Entry(
             seed: "placeholder",
-            palette: [ResonantColors.ink, ResonantColors.paper2, ResonantColors.magenta],
+            palette: [ResonantColors.ink, ResonantColors.surfaceElevated, ResonantColors.accent],
             monogram: "—"
         )
     }

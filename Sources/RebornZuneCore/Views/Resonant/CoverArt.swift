@@ -26,15 +26,14 @@ public struct CoverArt: View {
         GeometryReader { geo in
             let size = min(geo.size.width, geo.size.height)
             let c1 = palette[safe: 0] ?? ResonantColors.ink
-            let c2 = palette[safe: 1] ?? ResonantColors.paper2
-            let c3 = palette[safe: 2] ?? ResonantColors.magenta
+            let c2 = palette[safe: 1] ?? ResonantColors.surfaceElevated
+            let c3 = palette[safe: 2] ?? ResonantColors.accent
             let rng = SeededRNG(seed: seed)
             let variant = Int(rng.peek(at: 0) * 6) % 6
             let v1 = rng.peek(at: 1)
             let v2 = rng.peek(at: 2)
             let v3 = rng.peek(at: 3)
             let v4 = rng.peek(at: 4)
-            let tagFont = size > 160 ? 11.0 : size > 80 ? 9.5 : 8.0
 
             ZStack {
                 Rectangle().fill(c1)
@@ -45,7 +44,9 @@ public struct CoverArt: View {
                 VStack(alignment: .leading) {
                     HStack(alignment: .top) {
                         Text(monogram)
-                            .font(.system(size: max(8, size * 0.075), weight: .semibold).width(.condensed))
+                            .font(ResonantTextStyle.title1.containsCJK(monogram)
+                                  ? .system(size: max(10, size * 0.075), weight: .semibold)
+                                  : ResonantFont.display(max(10, size * 0.075), weight: .semibold))
                             .foregroundColor(c3.opacity(0.95))
                             .padding(.leading, max(4, size * 0.04))
                             .padding(.top, max(4, size * 0.05))
@@ -59,10 +60,7 @@ public struct CoverArt: View {
                     VStack {
                         Spacer(minLength: 0)
                         HStack {
-                            Text(tag)
-                                .font(.system(size: tagFont, design: .monospaced))
-                                .tracking(1.2)
-                                .foregroundColor(c3)
+                            ResonantText(tag, style: .labelS, color: c3)
                                 .shadow(color: .black.opacity(0.5), radius: 1, x: 0, y: 1)
                                 .padding(.leading, 10)
                                 .padding(.bottom, 8)

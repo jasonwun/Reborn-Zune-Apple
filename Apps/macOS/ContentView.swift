@@ -290,11 +290,10 @@ private struct WindowChromeConfigurator: NSViewRepresentable {
         // move throughput win (measured 27% → 64% of 60 Hz slots with
         // visible motion): a non-opaque window forces WindowServer to
         // re-blend it against the desktop on EVERY frame of a drag,
-        // while an opaque one can be blitted. The background color only
-        // shows through if content fails to paint a sliver — match the
-        // tile wall's backdrop grey (M5.26).
+        // while an opaque one can be blitted. The window and every page
+        // share the semantic paper color so uncovered slivers do not flash.
         window.isOpaque = true
-        window.backgroundColor = NSColor(calibratedWhite: 0.10, alpha: 1)
+        window.backgroundColor = ResonantColorTokens.paper.nsColor
     }
 }
 

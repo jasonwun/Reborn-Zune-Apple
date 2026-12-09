@@ -170,15 +170,13 @@ public struct HomeScreen: View {
         HStack {
             HStack(spacing: 18) {
                 HStack(spacing: 4) {
-                    Text(String(format: "%02d", idx + 1))
-                        .resonantTag(size: 10, tracking: 2.2)
-                    Text("/ \(String(format: "%02d", total))")
-                        .resonantTag(size: 10, tracking: 2.2, color: ResonantColors.ink3)
+                    ResonantText(String(format: "%02d", idx + 1), style: .numeric, color: ResonantColors.ink2)
+                    ResonantText("/ \(String(format: "%02d", total))", style: .numeric, color: ResonantColors.ink3)
                 }
                 HStack(spacing: 6) {
                     ForEach(0..<total, id: \.self) { i in
                         Rectangle()
-                            .fill(i == idx ? ResonantColors.magenta : ResonantColors.ink3)
+                            .fill(i == idx ? ResonantColors.accent : ResonantColors.ink3)
                             .frame(width: i == idx ? 28 : 8, height: 2)
                             .animation(.timingCurve(0.22, 0.61, 0.36, 1, duration: 0.32), value: idx)
                             .onTapGesture { idx = i }
@@ -227,6 +225,7 @@ private struct HomePickPanel: View {
     let padX: CGFloat
 
     @Environment(\.resonantLayout) private var layout
+    @Environment(\.resonantWindowSize) private var windowSize
 
     var body: some View {
         // Panel-level GeometryReader so we can place the title block at
@@ -238,10 +237,11 @@ private struct HomePickPanel: View {
             let innerW = geo.size.width - 2 * padX
             let dScale = layout.displayFontScale
             let hasSub = pick.sub?.isEmpty == false
+            let titleStyle = ResonantTextStyle.pageTitle(for: windowSize)
             let titleBudget = 20 * dScale
                 + 10 * layout.textScale * 1.35 + 12 * dScale
-                + (hasSub ? 129 * dScale + 150 * dScale * 1.12
-                          : 150 * dScale * 1.12)
+                + (hasSub ? titleStyle.size * titleStyle.lineHeight + titleStyle.size * 1.12
+                          : titleStyle.size * 1.12)
             let minGap = 12 * layout.windowScale
             let hudClear: CGFloat = 66
 
@@ -300,66 +300,29 @@ private struct HomePickPanel: View {
         .animation(.timingCurve(0.22, 0.61, 0.36, 1, duration: 0.6), value: active)
     }
 
-    /// Title block: eyebrow tag + display title (+ optional sub).
-    /// The curated panorama picks all fit (`Long Island`/`City`,
-    /// `Daily Mix`/`01`, etc.) so we bypass `ResonantMarquee` entirely
-    /// — the marquee's `.clipped()` + GeometryReader were forcing each
-    /// row to a fixed frame and either inflated the block to ~328pt
-    /// or clipped the sub glyphs when shrunk. A ZStack with explicit
-    /// `.offset(y: 129)` for the second line pins baseline-to-baseline
-    /// distance at exactly `150 × 0.86 = 129pt`, matching the design's
-    /// CSS `line-height: 0.86`.
-    /// `scale` is passed in by the panel (displayFontScale × the M15 R2
-    /// fit factor) so the block shrinks proportionally when the window
-    /// floor forces the vertical budget to compress.
     private func titleBlock(scale: CGFloat) -> some View {
-        // Layout-aware HUGE TITLE size: 150pt is calibrated for the
-        // 1440pt design canvas and scales with the layout. tracking and the
-        // sub-line ZStack offset (150 × 0.86 = 129pt) scale
-        // proportionally so the line-height-0.86 relationship
-        // survives the resize.
-        let titleSize: CGFloat = 150 * scale
-        let trackingValue: CGFloat = -3.75 * scale
-        let subOffsetY: CGFloat = 129 * scale
+        let style = ResonantTextStyle.pageTitle(for: windowSize)
+        let subOffsetY = style.size * style.lineHeight
         return VStack(alignment: .leading, spacing: 0) {
-            Text(pick.eyebrow)
-                .resonantTag(size: 10, tracking: 2.2, color: ResonantColors.magenta)
-                // Optical x-alignment: a 12pt leading inset on the
-                // eyebrow sits it noticeably inset from the title's
-                // "L" — the tag-style "T" lands further into the
-                // panel than a strict cap-to-cap alignment would
-                // give. Tuned by eye after iterative nudges.
+            ResonantText(pick.eyebrow, style: .labelS, color: ResonantColors.accent)
                 .padding(.leading, 12)
-                // Eyebrow ↔ HUGE TITLE gap matches the 12pt used on
-                // Albums / Playlists / Artists, scaled with
-                // displayFontScale so the eyebrow stays glued to
-                // the title on smaller surfaces.
                 .padding(.bottom, 12 * scale)
             ZStack(alignment: .topLeading) {
-                Text(pick.title)
-                    .font(ResonantFont.display(titleSize, weight: .ultraLight))
-                    .tracking(trackingValue)
+                ResonantText(pick.title, style: style)
                     .lineLimit(1)
                     .fixedSize()
+                    .help(pick.title)
                 if let sub = pick.sub, !sub.isEmpty {
-                    Text(sub)
-                        .font(ResonantFont.display(titleSize, weight: .ultraLight))
-                        .tracking(trackingValue)
-                        .foregroundColor(ResonantColors.ink2)
+                    ResonantText(sub, style: style, color: ResonantColors.ink2)
                         .lineLimit(1)
                         .fixedSize()
                         .offset(y: subOffsetY)
+                        .help(sub)
                 }
             }
-            // Honest frame height (M15 R2): the painted line box of a
-            // 150pt display line is ~1.12em, not 129pt — R1's
-            // `subOffsetY + subOffsetY` under-reported the painted
-            // bottom and let the sub's descenders paint past the
-            // declared frame into the cover strip. The frame now
-            // matches the budget the panel reserves for this block.
             .frame(height: (pick.sub?.isEmpty == false)
-                   ? subOffsetY + 150 * scale * 1.12
-                   : 150 * scale * 1.12,
+                   ? subOffsetY + style.size * 1.12
+                   : style.size * 1.12,
                    alignment: .topLeading)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -380,17 +343,15 @@ private struct HomePickPanel: View {
             visual
                 .frame(width: coverSize, height: coverSize)
             VStack(alignment: .leading, spacing: 14) {
-                Text(pick.meta)
-                    .resonantTag(size: 10, tracking: 1.8)
+                ResonantText(pick.meta, style: .labelS, color: ResonantColors.ink2)
                     .lineLimit(2)
-                Text(pick.reason)
-                    .font(ResonantFont.display(22, weight: .light))
-                    .tracking(-0.11)
-                    .foregroundColor(ResonantColors.ink2)
+                ResonantText(pick.reason, style: .title2, color: ResonantColors.ink2)
                     .frame(maxWidth: 520 * elastic, alignment: .leading)
                 HStack(spacing: 10) {
-                    primaryButton(label: pick.primaryLabel, action: pick.onPrimary)
-                    secondaryButton(label: pick.secondaryLabel, action: pick.onSecondary)
+                    Button(pick.primaryLabel, action: pick.onPrimary)
+                        .buttonStyle(.resonant(.primary, size: .m))
+                    Button(pick.secondaryLabel, action: pick.onSecondary)
+                        .buttonStyle(.resonant(.secondary, size: .m))
                 }
                 .padding(.top, 4)
                 if stackRail { rail }
@@ -407,12 +368,9 @@ private struct HomePickPanel: View {
         VStack(alignment: .leading, spacing: 18) {
             ForEach(Array(pick.rail.enumerated()), id: \.offset) { _, item in
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(item.label)
-                        .resonantTag(size: 10, tracking: 2.2)
-                    ForEach(item.lines, id: \.self) { l in
-                        Text(l)
-                            .font(ResonantFont.display(20, weight: .light))
-                            .tracking(-0.2)
+                    ResonantText(item.label, style: .labelS, color: ResonantColors.ink2)
+                    ForEach(item.lines, id: \.self) { line in
+                        ResonantText(line, style: .title2)
                             .lineLimit(1)
                     }
                 }

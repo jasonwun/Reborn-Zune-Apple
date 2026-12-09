@@ -15,6 +15,7 @@ public struct PlaylistScreen: View {
 
     @Environment(\.modelContext) private var modelContext
     @Environment(\.resonantLayout) private var layout
+    @Environment(\.resonantWindowSize) private var windowSize
 
     public init(playlist: StoredPlaylist,
                 library: ResonantLibrary,
@@ -82,36 +83,32 @@ public struct PlaylistScreen: View {
                 CoverMosaic(entries: coverEntries)
                     .frame(width: 240, height: 240)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("PLAYLIST · \(resolvedTracks.count) TRACKS · \(totalRuntime)")
-                        .resonantTag(size: 10, tracking: 2.2)
+                    ResonantText("PLAYLIST · \(resolvedTracks.count) TRACKS · \(totalRuntime)", style: .labelS, color: ResonantColors.ink2)
                         .padding(.bottom, 14)
-                    Text(playlist.name)
-                        .font(ResonantFont.display(130, weight: .ultraLight))
-                        .tracking(-2.6)
+                    ResonantText(playlist.name, style: .detailTitle(for: windowSize))
                         .lineLimit(2)
-                    Text(resolvedTracks.isEmpty
+                        .help(playlist.name)
+                    ResonantText(resolvedTracks.isEmpty
                          ? "Empty list — start by adding tracks from any album."
-                         : artistSummary)
-                        .font(ResonantFont.display(26, weight: .light))
-                        .tracking(-0.26)
-                        .foregroundColor(ResonantColors.ink2)
+                         : artistSummary,
+                         style: .title1,
+                         color: ResonantColors.ink2)
                         .padding(.top, 8)
                     HStack(spacing: 12) {
-                        primaryButton(label: "▶ play list") {
+                        Button("▶ play list") {
                             guard !resolvedTracks.isEmpty else { return }
                             engine.setQueue(resolvedTracks)
                             engine.play()
                         }
+                        .buttonStyle(.resonant(.primary, size: .m))
                         .disabled(resolvedTracks.isEmpty)
                         .accessibilityIdentifier("playlist-play-button")
-                        secondaryButton(label: "+ add tracks", action: onAddTracks)
+                        Button("+ add tracks", action: onAddTracks)
+                            .buttonStyle(.resonant(.secondary, size: .m))
                             .accessibilityIdentifier("playlist-add-tracks-button")
-                        if let playlistActions {
-                            Menu {
-                                managementMenuItems
-                            } label: {
-                                Text("··· more")
-                                    .resonantTag(size: 10, tracking: 2.2)
+                        if playlistActions != nil {
+                            Menu { managementMenuItems } label: {
+                                ResonantText("··· more", style: .labelS, color: ResonantColors.ink2)
                             }
                             .menuStyle(.borderlessButton)
                             .menuIndicator(.hidden)
@@ -131,20 +128,22 @@ public struct PlaylistScreen: View {
             } else {
                 List {
                     ForEach(Array(resolvedEntries.enumerated()), id: \.element.id) { index, resolved in
-                        MacPlaylistEntryRow(
-                            index: index,
-                            resolved: resolved,
+                        ResonantTrackRow(
+                            variant: .playlist,
+                            number: index + 1,
+                            track: resolved.track,
+                            coverEntry: library.albums.first(where: { $0.tracks.contains(where: { $0.id == resolved.track.id }) })?.coverEntry,
                             playing: engine.currentItem?.id == resolved.track.id,
-                            actions: playlistActions,
+                            playlistActions: playlistActions,
                             onPlay: {
                                 engine.setQueue(resolvedTracks, startingAt: index)
                                 engine.play()
                             },
-                            onRemove: {
-                                onRemoveEntry(playlist, resolved.entry)
-                            },
                             onPlayNext: { engine.playNext(resolved.track) },
-                            onPlayLater: { engine.playLater(resolved.track) })
+                            onPlayLater: { engine.playLater(resolved.track) },
+                            onRemove: { onRemoveEntry(playlist, resolved.entry) }
+                        )
+                        .accessibilityIdentifier("playlist-entry-\(resolved.id.uuidString)")
                     }
                     .onMove(perform: moveEntries)
                 }
@@ -185,117 +184,12 @@ public struct PlaylistScreen: View {
 
     private var emptyState: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("00 TRACKS")
-                .font(.system(size: 10, weight: .medium, design: .monospaced))
-                .tracking(2.2)
-                .foregroundColor(ResonantColors.magenta)
-            Text("Nothing here yet.")
-                .font(ResonantFont.display(84, weight: .ultraLight))
-                .tracking(-1.7)
-                .foregroundColor(ResonantColors.ink2)
-            Text(emptyInstructions)
-                .font(.system(size: 13))
-                .foregroundColor(ResonantColors.ink2)
-                .lineSpacing(4)
+            ResonantText("00 TRACKS", style: .labelS, color: ResonantColors.accent)
+            ResonantText("Nothing here yet.", style: .display3, color: ResonantColors.ink2)
+            ResonantText(emptyInstructions, style: .body, color: ResonantColors.ink2)
                 .frame(maxWidth: 540, alignment: .leading)
         }
         .padding(.top, 32)
         .frame(maxWidth: 640, alignment: .leading)
-    }
-}
-
-private struct MacPlaylistEntryRow: View {
-    let index: Int
-    let resolved: PlaylistResolvedEntry
-    let playing: Bool
-    let actions: PlaylistActions?
-    let onPlay: () -> Void
-    let onRemove: () -> Void
-    let onPlayNext: () -> Void
-    let onPlayLater: () -> Void
-    @State private var hover = false
-
-    var body: some View {
-        PlaylistTrackRowContent(
-            index: index, track: resolved.track, coverEntry: nil, showsCover: false,
-            playing: playing, hover: hover, onPlay: onPlay
-        ) {
-            if let actions {
-                Menu {
-                    QueueActionButtons(onPlayNext: onPlayNext, onPlayLater: onPlayLater)
-                    Divider()
-                    AddToPlaylistMenu(actions: actions, tracks: [resolved.track])
-                    Divider()
-                    Button("Remove from Playlist", action: onRemove)
-                } label: {
-                    Text("⋯")
-                        .font(.system(size: 18, weight: .medium))
-                        .frame(width: 32, height: 32)
-                }
-                .menuStyle(.borderlessButton)
-                .menuIndicator(.hidden)
-                .opacity(hover ? 1 : 0)
-                .allowsHitTesting(hover)
-                .accessibilityIdentifier("playlist-entry-actions-menu")
-            } else {
-                Button("Remove from Playlist", action: onRemove).hidden()
-            }
-        }
-        .onHover { hover = $0 }
-        .contextMenu {
-            QueueActionButtons(onPlayNext: onPlayNext, onPlayLater: onPlayLater)
-            Divider()
-            if let actions {
-                AddToPlaylistMenu(actions: actions, tracks: [resolved.track])
-                Divider()
-            }
-            Button("Remove from Playlist", action: onRemove)
-        }
-        .accessibilityIdentifier("playlist-entry-\(resolved.id.uuidString)")
-    }
-}
-
-private struct PlaylistTrackRowContent<Trailing: View>: View {
-    let index: Int
-    let track: Music
-    let coverEntry: CoverArt.Entry?
-    let showsCover: Bool
-    let playing: Bool
-    let hover: Bool
-    let onPlay: () -> Void
-    @ViewBuilder let trailing: Trailing
-
-    var body: some View {
-        HStack(spacing: 18) {
-            Text(String(format: "%02d", index + 1))
-                .font(.system(size: 11, design: .monospaced))
-                .tracking(0.8)
-                .foregroundColor(ResonantColors.ink3)
-                .frame(width: 32, alignment: .leading)
-            if showsCover {
-                if let coverEntry {
-                    CoverArt(entry: coverEntry, bordered: false)
-                        .frame(width: 32, height: 32)
-                } else {
-                    Rectangle().fill(ResonantColors.ink4).frame(width: 32, height: 32)
-                }
-            }
-            Text(track.title)
-                .font(ResonantFont.display(28, weight: .light))
-                .tracking(-0.28)
-                .foregroundColor(playing || hover ? ResonantColors.magenta : ResonantColors.ink)
-                .lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Text(track.albumArtist ?? track.artist ?? "")
-                .resonantTag(size: 10, tracking: 1.4)
-            Text(ResonantSynth.runtime(seconds: track.duration))
-                .font(.system(size: 11, design: .monospaced))
-                .foregroundColor(ResonantColors.ink2)
-            trailing
-        }
-        .padding(.vertical, 14)
-        .overlay(Rectangle().fill(ResonantColors.ink4).frame(height: 0.5), alignment: .bottom)
-        .contentShape(Rectangle())
-        .onTapGesture(perform: onPlay)
     }
 }

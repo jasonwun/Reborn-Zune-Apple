@@ -24,11 +24,6 @@ public struct AlbumScreen: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // M15.1: below 1000pt window width the fixed-size title
-            // block can't sit beside the 280pt cover without clipping,
-            // so the header stacks (cover above, info below) instead of
-            // shrinking anything. The unwired layout keeps the side-by-side
-            // header bit-identically.
             if layout.arrangementDriven && windowSize.width < 1000 {
                 VStack(alignment: .leading, spacing: 24) {
                     CoverArt(entry: album.coverEntry)
@@ -54,18 +49,15 @@ public struct AlbumScreen: View {
                         .frame(height: 0.5)
                     ForEach(album.trackPresentation) { (row: AlbumTrackPresentation) in
                         if let heading = row.discHeading {
-                            Text(heading.uppercased())
-                                .resonantTag(size: 10, tracking: 2.2)
+                            ResonantText(heading, style: .labelS, color: ResonantColors.ink2)
                                 .padding(.top, 24)
                                 .padding(.bottom, 8)
                         }
-                        TrackRow(
+                        ResonantTrackRow(
+                            variant: .album,
                             number: row.displayNumber,
-                            title: row.track.title,
-                            meta: row.track.genre ?? "—",
-                            time: ResonantSynth.runtime(seconds: row.track.duration),
-                            playing: engine.currentItem?.id == row.track.id,
                             track: row.track,
+                            playing: engine.currentItem?.id == row.track.id,
                             playlistActions: playlistActions,
                             onPlay: {
                                 engine.setQueue(album.tracks, startingAt: row.queueIndex)
@@ -77,8 +69,6 @@ public struct AlbumScreen: View {
                     }
                 }
                 .padding(.top, 8)
-                // See MacArtistScreen: end-of-scroll clearance ≈
-                // MiniPlayer height on macOS (M15 R2).
                 .padding(.bottom, 68 * layout.windowScale)
             }
         }
@@ -87,39 +77,36 @@ public struct AlbumScreen: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
-    /// Eyebrow / title / artist / actions block of the header — laid
-    /// out beside or below the cover depending on window width (M15.1).
     private var headerInfo: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(["ALBUM", album.year.map(String.init), album.genre?.uppercased()]
-                .compactMap { $0 }.joined(separator: " · "))
-                .resonantTag(size: 10, tracking: 2.2)
-                .padding(.bottom, 14)
+            ResonantText(
+                ["ALBUM", album.year.map(String.init), album.genre]
+                    .compactMap { $0 }.joined(separator: " · "),
+                style: .labelS,
+                color: ResonantColors.ink2
+            )
+            .padding(.bottom, 14)
 
-            Text(album.title)
-                .font(ResonantFont.display(140, weight: .ultraLight))
-                .tracking(-2.8)
+            ResonantText(album.title, style: .detailTitle(for: windowSize))
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
-                .lineSpacing(-20)
+                .help(album.title)
 
             Button {
                 onArtist(album.albumArtist)
             } label: {
-                Text(album.albumArtist)
-                    .font(ResonantFont.display(36, weight: .light))
-                    .tracking(-0.36)
-                    .foregroundColor(ResonantColors.ink2)
+                ResonantText(album.albumArtist, style: .display5, color: ResonantColors.ink2)
                     .lineLimit(1)
                     .padding(.top, 8)
             }
             .buttonStyle(.plain)
 
             HStack(spacing: 12) {
-                primaryButton(label: "▶ play album") {
+                Button("▶ play album") {
                     engine.setQueue(album.tracks)
                     engine.play()
                 }
+                .buttonStyle(.resonant(.primary, size: .m))
                 if let playlistActions {
                     AddToPlaylistMenu(actions: playlistActions, tracks: album.tracks)
                         .menuStyle(.borderlessButton)
@@ -128,8 +115,7 @@ public struct AlbumScreen: View {
                         onPlayNext: { engine.playNext(album.tracks) },
                         onPlayLater: { engine.playLater(album.tracks) })
                 }
-                Text("\(album.tracks.count) TRACKS · \(album.resonantRuntime)")
-                    .resonantTag(size: 10, tracking: 2.2)
+                ResonantText("\(album.tracks.count) TRACKS · \(album.resonantRuntime)", style: .labelS, color: ResonantColors.ink2)
                     .padding(.leading, 16)
             }
             .padding(.top, 22)
@@ -146,133 +132,4 @@ public struct AlbumScreen: View {
             }
         }
     }
-}
-
-struct TrackRow: View {
-    let number: Int
-    let title: String
-    let meta: String
-    let time: String
-    let playing: Bool
-    let track: Music?
-    let playlistActions: PlaylistActions?
-    let onPlay: () -> Void
-    let onPlayNext: () -> Void
-    let onPlayLater: () -> Void
-    @State private var hover = false
-
-    init(number: Int, title: String, meta: String, time: String, playing: Bool,
-         track: Music? = nil, playlistActions: PlaylistActions? = nil,
-         onPlay: @escaping () -> Void,
-         onPlayNext: @escaping () -> Void = {},
-         onPlayLater: @escaping () -> Void = {}) {
-        self.number = number
-        self.title = title
-        self.meta = meta
-        self.time = time
-        self.playing = playing
-        self.track = track
-        self.playlistActions = playlistActions
-        self.onPlay = onPlay
-        self.onPlayNext = onPlayNext
-        self.onPlayLater = onPlayLater
-    }
-
-    var body: some View {
-        HStack(spacing: 24) {
-            ZStack {
-                if playing {
-                    Circle().fill(ResonantColors.magenta).frame(width: 8, height: 8)
-                } else {
-                    Text(String(format: "%02d", number))
-                        .resonantScaledFont(11, design: .monospaced, tracking: 0.8)
-                        .foregroundColor(playing ? ResonantColors.magenta : ResonantColors.ink3)
-                }
-            }
-            .frame(width: 32, alignment: .leading)
-
-            Text(title)
-                .font(ResonantFont.display(28, weight: .light))
-                .tracking(-0.28)
-                .foregroundColor(playing || hover ? ResonantColors.magenta : ResonantColors.ink)
-                .lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-            Text(meta)
-                .resonantTag(size: 10, tracking: 1.4)
-            Text(time)
-                .resonantScaledFont(11, design: .monospaced)
-                .foregroundColor(ResonantColors.ink2)
-            if let track {
-                if let playlistActions {
-                    TrackPlaylistMenu(
-                        actions: playlistActions, tracks: [track], hover: hover,
-                        onPlayNext: onPlayNext,
-                        onPlayLater: onPlayLater)
-                } else {
-                    QueueHoverMenu(
-                        onPlayNext: onPlayNext,
-                        onPlayLater: onPlayLater)
-                        .opacity(hover ? 1 : 0)
-                        .allowsHitTesting(hover)
-                }
-            }
-        }
-        // Design: `.track-row { padding: 14px 0 }`.
-        .padding(.vertical, 14)
-        .padding(.leading, hover ? 12 : 0)
-        .overlay(Rectangle().fill(ResonantColors.ink4).frame(height: 0.5), alignment: .bottom)
-        .contentShape(Rectangle())
-        .onTapGesture(perform: onPlay)
-        .contextMenu {
-            if let track {
-                QueueActionButtons(
-                    onPlayNext: onPlayNext,
-                    onPlayLater: onPlayLater)
-                if playlistActions != nil { Divider() }
-            }
-            if let track, let playlistActions {
-                AddToPlaylistMenu(actions: playlistActions, tracks: [track])
-            }
-        }
-        .onHover { hover = $0 }
-        .animation(.timingCurve(0.22, 0.61, 0.36, 1, duration: 0.28), value: hover)
-    }
-}
-
-@MainActor
-func primaryButton(label: String, action: @escaping () -> Void) -> some View {
-    // Background + contentShape live INSIDE the Button label so the
-    // whole pill is hit-testable. With `.background` applied outside
-    // the Button, `.buttonStyle(.plain)` only treated the rendered
-    // Text glyphs as hit targets — clicking on the magenta fill or
-    // the padded interior did nothing.
-    Button(action: action) {
-        Text(label)
-            .font(.system(size: 10, weight: .medium, design: .monospaced))
-            .tracking(2.2)
-            .textCase(.uppercase)
-            .foregroundColor(ResonantColors.paper)
-            .padding(.horizontal, 22)
-            .padding(.vertical, 12)
-            .background(ResonantColors.magenta)
-            .contentShape(Rectangle())
-    }
-    .buttonStyle(.plain)
-}
-
-@MainActor
-func secondaryButton(label: String, action: @escaping () -> Void) -> some View {
-    Button(action: action) {
-        Text(label)
-            .font(.system(size: 10, weight: .medium, design: .monospaced))
-            .tracking(2.2)
-            .textCase(.uppercase)
-            .foregroundColor(ResonantColors.ink)
-            .padding(.horizontal, 22)
-            .padding(.vertical, 12)
-            .overlay(Rectangle().strokeBorder(ResonantColors.ink4, lineWidth: 1))
-            .contentShape(Rectangle())
-    }
-    .buttonStyle(.plain)
 }

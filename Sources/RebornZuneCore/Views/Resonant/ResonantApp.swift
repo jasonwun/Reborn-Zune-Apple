@@ -218,6 +218,16 @@ public struct ResonantApp: View {
                 }
             }
 
+            VStack {
+                Color.clear
+                    .frame(maxWidth: .infinity)
+                    .frame(height: ResonantWindowTokens.titlebarDragHeight)
+                    .contentShape(Rectangle())
+                    .gesture(WindowDragGesture())
+                    .accessibilityIdentifier("window-drag-safe-area")
+                Spacer(minLength: 0)
+            }
+
             macPlaylistOverlays
             if let feedback = playlistInteraction.addedFeedback {
                 VStack {
@@ -528,25 +538,15 @@ private struct ScanBanner: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Text(message)
-                .font(.system(size: 12))
-                .foregroundColor(ResonantColors.ink2)
+            ResonantText(message, style: .body, color: ResonantColors.ink2)
                 .lineLimit(2)
             Spacer(minLength: 12)
             if let onGrantAccess {
                 Button("Grant Access…", action: onGrantAccess)
-                    .buttonStyle(.plain)
-                    .font(.system(size: 10, weight: .medium, design: .monospaced))
-                    .tracking(2.2)
-                    .textCase(.uppercase)
-                    .foregroundColor(ResonantColors.magenta)
+                    .buttonStyle(.resonant(.ghost, size: .s))
             }
             Button("Retry", action: onRetry)
-                .buttonStyle(.plain)
-                .font(.system(size: 10, weight: .medium, design: .monospaced))
-                .tracking(2.2)
-                .textCase(.uppercase)
-                .foregroundColor(ResonantColors.magenta)
+                .buttonStyle(.resonant(.ghost, size: .s))
         }
         .padding(.horizontal, 24)
         .padding(.vertical, 8)
@@ -564,51 +564,30 @@ private struct LibraryStatusView: View {
             ResonantStack().frame(width: 88, height: 88)
             switch status {
             case .loading:
-                Text("RESONANT · SCANNING")
-                    .resonantTag(size: 10, tracking: 2.2, color: ResonantColors.magenta)
-                Text("Scanning your library…")
-                    .font(ResonantFont.display(72, weight: .ultraLight))
-                    .tracking(-1.4)
+                ResonantText("RESONANT · SCANNING", style: .labelS, color: ResonantColors.accent)
+                ResonantText("Scanning your library…", style: .display3)
                 ProgressView().controlSize(.small)
             case .empty(let path):
-                Text("RESONANT · YOUR LIBRARY IS EMPTY")
-                    .resonantTag(size: 10, tracking: 2.2, color: ResonantColors.magenta)
-                Text("No music found")
-                    .font(ResonantFont.display(96, weight: .ultraLight))
-                    .tracking(-2.0)
-                Text("There are no supported audio files (MP3, M4A, MP4, AAC, FLAC, WAV, AIFF) in \(path). Add some and relaunch, or scan again.")
-                    .font(.system(size: 14))
-                    .foregroundColor(ResonantColors.ink2)
+                ResonantText("RESONANT · YOUR LIBRARY IS EMPTY", style: .labelS, color: ResonantColors.accent)
+                ResonantText("No music found", style: .display2)
+                ResonantText("There are no supported audio files (MP3, M4A, MP4, AAC, FLAC, WAV, AIFF) in \(path). Add some and relaunch, or scan again.", style: .bodyL, color: ResonantColors.ink2)
                     .frame(maxWidth: 540, alignment: .leading)
                 HStack(spacing: 18) {
                     retryButton("Scan again")
                     Button("Manage Sources", action: onPickFolder)
-                        .buttonStyle(.plain)
-                        .font(.system(size: 10, weight: .medium, design: .monospaced))
-                        .tracking(2.2)
-                        .textCase(.uppercase)
-                        .foregroundColor(ResonantColors.magenta)
+                        .buttonStyle(.resonant(.ghost, size: .s))
                         .padding(.top, 8)
                 }
             case .failed(let message):
-                Text("RESONANT · SCAN FAILED")
-                    .resonantTag(size: 10, tracking: 2.2, color: ResonantColors.magenta)
-                Text("Couldn’t read your library")
-                    .font(ResonantFont.display(72, weight: .ultraLight))
-                    .tracking(-1.4)
-                Text(message)
-                    .font(.system(size: 14))
-                    .foregroundColor(ResonantColors.ink2)
+                ResonantText("RESONANT · SCAN FAILED", style: .labelS, color: ResonantColors.accent)
+                ResonantText("Couldn’t read your library", style: .display3)
+                ResonantText(message, style: .bodyL, color: ResonantColors.ink2)
                     .frame(maxWidth: 540, alignment: .leading)
                 HStack(spacing: 18) {
                     retryButton("Retry")
                     if let onGrantAccess {
                         Button("Grant Access…", action: onGrantAccess)
-                            .buttonStyle(.plain)
-                            .font(.system(size: 10, weight: .medium, design: .monospaced))
-                            .tracking(2.2)
-                            .textCase(.uppercase)
-                            .foregroundColor(ResonantColors.magenta)
+                            .buttonStyle(.resonant(.ghost, size: .s))
                             .padding(.top, 8)
                     }
                 }
@@ -619,18 +598,9 @@ private struct LibraryStatusView: View {
     }
 
     private func retryButton(_ title: String) -> some View {
-        Button(action: onRetry) {
-            Text(title)
-                .font(.system(size: 10, weight: .medium, design: .monospaced))
-                .tracking(2.2)
-                .textCase(.uppercase)
-                .foregroundColor(ResonantColors.paper)
-                .padding(.horizontal, 22)
-                .padding(.vertical, 12)
-        }
-        .background(ResonantColors.magenta)
-        .buttonStyle(.plain)
-        .padding(.top, 8)
+        Button(title, action: onRetry)
+            .buttonStyle(.resonant(.primary, size: .m))
+            .padding(.top, 8)
     }
 }
 
@@ -640,27 +610,13 @@ private struct FolderEmptyState: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             ResonantStack().frame(width: 88, height: 88)
-            Text("RESONANT · YOUR LIBRARY IS EMPTY")
-                .resonantTag(size: 10, tracking: 2.2, color: ResonantColors.magenta)
-            Text("Pick a folder")
-                .font(ResonantFont.display(120, weight: .ultraLight))
-                .tracking(-2.4)
-            Text("Resonant scans the folder you choose for audio files and turns them into the panorama. Drag-and-drop is coming later.")
-                .font(.system(size: 14))
-                .foregroundColor(ResonantColors.ink2)
+            ResonantText("RESONANT · YOUR LIBRARY IS EMPTY", style: .labelS, color: ResonantColors.accent)
+            ResonantText("Pick a folder", style: .display2)
+            ResonantText("Resonant scans the folder you choose for audio files and turns them into the panorama. Drag-and-drop is coming later.", style: .bodyL, color: ResonantColors.ink2)
                 .frame(maxWidth: 540, alignment: .leading)
             HStack(spacing: 12) {
-                Button(action: onPickFolder) {
-                    Text("Choose folder…")
-                        .font(.system(size: 10, weight: .medium, design: .monospaced))
-                        .tracking(2.2)
-                        .textCase(.uppercase)
-                        .foregroundColor(ResonantColors.paper)
-                        .padding(.horizontal, 22)
-                        .padding(.vertical, 12)
-                }
-                .background(ResonantColors.magenta)
-                .buttonStyle(.plain)
+                Button("Choose folder…", action: onPickFolder)
+                    .buttonStyle(.resonant(.primary, size: .m))
             }
             .padding(.top, 8)
         }

@@ -93,8 +93,7 @@ struct MacSearchScreen: View {
 
     private var header: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(controller.mode == .grouped ? "SEARCH · YOUR LIBRARY" : "SHOW ALL · \(modeTitle)")
-                .resonantTag(size: 10, tracking: 2.2)
+            ResonantText(controller.mode == .grouped ? "SEARCH · YOUR LIBRARY" : "SHOW ALL · \(modeTitle)", style: .labelS, color: ResonantColors.ink2)
             Spacer()
             if controller.showsLoadingIndicator {
                 ProgressView()
@@ -106,10 +105,7 @@ struct MacSearchScreen: View {
                     controller.backToResults()
                     focus = .field
                 }
-                .buttonStyle(.plain)
-                .font(.system(size: 10, design: .monospaced))
-                .tracking(1.4)
-                .foregroundColor(ResonantColors.magenta)
+                .buttonStyle(.resonant(.ghost, size: .s))
             }
         }
         .padding(.bottom, 14)
@@ -121,9 +117,7 @@ struct MacSearchScreen: View {
             set: { controller.updateQuery($0) }
         ))
         .textFieldStyle(.plain)
-        .font(ResonantFont.display(84 * layout.displayFontScale, weight: .ultraLight))
-        .tracking(-2)
-        .foregroundColor(ResonantColors.ink)
+        .resonantText(.display3, text: controller.query)
         .focused($focus, equals: .field)
         .accessibilityIdentifier("global-search-field")
         .onKeyPress(.downArrow) {
@@ -161,11 +155,8 @@ struct MacSearchScreen: View {
     private var emptyQuery: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Search your library")
-                    .font(ResonantFont.display(52, weight: .light))
-                Text("Songs, artists, and albums.")
-                    .font(.system(size: 15))
-                    .foregroundColor(ResonantColors.ink2)
+                ResonantText("Search your library", style: .display4)
+                ResonantText("Songs, artists, and albums.", style: .bodyL, color: ResonantColors.ink2)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: 12)], spacing: 12) {
                     ForEach(controller.genres) { genre in
                         MacGenreTile(genre: genre) { controller.updateQuery(genre.name) }
@@ -224,17 +215,17 @@ struct MacSearchScreen: View {
                 }
                 ForEach(Array(songs.enumerated()), id: \.element.id) { index, song in
                     let id = resultID(song: song)
-                    SearchSongRow(
-                        song: song,
-                        artwork: artwork[song.id],
-                        music: music(song, artwork: artwork[song.id]),
-                        isSelected: controller.selectedResultID == id,
+                    ResonantTrackRow(
+                        variant: .search,
+                        track: music(song, artwork: artwork[song.id]),
+                        selected: controller.selectedResultID == id,
                         playlistActions: playlistActions,
-                        onSelect: { select(id: id, song: song) },
                         onPlay: { play(song: song) },
+                        onSelect: { select(id: id, song: song) },
                         onPlayNext: { engine.playNext(music(song, artwork: artwork[song.id])) },
                         onPlayLater: { engine.playLater(music(song, artwork: artwork[song.id])) }
                     )
+                    .accessibilityIdentifier("search-song-\(song.id.uuidString)")
                     .id(id)
                     .focused($focus, equals: .result(id))
                     .focusable()
@@ -321,28 +312,24 @@ struct MacSearchScreen: View {
 
     private func groupHeader(title: String, count: Int, mode: LibrarySearchMode) -> some View {
         HStack {
-            Text("\(title.uppercased()) · \(count)")
-                .resonantTag(size: 11, tracking: 1.8)
+            ResonantText("\(title) · \(count)", style: .labelM, color: ResonantColors.ink2)
             Spacer()
             Button("Show All") { controller.showAll(mode) }
-                .buttonStyle(.plain)
-                .font(.system(size: 10, design: .monospaced))
-                .tracking(1.2)
-                .foregroundColor(ResonantColors.magenta)
+                .buttonStyle(.resonant(.ghost, size: .s))
         }
         .padding(.bottom, 10)
     }
 
     private func state(title: String, subtitle: String?, retry: Bool) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(title)
-                .font(ResonantFont.display(56, weight: .light))
+            ResonantText(title, style: .display4)
             if let subtitle {
-                Text(subtitle)
-                    .font(.system(size: 15))
-                    .foregroundColor(ResonantColors.ink2)
+                ResonantText(subtitle, style: .bodyL, color: ResonantColors.ink2)
             }
-            if retry { Button("Retry") { Task { await controller.retry() } } }
+            if retry {
+                Button("Retry") { Task { await controller.retry() } }
+                    .buttonStyle(.resonant(.secondary, size: .s))
+            }
         }
         .padding(8)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -350,12 +337,12 @@ struct MacSearchScreen: View {
 
     private func failureState(searchFailure: Bool) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Search unavailable. Try again.")
-                .font(ResonantFont.display(48, weight: .light))
+            ResonantText("Search unavailable. Try again.", style: .display4)
             Button("Retry") {
                 if searchFailure { Task { await controller.retry() } }
                 else { onRetryLibrary() }
             }
+            .buttonStyle(.resonant(.secondary, size: .s))
         }
         .padding(8)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -500,68 +487,6 @@ struct MacSearchScreen: View {
     private func resultID(album: LibrarySearchAlbum) -> String { "album:\(album.id)" }
 }
 
-private struct SearchSongRow: View {
-    let song: TrackSnapshot
-    let artwork: Data?
-    let music: Music
-    let isSelected: Bool
-    let playlistActions: PlaylistActions
-    let onSelect: () -> Void
-    let onPlay: () -> Void
-    let onPlayNext: () -> Void
-    let onPlayLater: () -> Void
-    @State private var hover = false
-
-    var body: some View {
-        HStack(spacing: 14) {
-            SearchArtwork(data: artwork, seed: song.albumTitle ?? song.title,
-                          monogram: String(song.title.prefix(2)))
-                .frame(width: 52, height: 52)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(song.title)
-                    .font(ResonantFont.display(23, weight: .light))
-                    .foregroundColor(isSelected || hover ? ResonantColors.magenta : ResonantColors.ink)
-                    .lineLimit(1)
-                Text([song.artist, song.albumTitle].compactMap { $0 }.joined(separator: " · "))
-                    .resonantTag(size: 9, tracking: 1)
-                    .lineLimit(1)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            Text(duration(song.duration))
-                .font(.system(size: 11, design: .monospaced))
-                .foregroundColor(ResonantColors.ink2)
-            if hover {
-                Button("Play", action: onPlay)
-                    .buttonStyle(.plain)
-                    .font(.system(size: 9, design: .monospaced))
-                    .tracking(1)
-                    .foregroundColor(ResonantColors.magenta)
-            }
-            TrackPlaylistMenu(
-                actions: playlistActions, tracks: [music], hover: hover,
-                onPlayNext: onPlayNext, onPlayLater: onPlayLater)
-        }
-        .padding(.vertical, 10)
-        .padding(.horizontal, 6)
-        .background(isSelected ? ResonantColors.ink4.opacity(0.45) : .clear)
-        .contentShape(Rectangle())
-        .onTapGesture(count: 2, perform: onPlay)
-        .onTapGesture(perform: onSelect)
-        .onHover { hover = $0 }
-        .contextMenu {
-            QueueActionButtons(onPlayNext: onPlayNext, onPlayLater: onPlayLater)
-            Divider()
-            AddToPlaylistMenu(actions: playlistActions, tracks: [music])
-        }
-        .accessibilityIdentifier("search-song-\(song.id.uuidString)")
-    }
-
-    private func duration(_ seconds: Double) -> String {
-        let total = Int(seconds.rounded())
-        return String(format: "%d:%02d", total / 60, total % 60)
-    }
-}
-
 private struct SearchArtistCard: View {
     let artist: LibrarySearchArtist
     let isSelected: Bool
@@ -571,16 +496,17 @@ private struct SearchArtistCard: View {
         Button(action: onOpen) {
             VStack(alignment: .leading, spacing: 12) {
                 ArtistMonogram(entry: ArtistMonogram.Entry(
-                    seed: artist.id, palette: [ResonantColors.ink, ResonantColors.paper2, ResonantColors.magenta],
+                    seed: artist.id, palette: [ResonantColors.ink, ResonantColors.surfaceElevated, ResonantColors.accent],
                     monogram: String(artist.name.prefix(2)), catalogTag: nil))
                     .frame(maxWidth: .infinity)
                     .aspectRatio(1, contentMode: .fit)
-                Text(artist.name)
-                    .font(ResonantFont.display(21, weight: .light))
-                    .lineLimit(1)
-                Text([artist.genre, "\(artist.albumCount) \(artist.albumCount == 1 ? "ALBUM" : "ALBUMS")"]
-                    .compactMap { $0 }.joined(separator: " · "))
-                    .resonantTag(size: 9, tracking: 1)
+                ResonantText(artist.name, style: .title1)
+                    .lineLimit(2)
+                    .help(artist.name)
+                ResonantText([artist.genre, "\(artist.albumCount) \(artist.albumCount == 1 ? "ALBUM" : "ALBUMS")"]
+                    .compactMap { $0 }.joined(separator: " · "),
+                    style: .labelS,
+                    color: ResonantColors.ink2)
             }
             .padding(8)
             .background(isSelected ? ResonantColors.ink4.opacity(0.45) : .clear)
@@ -599,12 +525,13 @@ private struct SearchAlbumCard: View {
         Button(action: onOpen) {
             VStack(alignment: .leading, spacing: 10) {
                 SearchArtwork(data: artwork, seed: album.id, monogram: String(album.title.prefix(2)))
-                Text(album.title)
-                    .font(ResonantFont.display(21, weight: .light))
-                    .lineLimit(1)
-                Text([album.albumArtist, album.year.map(String.init), album.genre]
-                    .compactMap { $0 }.joined(separator: " · "))
-                    .resonantTag(size: 9, tracking: 1)
+                ResonantText(album.title, style: .title1)
+                    .lineLimit(2)
+                    .help(album.title)
+                ResonantText([album.albumArtist, album.year.map(String.init), album.genre]
+                    .compactMap { $0 }.joined(separator: " · "),
+                    style: .labelS,
+                    color: ResonantColors.ink2)
                     .lineLimit(1)
             }
             .padding(8)
@@ -628,7 +555,7 @@ private struct SearchArtwork: View {
                 .clipped()
         } else {
             CoverArt(entry: CoverArt.Entry(
-                seed: seed, palette: [ResonantColors.ink, ResonantColors.paper2, ResonantColors.magenta],
+                seed: seed, palette: [ResonantColors.ink, ResonantColors.surfaceElevated, ResonantColors.accent],
                 monogram: monogram, catalogTag: nil), bordered: false)
         }
     }
@@ -652,14 +579,11 @@ private struct MacGenreTile: View {
         Button(action: onTap) {
             VStack(alignment: .leading, spacing: 8) {
                 Spacer()
-                Text(genre.name)
-                    .font(ResonantFont.display(32, weight: .light))
+                ResonantText(genre.name, style: .display5, color: ResonantColors.OnArt.v100)
                     .lineLimit(2)
-                Text("GENRE · \(genre.count) \(genre.count == 1 ? "TRACK" : "TRACKS")")
-                    .font(.system(size: 9, design: .monospaced))
-                    .foregroundColor(.white.opacity(0.7))
+                ResonantText("GENRE · \(genre.count) \(genre.count == 1 ? "TRACK" : "TRACKS")", style: .labelS, color: ResonantColors.OnArt.v72)
             }
-            .foregroundColor(.white)
+            .foregroundColor(ResonantColors.OnArt.v100)
             .padding(14)
             .frame(maxWidth: .infinity, minHeight: 130, alignment: .leading)
             .background(Color(rgb: 0x15140F))

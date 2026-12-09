@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 public struct FilterChipRow<Value: Hashable>: View {
@@ -17,41 +18,16 @@ public struct FilterChipRow<Value: Hashable>: View {
 
     public var body: some View {
         HStack(spacing: 18) {
-            Text(label)
-                .resonantTag(size: 10, tracking: 2.2, color: ResonantColors.ink3)
+            ResonantText(label, style: .labelM, color: ResonantColors.ink3)
                 .frame(width: 74, alignment: .leading)
 
             FlowLayout(spacing: 8, lineSpacing: 8) {
                 ForEach(Array(options.enumerated()), id: \.offset) { _, pair in
-                    let v = pair.0
-                    let lab = pair.1
-                    let on = v == value
-                    // Background, border, and contentShape live INSIDE
-                    // the Button label so the whole chip is
-                    // hit-testable. With `.background`/`.overlay`
-                    // outside the Button, `.buttonStyle(.plain)` only
-                    // treated the rendered Text glyphs as hit targets
-                    // — clicking on the chip fill or the padded
-                    // interior between letters did nothing.
-                    Button {
-                        onChange(v)
-                    } label: {
-                        Text(lab)
-                            .resonantScaledFont(11, weight: .medium, design: .monospaced, tracking: 1.6)
-                            .textCase(.uppercase)
-                            .foregroundColor(on ? ResonantColors.paper : ResonantColors.ink2)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 10)
-                            .frame(minHeight: 38)
-                            .background(on ? ResonantColors.ink : Color.clear)
-                            .overlay(Rectangle().strokeBorder(
-                                on ? ResonantColors.ink : ResonantColors.ink4,
-                                lineWidth: 1
-                            ))
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .animation(.easeInOut(duration: 0.22), value: on)
+                    ResonantFilterChip(
+                        label: pair.1,
+                        selected: pair.0 == value,
+                        action: { onChange(pair.0) }
+                    )
                 }
             }
         }
@@ -59,8 +35,58 @@ public struct FilterChipRow<Value: Hashable>: View {
     }
 }
 
-/// Minimal flow layout for the chip row — wraps to next line if the row
-/// runs out of horizontal room.
+private struct ResonantFilterChip: View {
+    let label: String
+    let selected: Bool
+    let action: () -> Void
+    @State private var hovering = false
+    @FocusState private var focused: Bool
+    @State private var focusVisible = false
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        Button(action: action) {
+            ResonantText(label, style: .labelM, color: foreground)
+                .padding(.horizontal, 16)
+                .frame(minHeight: 36)
+                .background(hovering ? ResonantColors.surfaceHover : .clear)
+                .overlay(Rectangle().strokeBorder(hovering ? ResonantColors.ink2 : ResonantColors.ink4, lineWidth: 1))
+                .overlay(alignment: .bottom) {
+                    if selected {
+                        Rectangle().fill(ResonantColors.accent).frame(height: 2)
+                    }
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .focusable()
+        .focused($focused)
+        .focusEffectDisabled()
+        .onChange(of: focused) { _, newValue in
+            focusVisible = newValue && NSApp.currentEvent?.type == .keyDown
+        }
+        .onKeyPress { _ in
+            focusVisible = focused
+            return .ignored
+        }
+        .simultaneousGesture(TapGesture().onEnded { focusVisible = false })
+        .overlay {
+            Rectangle()
+                .strokeBorder(ResonantColors.focusRing, lineWidth: 2)
+                .padding(-3)
+                .opacity(focusVisible ? 1 : 0)
+                .allowsHitTesting(false)
+        }
+        .animation(.easeInOut(duration: 0.14), value: hovering)
+    }
+
+    private var foreground: Color {
+        guard isEnabled else { return ResonantColors.ink3 }
+        return selected ? ResonantColors.ink : ResonantColors.ink2
+    }
+}
+
 struct FlowLayout: Layout {
     var spacing: CGFloat = 8
     var lineSpacing: CGFloat = 8
@@ -71,16 +97,16 @@ struct FlowLayout: Layout {
         var totalH: CGFloat = 0
         var lineH: CGFloat = 0
         var maxW: CGFloat = 0
-        for v in subviews {
-            let s = v.sizeThatFits(.unspecified)
-            if lineW + s.width > width, lineW > 0 {
+        for view in subviews {
+            let size = view.sizeThatFits(.unspecified)
+            if lineW + size.width > width, lineW > 0 {
                 totalH += lineH + lineSpacing
                 maxW = max(maxW, lineW - spacing)
                 lineW = 0
                 lineH = 0
             }
-            lineW += s.width + spacing
-            lineH = max(lineH, s.height)
+            lineW += size.width + spacing
+            lineH = max(lineH, size.height)
         }
         totalH += lineH
         maxW = max(maxW, lineW - spacing)
@@ -88,20 +114,20 @@ struct FlowLayout: Layout {
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        var x: CGFloat = bounds.minX
-        var y: CGFloat = bounds.minY
+        var x = bounds.minX
+        var y = bounds.minY
         var lineH: CGFloat = 0
         let maxX = bounds.maxX
-        for v in subviews {
-            let s = v.sizeThatFits(.unspecified)
-            if x + s.width > maxX, x > bounds.minX {
+        for view in subviews {
+            let size = view.sizeThatFits(.unspecified)
+            if x + size.width > maxX, x > bounds.minX {
                 x = bounds.minX
                 y += lineH + lineSpacing
                 lineH = 0
             }
-            v.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(s))
-            x += s.width + spacing
-            lineH = max(lineH, s.height)
+            view.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
+            x += size.width + spacing
+            lineH = max(lineH, size.height)
         }
     }
 }

@@ -42,9 +42,7 @@ private struct FadeOverflowTile: View {
                         endPoint: .trailing
                     )
                 )
-            Text("+\(count)")
-                .font(.system(size: max(11, size * 0.28), weight: .semibold, design: .monospaced))
-                .foregroundColor(hover ? ResonantColors.magenta : ResonantColors.ink2)
+            ResonantText("+\(count)", style: .numeric, color: hover ? ResonantColors.accent : ResonantColors.ink2)
                 .padding(.trailing, max(4, size * 0.08))
         }
         .frame(width: size + size * 0.6, height: size)
