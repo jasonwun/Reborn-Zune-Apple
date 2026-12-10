@@ -157,8 +157,11 @@ final class LibrarySearchInteractionTests: XCTestCase {
     }
 
     private final class ControlledSleep: @unchecked Sendable {
+        private enum WaitError: Error { case timeout }
+
         private let lock = NSLock()
         private var pending: [UInt64: CheckedContinuation<Void, Error>] = [:]
+        private var waiters: [UInt64: [UUID: CheckedContinuation<Void, Error>]] = [:]
 
         func sleep(_ nanoseconds: UInt64) async throws {
             try await withTaskCancellationHandler(
@@ -171,6 +174,7 @@ final class LibrarySearchInteractionTests: XCTestCase {
                             return false
                         }
                         if isCancelled { continuation.resume(throwing: CancellationError()) }
+                        resumeWaiters(for: nanoseconds)
                     }
                 },
                 onCancel: { cancel(nanoseconds) }
@@ -178,11 +182,43 @@ final class LibrarySearchInteractionTests: XCTestCase {
         }
 
         func waitForPending(_ nanoseconds: UInt64) async {
-            for _ in 0..<100 {
-                if hasPending(nanoseconds) { return }
-                await Task.yield()
+            if hasPending(nanoseconds) { return }
+            let waiterID = UUID()
+            do {
+                try await withThrowingTaskGroup(of: Void.self) { group in
+                    group.addTask { [self] in
+                        try await withTaskCancellationHandler {
+                            try await withCheckedThrowingContinuation {
+                                (continuation: CheckedContinuation<Void, Error>) in
+                                let resumeImmediately = lock.withLock {
+                                    if pending[nanoseconds] != nil { return true }
+                                    waiters[nanoseconds, default: [:]][waiterID] = continuation
+                                    return false
+                                }
+                                if resumeImmediately { continuation.resume() }
+                            }
+                        } onCancel: {
+                            let waiter = lock.withLock {
+                                waiters[nanoseconds]?.removeValue(forKey: waiterID)
+                            }
+                            waiter?.resume(throwing: CancellationError())
+                        }
+                    }
+                    group.addTask {
+                        try await Task.sleep(nanoseconds: 1_000_000_000)
+                        throw WaitError.timeout
+                    }
+                    _ = try await group.next()
+                    group.cancelAll()
+                }
+            } catch {
+                XCTFail("Expected a pending sleep of \(nanoseconds) ns: \(error)")
             }
-            XCTFail("Expected a pending sleep of \(nanoseconds) ns")
+        }
+
+        private func resumeWaiters(for nanoseconds: UInt64) {
+            let registered = lock.withLock { waiters.removeValue(forKey: nanoseconds) }
+            registered?.values.forEach { $0.resume() }
         }
 
         func resume(_ nanoseconds: UInt64) {
