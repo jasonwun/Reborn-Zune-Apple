@@ -1,5 +1,9 @@
 import SwiftUI
 
+private enum MacGenreResultsLayout {
+    static let headerBottom: CGFloat = 28
+}
+
 struct MacGenreResultsScreen: View {
     let genre: String
     let client: LibrarySearchClient
@@ -29,16 +33,16 @@ struct MacGenreResultsScreen: View {
                 ResonantText(genre, style: .pageTitle(for: windowSize))
                     .lineLimit(1)
                     .help(genre)
-                Spacer(minLength: 24)
+                Spacer(minLength: ResonantSpaceTokens.space5)
                 ResonantButton("▶ play genre", variant: .primary, size: .m, action: playGenre)
                     .disabled(results?.songs.isEmpty != false)
                     .accessibilityIdentifier("genre-play-button")
             }
-            .padding(.top, 12)
-            .padding(.bottom, 28)
+            .padding(.top, ResonantSpaceTokens.space3)
+            .padding(.bottom, MacGenreResultsLayout.headerBottom)
 
             if let failure {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: ResonantSpaceTokens.space4) {
                     ResonantText("Genre unavailable", style: .display4)
                     ResonantText(failure, style: .bodyL, color: ResonantColors.ink2)
                     ResonantButton("Retry", variant: .secondary, size: .m) {
@@ -48,27 +52,26 @@ struct MacGenreResultsScreen: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             } else if let results {
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 32) {
+                    LazyVStack(alignment: .leading, spacing: ResonantSpaceTokens.space6) {
                         if !results.albums.isEmpty {
                             ResonantText("ALBUMS", style: .labelM, color: ResonantColors.ink2)
                             LazyVGrid(
-                                columns: [GridItem(.adaptive(minimum: 180, maximum: 240), spacing: 24)],
-                                spacing: 40
+                                columns: [GridItem(
+                                    .adaptive(
+                                        minimum: MacSearchGridLayout.minimumCardWidth,
+                                        maximum: MacSearchGridLayout.maximumCardWidth
+                                    ),
+                                    spacing: MacSearchGridLayout.columnGap
+                                )],
+                                spacing: MacSearchGridLayout.rowGap
                             ) {
                                 ForEach(results.albums) { album in
-                                    SearchAlbumCard(
+                                    GenreAlbumCard(
                                         album: album,
                                         artwork: album.artworkTrackID.flatMap { artwork[$0] },
-                                        isSelected: false,
-                                        isFocusVisible: false,
                                         onPlay: { onPlayAlbum(albumModel(album)) },
                                         onOpen: { onOpenAlbum(albumModel(album)) }
                                     )
-                                    .resonantFocusable()
-                                    .onKeyPress(.return) {
-                                        onOpenAlbum(albumModel(album))
-                                        return .handled
-                                    }
                                     .task(id: album.artworkTrackID) {
                                         if let id = album.artworkTrackID { await loadArtwork(id) }
                                     }
@@ -100,7 +103,7 @@ struct MacGenreResultsScreen: View {
                         }
                     }
                     .padding(.horizontal, ResonantFocusTokens.layoutClearance)
-                    .padding(.bottom, 68)
+                    .padding(.bottom, ResonantWindowTokens.miniPlayerHeight - ResonantSpaceTokens.space1)
                 }
             } else {
                 ProgressView()
@@ -108,7 +111,7 @@ struct MacGenreResultsScreen: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .padding(.top, 8)
+        .padding(.top, ResonantSpaceTokens.space2)
         .padding(.horizontal, spacing.padX)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .task(id: "\(genre)-\(committedRevision)") { await load() }
@@ -176,5 +179,31 @@ struct MacGenreResultsScreen: View {
         guard artwork[id] == nil else { return }
         let loaded = await client.artwork([id])
         if let data = loaded[id] { artwork[id] = data }
+    }
+}
+
+
+private struct GenreAlbumCard: View {
+    let album: LibrarySearchAlbum
+    let artwork: Data?
+    let onPlay: () -> Void
+    let onOpen: () -> Void
+    @FocusState private var focused: Bool
+    @State private var focusVisible = false
+
+    var body: some View {
+        SearchAlbumCard(
+            album: album,
+            artwork: artwork,
+            isSelected: false,
+            isFocusVisible: focusVisible,
+            onPlay: onPlay,
+            onOpen: onOpen
+        )
+        .resonantFocusable(focused: $focused, focusVisible: $focusVisible)
+        .onKeyPress(.return) {
+            onOpen()
+            return .handled
+        }
     }
 }

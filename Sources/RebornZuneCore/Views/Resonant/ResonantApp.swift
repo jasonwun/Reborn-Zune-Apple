@@ -23,7 +23,7 @@ public struct ResonantApp: View {
     let resolveAlbum: (Album) async -> Album?
     let resolveArtist: (Artist) async -> Artist?
     let resolveTracks: (([String]) async -> [Music])?
-    let resolvePlaylistPickerTracks: ((String) async -> [Music])?
+    let resolveTrackPickerTracks: ((String) async -> [Music])?
     let searchClient: LibrarySearchClient?
     let committedRevision: Int
     let isScanning: Bool
@@ -58,7 +58,7 @@ public struct ResonantApp: View {
                 resolveAlbum: @escaping (Album) async -> Album? = { $0 },
                 resolveArtist: @escaping (Artist) async -> Artist? = { $0 },
                 resolveTracks: (([String]) async -> [Music])? = nil,
-                resolvePlaylistPickerTracks: ((String) async -> [Music])? = nil,
+                resolveTrackPickerTracks: ((String) async -> [Music])? = nil,
                 searchClient: LibrarySearchClient? = nil,
                 committedRevision: Int = 0,
                 isScanning: Bool = false) {
@@ -84,7 +84,7 @@ public struct ResonantApp: View {
         self.resolveAlbum = resolveAlbum
         self.resolveArtist = resolveArtist
         self.resolveTracks = resolveTracks
-        self.resolvePlaylistPickerTracks = resolvePlaylistPickerTracks
+        self.resolveTrackPickerTracks = resolveTrackPickerTracks
         self.searchClient = searchClient
         self.committedRevision = committedRevision
         self.isScanning = isScanning
@@ -293,7 +293,7 @@ public struct ResonantApp: View {
                 if let request = playlistInteraction.createRequest { return .create(request) }
                 if let request = playlistInteraction.renameRequest { return .rename(request) }
                 if let id = playlistInteraction.deletePlaylistID { return .delete(id) }
-                if let id = playlistInteraction.pickerPlaylistID { return .picker(id) }
+                if let id = playlistInteraction.trackPickerPlaylistID { return .trackPicker(id) }
                 return nil
             },
             set: { if $0 == nil { playlistInteraction.cancelSheets() } }
@@ -363,12 +363,12 @@ public struct ResonantApp: View {
                 ResonantText("This Playlist no longer exists.", style: .bodyL, color: ResonantColors.ink2)
                     .padding(32)
             }
-        case .picker(let playlistID):
+        case .trackPicker(let playlistID):
             if let playlist = playlists.first(where: { $0.id == playlistID }) {
-                MacPlaylistPicker(
+                PlaylistTrackPickerSheet(
                     loadTracks: {
-                        if let resolvePlaylistPickerTracks {
-                            return await resolvePlaylistPickerTracks("")
+                        if let resolveTrackPickerTracks {
+                            return await resolveTrackPickerTracks("")
                         }
                         return library.albums.flatMap(\.tracks)
                     },
@@ -456,7 +456,7 @@ public struct ResonantApp: View {
                     resolveTracks: resolveTracks,
                     playlistActions: playlistActions,
                     onBack: { goBack(to: .playlists) },
-                    onAddTracks: { playlistInteraction.requestPicker(playlistID: UUID(uuidString: id) ?? UUID()) },
+                    onAddTracks: { playlistInteraction.requestTrackPicker(playlistID: UUID(uuidString: id) ?? UUID()) },
                     onRename: { playlist in
                         playlistInteraction.requestRename(
                             playlistID: playlist.id, currentName: playlist.name)
@@ -570,7 +570,7 @@ private enum MacPlaylistSheetRoute: Identifiable {
     case create(CreatePlaylistRequest)
     case rename(RenamePlaylistRequest)
     case delete(UUID)
-    case picker(UUID)
+    case trackPicker(UUID)
 
     var id: String {
         switch self {
@@ -578,7 +578,7 @@ private enum MacPlaylistSheetRoute: Identifiable {
             return "create-\(request.opensAfterCreation)-\(request.trackIDs.joined(separator: ","))"
         case .rename(let request): return "rename-\(request.playlistID.uuidString)"
         case .delete(let id): return "delete-\(id.uuidString)"
-        case .picker(let id): return "picker-\(id.uuidString)"
+        case .trackPicker(let id): return "track-picker-\(id.uuidString)"
         }
     }
 }

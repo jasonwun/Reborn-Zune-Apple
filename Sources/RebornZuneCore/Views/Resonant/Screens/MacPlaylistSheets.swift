@@ -27,6 +27,7 @@ struct UnderlineInput: View {
             TextField("", text: $text)
                 .textFieldStyle(.plain)
                 .resonantText(style, text: text)
+                .tint(ResonantColors.accent)
                 .focused($focused)
                 .focusEffectDisabled()
                 .accessibilityLabel(placeholder)
@@ -142,12 +143,12 @@ struct MacDeletePlaylistSheet: View {
     }
 }
 
-struct MacPlaylistPicker: View {
+struct PlaylistTrackPickerSheet: View {
     let loadTracks: () async -> [Music]
     let onCancel: () -> Void
     let onAdd: ([Music]) -> Void
 
-    @State private var picker = PlaylistPickerState(tracks: [])
+    @State private var picker = TrackPickerState(tracks: [])
     @State private var isLoading = true
 
     var body: some View {
@@ -162,7 +163,7 @@ struct MacPlaylistPicker: View {
                 text: $picker.query,
                 style: .title2
             )
-            .accessibilityIdentifier("playlist-picker-search")
+            .accessibilityIdentifier("track-picker-search")
             if isLoading {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if picker.displayedTracks.isEmpty {
@@ -187,7 +188,7 @@ struct MacPlaylistPicker: View {
                             }
                             .buttonStyle(.plain)
                             .resonantFocusable()
-                            .accessibilityIdentifier("playlist-picker-track-\(track.id)")
+                            .accessibilityIdentifier("track-picker-track-\(track.id)")
                             Rectangle().fill(ResonantColors.ink4).frame(height: 1)
                         }
                     }
@@ -196,14 +197,14 @@ struct MacPlaylistPicker: View {
             HStack {
                 ResonantButton("Cancel", variant: .ghost, size: .s, action: onCancel)
                     .keyboardShortcut(.cancelAction)
-                    .accessibilityIdentifier("playlist-picker-cancel")
+                    .accessibilityIdentifier("track-picker-cancel")
                 Spacer()
                 ResonantButton("Add Selected Tracks", variant: .primary, size: .s) {
                     onAdd(picker.selectedTracks)
                 }
                 .keyboardShortcut(.defaultAction)
                 .disabled(picker.selectedTrackIDs.isEmpty)
-                .accessibilityIdentifier("playlist-picker-confirm")
+                .accessibilityIdentifier("track-picker-confirm")
             }
         }
         .padding(32)
@@ -211,7 +212,7 @@ struct MacPlaylistPicker: View {
         .background(ResonantColors.surfaceElevated)
         .resonantElevatedShadow()
         .task {
-            picker = PlaylistPickerState(tracks: await loadTracks())
+            picker = TrackPickerState(tracks: await loadTracks())
             isLoading = false
         }
         .onKeyPress(.escape) {

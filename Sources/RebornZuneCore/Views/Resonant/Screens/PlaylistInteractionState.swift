@@ -44,13 +44,13 @@ public final class PlaylistInteractionState {
     public var createRequest: CreatePlaylistRequest?
     public var renameRequest: RenamePlaylistRequest?
     public var deletePlaylistID: UUID?
-    public var pickerPlaylistID: UUID?
+    public var trackPickerPlaylistID: UUID?
     public private(set) var feedback: PlaylistFeedback?
     @ObservationIgnored private var undoAction: (() -> Void)?
 
     public var addedFeedback: String? { feedback?.message }
     public var isPresentingSheet: Bool {
-        createRequest != nil || renameRequest != nil || deletePlaylistID != nil || pickerPlaylistID != nil
+        createRequest != nil || renameRequest != nil || deletePlaylistID != nil || trackPickerPlaylistID != nil
     }
 
     public init() {}
@@ -82,15 +82,15 @@ public final class PlaylistInteractionState {
         }
     }
 
-    public func requestPicker(playlistID: UUID) {
-        pickerPlaylistID = playlistID
+    public func requestTrackPicker(playlistID: UUID) {
+        trackPickerPlaylistID = playlistID
     }
 
     public func cancelSheets() {
         createRequest = nil
         renameRequest = nil
         deletePlaylistID = nil
-        pickerPlaylistID = nil
+        trackPickerPlaylistID = nil
     }
 
     public func showAddedFeedback(to playlistName: String) {

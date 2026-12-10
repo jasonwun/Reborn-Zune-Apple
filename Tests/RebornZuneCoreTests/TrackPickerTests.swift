@@ -1,7 +1,7 @@
 import XCTest
 @testable import RebornZuneCore
 
-final class PlaylistPickerTests: XCTestCase {
+final class TrackPickerTests: XCTestCase {
     private func track(_ id: String, _ title: String, artist: String, album: String) -> Music {
         Music(id: id, url: URL(fileURLWithPath: "/tmp/\(id).m4a"), title: title,
               artist: artist, albumArtist: artist, albumTitle: album, year: nil,
@@ -12,7 +12,7 @@ final class PlaylistPickerTests: XCTestCase {
         let first = track("a", "Alpha", artist: "One", album: "First")
         let second = track("b", "Beta", artist: "Two", album: "Second")
         let third = track("c", "Gamma", artist: "Three", album: "Third")
-        var picker = PlaylistPickerState(tracks: [first, second, third])
+        var picker = TrackPickerState(tracks: [first, second, third])
 
         picker.toggleSelection(for: third)
         picker.toggleSelection(for: first)
@@ -26,7 +26,7 @@ final class PlaylistPickerTests: XCTestCase {
         let alpha = track("a", "Alpha", artist: "One", album: "First")
         let beta = track("b", "Beta", artist: "Two", album: "Second")
         let gamma = track("c", "Gamma", artist: "Three", album: "Third")
-        var picker = PlaylistPickerState(tracks: [alpha, beta, gamma])
+        var picker = TrackPickerState(tracks: [alpha, beta, gamma])
 
         picker.query = "two"
         XCTAssertEqual(picker.displayedTracks.map(\.id), ["b"])

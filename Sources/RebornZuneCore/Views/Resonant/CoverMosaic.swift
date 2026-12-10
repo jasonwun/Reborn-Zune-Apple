@@ -1,10 +1,14 @@
 import SwiftUI
 
 public enum CoverMosaicLayout {
+    public static let maximumCoverCount = 4
+    public static let emptyIconMinimumSize: CGFloat = ResonantSpaceTokens.space4
+    public static let emptyIconScale: CGFloat = 0.12
+
     public static func frames(count: Int, size: CGSize) -> [CGRect] {
         let side = min(size.width, size.height)
         let half = side / 2
-        switch min(max(count, 0), 4) {
+        switch min(max(count, 0), maximumCoverCount) {
         case 0:
             return []
         case 1:
@@ -38,7 +42,7 @@ public enum PlaylistArtwork {
             guard let album = albums.first(where: { $0.tracks.contains(where: { $0.id == track.id }) }),
                   seen.insert(album.id).inserted else { return nil }
             return album.coverEntry
-        }.prefix(4).map { $0 }
+        }.prefix(CoverMosaicLayout.maximumCoverCount).map { $0 }
     }
 }
 
@@ -60,16 +64,16 @@ public struct CoverMosaic: View {
                     Rectangle()
                         .fill(ResonantColors.surfaceElevated)
                         .overlay {
-                            Rectangle().strokeBorder(ResonantColors.ink4, lineWidth: 1)
+                            Rectangle().strokeBorder(ResonantColors.ink4, lineWidth: ResonantStrokeTokens.hairline)
                         }
                         .overlay {
                             Image(systemName: "plus")
-                                .font(.system(size: max(16, side * 0.12), weight: .light))
+                                .font(.system(size: max(CoverMosaicLayout.emptyIconMinimumSize, side * CoverMosaicLayout.emptyIconScale), weight: .light))
                                 .foregroundColor(ResonantColors.ink3)
                         }
                         .accessibilityLabel("Empty Playlist")
                 } else {
-                    ForEach(Array(entries.prefix(4).enumerated()), id: \.offset) { index, entry in
+                    ForEach(Array(entries.prefix(CoverMosaicLayout.maximumCoverCount).enumerated()), id: \.offset) { index, entry in
                         CoverArt(entry: entry, castsShadow: false)
                             .frame(width: frames[index].width, height: frames[index].height)
                             .clipped()

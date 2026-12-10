@@ -8,36 +8,41 @@ struct LibrarySourcesSettingsView: View {
     @State private var sourceToRemove: LibrarySourceState?
     @State private var operationError: String?
 
+    private enum Layout {
+        static let sectionPadding: CGFloat = 20
+        static let statusSpacing: CGFloat = 10
+    }
+
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: ResonantSpaceTokens.space5) {
+                VStack(alignment: .leading, spacing: ResonantSpaceTokens.space3) {
                     ResonantText("Library Sources", style: .labelM, color: ResonantColors.ink2)
                     VStack(alignment: .leading, spacing: 0) {
                         if library.sources.isEmpty {
-                            VStack(alignment: .leading, spacing: 12) {
+                            VStack(alignment: .leading, spacing: ResonantSpaceTokens.space3) {
                                 ResonantText("No Library Sources", style: .title2)
                                 ResonantText("Add a folder to build your Library. Reborn Zune never recreates a removed source automatically.", style: .body, color: ResonantColors.ink2)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
-                            .padding(20)
+                            .padding(Layout.sectionPadding)
                         } else {
                             ForEach(library.sources) { source in
                                 sourceRow(source)
                                 if source.id != library.sources.last?.id {
-                                    Rectangle().fill(ResonantColors.ink4).frame(height: 1)
+                                    Rectangle().fill(ResonantColors.ink4).frame(height: ResonantStrokeTokens.hairline)
                                 }
                             }
                         }
                     }
                     .background(ResonantColors.surfaceElevated)
-                    .overlay { Rectangle().strokeBorder(ResonantColors.ink4, lineWidth: 1) }
+                    .overlay { Rectangle().strokeBorder(ResonantColors.ink4, lineWidth: ResonantStrokeTokens.hairline) }
                     ResonantText("Every source is scanned recursively. Sources cannot contain or overlap one another.", style: .body, color: ResonantColors.ink2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
-                VStack(alignment: .leading, spacing: 16) {
-                    HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: ResonantSpaceTokens.space4) {
+                    HStack(spacing: ResonantSpaceTokens.space3) {
                         ResonantButton("Add Library Source…", variant: .secondary, size: .s, action: addSource)
                             .disabled(library.isScanning)
                         Spacer()
@@ -47,18 +52,18 @@ struct LibrarySourcesSettingsView: View {
                         .disabled(library.isScanning || library.sources.isEmpty)
                     }
                     if library.isScanning {
-                        HStack(spacing: 10) {
+                        HStack(spacing: Layout.statusSpacing) {
                             ProgressView()
                                 .controlSize(.small)
                             ResonantText("Discovered \(library.discoveredTrackCount) tracks", style: .numeric, color: ResonantColors.ink2)
                             Spacer()
                             ResonantButton("Cancel", variant: .ghost, size: .s) { library.cancelScan() }
                         }
-                        .padding(12)
-                        .overlay { Rectangle().strokeBorder(ResonantColors.ink4, lineWidth: 1) }
+                        .padding(ResonantSpaceTokens.space3)
+                        .overlay { Rectangle().strokeBorder(ResonantColors.ink4, lineWidth: ResonantStrokeTokens.hairline) }
                     }
                     if let scanError = library.scanError {
-                        HStack(alignment: .top, spacing: 12) {
+                        HStack(alignment: .top, spacing: ResonantSpaceTokens.space3) {
                             Image(systemName: "exclamationmark.triangle")
                                 .foregroundColor(ResonantColors.accent)
                                 .accessibilityHidden(true)
@@ -68,15 +73,15 @@ struct LibrarySourcesSettingsView: View {
                             ResonantButton("Retry", variant: .ghost, size: .s) { Task { await library.retry() } }
                                 .disabled(library.isScanning)
                         }
-                        .padding(12)
+                        .padding(ResonantSpaceTokens.space3)
                         .background(ResonantColors.surfaceElevated)
                         .overlay(alignment: .leading) {
-                            Rectangle().fill(ResonantColors.accent).frame(width: 2)
+                            Rectangle().fill(ResonantColors.accent).frame(width: ResonantStrokeTokens.accentBar)
                         }
                     }
                 }
             }
-            .padding(32)
+            .padding(ResonantSpaceTokens.space6)
         }
         .background(ResonantColors.paper)
         .preferredColorScheme(.dark)
@@ -105,14 +110,14 @@ struct LibrarySourcesSettingsView: View {
 
     private func sourceRow(_ source: LibrarySourceState) -> some View {
         let availability = source.isAvailable ? "Available" : "Unavailable"
-        return HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
+        return HStack(alignment: .top, spacing: ResonantSpaceTokens.space3) {
+            VStack(alignment: .leading, spacing: ResonantSpaceTokens.space1) {
                 ResonantText(source.path, style: .body)
                     .textSelection(.enabled)
                     .fixedSize(horizontal: false, vertical: true)
                 ResonantText("\(availability) · \(source.committedTrackCount) tracks", style: .numeric, color: source.isAvailable ? ResonantColors.ink2 : ResonantColors.accent)
             }
-            Spacer(minLength: 8)
+            Spacer(minLength: ResonantSpaceTokens.space2)
             if library.sourcePathsRequiringAuthorization.contains(source.path) || !source.isAvailable {
                 ResonantButton("Grant Access…", variant: .ghost, size: .s) { grantAccess(to: source) }
                     .disabled(library.isScanning)
@@ -122,8 +127,8 @@ struct LibrarySourcesSettingsView: View {
             }
             .disabled(library.isScanning)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 12)
+        .padding(.horizontal, Layout.sectionPadding)
+        .padding(.vertical, ResonantSpaceTokens.space3)
     }
 
     private var removalBinding: Binding<Bool> {

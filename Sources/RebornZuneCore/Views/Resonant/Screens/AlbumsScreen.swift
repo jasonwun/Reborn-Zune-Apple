@@ -167,6 +167,7 @@ struct AlbumTile: View {
     let onPlay: () -> Void
     var onFocus: (Bool) -> Void = { _ in }
     @State private var hover = false
+    @State private var focusVisible = false
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -180,6 +181,7 @@ struct AlbumTile: View {
                             .padding(12)
                     }
                 }
+                .resonantFocusRing(visible: focusVisible)
                 .padding(ResonantFocusTokens.layoutClearance)
                 VStack(alignment: .leading, spacing: 4) {
                     ResonantText(album.title, style: .title1, color: hover ? ResonantColors.accent : ResonantColors.ink)
@@ -195,7 +197,7 @@ struct AlbumTile: View {
         }
         .buttonStyle(.plain)
         .onHover { hover = $0 }
-        .resonantFocusable(focused: $focused)
+        .resonantFocusable(focused: $focused, focusVisible: $focusVisible)
         .onChange(of: focused) { _, newValue in
             onFocus(newValue)
         }

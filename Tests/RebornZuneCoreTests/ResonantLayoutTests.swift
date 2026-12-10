@@ -103,8 +103,12 @@ final class ResonantLayoutTests: XCTestCase {
         }
     }
 
-    func testSearchCardGridReflowsAtNarrowAndWideWindowWidths() {
-        XCTAssertEqual(MacSearchGridLayout.columnCount(availableWidth: 772), 3)
+    func testSearchCardGridUsesResponsiveGuttersAndActualGridWidth() {
+        XCTAssertEqual(MacSearchGridLayout.gutter(windowWidth: 900), 32)
+        XCTAssertEqual(MacSearchGridLayout.gutter(windowWidth: 1000), 40)
+        XCTAssertEqual(MacSearchGridLayout.gutter(windowWidth: 1280), 56)
+        XCTAssertEqual(MacSearchGridLayout.gridWidth(windowWidth: 900), 820)
+        XCTAssertEqual(MacSearchGridLayout.columnCount(windowWidth: 900), 4)
         XCTAssertEqual(MacSearchGridLayout.columnCount(availableWidth: 1312), 6)
         XCTAssertEqual(MacSearchGridLayout.columnCount(availableWidth: 100), 1)
         XCTAssertEqual(MacSearchGridLayout.cardColumns.count, 1)

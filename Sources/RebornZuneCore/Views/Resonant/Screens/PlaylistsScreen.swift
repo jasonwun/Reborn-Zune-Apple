@@ -1,6 +1,12 @@
 import SwiftUI
 import SwiftData
 
+private enum PlaylistEmptyStateLayout {
+    static let contentGap: CGFloat = 40
+    static let mosaicSide: CGFloat = 160
+    static let copyMaxWidth: CGFloat = 420
+}
+
 public struct PlaylistsScreen: View {
     let library: ResonantLibrary
     let spacing: ResonantSpacing
@@ -83,10 +89,10 @@ public struct PlaylistsScreen: View {
     }
 
     private var emptyState: some View {
-        HStack(alignment: .center, spacing: 40) {
+        HStack(alignment: .center, spacing: PlaylistEmptyStateLayout.contentGap) {
             CoverMosaic(entries: [])
-                .frame(width: 160, height: 160)
-            VStack(alignment: .leading, spacing: 16) {
+                .frame(width: PlaylistEmptyStateLayout.mosaicSide, height: PlaylistEmptyStateLayout.mosaicSide)
+            VStack(alignment: .leading, spacing: ResonantSpaceTokens.space4) {
                 ResonantText("PLAYLISTS · EMPTY", style: .labelS, color: ResonantColors.ink2)
                 ResonantText("no playlists yet", style: .display4)
                 ResonantText(
@@ -95,13 +101,13 @@ public struct PlaylistsScreen: View {
                     color: ResonantColors.ink2
                 )
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: 420, alignment: .leading)
-                HStack(spacing: 12) {
+                .frame(maxWidth: PlaylistEmptyStateLayout.copyMaxWidth, alignment: .leading)
+                HStack(spacing: ResonantSpaceTokens.space3) {
                     ResonantButton("+ new playlist", variant: .secondary, size: .m, action: onCreateTapped)
                     ResonantText("⌘N", style: .labelS, color: ResonantColors.ink3)
                 }
             }
-            Spacer(minLength: 0)
+            Spacer(minLength: ResonantSpaceTokens.space0)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
         .accessibilityIdentifier("playlists-empty-state")
@@ -143,7 +149,7 @@ struct PlaylistTile: View {
         let count = tracks.count
         let totalSeconds = tracks.reduce(0) { $0 + $1.duration }
         let hours = ResonantSynth.runtime(seconds: totalSeconds)
-        return "\(count) tracks · \(hours)"
+        return "\(count) \(count == 1 ? "TRACK" : "TRACKS") · \(hours)"
     }
 
     var body: some View {

@@ -5,10 +5,26 @@ public enum MacSearchGridLayout {
     public static let minimumCardWidth: CGFloat = 180
     public static let maximumCardWidth: CGFloat = 240
     public static let columnGap: CGFloat = 24
+    public static let rowGap: CGFloat = 40
+    public static let horizontalContentPadding: CGFloat = 8
     public static let cardColumns = [GridItem(
         .adaptive(minimum: minimumCardWidth, maximum: maximumCardWidth),
         spacing: columnGap
     )]
+
+    public static func gutter(windowWidth: CGFloat) -> CGFloat {
+        if windowWidth < 1000 { return ResonantWindowTokens.compactGutter }
+        if windowWidth < 1280 { return ResonantWindowTokens.regularGutter }
+        return ResonantWindowTokens.wideGutter
+    }
+
+    public static func gridWidth(windowWidth: CGFloat) -> CGFloat {
+        max(0, windowWidth - gutter(windowWidth: windowWidth) * 2 - horizontalContentPadding * 2)
+    }
+
+    public static func columnCount(windowWidth: CGFloat) -> Int {
+        columnCount(availableWidth: gridWidth(windowWidth: windowWidth))
+    }
 
     public static func columnCount(availableWidth: CGFloat) -> Int {
         max(1, Int((availableWidth + columnGap) / (minimumCardWidth + columnGap)))
@@ -48,9 +64,7 @@ struct MacSearchScreen: View {
     @Environment(\.resonantWindowSize) private var windowSize
 
     private var cardColumnCount: Int {
-        MacSearchGridLayout.columnCount(
-            availableWidth: windowSize.width - spacing.padX * 2 - ResonantFocusTokens.layoutClearance * 2
-        )
+        MacSearchGridLayout.columnCount(windowWidth: windowSize.width)
     }
 
     var body: some View {
@@ -60,7 +74,7 @@ struct MacSearchScreen: View {
             content
         }
         .padding(.top, 12)
-        .padding(.horizontal, spacing.padX)
+        .padding(.horizontal, MacSearchGridLayout.gutter(windowWidth: windowSize.width))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .onAppear {
             suppressRestoredFocusRing = controller.selectedResultID != nil
@@ -219,7 +233,7 @@ struct MacSearchScreen: View {
                         }
                     }
                 }
-                .padding(.horizontal, 8)
+                .padding(.horizontal, MacSearchGridLayout.horizontalContentPadding)
                 .padding(.bottom, 68 * layout.windowScale)
             }
             .onAppear {
@@ -273,7 +287,7 @@ struct MacSearchScreen: View {
                 if showHeader {
                     groupHeader(title: "Artists", count: controller.results.artists.count, mode: .artists)
                 }
-                LazyVGrid(columns: MacSearchGridLayout.cardColumns, spacing: MacSearchGridLayout.columnGap) {
+                LazyVGrid(columns: MacSearchGridLayout.cardColumns, spacing: MacSearchGridLayout.rowGap) {
                     ForEach(artists) { artist in
                         let id = resultID(artist: artist)
                         SearchArtistCard(
@@ -302,7 +316,7 @@ struct MacSearchScreen: View {
                 if showHeader {
                     groupHeader(title: "Albums", count: controller.results.albums.count, mode: .albums)
                 }
-                LazyVGrid(columns: MacSearchGridLayout.cardColumns, spacing: MacSearchGridLayout.columnGap) {
+                LazyVGrid(columns: MacSearchGridLayout.cardColumns, spacing: MacSearchGridLayout.rowGap) {
                     ForEach(albums) { album in
                         let id = resultID(album: album)
                         SearchAlbumCard(

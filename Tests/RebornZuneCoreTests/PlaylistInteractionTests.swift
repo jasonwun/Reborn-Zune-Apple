@@ -26,13 +26,13 @@ final class PlaylistInteractionTests: XCTestCase {
         state.requestCreate(trackIDs: ["track"], opensAfterCreation: false)
         state.requestRename(playlistID: playlistID, currentName: "Name")
         state.requestDeletion(playlistID: playlistID)
-        state.requestPicker(playlistID: playlistID)
+        state.requestTrackPicker(playlistID: playlistID)
 
         state.cancelSheets()
         XCTAssertNil(state.createRequest)
         XCTAssertNil(state.renameRequest)
         XCTAssertNil(state.deletePlaylistID)
-        XCTAssertNil(state.pickerPlaylistID)
+        XCTAssertNil(state.trackPickerPlaylistID)
         XCTAssertEqual(router.route, .playlist(playlistID.uuidString))
 
         state.requestDeletion(playlistID: otherID)

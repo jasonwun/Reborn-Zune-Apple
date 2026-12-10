@@ -228,13 +228,13 @@ private struct ResonantHost: View {
                     }
                     return await library.loadTracks(withIDs: ids)
                 },
-                resolvePlaylistPickerTracks: { query in
+                resolveTrackPickerTracks: { query in
                     if Self.usesDemoLibrary {
                         return resonantLibrary.albums.flatMap(\.tracks).filter {
                             query.isEmpty || $0.title.localizedCaseInsensitiveContains(query)
                         }
                     }
-                    return await library.playlistPickerTracks(matching: query)
+                    return await library.trackPickerTracks(matching: query)
                 },
                 searchClient: Self.usesDemoLibrary ? demoSearchClient(library: resonantLibrary) : LibrarySearchClient(
                     search: { query in try await library.search(matching: query) },
