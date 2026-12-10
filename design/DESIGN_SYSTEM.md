@@ -378,7 +378,7 @@ NowPlaying 全部硬编码 `Color.white.opacity(x)` / `Color.black.opacity(x)` �
 本规范的迁移已分四批上线（#71 Wave 1 基础 token 与组件 · #72 Wave 2 浏览与输入 · #73 Wave 3 播放器与 NowPlaying · #74 Wave 4 歌单、搜索与设置）。已上线部分不再单列；以下是规范要求但尚未实现的部分：
 
 - **Playlist Picker sheet**（§3.9）：从专辑 / 曲目把歌曲加入某个歌单的模态选择器，替代当前的 `AddToPlaylistMenu` 上下文菜单。
-- **Up Next 增强**：⌥⌘U 开关；移出 Up Next 支持 ⌘Z；列表内 ⌘A / Delete。
+- **Up Next 增强**：⌥⌘U 开关；头部 `SAVE AS PLAYLIST`；Clear 与移出曲目支持 Undo Toast + ⌘Z；选中行 ⌫ 移除；列表内 ⌘A。
 - **Increase Contrast** 映射与设置中的“文字大小”三档（§4.3）。
 - **Loading 骨架**（§3.13）：画板 03 · 3.11 已有设计，app 内尚未统一使用。
 - **分页数据排序**：Artists / Albums 的排序在已加载页上做，大库下结果不完整（UX_CRITIQUE D8）。

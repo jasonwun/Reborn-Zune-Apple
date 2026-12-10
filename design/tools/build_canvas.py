@@ -416,7 +416,7 @@ def foundations() -> str:
               + "".join(f'<div style="display:grid;grid-template-columns:120px 80px 1fr;padding:12px 0;border-bottom:var(--rz-stroke-hairline)"><span class="lm">{n}</span><span class="num acc">{v}</span><span class="bd i2">{u}</span></div>'
                         for n, v, u in [("instant", "80ms", "pressed feedback"), ("fast", "140ms", "hover color / lift, focus ring"),
                                         ("base", "220ms", "sheet, drawer, chip, toast in"), ("slow", "360ms", "page push, header collapse"),
-                                        ("panorama", "600ms", "panel snap"), ("reduce motion", "0ms", "opacity only; mini-player rotation OFF")])
+                                        ("panorama", "600ms", "panel snap"), ("reduce motion", "0ms", "opacity only; skeleton pulse and EQ static")])
               + '</div></div>')
     focus = (f'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:28px">'
              f'<div class="panel"><div class="ls i2" style="margin-bottom:18px">BUTTON · KEYBOARD FOCUS</div>{btn("Play album","primary","","is-focus","▶")}</div>'
@@ -459,7 +459,7 @@ def components() -> str:
                + '<div class="bd i2" style="margin-top:14px">Uses <b>secondary</b>, not magenta and not the ink fill. Magenta is reserved for the one primary verb per view (play). Creating a list is a management action; the old ink-filled variant out-shouted Play.</div></div>'
                + f'<div class="panel"><div class="ls i2" style="margin-bottom:16px">ANATOMY</div><div style="display:flex;gap:24px;align-items:center">{btn("Play album","primary","l","","▶")}<span class="num i2">h 28/36/44 · pad 12/20/28 · label-m / label-l · radius 0 · gap 8–10 · press = 1pt sink + pressed tone · ≥ 28pt hit</span></div></div></div>')
 
-    icons = ['shuffle', 'prev', 'next', 'repeat', 'heart', 'queue', 'more', 'vol', 'search', 'plus']
+    icons = ['shuffle', 'prev', 'next', 'repeat', 'queue', 'more', 'vol', 'search', 'plus']
     iconrow = "".join(f'<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><span class="ibtn">{ic(n)}</span><span class="ls i2">{n}</span></div>' for n in icons)
     ibtns = (f'<div style="display:flex;gap:24px;align-items:flex-end">{iconrow}</div>'
              f'<div class="stategrid" style="grid-template-columns:200px repeat(6,1fr);margin-top:28px"><span class="h"></span>'
@@ -865,7 +865,6 @@ def np_window(w: int, h: int, mode: str) -> str:
                  f'<span class="ibtn on">{ic("shuffle")}</span><span class="ibtn" {oa}>{ic("prev",22)}</span>'
                  f'<span class="disc" style="width:56px;height:56px;margin:0 6px">{ic("pause",22)}</span><span class="ibtn" {oa}>{ic("next",22)}</span>'
                  f'<span class="ibtn" {oa}>{ic("repeat")}</span><span style="flex:1"></span>'
-                 f'<span class="ibtn" {oa} title="Love · persisted">{ic("heart")}</span>'
                  f'<span class="vol"><span class="ibtn s" {oa}>{ic("vol",16)}</span><span class="bar" style="background:var(--rz-on-art-24)"><b style="width:64%;background:var(--rz-on-art-72)"></b></span></span>'
                  f'<span class="ibtn {"on" if mode != "clean" else ""}" {"" if mode != "clean" else oa}>{ic("queue")}</span></div>')
     rows = (upnext_row("Signal &amp; Static", "The Harbor Lines", 2, "3:12", "is-hover") + upnext_row("Paper Moons", "Ida Kessler", 3, "4:40")
@@ -919,10 +918,10 @@ def player() -> str:
               f'<div class="panel" style="padding:32px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:28px">'
               f'<div><div class="lm acc">rail ≥ 1200 wide</div><div class="bd i2" style="margin-top:6px">320pt, docked right inside the gutter. Scrubber + transport end before it, so nothing overlaps the meta block (old rail collided at 1000–1110).</div></div>'
               f'<div><div class="lm acc">drawer &lt; 1200</div><div class="bd i2" style="margin-top:6px">360pt sheet from the right edge, modal scrim, Esc closes. Same header, rows and actions as the rail — only the container changes.</div></div>'
-              f'<div><div class="lm acc">rows</div><div class="bd i2" style="margin-top:6px">title-3, drag handle always visible, × on hover / ⌫ when selected, Undo toast. Long + CJK titles ellipsize.</div></div>'
-              f'<div><div class="lm acc">header actions</div><div class="bd i2" style="margin-top:6px">Clear (undoable) and Save as playlist. Count + remaining time in label-s.</div></div>'
+              f'<div><div class="lm acc">rows</div><div class="bd i2" style="margin-top:6px">title-3, drag handle always visible, × on hover. Long + CJK titles ellipsize. Target, not built yet: ⌫ when selected and an Undo toast.</div></div>'
+              f'<div><div class="lm acc">header actions</div><div class="bd i2" style="margin-top:6px">Clear (shipped). Save as playlist and undoable Clear are targets, not built yet. Count + remaining time in label-s.</div></div>'
               f'<div><div class="lm acc">back</div><div class="bd i2" style="margin-top:6px">36pt outline button at x 96 (after traffic lights), plus Esc and ⌘[ — replaces the 168pt ring hanging off-canvas under the lights.</div></div>'
-              f'<div><div class="lm acc">love</div><div class="bd i2" style="margin-top:6px">Heart writes to the library (persisted rating). Until that exists, hide it — no local-only fake state.</div></div>'
+              f'<div><div class="lm acc">no love button</div><div class="bd i2" style="margin-top:6px">There is no persisted rating, so NowPlaying has no heart. Add one only together with a library-backed rating — no local-only fake state.</div></div>'
               f'<div><div class="lm acc">colour</div><div class="bd i2" style="margin-top:6px">All text/icons on art use onArt tiers over scrim.artTop / artBottom. Panel uses scrim.panel.</div></div>'
               f'<div><div class="lm acc">motion</div><div class="bd i2" style="margin-top:6px">Enter: art wall fades 360ms, meta rises 12pt with emphasized ease. Reduce Motion: cross-fade only, shader frozen.</div></div>'
               f'</div></div></div></div>'
