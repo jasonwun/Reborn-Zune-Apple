@@ -21,15 +21,37 @@ public struct RenamePlaylistRequest: Equatable {
     }
 }
 
-/// Menu, sheet, navigation, and feedback state shared by macOS Playlist surfaces.
+public struct PlaylistFeedback: Identifiable, Equatable {
+    public let id: UUID
+    public let message: String
+    public let duration: TimeInterval?
+    public let actionTitle: String?
+    public let isError: Bool
+
+    init(id: UUID = UUID(), message: String, duration: TimeInterval?, actionTitle: String? = nil, isError: Bool = false) {
+        self.id = id
+        self.message = message
+        self.duration = duration
+        self.actionTitle = actionTitle
+        self.isError = isError
+    }
+}
+
+/// Menu, sheet, navigation, feedback, and undo state shared by macOS Playlist surfaces.
 @MainActor
 @Observable
 public final class PlaylistInteractionState {
     public var createRequest: CreatePlaylistRequest?
     public var renameRequest: RenamePlaylistRequest?
     public var deletePlaylistID: UUID?
-    public var pickerPlaylistID: UUID?
-    public private(set) var addedFeedback: String?
+    public var trackPickerPlaylistID: UUID?
+    public private(set) var feedback: PlaylistFeedback?
+    @ObservationIgnored private var undoAction: (() -> Void)?
+
+    public var addedFeedback: String? { feedback?.message }
+    public var isPresentingSheet: Bool {
+        createRequest != nil || renameRequest != nil || deletePlaylistID != nil || trackPickerPlaylistID != nil
+    }
 
     public init() {}
 
@@ -60,23 +82,53 @@ public final class PlaylistInteractionState {
         }
     }
 
-    public func requestPicker(playlistID: UUID) {
-        pickerPlaylistID = playlistID
+    public func requestTrackPicker(playlistID: UUID) {
+        trackPickerPlaylistID = playlistID
     }
 
     public func cancelSheets() {
         createRequest = nil
         renameRequest = nil
         deletePlaylistID = nil
-        pickerPlaylistID = nil
+        trackPickerPlaylistID = nil
     }
 
     public func showAddedFeedback(to playlistName: String) {
-        addedFeedback = "Added to \(playlistName)"
+        showConfirmation("Added to \(playlistName)")
     }
 
-    public func clearFeedback(_ feedback: String) {
-        guard addedFeedback == feedback else { return }
-        addedFeedback = nil
+    public func showConfirmation(_ message: String) {
+        undoAction = nil
+        feedback = PlaylistFeedback(message: message, duration: 4)
+    }
+
+    public func showUndoableFeedback(_ message: String, undo: @escaping () -> Void) {
+        undoAction = undo
+        feedback = PlaylistFeedback(message: message, duration: 8, actionTitle: "Undo")
+    }
+
+    public func showError(_ message: String) {
+        undoAction = nil
+        feedback = PlaylistFeedback(message: message, duration: nil, isError: true)
+    }
+
+    @discardableResult
+    public func performUndo() -> Bool {
+        guard let undoAction else { return false }
+        self.undoAction = nil
+        feedback = nil
+        undoAction()
+        return true
+    }
+
+    public func clearFeedback(_ message: String) {
+        guard feedback?.message == message else { return }
+        dismissFeedback(feedback?.id)
+    }
+
+    public func dismissFeedback(_ id: UUID?) {
+        guard feedback?.id == id else { return }
+        feedback = nil
+        undoAction = nil
     }
 }

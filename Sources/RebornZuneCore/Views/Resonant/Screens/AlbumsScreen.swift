@@ -197,23 +197,14 @@ struct AlbumTile: View {
         }
         .buttonStyle(.plain)
         .onHover { hover = $0 }
-        .focusable()
-        .focused($focused)
-        .focusEffectDisabled()
+        .resonantFocusable(focused: $focused, focusVisible: $focusVisible)
         .onChange(of: focused) { _, newValue in
-            focusVisible = newValue
             onFocus(newValue)
         }
         .onKeyPress(.return) {
-            focusVisible = focused
             onClick()
             return .handled
         }
-        .onKeyPress { _ in
-            focusVisible = focused
-            return .ignored
-        }
-        .simultaneousGesture(TapGesture().onEnded { focusVisible = false })
         .padding(ResonantFocusTokens.layoutClearance)
     }
 }

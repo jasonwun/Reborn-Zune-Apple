@@ -1,6 +1,52 @@
 import SwiftUI
 
-/// 2×2 mosaic of up to 4 `CoverArt`s, used as a playlist tile.
+public enum CoverMosaicLayout {
+    public static let maximumCoverCount = 4
+    public static let emptyIconMinimumSize: CGFloat = ResonantSpaceTokens.space4
+    public static let emptyIconScale: CGFloat = 0.12
+
+    public static func frames(count: Int, size: CGSize) -> [CGRect] {
+        let side = min(size.width, size.height)
+        let half = side / 2
+        switch min(max(count, 0), maximumCoverCount) {
+        case 0:
+            return []
+        case 1:
+            return [CGRect(x: 0, y: 0, width: side, height: side)]
+        case 2:
+            return [
+                CGRect(x: 0, y: 0, width: half, height: side),
+                CGRect(x: half, y: 0, width: half, height: side),
+            ]
+        case 3:
+            return [
+                CGRect(x: 0, y: 0, width: half, height: side),
+                CGRect(x: half, y: 0, width: half, height: half),
+                CGRect(x: half, y: half, width: half, height: half),
+            ]
+        default:
+            return [
+                CGRect(x: 0, y: 0, width: half, height: half),
+                CGRect(x: half, y: 0, width: half, height: half),
+                CGRect(x: 0, y: half, width: half, height: half),
+                CGRect(x: half, y: half, width: half, height: half),
+            ]
+        }
+    }
+}
+
+public enum PlaylistArtwork {
+    public static func entries(tracks: [Music], albums: [Album]) -> [CoverArt.Entry] {
+        var seen = Set<String>()
+        return tracks.compactMap { track in
+            guard let album = albums.first(where: { $0.tracks.contains(where: { $0.id == track.id }) }),
+                  seen.insert(album.id).inserted else { return nil }
+            return album.coverEntry
+        }.prefix(CoverMosaicLayout.maximumCoverCount).map { $0 }
+    }
+}
+
+/// Up to four covers belonging to the Playlist, with no unrelated backfill.
 public struct CoverMosaic: View {
     public let entries: [CoverArt.Entry]
 
@@ -9,35 +55,36 @@ public struct CoverMosaic: View {
     }
 
     public var body: some View {
-        GeometryReader { geo in
-            let size = min(geo.size.width, geo.size.height)
-            let cell = size / 2
-            let padded = paddedEntries
-            VStack(spacing: 0) {
-                HStack(spacing: 0) {
-                    CoverArt(entry: padded[0]).frame(width: cell, height: cell)
-                    CoverArt(entry: padded[1]).frame(width: cell, height: cell)
-                }
-                HStack(spacing: 0) {
-                    CoverArt(entry: padded[2]).frame(width: cell, height: cell)
-                    CoverArt(entry: padded[3]).frame(width: cell, height: cell)
+        GeometryReader { geometry in
+            let side = min(geometry.size.width, geometry.size.height)
+            let size = CGSize(width: side, height: side)
+            let frames = CoverMosaicLayout.frames(count: entries.count, size: size)
+            ZStack(alignment: .topLeading) {
+                if entries.isEmpty {
+                    Rectangle()
+                        .fill(ResonantColors.surfaceElevated)
+                        .overlay {
+                            Rectangle().strokeBorder(ResonantColors.ink4, lineWidth: ResonantStrokeTokens.hairline)
+                        }
+                        .overlay {
+                            Image(systemName: "plus")
+                                .font(.system(size: max(CoverMosaicLayout.emptyIconMinimumSize, side * CoverMosaicLayout.emptyIconScale), weight: .light))
+                                .foregroundColor(ResonantColors.ink3)
+                        }
+                        .accessibilityLabel("Empty Playlist")
+                } else {
+                    ForEach(Array(entries.prefix(CoverMosaicLayout.maximumCoverCount).enumerated()), id: \.offset) { index, entry in
+                        CoverArt(entry: entry, castsShadow: false)
+                            .frame(width: frames[index].width, height: frames[index].height)
+                            .clipped()
+                            .offset(x: frames[index].minX, y: frames[index].minY)
+                    }
                 }
             }
-            .frame(width: size, height: size)
-            .shadow(color: .black.opacity(0.45), radius: 32, x: 0, y: 12)
+            .frame(width: side, height: side)
+            .resonantArtShadow()
         }
         .aspectRatio(1, contentMode: .fit)
-    }
-
-    private var paddedEntries: [CoverArt.Entry] {
-        guard !entries.isEmpty else {
-            return Array(repeating: CoverArt.Entry.placeholder, count: 4)
-        }
-        var list = entries
-        while list.count < 4 {
-            list.append(entries[list.count % entries.count])
-        }
-        return Array(list.prefix(4))
     }
 }
 
@@ -62,10 +109,11 @@ extension CoverArt {
         )
     }
 
-    public init(entry: Entry) {
+    public init(entry: Entry, castsShadow: Bool = true) {
         self.init(seed: entry.seed,
                   palette: entry.palette,
                   monogram: entry.monogram,
-                  catalogTag: entry.catalogTag)
+                  catalogTag: entry.catalogTag,
+                  castsShadow: castsShadow)
     }
 }

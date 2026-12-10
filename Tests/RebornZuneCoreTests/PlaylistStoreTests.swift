@@ -42,6 +42,25 @@ final class PlaylistStoreTests: XCTestCase {
         XCTAssertEqual(try context.fetch(FetchDescriptor<StoredPlaylistEntry>()).map(\.musicID), ["b"])
     }
 
+    func testDeletedPlaylistSnapshotRestoresIdentityEntriesAndOrder() throws {
+        let (store, context) = try makeStore()
+        let playlist = try store.createPlaylist(named: "Undo Delete")
+        let trackID = UUID()
+        _ = try store.addTracks([trackID.uuidString, UUID().uuidString], to: playlist)
+
+        let deleted = try store.deletePlaylist(playlist)
+        XCTAssertTrue(try context.fetch(FetchDescriptor<StoredPlaylist>()).isEmpty)
+
+        try store.restorePlaylist(deleted)
+
+        let restored = try XCTUnwrap(context.fetch(FetchDescriptor<StoredPlaylist>()).first)
+        XCTAssertEqual(restored.id, playlist.id)
+        XCTAssertEqual(restored.name, "Undo Delete")
+        XCTAssertEqual(restored.createdAt, playlist.createdAt)
+        XCTAssertEqual(store.orderedEntries(for: restored).map(\.orderIndex), [0, 1])
+        XCTAssertEqual(store.orderedEntries(for: restored).first?.trackID, trackID)
+    }
+
     func testAddTracksAppendsIndependentDuplicateEntriesWithStableIdentity() throws {
         let (store, _) = try makeStore()
         let playlist = try store.createPlaylist(named: "Duplicates")
@@ -70,6 +89,23 @@ final class PlaylistStoreTests: XCTestCase {
         XCTAssertEqual(remaining.map(\.id), [entries[0].id, entries[2].id])
         XCTAssertEqual(remaining.map(\.orderIndex), [0, 1])
         XCTAssertEqual(try context.fetch(FetchDescriptor<StoredPlaylistEntry>()).count, 2)
+    }
+
+    func testRemovedEntrySnapshotRestoresDuplicateRowAtOriginalPosition() throws {
+        let (store, context) = try makeStore()
+        let playlist = try store.createPlaylist(named: "Undo Remove")
+        let trackID = UUID().uuidString
+        let otherID = UUID().uuidString
+        let entries = try store.addTracks([trackID, otherID, trackID], to: playlist)
+
+        let removed = try store.removeEntry(entries[1], from: playlist)
+        try store.restoreEntry(removed, to: playlist)
+
+        let restored = store.orderedEntries(for: playlist)
+        XCTAssertEqual(restored.map(\.id), entries.map(\.id))
+        XCTAssertEqual(restored.map(\.resolvedTrackID), [trackID, otherID, trackID])
+        XCTAssertEqual(restored.map(\.orderIndex), [0, 1, 2])
+        XCTAssertEqual(try context.fetch(FetchDescriptor<StoredPlaylistEntry>()).count, 3)
     }
 
     func testReorderUsesEntryIdentityAndNormalizesOrder() throws {

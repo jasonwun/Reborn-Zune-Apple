@@ -22,8 +22,40 @@ public struct PlaylistResolvedEntry: Identifiable {
     }
 }
 
+public struct StoredPlaylistEntrySnapshot: Equatable, Sendable {
+    public let id: UUID
+    public let orderIndex: Int
+    public let musicID: String
+    public let trackID: UUID?
+    public let addedAt: Date
+
+    init(entry: StoredPlaylistEntry) {
+        id = entry.entryID
+        orderIndex = entry.orderIndex
+        musicID = entry.musicID
+        trackID = entry.trackID
+        addedAt = entry.addedAt
+    }
+}
+
+public struct StoredPlaylistSnapshot: Equatable, Sendable {
+    public let id: UUID
+    public let name: String
+    public let createdAt: Date
+    public let entries: [StoredPlaylistEntrySnapshot]
+
+    init(playlist: StoredPlaylist) {
+        id = playlist.id
+        name = playlist.name
+        createdAt = playlist.createdAt
+        entries = PlaylistEntryOrdering.sorted(playlist.entries).map(StoredPlaylistEntrySnapshot.init)
+    }
+}
+
 public enum PlaylistStoreError: Error, Equatable {
     case emptyName
+    case playlistAlreadyExists
+    case entryAlreadyExists
 }
 
 /// Public persistence behavior for manual Playlists.
@@ -52,8 +84,27 @@ public final class PlaylistStore {
         try modelContext.save()
     }
 
-    public func deletePlaylist(_ playlist: StoredPlaylist) throws {
+    @discardableResult
+    public func deletePlaylist(_ playlist: StoredPlaylist) throws -> StoredPlaylistSnapshot {
+        let snapshot = StoredPlaylistSnapshot(playlist: playlist)
         modelContext.delete(playlist)
+        try modelContext.save()
+        return snapshot
+    }
+
+    public func restorePlaylist(_ snapshot: StoredPlaylistSnapshot) throws {
+        let playlistID = snapshot.id
+        guard try modelContext.fetch(FetchDescriptor<StoredPlaylist>(
+            predicate: #Predicate { $0.id == playlistID })).isEmpty else {
+            throw PlaylistStoreError.playlistAlreadyExists
+        }
+        let playlist = StoredPlaylist(id: snapshot.id, name: snapshot.name, createdAt: snapshot.createdAt)
+        modelContext.insert(playlist)
+        for entry in snapshot.entries {
+            modelContext.insert(StoredPlaylistEntry(
+                id: entry.id, orderIndex: entry.orderIndex, musicID: entry.musicID,
+                trackID: entry.trackID, addedAt: entry.addedAt, playlist: playlist))
+        }
         try modelContext.save()
     }
 
@@ -74,8 +125,29 @@ public final class PlaylistStore {
         return added
     }
 
-    public func removeEntry(_ entry: StoredPlaylistEntry, from playlist: StoredPlaylist) throws {
+    @discardableResult
+    public func removeEntry(
+        _ entry: StoredPlaylistEntry,
+        from playlist: StoredPlaylist
+    ) throws -> StoredPlaylistEntrySnapshot {
+        let snapshot = StoredPlaylistEntrySnapshot(entry: entry)
         modelContext.delete(entry)
+        normalizeOrder(for: playlist)
+        try modelContext.save()
+        return snapshot
+    }
+
+    public func restoreEntry(_ snapshot: StoredPlaylistEntrySnapshot, to playlist: StoredPlaylist) throws {
+        guard orderedEntries(for: playlist).allSatisfy({ $0.entryID != snapshot.id }) else {
+            throw PlaylistStoreError.entryAlreadyExists
+        }
+        let insertionIndex = max(0, min(snapshot.orderIndex, orderedEntries(for: playlist).count))
+        for entry in orderedEntries(for: playlist) where entry.orderIndex >= insertionIndex {
+            entry.orderIndex += 1
+        }
+        modelContext.insert(StoredPlaylistEntry(
+            id: snapshot.id, orderIndex: insertionIndex, musicID: snapshot.musicID,
+            trackID: snapshot.trackID, addedAt: snapshot.addedAt, playlist: playlist))
         normalizeOrder(for: playlist)
         try modelContext.save()
     }

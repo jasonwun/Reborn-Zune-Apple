@@ -335,7 +335,7 @@ public final class LibraryCoordinator {
 
     /// Loads the complete, title-sorted Track set for the Add Tracks picker.
     /// Unlike browsing, this intentionally does not use the 100-row page cap.
-    public func playlistPickerTracks(matching searchText: String) async -> [Music] {
+    public func trackPickerTracks(matching searchText: String) async -> [Music] {
         let query = LibraryTrackQuery(searchText: searchText, sort: .title)
         do {
             let snapshots = try await allSnapshots(matching: query)
@@ -367,6 +367,10 @@ public final class LibraryCoordinator {
 
     public func searchGenres() async throws -> [LibrarySearchGenre] {
         try await searchStore.genres()
+    }
+
+    public func searchGenre(named name: String) async throws -> LibrarySearchResults {
+        try await searchStore.results(inGenre: name)
     }
 
     /// Converts a complete ranked Song snapshot without fetching artwork for

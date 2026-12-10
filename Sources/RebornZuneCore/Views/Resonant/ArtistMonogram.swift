@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The artist analogue of `CoverArt`. Four deterministic variants by id hash;
 /// palette pulled from the artist's first album (or a default). Bottom-left
-/// bleeding monogram + top-right accent dot + optional `[AR-NN]` catalog tag.
+/// bleeding monogram + top-right accent marker + optional `[AR-NN]` catalog tag.
 public struct ArtistMonogram: View {
     public let entry: Entry
 
@@ -72,13 +72,13 @@ public struct ArtistMonogram: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
 
-                // Top-right accent dot
+                // Top-right accent marker
                 if size >= 80 {
                     let d = max(6, size * 0.045)
                     VStack {
                         HStack {
                             Spacer()
-                            Circle().fill(accent).frame(width: d, height: d)
+                            Rectangle().fill(accent).frame(width: d, height: d)
                                 .offset(x: -size * 0.055, y: size * 0.055)
                         }
                         Spacer()
@@ -101,7 +101,7 @@ public struct ArtistMonogram: View {
             }
             .frame(width: size, height: size)
             .clipped()
-            .shadow(color: .black.opacity(0.45), radius: 32, x: 0, y: 12)
+            .resonantArtShadow()
         }
         .aspectRatio(1, contentMode: .fit)
     }

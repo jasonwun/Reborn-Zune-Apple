@@ -51,17 +51,7 @@ public struct PlaylistScreen: View {
     private var resolvedTracks: [Music] { resolvedEntries.map(\.track) }
 
     private var coverEntries: [CoverArt.Entry] {
-        let uniqueAlbumIDs = NSMutableOrderedSet()
-        for track in resolvedTracks {
-            if let album = library.albums.first(where: { $0.tracks.contains { $0.id == track.id } }) {
-                uniqueAlbumIDs.add(album.id)
-            }
-        }
-        let resolved = (uniqueAlbumIDs.array as? [String] ?? []).compactMap { id in
-            library.albums.first { $0.id == id }
-        }
-        let backfill = library.albums.prefix(4)
-        return Array((resolved + backfill).prefix(4)).map { $0.coverEntry }
+        PlaylistArtwork.entries(tracks: resolvedTracks, albums: library.albums)
     }
 
     private var totalRuntime: String {
@@ -178,12 +168,10 @@ public struct PlaylistScreen: View {
                 ResonantText(playlist.name, style: .detailTitle(for: windowSize))
                     .lineLimit(2)
                     .help(playlist.name)
-                ResonantText(resolvedTracks.isEmpty
-                     ? "Empty list — start by adding tracks from any album."
-                     : artistSummary,
-                     style: .title1,
-                     color: ResonantColors.ink2)
-                    .padding(.top, 8)
+                if !resolvedTracks.isEmpty {
+                    ResonantText(artistSummary, style: .title1, color: ResonantColors.ink2)
+                        .padding(.top, 8)
+                }
                 HStack(spacing: 12) {
                     ResonantButton("▶ play list", variant: .primary, size: .m) {
                         guard !resolvedTracks.isEmpty else { return }

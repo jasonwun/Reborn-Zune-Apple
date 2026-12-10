@@ -1,6 +1,36 @@
 import AppKit
 import SwiftUI
 
+public enum MacSearchGridLayout {
+    public static let minimumCardWidth: CGFloat = 180
+    public static let maximumCardWidth: CGFloat = 240
+    public static let columnGap: CGFloat = 24
+    public static let rowGap: CGFloat = 40
+    public static let horizontalContentPadding: CGFloat = 8
+    public static let cardColumns = [GridItem(
+        .adaptive(minimum: minimumCardWidth, maximum: maximumCardWidth),
+        spacing: columnGap
+    )]
+
+    public static func gutter(windowWidth: CGFloat) -> CGFloat {
+        if windowWidth < 1000 { return ResonantWindowTokens.compactGutter }
+        if windowWidth < 1280 { return ResonantWindowTokens.regularGutter }
+        return ResonantWindowTokens.wideGutter
+    }
+
+    public static func gridWidth(windowWidth: CGFloat) -> CGFloat {
+        max(0, windowWidth - gutter(windowWidth: windowWidth) * 2 - horizontalContentPadding * 2)
+    }
+
+    public static func columnCount(windowWidth: CGFloat) -> Int {
+        columnCount(availableWidth: gridWidth(windowWidth: windowWidth))
+    }
+
+    public static func columnCount(availableWidth: CGFloat) -> Int {
+        max(1, Int((availableWidth + columnGap) / (minimumCardWidth + columnGap)))
+    }
+}
+
 /// macOS Global Search. `SearchScreen` remains the fallback when no
 /// `LibrarySearchClient` is supplied.
 struct MacSearchScreen: View {
@@ -31,8 +61,11 @@ struct MacSearchScreen: View {
     @State private var keyboardFocusVisible = false
     @State private var suppressRestoredFocusRing = false
     @Environment(\.resonantLayout) private var layout
+    @Environment(\.resonantWindowSize) private var windowSize
 
-    private let cardColumns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 5)
+    private var cardColumnCount: Int {
+        MacSearchGridLayout.columnCount(windowWidth: windowSize.width)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -41,7 +74,7 @@ struct MacSearchScreen: View {
             content
         }
         .padding(.top, 12)
-        .padding(.horizontal, spacing.padX)
+        .padding(.horizontal, MacSearchGridLayout.gutter(windowWidth: windowSize.width))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .onAppear {
             suppressRestoredFocusRing = controller.selectedResultID != nil
@@ -169,7 +202,7 @@ struct MacSearchScreen: View {
                 ResonantText("Songs, artists, and albums.", style: .bodyL, color: ResonantColors.ink2)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: 12)], spacing: 12) {
                     ForEach(controller.genres) { genre in
-                        MacGenreTile(genre: genre) { controller.updateQuery(genre.name) }
+                        MacGenreTile(genre: genre) { router.go(.genre(genre.name)) }
                     }
                 }
                 .padding(.top, 16)
@@ -200,7 +233,7 @@ struct MacSearchScreen: View {
                         }
                     }
                 }
-                .padding(.horizontal, 8)
+                .padding(.horizontal, MacSearchGridLayout.horizontalContentPadding)
                 .padding(.bottom, 68 * layout.windowScale)
             }
             .onAppear {
@@ -254,7 +287,7 @@ struct MacSearchScreen: View {
                 if showHeader {
                     groupHeader(title: "Artists", count: controller.results.artists.count, mode: .artists)
                 }
-                LazyVGrid(columns: cardColumns, spacing: 12) {
+                LazyVGrid(columns: MacSearchGridLayout.cardColumns, spacing: MacSearchGridLayout.rowGap) {
                     ForEach(artists) { artist in
                         let id = resultID(artist: artist)
                         SearchArtistCard(
@@ -283,7 +316,7 @@ struct MacSearchScreen: View {
                 if showHeader {
                     groupHeader(title: "Albums", count: controller.results.albums.count, mode: .albums)
                 }
-                LazyVGrid(columns: cardColumns, spacing: 12) {
+                LazyVGrid(columns: MacSearchGridLayout.cardColumns, spacing: MacSearchGridLayout.rowGap) {
                     ForEach(albums) { album in
                         let id = resultID(album: album)
                         SearchAlbumCard(
@@ -363,10 +396,10 @@ struct MacSearchScreen: View {
                                             index: $0.offset, columns: 1)
             } + controller.results.artists.prefix(5).enumerated().map {
                 LibrarySearchNavigationItem(id: resultID(artist: $0.element), group: .artists,
-                                            index: $0.offset, columns: 5)
+                                            index: $0.offset, columns: cardColumnCount)
             } + controller.results.albums.prefix(5).enumerated().map {
                 LibrarySearchNavigationItem(id: resultID(album: $0.element), group: .albums,
-                                            index: $0.offset, columns: 5)
+                                            index: $0.offset, columns: cardColumnCount)
             }
         case .songs:
             return controller.results.songs.enumerated().map {
@@ -376,12 +409,12 @@ struct MacSearchScreen: View {
         case .artists:
             return controller.results.artists.enumerated().map {
                 LibrarySearchNavigationItem(id: resultID(artist: $0.element), group: .artists,
-                                            index: $0.offset, columns: 5)
+                                            index: $0.offset, columns: cardColumnCount)
             }
         case .albums:
             return controller.results.albums.enumerated().map {
                 LibrarySearchNavigationItem(id: resultID(album: $0.element), group: .albums,
-                                            index: $0.offset, columns: 5)
+                                            index: $0.offset, columns: cardColumnCount)
             }
         }
     }
@@ -502,7 +535,7 @@ private struct SearchArtistCard: View {
     }
 }
 
-private struct SearchAlbumCard: View {
+struct SearchAlbumCard: View {
     let album: LibrarySearchAlbum
     let artwork: Data?
     let isSelected: Bool
@@ -541,7 +574,7 @@ private struct SearchAlbumCard: View {
     }
 }
 
-private struct SearchArtwork: View {
+struct SearchArtwork: View {
     let data: Data?
     let seed: String
     let monogram: String

@@ -221,8 +221,8 @@ final class MultipleLibrarySourcesTests: XCTestCase {
         await coordinator.start()
         XCTAssertEqual(coordinator.tracks.count, 100)
 
-        let all = await coordinator.playlistPickerTracks(matching: "")
-        let match = await coordinator.playlistPickerTracks(matching: "100.mp3")
+        let all = await coordinator.trackPickerTracks(matching: "")
+        let match = await coordinator.trackPickerTracks(matching: "100.mp3")
 
         XCTAssertEqual(all.count, 101)
         XCTAssertEqual(all.map(\.title), (0..<101).map { String(format: "%03d.mp3", $0) })
@@ -234,7 +234,7 @@ final class MultipleLibrarySourcesTests: XCTestCase {
         source.files = (0..<101).map { file(source.sourcePath, String(format: "%03d.mp3", $0)) }
         let coordinator = coordinator(try container(), sources: [source])
         await coordinator.start()
-        let all = await coordinator.playlistPickerTracks(matching: "")
+        let all = await coordinator.trackPickerTracks(matching: "")
         let requested = [all[100].id, all[0].id, all[100].id, all[50].id]
 
         let resolved = await coordinator.loadTracks(withIDs: requested)

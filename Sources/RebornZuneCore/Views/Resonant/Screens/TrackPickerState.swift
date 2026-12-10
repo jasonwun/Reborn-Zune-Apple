@@ -1,7 +1,7 @@
 import Foundation
 
 /// Selection and filtering behavior for the Add Tracks Library picker.
-public struct PlaylistPickerState {
+public struct TrackPickerState {
     public let tracks: [Music]
     public var query = ""
     public private(set) var selectedTrackIDs: Set<String> = []

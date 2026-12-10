@@ -37,6 +37,7 @@ public final class ResonantRouter {
         case album(String)        // album id
         case playlist(String)     // playlist id
         case artist(String)       // artist name
+        case genre(String)        // exact genre name
         case nowPlaying
 
         public var pivot: Route? {
@@ -46,6 +47,7 @@ public final class ResonantRouter {
             case .album:    return .albums
             case .playlist: return .playlists
             case .artist:   return .artists
+            case .genre:    return .search
             case .nowPlaying: return nil
             }
         }
@@ -60,6 +62,7 @@ public final class ResonantRouter {
             case .album:      return "Album"
             case .playlist:   return "Playlist"
             case .artist:     return "Artist"
+            case .genre:      return "Genre"
             case .nowPlaying: return "Now Playing"
             }
         }
@@ -78,7 +81,7 @@ public final class ResonantRouter {
 
     /// Parse `REBORN_ZUNE_DEBUG_INITIAL_ROUTE` for screenshot harness use.
     /// Supported: `home / albums / playlists / artists / search / nowPlaying`
-    /// plus `album:<id> / playlist:<id> / artist:<name>`.
+    /// plus `album:<id> / playlist:<id> / artist:<name> / genre:<name>`.
     public static func envInitialRoute() -> Route? {
         guard let raw = ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_INITIAL_ROUTE"] else {
             return nil
@@ -100,6 +103,7 @@ public final class ResonantRouter {
         case "album":      return parts.count > 1 ? .album(parts[1]) : .albums
         case "playlist":   return parts.count > 1 ? .playlist(parts[1]) : .playlists
         case "artist":     return parts.count > 1 ? .artist(parts[1]) : .artists
+        case "genre":      return parts.count > 1 ? .genre(parts[1]) : .search
         default:           return nil
         }
     }

@@ -115,6 +115,10 @@ not just by green builds and tests:
   time to expose the animation, and confirm they differ. For longer cycles
   (e.g. the 120 s lighting orbit) use
   `xcrun simctl io <UDID> recordVideo` for ~10 s, then sample frames.
+- For every PR screenshot set, visually inspect each PNG and verify unique
+  SHA-256 hashes (no duplicate captures or unrendered focus/hover states);
+  exercise the 900pt narrow layout and confirm interactive controls are never
+  crushed or clipped.
 - Save captures under `reports/screenshots/` (or the ticket's own folder) and
   reference them. **Read each captured image yourself** and describe what you
   see — "the tile wall has visible warm wash on the left third drifting toward

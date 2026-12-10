@@ -16,6 +16,21 @@ public enum MiniPlayerLayout {
     }
 }
 
+public struct ResonantPlayingIndicator: View {
+    public init() {}
+
+    public var body: some View {
+        HStack(alignment: .bottom, spacing: 2) {
+            Rectangle().frame(width: 2, height: 4)
+            Rectangle().frame(width: 2, height: 8)
+            Rectangle().frame(width: 2, height: 6)
+        }
+        .foregroundColor(ResonantColors.accent)
+        .frame(width: 10, height: 8)
+        .accessibilityHidden(true)
+    }
+}
+
 public struct MiniPlayer: View {
     @Bindable var engine: PlaybackEngine
     let spacing: ResonantSpacing
@@ -102,14 +117,7 @@ public struct MiniPlayer: View {
                 .help(engine.currentItem?.title ?? "—")
             HStack(spacing: 8) {
                 if engine.state == .playing {
-                    HStack(alignment: .bottom, spacing: 2) {
-                        Rectangle().frame(width: 2, height: 4)
-                        Rectangle().frame(width: 2, height: 8)
-                        Rectangle().frame(width: 2, height: 6)
-                    }
-                    .foregroundColor(ResonantColors.accent)
-                    .frame(width: 10, height: 8)
-                    .accessibilityHidden(true)
+                    ResonantPlayingIndicator()
                 }
                 ResonantText(metaLine(for: engine.currentItem), style: .labelS, color: ResonantColors.ink2)
                     .lineLimit(1)

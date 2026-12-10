@@ -66,6 +66,7 @@ public struct MacCommandHandler {
         source: MacCommandSource = .menu,
         isTextEditing: Bool = false
     ) {
+        if playlistInteraction?.isPresentingSheet == true { return }
         if source == .shortcut && isTextEditing && command.isPlaybackShortcut {
             return
         }

@@ -180,6 +180,32 @@ public actor LibrarySearchStore {
         }.prefix(15).map { LibrarySearchGenre(name: $0.key, count: $0.value) }
     }
 
+    public func results(inGenre genre: String) throws -> LibrarySearchResults {
+        let normalizedGenre = LibrarySearchNormalizer.normalize(genre)
+        guard !normalizedGenre.isEmpty else { return LibrarySearchResults() }
+        try ensureCurrentSearchKeys()
+        let index = try currentMemoryIndex()
+        let songs = index.songs.filter { entry in
+            entry.snapshot.genre.map(LibrarySearchNormalizer.normalize) == normalizedGenre
+        }.sorted { lhs, rhs in
+            let albumOrder = lhs.albumSort.localizedCaseInsensitiveCompare(rhs.albumSort)
+            if albumOrder != .orderedSame { return albumOrder == .orderedAscending }
+            let titleOrder = lhs.titleSort.localizedCaseInsensitiveCompare(rhs.titleSort)
+            if titleOrder != .orderedSame { return titleOrder == .orderedAscending }
+            return lhs.snapshot.id.uuidString < rhs.snapshot.id.uuidString
+        }.map(\.snapshot)
+        let albumIDs = Set(songs.map {
+            Album.makeID(
+                title: $0.albumTitle ?? "Unknown Album",
+                albumArtist: LibraryGrouping.privilegedArtist(
+                    albumArtist: $0.albumArtist, artist: $0.artist)
+            )
+        })
+        let albums = index.albums.filter { albumIDs.contains($0.album.id) }
+            .sorted { $0.titleSort < $1.titleSort }.map(\.album)
+        return LibrarySearchResults(songs: songs, artists: [], albums: albums)
+    }
+
     private func ensureCurrentSearchKeys() throws {
         let state = try modelContext.fetch(FetchDescriptor<StoredLibraryState>()).first
             ?? StoredLibraryState()

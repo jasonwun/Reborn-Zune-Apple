@@ -7,30 +7,107 @@ public enum ResonantFocusTokens {
     public static let layoutClearance: CGFloat = 4
 }
 
+@MainActor
+private final class ResonantFocusInputMonitor {
+    static let shared = ResonantFocusInputMonitor()
+    private var monitor: Any?
+    private(set) var lastInputWasKeyboard = false
+
+    func install() {
+        guard monitor == nil else { return }
+        monitor = NSEvent.addLocalMonitorForEvents(
+            matching: [.keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown]
+        ) { event in
+            MainActor.assumeIsolated {
+                ResonantFocusInputMonitor.shared.lastInputWasKeyboard = event.type == .keyDown
+            }
+            return event
+        }
+    }
+}
+
+struct ResonantFocusVisibility {
+    private(set) var isVisible = false
+    private var keyboardNavigation = false
+
+    mutating func focusChanged(_ focused: Bool) {
+        isVisible = focused && keyboardNavigation
+    }
+
+    mutating func keyboardFocusChanged(_ focused: Bool) {
+        keyboardNavigation = true
+        isVisible = focused
+    }
+
+    mutating func keyPressed(focused: Bool) {
+        keyboardFocusChanged(focused)
+    }
+
+    mutating func pointerPressed() {
+        keyboardNavigation = false
+        isVisible = false
+    }
+}
+
 private struct ResonantFocusable: ViewModifier {
+    let externalFocus: FocusState<Bool>.Binding?
+    let externalVisibility: Binding<Bool>?
+    let drawsRing: Bool
     @FocusState private var focused: Bool
-    @State private var focusVisible = false
+    @State private var visibility = ResonantFocusVisibility()
+
+    private var focusBinding: FocusState<Bool>.Binding { externalFocus ?? $focused }
 
     func body(content: Content) -> some View {
         content
             .focusable()
-            .focused($focused)
+            .focused(focusBinding)
             .focusEffectDisabled()
-            .onChange(of: focused) { _, newValue in
-                focusVisible = newValue && NSApp.currentEvent?.type == .keyDown
+            .onAppear { ResonantFocusInputMonitor.shared.install() }
+            .onChange(of: focusBinding.wrappedValue) { _, newValue in
+                if NSApp.currentEvent?.type == .keyDown || ResonantFocusInputMonitor.shared.lastInputWasKeyboard {
+                    visibility.keyboardFocusChanged(newValue)
+                } else {
+                    visibility.pointerPressed()
+                    visibility.focusChanged(newValue)
+                }
+                publishVisibility()
             }
             .onKeyPress { _ in
-                focusVisible = focused
+                visibility.keyPressed(focused: focusBinding.wrappedValue)
+                publishVisibility()
                 return .ignored
             }
-            .simultaneousGesture(TapGesture().onEnded { focusVisible = false })
-            .resonantFocusRing(visible: focusVisible)
+            .simultaneousGesture(TapGesture().onEnded {
+                visibility.pointerPressed()
+                publishVisibility()
+            })
+            .resonantFocusRing(visible: drawsRing && visibility.isVisible)
+    }
+
+    private func publishVisibility() {
+        externalVisibility?.wrappedValue = visibility.isVisible
     }
 }
 
 extension View {
     public func resonantFocusable() -> some View {
-        modifier(ResonantFocusable())
+        modifier(ResonantFocusable(externalFocus: nil, externalVisibility: nil, drawsRing: true))
+    }
+
+    public func resonantFocusable(focused: FocusState<Bool>.Binding) -> some View {
+        modifier(ResonantFocusable(externalFocus: focused, externalVisibility: nil, drawsRing: true))
+    }
+
+    public func resonantFocusable(
+        focused: FocusState<Bool>.Binding,
+        focusVisible: Binding<Bool>
+    ) -> some View {
+        modifier(ResonantFocusable(
+            externalFocus: focused,
+            externalVisibility: focusVisible,
+            drawsRing: false
+        ))
     }
 
     public func resonantFocusRing(visible: Bool) -> some View {

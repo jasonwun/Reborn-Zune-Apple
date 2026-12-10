@@ -1,6 +1,12 @@
 import SwiftUI
 import SwiftData
 
+private enum PlaylistEmptyStateLayout {
+    static let contentGap: CGFloat = 40
+    static let mosaicSide: CGFloat = 160
+    static let copyMaxWidth: CGFloat = 420
+}
+
 public struct PlaylistsScreen: View {
     let library: ResonantLibrary
     let spacing: ResonantSpacing
@@ -49,33 +55,62 @@ public struct PlaylistsScreen: View {
             .padding(.top, 12)
             .padding(.bottom, 28)
 
-            ScrollViewReader { proxy in
-                ScrollView {
-                    LazyVGrid(
-                        columns: [GridItem(.adaptive(minimum: 200 * layout.windowScale), spacing: spacing.gap)],
-                        spacing: 48
-                    ) {
-                        ForEach(playlists) { playlist in
-                            PlaylistTile(playlist: playlist, library: library, onClick: { onOpen(playlist) },
-                                         onPlay: { onPlay(playlist) },
-                                         onRename: { onRename(playlist) }, onDelete: { onDelete(playlist) },
-                                         resolveTracks: resolveTracks,
-                                         onFocus: { focused in
-                                             guard focused else { return }
-                                             withAnimation { proxy.scrollTo(playlist.id, anchor: .center) }
-                                         })
-                                .id(playlist.id)
+            if playlists.isEmpty {
+                emptyState
+            } else {
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        LazyVGrid(
+                            columns: [GridItem(.adaptive(minimum: 200 * layout.windowScale), spacing: spacing.gap)],
+                            spacing: 48
+                        ) {
+                            ForEach(playlists) { playlist in
+                                PlaylistTile(playlist: playlist, library: library, onClick: { onOpen(playlist) },
+                                             onPlay: { onPlay(playlist) },
+                                             onRename: { onRename(playlist) }, onDelete: { onDelete(playlist) },
+                                             resolveTracks: resolveTracks,
+                                             onFocus: { focused in
+                                                 guard focused else { return }
+                                                 withAnimation { proxy.scrollTo(playlist.id, anchor: .center) }
+                                             })
+                                    .id(playlist.id)
+                            }
                         }
+                        .padding(.top, 4)
+                        .padding(.horizontal, 8)
+                        .padding(.bottom, 68 * layout.windowScale)
                     }
-                    .padding(.top, 4)
-                    .padding(.horizontal, 8)
-                    .padding(.bottom, 68 * layout.windowScale)
                 }
             }
         }
         .padding(.top, 8)
         .padding(.horizontal, spacing.padX)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+
+    private var emptyState: some View {
+        HStack(alignment: .center, spacing: PlaylistEmptyStateLayout.contentGap) {
+            CoverMosaic(entries: [])
+                .frame(width: PlaylistEmptyStateLayout.mosaicSide, height: PlaylistEmptyStateLayout.mosaicSide)
+            VStack(alignment: .leading, spacing: ResonantSpaceTokens.space4) {
+                ResonantText("PLAYLISTS · EMPTY", style: .labelS, color: ResonantColors.ink2)
+                ResonantText("no playlists yet", style: .display4)
+                ResonantText(
+                    "Make a list, then add songs from any album, search result, or the Queue with Add to Playlist.",
+                    style: .bodyL,
+                    color: ResonantColors.ink2
+                )
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: PlaylistEmptyStateLayout.copyMaxWidth, alignment: .leading)
+                HStack(spacing: ResonantSpaceTokens.space3) {
+                    ResonantButton("+ new playlist", variant: .secondary, size: .m, action: onCreateTapped)
+                    ResonantText("⌘N", style: .labelS, color: ResonantColors.ink3)
+                }
+            }
+            Spacer(minLength: ResonantSpaceTokens.space0)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+        .accessibilityIdentifier("playlists-empty-state")
     }
 }
 
@@ -99,25 +134,22 @@ struct PlaylistTile: View {
         store.orderedEntries(for: playlist).map(\.resolvedTrackID)
     }
 
+    private var playlistTracks: [Music] {
+        availableTracks ?? store
+            .resolvedEntries(for: playlist, tracks: library.albums.flatMap(\.tracks)).map(\.track)
+    }
+
     private var coverEntries: [CoverArt.Entry] {
         let sourceAlbums = availableTracks.map { LibraryGrouping.albums(from: $0) } ?? library.albums
-        let albums = store.orderedEntries(for: playlist)
-            .compactMap { entry -> Album? in
-                sourceAlbums.first { $0.tracks.contains { $0.id == entry.resolvedTrackID } }
-            }
-        let uniqued = Array(NSOrderedSet(array: albums.map { $0.id })) as? [String] ?? []
-        let resolved = uniqued.compactMap { id in sourceAlbums.first { $0.id == id } }
-        let backfill = sourceAlbums.prefix(4)
-        return Array((resolved + backfill).prefix(4).map { $0.coverEntry })
+        return PlaylistArtwork.entries(tracks: playlistTracks, albums: sourceAlbums)
     }
 
     private var subtitle: String {
-        let tracks = availableTracks ?? store
-            .resolvedEntries(for: playlist, tracks: library.albums.flatMap(\.tracks)).map(\.track)
+        let tracks = playlistTracks
         let count = tracks.count
         let totalSeconds = tracks.reduce(0) { $0 + $1.duration }
         let hours = ResonantSynth.runtime(seconds: totalSeconds)
-        return "\(count) tracks · \(hours)"
+        return "\(count) \(count == 1 ? "TRACK" : "TRACKS") · \(hours)"
     }
 
     var body: some View {
