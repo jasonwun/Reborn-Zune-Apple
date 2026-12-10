@@ -330,20 +330,20 @@ def foundations() -> str:
         f'<div class="num i2" style="display:grid;grid-template-columns:70px 90px 1fr;gap:12px"><span>lh {lh}</span><span>tr {tr}</span><span class="bd">{u}</span></div></div>'
         for n, s, wt, lh, tr, c, u, ex in scale)
     labels = [
-        ("label-l", "12 · 500", "0.14em", "button M/L · sheet actions", "▶ PLAY ALBUM"),
-        ("label-m", "11 · 500", "0.16em", "chips · meta · button S", "COLLECTION · 248 ALBUMS"),
-        ("label-s", "10 · 500", "0.18em", "eyebrow · micro tags · kbd", "MARISOL VEGA · 2021 · 10 TRACKS"),
-        ("numeric", "12 · 400", "0.02em", "durations · timecodes (tabular)", "03:48 · 1:36 / 4:12"),
+        ("label-l", "12 · 500", "1.33", "0.14em", "button M/L · sheet actions", "▶ PLAY ALBUM"),
+        ("label-m", "11 · 500", "1.45", "0.16em", "chips · meta · button S", "COLLECTION · 248 ALBUMS"),
+        ("label-s", "10 · 500", "1.60", "0.18em", "eyebrow · micro tags · kbd", "MARISOL VEGA · 2021 · 10 TRACKS"),
+        ("numeric", "12 · 400", "1.33", "0.02em", "durations · timecodes (tabular)", "03:48 · 1:36 / 4:12"),
     ]
     lab = "".join(
         f'<div style="display:grid;grid-template-columns:180px 1fr 520px;align-items:baseline;gap:32px;padding:18px 0;border-bottom:var(--rz-stroke-hairline)">'
         f'<div><div class="lm acc">{n}</div><div class="num i2" style="margin-top:6px">{s}</div></div>'
         f'<div class="{ {"label-l":"ll","label-m":"lm","label-s":"ls","numeric":"num"}[n] }">{ex}</div>'
-        f'<div class="num i2" style="display:grid;grid-template-columns:70px 90px 1fr;gap:12px"><span>JBM</span><span>tr {tr}</span><span class="bd">{u}</span></div></div>'
-        for n, s, tr, u, ex in labels)
+        f'<div class="num i2" style="display:grid;grid-template-columns:70px 90px 1fr;gap:12px"><span>lh {lh}</span><span>tr {tr}</span><span class="bd">{u}</span></div></div>'
+        for n, s, lh, tr, u, ex in labels)
     body_rows = (
         '<div style="display:grid;grid-template-columns:180px 1fr 520px;align-items:baseline;gap:32px;padding:18px 0;border-bottom:var(--rz-stroke-hairline)">'
-        '<div><div class="lm acc">body</div><div class="num i2" style="margin-top:6px">13 / 20 · SF</div></div>'
+        '<div><div class="lm acc">body</div><div class="num i2" style="margin-top:6px">13 / 1.54 · SF</div></div>'
         '<div class="bd">Reborn Zune reads your Music folder. Add a source to start — 中文与日本語は SF / PingFang 系统回退。</div>'
         '<div class="num i2" style="display:grid;grid-template-columns:70px 90px 1fr;gap:12px"><span>SF</span><span>tr 0</span><span class="bd">explanatory copy · settings · toast</span></div></div>')
     cjk = (f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:36px">'
@@ -550,34 +550,46 @@ def components() -> str:
         return f'<div style="position:relative;width:{w}px;height:{h}px;background:var(--rz-paper);overflow:hidden;border:var(--rz-stroke-hairline)"><div class="scrim"></div>{inner}</div>'
     name_sheet = sheet_box(640, 400, '<div class="sheet" style="left:40px;right:40px;top:60px">'
                            '<div class="ls i2">NEW PLAYLIST</div><div class="uinput on"><span class="v">road at night<span class="caret"></span></span></div>'
-                           f'<div class="acts"><span class="ls i3 hint">↵ CREATE · ESC CANCEL</span>{btn("Cancel","ghost")}{btn("Create","primary")}</div></div>')
+                           f'<div class="acts"><span class="ls i3 hint">↵ CREATE · ESC CANCEL</span>{btn("Cancel","ghost","s")}{btn("Create","primary","s")}</div></div>')
     del_sheet = sheet_box(640, 400, '<div class="sheet" style="left:40px;right:40px;top:70px">'
                           '<div class="ls acc">DELETE PLAYLIST</div><div class="d4">delete “road at night”?</div>'
                           '<div class="bd i2">24 tracks will be removed from this list. The songs stay in your library. You can undo for 8 seconds.</div>'
-                          f'<div class="acts">{btn("Cancel","secondary")}{btn("Delete","primary")}</div></div>')
+                          f'<div class="acts">{btn("Cancel","ghost","s")}{btn("Delete playlist","primary","s")}</div></div>')
     picker_rows = "".join(
         f'<div style="display:grid;grid-template-columns:22px 48px 1fr auto;gap:14px;align-items:center;padding:10px 0;border-bottom:var(--rz-stroke-hairline)">'
         f'<span style="width:16px;height:16px;border:1px solid {"var(--rz-accent)" if on else "var(--rz-ink-3)"};background:{"var(--rz-accent)" if on else "transparent"};display:grid;place-items:center;color:var(--rz-paper)">{ic("check",12) if on else ""}</span>'
         f'{cover(cv,48)}<span><span class="t2" style="display:block">{n}</span><span class="ls i2">{c} TRACKS</span></span><span class="ls i3">{"ALREADY IN" if dup else ""}</span></div>'
         for n, c, cv, on, dup in [("road at night", 24, 4, True, False), ("sunday slow", 11, 5, False, True), ("focus · no vocals", 52, 6, False, False), ("海边", 9, 12, False, False)])
+    track_rows = "".join(
+        f'<div style="display:grid;grid-template-columns:16px 1fr 140px;gap:12px;align-items:center;padding:10px 0;border-bottom:var(--rz-stroke-hairline)">'
+        f'<span style="width:16px;height:16px;border:1px solid {"var(--rz-accent)" if on else "var(--rz-ink-3)"};background:{"var(--rz-accent)" if on else "transparent"};display:grid;place-items:center;color:var(--rz-paper)">{ic("check",11) if on else ""}</span>'
+        f'<span class="t3 ell">{t}</span><span class="ls i2 ell">{a}</span></div>'
+        for t, a, on in [("Low Tide", "MARISOL VEGA", True), ("Tidewater Hymn", "IDA KESSLER", True), ("Riptide Signal", "THE HARBOR LINES", False),
+                         ("潮汐 (Tide)", "林夕岚", True), ("Against the Tide, Slowly", "AURELIA MOSS", False), ("Neap", "OTTO BRANDT QUARTET", False)])
+    track_picker = sheet_box(640, 560, '<div class="sheet" style="left:40px;right:40px;top:28px;bottom:28px;gap:16px">'
+                             '<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="ls acc">ADD TRACKS</span><span class="ls i2">3 SELECTED</span></div>'
+                             '<div class="uinput on" style="padding-bottom:6px"><span class="t2">tide<span class="caret"></span></span></div>'
+                             f'<div style="flex:1;overflow:hidden">{track_rows}</div>'
+                             f'<div class="acts">{btn("Cancel","ghost","s")}<span style="flex:1"></span>{btn("Add selected tracks","primary","s")}</div></div>')
     picker = sheet_box(640, 560, '<div class="sheet" style="left:40px;right:40px;top:28px;bottom:28px;gap:18px">'
                        '<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="ls i2">ADD 3 TRACKS TO…</span><span class="ls i3">⌘F FILTER</span></div>'
                        f'<div class="uinput" style="padding-bottom:6px"><span style="color:var(--rz-ink-3)">{ic("search",18)}</span><span class="t1 i3">filter playlists</span></div>'
                        f'<div style="flex:1;overflow:hidden">{picker_rows}</div>'
-                       f'<div class="acts">{btn("New playlist","ghost","s","","+")}<span style="flex:1"></span>{btn("Cancel","ghost")}{btn("Add to 1","primary")}</div></div>')
-    sheets = (f'<div style="display:grid;grid-template-columns:repeat(3,640px);gap:40px;align-items:start">'
-              f'<div>{name_sheet}<div class="ls i2" style="margin-top:12px">NAME · RENAME — underline input · ↵ default</div></div>'
-              f'<div>{del_sheet}<div class="ls i2" style="margin-top:12px">DELETE — explicit verb · Return = Delete · undo toast</div></div>'
-              f'<div>{picker}<div class="ls i2" style="margin-top:12px">PICKER — no system rounded field · zero radius checks</div></div></div>'
-              '<div class="note" style="margin-top:20px">Sheets are presented as <b>real modal sheets</b> (SwiftUI .sheet on the window) so ⌘1–5 / Space are blocked behind them and VoiceOver traps focus. Width 560–640, padding 32, elevation 2.</div>')
+                       f'<div class="acts">{btn("New playlist","ghost","s","","+")}<span style="flex:1"></span>{btn("Cancel","ghost","s")}{btn("Add to 1","primary","s")}</div></div>')
+    sheets = (f'<div style="display:grid;grid-template-columns:repeat(2,640px);gap:56px 40px;align-items:start">'
+              f'<div>{name_sheet}<div class="ls i2" style="margin-top:12px">NAME · RENAME — 560 wide · underline input · ↵ default</div></div>'
+              f'<div>{del_sheet}<div class="ls i2" style="margin-top:12px">DELETE — 560 wide · explicit verb · Return = Delete · undo toast</div></div>'
+              f'<div>{track_picker}<div class="ls i2" style="margin-top:12px">TRACK PICKER — 640 × 560 · add tracks to this playlist · filter + zero radius checks</div></div>'
+              f'<div>{picker}<div class="ls acc" style="margin-top:12px">PLAYLIST PICKER — TARGET · NOT BUILT YET · ALREADY IN + NEW PLAYLIST</div></div></div>'
+              '<div class="note" style="margin-top:20px">Sheets are presented as <b>real modal sheets</b> (SwiftUI .sheet on the window) so ⌘1–5 / Space are blocked behind them and VoiceOver traps focus. Padding 32, surfaceElevated, elevation 2, buttons S (Cancel = Ghost, confirm = Primary). <b>Platform exception:</b> macOS draws the sheet container with its own corner radius; we accept it and keep everything inside the sheet at radius 0. No private API to square it off.</div>')
 
     def toast_box(inner):
         return f'<div style="position:relative;height:72px">{inner}</div>'
     toasts = (f'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:40px">'
-              + toast_box(f'<div class="toast" style="left:0;top:12px"><span class="msg">Added 3 tracks to <b>road at night</b></span>{btn("Open","ghost","s")}</div>')
+              + toast_box(f'<div class="toast" style="left:0;top:12px"><span class="msg">Added 3 tracks to <b>road at night</b></span></div>')
               + toast_box(f'<div class="toast" style="left:0;top:12px"><span class="msg">Removed “Neap” from road at night</span>{btn("Undo","ghost","s")}<span class="kbd">⌘Z</span></div>')
-              + toast_box(f'<div class="toast err" style="left:0;top:12px"><span style="color:var(--rz-accent)">{ic("warn",16)}</span><span class="msg">Couldn’t save playlist — disk is read-only</span>{btn("Retry","ghost","s")}</div>')
-              + '</div><div class="note" style="margin-top:8px">Bottom-centre, 16pt above the mini player. 4s (8s with Undo), paused on hover. Errors never auto-dismiss and are also announced to VoiceOver.</div>')
+              + toast_box(f'<div class="toast err" style="left:0;top:12px"><span style="color:var(--rz-accent)">{ic("warn",16)}</span><span class="msg">Couldn’t save playlist — disk is read-only</span>{btn("Dismiss","ghost","s")}</div>')
+              + '</div><div class="note" style="margin-top:8px">Bottom-centre, 20pt above the mini player (92pt from the window bottom). Info 4s · with Undo 8s · paused on hover. Errors stay until dismissed. Every toast is announced to VoiceOver.</div>')
 
     def state_panel(tag, title, body, actions, icon=None):
         ico = f'<div style="color:var(--rz-ink-3);margin-bottom:20px">{ic(icon,32)}</div>' if icon else ""
@@ -586,7 +598,7 @@ def components() -> str:
                 f'<div class="bdl i2" style="margin-top:12px;max-width:400px">{body}</div><div style="display:flex;gap:12px;margin-top:24px">{actions}</div></div>')
     sk_rows = "".join(f'<div style="display:grid;grid-template-columns:28px 1fr 56px;gap:20px;align-items:center;height:56px;border-bottom:var(--rz-stroke-hairline)"><div class="sk line" style="width:20px"></div><div class="sk line shine" style="width:{w}%"></div><div class="sk line" style="width:40px"></div></div>' for w in (62, 48, 70, 40))
     empties = (f'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:28px">'
-               + state_panel("PLAYLISTS · EMPTY", "no playlists yet", "Make a list, then add songs from any album with ⋯ → Add to playlist.", btn("New playlist", "primary", "", "", "+") + '<span class="kbd" style="align-self:center">⌘N</span>', "plus")
+               + state_panel("PLAYLISTS · EMPTY", "no playlists yet", "Make a list, then add songs from any album with ⋯ → Add to playlist.", btn("New playlist", "secondary", "", "", "+") + '<span class="kbd" style="align-self:center">⌘N</span>', "plus")
                + state_panel("NOT FOUND · 404", "album not found", "It may have been removed from your Music folder or the source was disconnected.", btn("Back", "secondary", "", "", "←") + btn("Go to albums", "ghost"), "search")
                + state_panel("ERROR · LOCAL", "search is unavailable", "The library index couldn’t be read. Your music is untouched.", btn("Try again", "primary") + btn("Library sources…", "ghost"), "warn")
                + f'<div class="panel" style="height:340px"><div class="ls i2" style="margin-bottom:18px">LOADING · SKELETON</div><div class="sk shine" style="height:44px;width:60%"></div><div style="height:20px"></div>{sk_rows}<div class="ls i3" style="margin-top:14px">NO SPINNER · SHIMMER 1.2s · REDUCE MOTION = STATIC</div></div>'
@@ -742,13 +754,36 @@ def search_empty_compact() -> str:
     return win(900, 600, body, "compact")
 
 
+def genre_window(compact: bool = False) -> str:
+    g = 32 if compact else 56
+    cols = 4 if compact else 6
+    albums = [(1, "Low Tide Atlas", "MARISOL VEGA"), (5, "Fernweh", "OTTO BRANDT QUARTET"), (8, "Northern Glass", "AURELIA MOSS"),
+              (3, "Paper Moons", "IDA KESSLER"), (9, "Saint Ember", "RED MERIDIAN"), (11, "Quiet Engines", "NIGHTCOACH")][:cols]
+    cards = "".join(media_card(cv, t, f"ALBUM · {a}") for cv, t, a in albums)
+    songs = [("Low Tide", "MARISOL VEGA · LOW TIDE ATLAS", 1, "3:39"), ("Undertow", "MARISOL VEGA · LOW TIDE ATLAS", 1, "4:12"),
+             ("Fernweh", "OTTO BRANDT QUARTET · FERNWEH", 5, "5:48"), ("Northern Glass", "AURELIA MOSS · NORTHERN GLASS", 8, "4:20"),
+             ("Paper Moons", "IDA KESSLER · PAPER MOONS", 3, "3:51")][: 2 if compact else 5]
+    rows = "".join(search_row(t, s, cv, d) for t, s, cv, d in songs)
+    head = (f'<div style="padding:{12 if compact else 20}px {g}px 0;flex:none">'
+            f'<div style="display:flex;justify-content:space-between;align-items:center">{btn("Back","ghost","s","","←")}'
+            f'<span class="ls i2">GENRE · 64 TRACKS · 6 ALBUMS</span></div>'
+            f'<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-top:12px">'
+            f'<div class="{"d3" if compact else "d1"} ell">jazz</div><div style="padding-bottom:6px;flex:none">{btn("Play genre","primary","","","▶")}</div></div></div>')
+    content = (f'<div style="flex:1;overflow:hidden;padding:28px {g}px 0">'
+               f'<div class="lm i2" style="margin-bottom:16px">Albums</div>'
+               f'<div style="display:grid;grid-template-columns:repeat({cols},1fr);gap:40px 24px">{cards}</div>'
+               f'<div class="lm i2" style="margin:24px 0 8px">Tracks</div><div class="rows">{rows}</div></div>')
+    body = pivotbar("search", compact=compact) + head + content + mini(compact=compact)
+    return win(900, 600, body, "compact") if compact else win(1440, 900, body)
+
+
 def state_window(kind: str) -> str:
     if kind == "empty":
         content = (f'<div style="padding:40px 32px;display:flex;flex-direction:column;justify-content:center;flex:1">'
                    f'<div style="display:flex;gap:40px;align-items:center"><div style="width:200px;flex:none"><div class="mosaic-empty">+</div></div>'
-                   f'<div><div class="ls i2">PLAYLISTS · 0</div><div class="d3" style="margin-top:14px">no playlists yet</div>'
+                   f'<div><div class="ls i2">PLAYLISTS · EMPTY</div><div class="d4" style="margin-top:14px">no playlists yet</div>'
                    f'<div class="bdl i2" style="margin-top:14px;max-width:420px">Make a list, then add songs from any album, search result or the queue with ⋯ → Add to playlist.</div>'
-                   f'<div style="display:flex;gap:12px;margin-top:24px;align-items:center">{btn("New playlist","primary","","","+")}<span class="kbd">⌘N</span></div></div></div></div>')
+                   f'<div style="display:flex;gap:12px;margin-top:24px;align-items:center">{btn("New playlist","secondary","","","+")}<span class="kbd">⌘N</span></div></div></div></div>')
         return win(900, 600, pivotbar("playlists", compact=True) + content + mini(compact=True), "compact")
     if kind == "notfound":
         content = (f'<div style="padding:40px 32px;display:flex;flex-direction:column;justify-content:center;flex:1">'
@@ -770,13 +805,13 @@ def state_window(kind: str) -> str:
                f'<div><div class="ls i2">PLAYLIST · 24 TRACKS</div><div class="d4" style="margin-top:10px">road at night</div>'
                f'<div style="display:flex;gap:10px;margin-top:16px">{btn("Play","primary","","","▶")}{btn("Add tracks","secondary","","","+")}<span class="ibtn" style="border:1px solid var(--rz-ink-4)">{ic("more")}</span></div></div></div>'
                f'<div style="padding:20px 32px 0;position:relative;flex:1"><div class="rows">{rows}</div>'
-               f'<div class="toast err" style="left:50%;transform:translateX(-50%);bottom:16px"><span style="color:var(--rz-accent)">{ic("warn",16)}</span><span class="msg">Couldn’t save the new order — the library is read-only</span>{btn("Retry","ghost","s")}</div></div>')
+               f'<div class="toast err" style="left:50%;transform:translateX(-50%);bottom:20px"><span style="color:var(--rz-accent)">{ic("warn",16)}</span><span class="msg">Couldn’t save the new order — the library is read-only</span>{btn("Dismiss","ghost","s")}</div></div>')
     return win(900, 600, pivotbar("playlists", compact=True) + content + mini(compact=True), "compact")
 
 
 def home_browse() -> str:
     W = 80 * 2 + 1440 * 2 + 80
-    H = 4840
+    H = 5900
     def pair(l1, w1, l2, w2):
         return (f'<div style="display:grid;grid-template-columns:1440px 1440px;gap:80px;margin-bottom:96px">'
                 f'<div>{l1}{w1}</div><div>{l2}{w2}</div></div>')
@@ -794,7 +829,10 @@ def home_browse() -> str:
                     (label("3.9", "Playlists · empty", "900 × 600"), state_window("empty"))])
             + trio([(label("3.10", "Not found", "900 × 600 · no silent fallback"), state_window("notfound")),
                     (label("3.11", "Loading", "900 × 600 · skeleton"), state_window("loading")),
-                    (label("3.12", "Local error", "900 × 600 · persistent toast"), state_window("error"))]))
+                    (label("3.12", "Local error", "900 × 600 · persistent toast"), state_window("error"))])
+            + f'<div style="display:grid;grid-template-columns:1440px 900px;gap:80px;margin-bottom:96px">'
+              f'<div>{label("3.13", "Genre results", "1440 × 900 · from a genre tile · ← back to search")}{genre_window()}</div>'
+              f'<div>{label("3.14", "Genre results · compact", "900 × 600 · 4 col · gutter 32")}{genre_window(True)}</div></div>')
     return page("Resonant — Home & Browse", W, H, body)
 
 # ==========================================================================
@@ -901,13 +939,15 @@ def player() -> str:
 BOARDS = [
     ("01-Foundations.dc.html", foundations, "01 · Foundations — color, contrast, type, space, motion", 2200, 5240),
     ("02-Components.dc.html", components, "02 · Components — buttons, rows, cards, sheets, states", 2200, 6120),
-    ("03-Home-Browse.dc.html", home_browse, "03 · Home & Browse — panorama, albums, detail, playlists, artists, search", 3120, 4840),
+    ("03-Home-Browse.dc.html", home_browse, "03 · Home & Browse — panorama, albums, detail, playlists, artists, search, genre", 3120, 5900),
     ("04-Player-NowPlaying.dc.html", player, "04 · Player — mini player, now playing, up next", 3120, 3200),
 ]
 
 
 def main() -> None:
-    shutil.copyfile(ROOT / "system" / "tokens.css", CANVAS / "ds" / "resonant" / "tokens.css")
+    tokens = (ROOT / "system" / "tokens.css").read_text(encoding="utf-8")
+    remote = next(line for line in tokens.splitlines() if line.startswith("@import url(\"https://fonts.googleapis.com"))
+    (CANVAS / "ds" / "resonant" / "tokens.css").write_text(tokens.replace(remote, '@import url("fonts.css");'), encoding="utf-8")
     x = 0
     artboards = []
     for fname, fn, title, w, h in BOARDS:
