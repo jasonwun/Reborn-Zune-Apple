@@ -1,0 +1,8 @@
+/* Bundled copies of the app's fonts (Sources/RebornZuneCore/Resources/Fonts).
+   Loaded locally because OpenDesign previews block remote font hosts. */
+@font-face { font-family: "Barlow Condensed"; font-weight: 200; font-style: normal; src: url("fonts/BarlowCondensed-ExtraLight.ttf") format("truetype"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 300; font-style: normal; src: url("fonts/BarlowCondensed-Light.ttf") format("truetype"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 400; font-style: normal; src: url("fonts/BarlowCondensed-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 500; font-style: normal; src: url("fonts/BarlowCondensed-Medium.ttf") format("truetype"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; font-style: normal; src: url("fonts/BarlowCondensed-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-style: normal; src: url("fonts/JetBrainsMono-VariableFont_wght.ttf") format("truetype"); }
