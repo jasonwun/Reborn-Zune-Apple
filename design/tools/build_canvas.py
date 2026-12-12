@@ -407,7 +407,7 @@ def foundations() -> str:
               f'<span class="pivot on">home</span><span class="pivot" style="margin-left:24px">albums</span><span class="pivot" style="margin-left:24px">playlists</span></div>'
               f'<div style="position:absolute;left:24px;top:110px;right:24px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px">'
               f'<div><div class="lm acc">titlebar · 28 · transparent</div><div class="bd i2" style="margin-top:6px">hatched = invisible drag strip, never painted. Empty pivot-bar area also drags (WindowDragGesture).</div></div>'
-              f'<div><div class="lm acc">traffic clear · 96</div><div class="bd i2" style="margin-top:6px">No control may sit in x &lt; 96, y &lt; 40 — back button starts after the lights.</div></div>'
+              f'<div><div class="lm acc">traffic clear · 96</div><div class="bd i2" style="margin-top:6px">No control may sit in x &lt; 96, y &lt; 28 — back button starts after the lights.</div></div>'
               f'<div><div class="lm acc">pivot bar · 72 / 60</div><div class="bd i2" style="margin-top:6px">wide / compact. Pivots baseline-aligned, display-4.</div></div>'
               f'<div><div class="lm acc">window bg = paper</div><div class="bd i2" style="margin-top:6px">NSWindow.backgroundColor #0E0D0A (was white 0.10 #1A1A1A) — no flash on resize.</div></div></div></div>')
     spacing = (f'<div style="display:flex;gap:40px;align-items:flex-end">{space}</div>'
@@ -843,7 +843,7 @@ def titlebar_spec() -> str:
                 f'<div class="desk-win" style="left:144px;top:68px">{inner}</div></div>')
     rules = [
         ("no bar of its own", "No fill, blur, separator or window title. Page content is the top edge of the window."),
-        ("traffic lights only", "The system draws the three lights at the top left. Nothing clickable inside x &lt; 96, y &lt; 40."),
+        ("traffic lights only", "The system draws the three lights at the top left. Nothing clickable inside x &lt; 96, y &lt; 28."),
         ("28pt drag strip", "Invisible and full width. Text and art may pass under it; controls may not depend on it."),
         ("opaque window", "Transparent title bar, not a see-through window. The desktop never shows through the page."),
     ]
