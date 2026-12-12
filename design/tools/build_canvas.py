@@ -141,8 +141,35 @@ PIVOTS = ["home", "albums", "playlists", "artists", "search"]
 
 
 def win(w: int, h: int, inner: str, cls: str = "", style: str = "") -> str:
+    """One app window on a macOS desktop, at 1:1 window points."""
+    return desktop(w, h, window(w, h, inner, cls, style))
+
+
+def window(w: int, h: int, inner: str, cls: str = "", style: str = "") -> str:
+    """The bare app window. Its title bar is transparent: only the traffic lights are drawn."""
     return (f'<div class="win {cls}" style="width:{w}px;height:{h}px;{style}">'
             f'<div class="tl"><i></i><i></i><i></i></div><div class="win-body">{inner}</div></div>')
+
+
+# desktop stage per window width: (stage width, stage height)
+STAGE = {1440: (1728, 1117), 900: (1124, 812)}
+
+
+def menubar() -> str:
+    menus = "".join(f"<span>{m}</span>" for m in ["File", "Edit", "View", "Controls", "Window", "Help"])
+    return (f'<div class="menubar"><i class="mark"></i><b>Reborn Zune</b>{menus}'
+            '<span class="clock">Sat 12 Dec&ensp;9:41</span></div>')
+
+
+def dock() -> str:
+    tiles = "".join(f'<i class="k{k}"></i>' for k in range(1, 6))
+    return f'<div class="dock">{tiles}<i class="app">{ic("play", 22)}</i><u></u><i class="k6"></i></div>'
+
+
+def desktop(w: int, h: int, window_html: str) -> str:
+    sw, sh = STAGE[w]
+    return (f'<div class="desk" style="width:{sw}px;height:{sh}px">{menubar()}'
+            f'<div class="desk-win" style="left:{(sw - w) // 2}px;top:68px">{window_html}</div>{dock()}</div>')
 
 
 def pivotbar(active: str, back: bool = True, compact: bool = False, hover: str | None = None) -> str:
@@ -379,7 +406,7 @@ def foundations() -> str:
               f'<span class="back" style="width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--rz-ink-4);color:var(--rz-ink-2);margin-right:16px">{ic("back")}</span>'
               f'<span class="pivot on">home</span><span class="pivot" style="margin-left:24px">albums</span><span class="pivot" style="margin-left:24px">playlists</span></div>'
               f'<div style="position:absolute;left:24px;top:110px;right:24px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px">'
-              f'<div><div class="lm acc">titlebar · 28</div><div class="bd i2" style="margin-top:6px">hatched = window drag strip. Empty pivot-bar area also drags (WindowDragGesture).</div></div>'
+              f'<div><div class="lm acc">titlebar · 28 · transparent</div><div class="bd i2" style="margin-top:6px">hatched = invisible drag strip, never painted. Empty pivot-bar area also drags (WindowDragGesture).</div></div>'
               f'<div><div class="lm acc">traffic clear · 96</div><div class="bd i2" style="margin-top:6px">No control may sit in x &lt; 96, y &lt; 40 — back button starts after the lights.</div></div>'
               f'<div><div class="lm acc">pivot bar · 72 / 60</div><div class="bd i2" style="margin-top:6px">wide / compact. Pivots baseline-aligned, display-4.</div></div>'
               f'<div><div class="lm acc">window bg = paper</div><div class="bd i2" style="margin-top:6px">NSWindow.backgroundColor #0E0D0A (was white 0.10 #1A1A1A) — no flash on resize.</div></div></div></div>')
@@ -648,14 +675,14 @@ def home_window() -> str:
     return win(1440, 900, body)
 
 
-def albums_window() -> str:
+def albums_window(bare: bool = False) -> str:
     cards = "".join(media_card(x[3], x[0], f"{x[1].upper()} · {x[2]}", "is-hover" if i == 2 else "", cjk=not x[0].isascii())
                     for i, x in enumerate(ALBUMS[:11])) + media_card(4, LONG[0], "MARISOL VEGA &amp; THE NIGHT SHIFT ORCHESTRA")
     right = '<div class="chips"><span class="lab">SORT</span><span class="chip sel">A → Z</span><span class="chip">Artist</span><span class="chip">Year</span><span class="chip">Added</span></div>'
     body = (pivotbar("albums") + page_head("COLLECTION · 248 ALBUMS · 3,112 TRACKS", "albums", right)
             + f'<div style="flex:1;overflow:hidden;padding:36px 56px 0"><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:40px 24px">{cards}</div></div>'
             + mini())
-    return win(1440, 900, body)
+    return (window if bare else win)(1440, 900, body)
 
 
 def album_detail_window(compact: bool = False) -> str:
@@ -809,15 +836,34 @@ def state_window(kind: str) -> str:
     return win(900, 600, pivotbar("playlists", compact=True) + content + mini(compact=True), "compact")
 
 
+def titlebar_spec() -> str:
+    """3.0: the same window top over two different page surfaces, plus the rules."""
+    def crop(inner: str) -> str:
+        return (f'<div class="desk" style="width:1728px;height:420px">{menubar()}'
+                f'<div class="desk-win" style="left:144px;top:68px">{inner}</div></div>')
+    rules = [
+        ("no bar of its own", "No fill, blur, separator or window title. Page content is the top edge of the window."),
+        ("traffic lights only", "The system draws the three lights at the top left. Nothing clickable inside x &lt; 96, y &lt; 28."),
+        ("28pt drag strip", "Invisible and full width. Text and art may pass under it; controls may not depend on it."),
+        ("opaque window", "Transparent title bar, not a see-through window. The desktop never shows through the page."),
+    ]
+    cells = "".join(f'<div><div class="lm acc">{t}</div><div class="bd i2" style="margin-top:6px">{d}</div></div>' for t, d in rules)
+    return (f'<div style="display:grid;grid-template-columns:1728px 1728px;gap:80px;margin-bottom:32px">'
+            f'<div>{label("3.0a", "Transparent title bar · on paper", "page colour runs to the window edge")}{crop(albums_window(True))}</div>'
+            f'<div>{label("3.0b", "Transparent title bar · on art", "the art wall runs under the traffic lights")}{crop(np_window(1440, 900, "clean", True))}</div></div>'
+            f'<div class="panel" style="padding:32px;margin-bottom:96px"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:28px">{cells}</div></div>')
+
+
 def home_browse() -> str:
-    W = 80 * 2 + 1440 * 2 + 80
-    H = 5900
+    W = 80 * 2 + 1728 * 2 + 80
+    H = 7875
     def pair(l1, w1, l2, w2):
-        return (f'<div style="display:grid;grid-template-columns:1440px 1440px;gap:80px;margin-bottom:96px">'
+        return (f'<div style="display:grid;grid-template-columns:1728px 1728px;gap:80px;margin-bottom:96px">'
                 f'<div>{l1}{w1}</div><div>{l2}{w2}</div></div>')
-    trio = lambda items: (f'<div style="display:grid;grid-template-columns:repeat(3,900px);gap:130px;margin-bottom:96px">'
+    trio = lambda items: (f'<div style="display:grid;grid-template-columns:repeat(3,1124px);gap:82px;margin-bottom:96px">'
                           + "".join(f'<div>{l}{w}</div>' for l, w in items) + '</div>')
     body = (board_head("home &amp; browse", "RESONANT · macOS · 1440×900 DEFAULT · 900×600 FLOOR<br>NO FOCUS RINGS IN DEFAULT FRAMES")
+            + titlebar_spec()
             + pair(label("3.1", "Home · panorama", "1440 × 900 · wheel / swipe / ← →"), home_window(),
                    label("3.2", "Albums", "1440 × 900 · 6 col · hover on card 3"), albums_window())
             + pair(label("3.3", "Album detail", "1440 × 900 · header scrolls with list"), album_detail_window(),
@@ -830,7 +876,7 @@ def home_browse() -> str:
             + trio([(label("3.10", "Not found", "900 × 600 · no silent fallback"), state_window("notfound")),
                     (label("3.11", "Loading", "900 × 600 · skeleton"), state_window("loading")),
                     (label("3.12", "Local error", "900 × 600 · persistent toast"), state_window("error"))])
-            + f'<div style="display:grid;grid-template-columns:1440px 900px;gap:80px;margin-bottom:96px">'
+            + f'<div style="display:grid;grid-template-columns:1728px 1124px;gap:80px;margin-bottom:96px">'
               f'<div>{label("3.13", "Genre results", "1440 × 900 · from a genre tile · ← back to search")}{genre_window()}</div>'
               f'<div>{label("3.14", "Genre results · compact", "900 × 600 · 4 col · gutter 32")}{genre_window(True)}</div></div>')
     return page("Resonant — Home & Browse", W, H, body)
@@ -839,7 +885,7 @@ def home_browse() -> str:
 # 04 · Player & Now Playing
 # ==========================================================================
 
-def np_window(w: int, h: int, mode: str) -> str:
+def np_window(w: int, h: int, mode: str, bare: bool = False) -> str:
     """mode: 'rail' (wide, Up Next rail open) | 'drawer' (compact, drawer open) | 'clean'"""
     compact = w < 1000
     art_bg = ('<div style="position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-auto-rows:1fr;gap:0;transform:rotate(-6deg) scale(1.25);opacity:.9">'
@@ -885,7 +931,7 @@ def np_window(w: int, h: int, mode: str) -> str:
                 f'<div style="position:absolute;right:0;top:0;bottom:0;width:360px;background:var(--rz-surface-elevated);border-left:var(--rz-stroke-hairline);z-index:7;display:flex;flex-direction:column;box-shadow:var(--rz-shadow-overlay);padding-top:28px">'
                 f'{panel_head}<div class="rows" style="flex:1;overflow:hidden">{rows}</div><div class="ls i3" style="padding:12px">ESC CLOSE · DRAG TO REORDER</div></div>')
     body = f'<div style="position:absolute;inset:0;overflow:hidden">{art_bg}</div>{back}{meta}{scrub}{transport}{side}'
-    return win(w, h, body, "compact" if compact else "")
+    return (window if bare else win)(w, h, body, "compact" if compact else "")
 
 
 def mini_spec() -> str:
@@ -910,10 +956,10 @@ def mini_spec() -> str:
 
 
 def player() -> str:
-    W = 80 * 2 + 1440 * 2 + 80
-    H = 3200
+    W = 80 * 2 + 1728 * 2 + 80
+    H = 3632
     body = (board_head("player &amp; now playing", "RESONANT · macOS<br>MINI PLAYER · NOW PLAYING · UP NEXT RAIL / DRAWER")
-            + f'<div style="display:grid;grid-template-columns:1440px 1440px;gap:80px"><div>{mini_spec()}</div>'
+            + f'<div style="display:grid;grid-template-columns:1728px 1728px;gap:80px"><div>{mini_spec()}</div>'
               f'<div>{label("4.6", "Up Next · rules", "one component, two containers")}'
               f'<div class="panel" style="padding:32px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:28px">'
               f'<div><div class="lm acc">rail ≥ 1200 wide</div><div class="bd i2" style="margin-top:6px">320pt, docked right inside the gutter. Scrubber + transport end before it, so nothing overlaps the meta block (old rail collided at 1000–1110).</div></div>'
@@ -925,10 +971,10 @@ def player() -> str:
               f'<div><div class="lm acc">colour</div><div class="bd i2" style="margin-top:6px">All text/icons on art use onArt tiers over scrim.artTop / artBottom. Panel uses scrim.panel.</div></div>'
               f'<div><div class="lm acc">motion</div><div class="bd i2" style="margin-top:6px">Enter: art wall fades 360ms, meta rises 12pt with emphasized ease. Reduce Motion: cross-fade only, shader frozen.</div></div>'
               f'</div></div></div></div>'
-            + f'<div style="display:grid;grid-template-columns:1440px 1440px;gap:80px;margin-top:40px">'
+            + f'<div style="display:grid;grid-template-columns:1728px 1728px;gap:80px;margin-top:40px">'
               f'<div>{label("4.7", "Now playing · wide · Up Next rail", "1440 × 900 · scrubber hover")}{np_window(1440, 900, "rail")}</div>'
               f'<div>{label("4.8", "Now playing · rail closed", "1440 × 900")}{np_window(1440, 900, "clean")}</div></div>'
-            + f'<div style="display:grid;grid-template-columns:900px 900px;gap:80px;margin-top:96px">'
+            + f'<div style="display:grid;grid-template-columns:1124px 1124px;gap:80px;margin-top:96px">'
               f'<div>{label("4.9", "Now playing · compact", "900 × 600")}{np_window(900, 600, "clean")}</div>'
               f'<div>{label("4.10", "Now playing · compact · Up Next drawer", "900 × 600 · Esc closes")}{np_window(900, 600, "drawer")}</div></div>')
     return page("Resonant — Player & Now Playing", W, H, body)
@@ -938,8 +984,8 @@ def player() -> str:
 BOARDS = [
     ("01-Foundations.dc.html", foundations, "01 · Foundations — color, contrast, type, space, motion", 2200, 5240),
     ("02-Components.dc.html", components, "02 · Components — buttons, rows, cards, sheets, states", 2200, 6120),
-    ("03-Home-Browse.dc.html", home_browse, "03 · Home & Browse — panorama, albums, detail, playlists, artists, search, genre", 3120, 5900),
-    ("04-Player-NowPlaying.dc.html", player, "04 · Player — mini player, now playing, up next", 3120, 3200),
+    ("03-Home-Browse.dc.html", home_browse, "03 · Home & Browse — panorama, albums, detail, playlists, artists, search, genre", 3696, 7875),
+    ("04-Player-NowPlaying.dc.html", player, "04 · Player — mini player, now playing, up next", 3696, 3632),
 ]
 
 

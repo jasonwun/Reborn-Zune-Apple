@@ -22,17 +22,17 @@
       "file": "03-Home-Browse.dc.html",
       "x": 4800,
       "y": 0,
-      "w": 3120,
-      "h": 5900,
+      "w": 3696,
+      "h": 7875,
       "title": "03 \u00b7 Home & Browse \u2014 panorama, albums, detail, playlists, artists, search, genre",
       "page": "system"
     },
     {
       "file": "04-Player-NowPlaying.dc.html",
-      "x": 8120,
+      "x": 8696,
       "y": 0,
-      "w": 3120,
-      "h": 3200,
+      "w": 3696,
+      "h": 3632,
       "title": "04 \u00b7 Player \u2014 mini player, now playing, up next",
       "page": "system"
     }
