@@ -843,7 +843,7 @@ def titlebar_spec() -> str:
                 f'<div class="desk-win" style="left:144px;top:68px">{inner}</div></div>')
     rules = [
         ("no bar of its own", "No fill, blur, separator or window title. Page content is the top edge of the window."),
-        ("traffic lights only", "The system draws the three lights at the top left. Nothing clickable inside x &lt; 96, y &lt; 28."),
+        ("traffic lights only", "The system draws the three lights at the top left. Nothing clickable inside x &lt; 96, y &lt; 40."),
         ("28pt drag strip", "Invisible and full width. Text and art may pass under it; controls may not depend on it."),
         ("opaque window", "Transparent title bar, not a see-through window. The desktop never shows through the page."),
     ]
