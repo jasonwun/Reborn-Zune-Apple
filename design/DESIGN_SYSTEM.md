@@ -161,7 +161,7 @@ NowPlaying 全部硬编码 `Color.white.opacity(x)` / `Color.black.opacity(x)` �
 | `layout.breakpoint.wide` | ≥ 1280 | |
 | `layout.breakpoint.short` | H < 720 | |
 | `layout.gutter` | 32 / 40 / 56 | compact / regular / wide 页面左右边距 |
-| `layout.titlebar` | 28 | 隐藏标题栏的拖拽区高度 |
+| `layout.titlebar` | 28 | 透明标题栏的拖拽区高度（不绘制） |
 | `layout.trafficClearX` | 96 | 红绿灯安全区：此区域内（x<96, y<28）不得放可点元素 |
 | `layout.pivotBar` | 64 | |
 | `layout.miniPlayer` | 72 | |
@@ -170,6 +170,8 @@ NowPlaying 全部硬编码 `Color.white.opacity(x)` / `Color.black.opacity(x)` �
 | `layout.card` | 180 – 240 | 自适应网格 `GridItem(.adaptive(minimum:180,maximum:240))` |
 | `layout.row` | 56 / 44 | 标准 / 紧凑行高 |
 | `layout.hit` | 28 / 36 | 最小可点区（mac 指针）/ 推荐 |
+
+**透明标题栏**：窗口没有独立的标题栏色带。页面内容（paper 或 NowPlaying 专辑墙）一直铺到窗口顶边，系统只绘制左上角的红绿灯；不画底色、模糊、分隔线、窗口标题。实现为 `.windowStyle(.hiddenTitleBar)` + `titlebarAppearsTransparent` + `.fullSizeContentView`。透明的是标题栏，不是窗口：窗口保持不透明，桌面不会透出来。见画板 03 的 3.0a / 3.0b。
 
 **拖拽区**：顶部 28pt 全宽为窗口拖拽区（`WindowDragGesture` / `.windowBackgroundDragBehavior(.enabled)`）；巨字标题可以延伸进该区域，但其中不得有可点元素。
 
@@ -394,11 +396,13 @@ NowPlaying 全部硬编码 `Color.white.opacity(x)` / `Color.black.opacity(x)` �
 |---|---|---|
 | `01-Foundations.dc.html` | 2200 × 5240 | 颜色、对比度表、onArt、字阶样张、CJK、间距、断点、标题栏/拖拽区、描边/层级、动效曲线、焦点 |
 | `02-Components.dc.html` | 2200 × 6120 | 按钮矩阵 + new-playlist 决策、IconButton/Play Disc、Pivot/Chip/Back、5 种 Track Row 与状态矩阵（焦点单独一行）、MediaCard、GenreTile、UnderlineInput、4 个 Sheet（Name、Delete、Track Picker、Playlist Picker 目标）、Toast、空/未找到/错误/加载 |
-| `03-Home-Browse.dc.html` | 3120 × 5900 | Home 全景、Albums、Album 详情、Playlists、Artists（索引条）、Search 结果、Album 900×600、Search 空（流派）、Playlists 空、Not Found、Loading、本地错误 Toast、Genre 结果（wide + 900×600） |
-| `04-Player-NowPlaying.dc.html` | 3120 × 3200 | MiniPlayer 状态与解剖、Up Next 规则、NowPlaying wide+rail（scrubber hover）、rail 关闭、compact、compact drawer |
+| `03-Home-Browse.dc.html` | 3696 × 7875 | 透明标题栏说明、Home 全景、Albums、Album 详情、Playlists、Artists（索引条）、Search 结果、Album 900×600、Search 空（流派）、Playlists 空、Not Found、Loading、本地错误 Toast、Genre 结果（wide + 900×600） |
+| `04-Player-NowPlaying.dc.html` | 3696 × 3632 | MiniPlayer 状态与解剖、Up Next 规则、NowPlaying wide+rail（scrubber hover）、rail 关闭、compact、compact drawer |
 | `canvas.json` | — | 画板坐标、页面、启动视图 |
 | `ds/resonant/tokens.css` · `components.css` | — | 画布共享样式（tokens.css 由生成器从 `design/system/tokens.css` 生成，网络字体换成本地 `fonts.css`） |
 | `ds/resonant/fonts.css` · `fonts/` | — | 本地字体：Barlow Condensed 200–600、JetBrains Mono 可变字重（与 app 打包的字体文件相同） |
 | `_runtime/*.js` | — | OpenDesign DC 运行时（复制自参考项目，未修改） |
+
+03、04 的完整界面都放在 macOS 桌面里展示（菜单栏、壁纸、Dock、窗口投影），窗口按 1:1 绘制：1440×900 放在 1728×1117 桌面上，900×600 放在 1124×812 桌面上。桌面部分（`.desk`）只用于展示，不属于应用 UI；壁纸和 Dock 图标都是占位图形。
 
 示例数据（专辑、艺人、曲目）全部为虚构。

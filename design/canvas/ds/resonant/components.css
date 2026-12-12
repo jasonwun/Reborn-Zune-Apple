@@ -35,6 +35,25 @@ body { margin: 0; background: #070706; color: var(--rz-ink); font: var(--rz-body
 .win.inactive .tl i { background: #3A3833; }
 .win-body { position: absolute; inset: 0; display: flex; flex-direction: column; }
 
+/* ---------- macOS desktop stage (presentation only, never app UI) ---------- */
+.desk { position: relative; overflow: hidden; isolation: isolate; background: #B9B2A4; }
+.desk::before { content: ""; position: absolute; inset: 0; z-index: -1; background:
+  radial-gradient(circle at 88% 104%, #9E8F7B 0 24%, transparent 24.1%),
+  linear-gradient(118deg, transparent 0 62%, #5F7078 62.05% 100%),
+  linear-gradient(118deg, #D8D1C2 0 30%, #C6BEAE 30.05% 100%); }
+.desk-win { position: absolute; }
+.desk .win { box-shadow: 0 0 0 0.5px rgba(0,0,0,0.75), inset 0 0 0 1px rgba(255,255,255,0.12), 0 24px 64px rgba(0,0,0,0.5), 0 4px 14px rgba(0,0,0,0.3); }
+.menubar { position: absolute; left: 0; right: 0; top: 0; height: 32px; padding: 0 20px; display: flex; align-items: center; gap: 22px; background: rgba(244,241,236,0.55); color: #14130F; font: 400 13px/1 -apple-system, "SF Pro Text", system-ui, sans-serif; }
+.menubar b { font-weight: 700; }
+.menubar .mark { width: 12px; height: 12px; border-radius: 50%; background: #14130F; }
+.menubar .clock { margin-left: auto; font-variant-numeric: tabular-nums; }
+.dock { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); height: 68px; padding: 0 10px; display: flex; align-items: center; gap: 10px; border-radius: 20px; background: rgba(244,241,236,0.42); box-shadow: 0 0 0 0.5px rgba(0,0,0,0.25), inset 0 0 0 0.5px rgba(255,255,255,0.5); }
+.dock > i { position: relative; width: 48px; height: 48px; border-radius: 11px; display: grid; place-items: center; background: #8C867A; }
+.dock .k1 { background: #2F4A5C; } .dock .k2 { background: #EDE8DC; } .dock .k3 { background: #D9A441; } .dock .k4 { background: #5B6E5A; } .dock .k5 { background: #A9A294; } .dock .k6 { background: #77726A; }
+.dock .app { background: #0E0D0A; color: #FF0080; }
+.dock .app::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #14130F; }
+.dock u { width: 1px; height: 44px; background: rgba(0,0,0,0.25); }
+
 /* ---------- type helpers ---------- */
 .d1 { font: var(--rz-display-1); letter-spacing: var(--rz-display-1-tracking); text-transform: lowercase; }
 .d2 { font: var(--rz-display-2); letter-spacing: var(--rz-display-2-tracking); text-transform: lowercase; }
