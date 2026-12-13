@@ -42,7 +42,8 @@ extension Album {
             seed: id,
             palette: resonantPalette,
             monogram: resonantMonogram,
-            catalogTag: resonantCatalogTag
+            catalogTag: resonantCatalogTag,
+            artworkData: artworkData
         )
     }
 }

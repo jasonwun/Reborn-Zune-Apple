@@ -9,7 +9,7 @@ public struct Album: Identifiable, Hashable, Sendable {
     public let tracks: [Music]         // ordered by disc, track, then title
 
     public var artworkData: Data? {
-        tracks.first?.artworkData
+        tracks.lazy.compactMap(\.artworkData).first
     }
 
     /// The most common real genre among this Album's Tracks, or nil when

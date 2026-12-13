@@ -61,7 +61,10 @@ public struct PlaylistsScreen: View {
                 ScrollViewReader { proxy in
                     ScrollView {
                         LazyVGrid(
-                            columns: [GridItem(.adaptive(minimum: 200 * layout.windowScale), spacing: spacing.gap)],
+                            columns: AlbumGridLayout.cardColumns(
+                                minimum: 200 * layout.windowScale,
+                                spacing: spacing.gap
+                            ),
                             spacing: 48
                         ) {
                             ForEach(playlists) { playlist in

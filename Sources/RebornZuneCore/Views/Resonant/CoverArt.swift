@@ -1,6 +1,7 @@
 import SwiftUI
+import AppKit
 
-/// Placeholder album cover generator — six deterministic variants by seed,
+/// Album artwork with a deterministic geometric fallback — six variants by seed,
 /// each carrying the album's palette, a monogram from the title's initials,
 /// and a `[ALB-NN]` catalog tag in the bottom-left.
 public struct CoverArt: View {
@@ -8,65 +9,33 @@ public struct CoverArt: View {
     public let palette: [Color]
     public let monogram: String
     public let catalogTag: String?
+    public let artworkData: Data?
     public let castsShadow: Bool
 
     public init(seed: String,
                 palette: [Color],
                 monogram: String,
                 catalogTag: String? = nil,
+                artworkData: Data? = nil,
                 castsShadow: Bool = true) {
         self.seed = seed
         self.palette = palette
         self.monogram = monogram
         self.catalogTag = catalogTag
+        self.artworkData = artworkData
         self.castsShadow = castsShadow
     }
 
     public var body: some View {
         GeometryReader { geo in
             let size = min(geo.size.width, geo.size.height)
-            let c1 = palette[safe: 0] ?? ResonantColors.ink
-            let c2 = palette[safe: 1] ?? ResonantColors.surfaceElevated
-            let c3 = palette[safe: 2] ?? ResonantColors.accent
-            let rng = SeededRNG(seed: seed)
-            let variant = Int(rng.peek(at: 0) * 6) % 6
-            let v1 = rng.peek(at: 1)
-            let v2 = rng.peek(at: 2)
-            let v3 = rng.peek(at: 3)
-            let v4 = rng.peek(at: 4)
-
-            ZStack {
-                Rectangle().fill(c1)
-                variantBody(variant: variant, c1: c1, c2: c2, c3: c3,
-                            v1: v1, v2: v2, v3: v3, v4: v4, size: size)
-
-                // Monogram (top-left, small)
-                VStack(alignment: .leading) {
-                    HStack(alignment: .top) {
-                        Text(monogram)
-                            .font(ResonantTextStyle.title1.containsCJK(monogram)
-                                  ? .system(size: max(10, size * 0.075), weight: .semibold)
-                                  : ResonantFont.display(max(10, size * 0.075), weight: .semibold))
-                            .foregroundColor(c3.opacity(0.95))
-                            .padding(.leading, max(4, size * 0.04))
-                            .padding(.top, max(4, size * 0.05))
-                        Spacer(minLength: 0)
-                    }
-                    Spacer(minLength: 0)
-                }
-
-                // Catalog tag (bottom-left, conditional on room)
-                if let tag = catalogTag, size >= 120 {
-                    VStack {
-                        Spacer(minLength: 0)
-                        HStack {
-                            ResonantText(tag, style: .labelS, color: c3)
-                                .shadow(color: .black.opacity(0.5), radius: 1, x: 0, y: 1)
-                                .padding(.leading, 10)
-                                .padding(.bottom, 8)
-                            Spacer(minLength: 0)
-                        }
-                    }
+            Group {
+                if let artworkData, let image = NSImage(data: artworkData) {
+                    Image(nsImage: image)
+                        .resizable()
+                        .scaledToFill()
+                } else {
+                    placeholder(size: size)
                 }
             }
             .frame(width: size, height: size)
@@ -74,6 +43,51 @@ public struct CoverArt: View {
             .resonantArtShadow(enabled: castsShadow)
         }
         .aspectRatio(1, contentMode: .fit)
+    }
+
+    private func placeholder(size: CGFloat) -> some View {
+        let c1 = palette[safe: 0] ?? ResonantColors.ink
+        let c2 = palette[safe: 1] ?? ResonantColors.surfaceElevated
+        let c3 = palette[safe: 2] ?? ResonantColors.accent
+        let rng = SeededRNG(seed: seed)
+        let variant = Int(rng.peek(at: 0) * 6) % 6
+        let v1 = rng.peek(at: 1)
+        let v2 = rng.peek(at: 2)
+        let v3 = rng.peek(at: 3)
+        let v4 = rng.peek(at: 4)
+
+        return ZStack {
+            Rectangle().fill(c1)
+            variantBody(variant: variant, c1: c1, c2: c2, c3: c3,
+                        v1: v1, v2: v2, v3: v3, v4: v4, size: size)
+
+            VStack(alignment: .leading) {
+                HStack(alignment: .top) {
+                    Text(monogram)
+                        .font(ResonantTextStyle.title1.containsCJK(monogram)
+                              ? .system(size: max(10, size * 0.075), weight: .semibold)
+                              : ResonantFont.display(max(10, size * 0.075), weight: .semibold))
+                        .foregroundColor(c3.opacity(0.95))
+                        .padding(.leading, max(4, size * 0.04))
+                        .padding(.top, max(4, size * 0.05))
+                    Spacer(minLength: 0)
+                }
+                Spacer(minLength: 0)
+            }
+
+            if let tag = catalogTag, size >= 120 {
+                VStack {
+                    Spacer(minLength: 0)
+                    HStack {
+                        ResonantText(tag, style: .labelS, color: c3)
+                            .shadow(color: .black.opacity(0.5), radius: 1, x: 0, y: 1)
+                            .padding(.leading, 10)
+                            .padding(.bottom, 8)
+                        Spacer(minLength: 0)
+                    }
+                }
+            }
+        }
     }
 
     @ViewBuilder

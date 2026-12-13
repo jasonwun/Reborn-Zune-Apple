@@ -7,10 +7,11 @@ public enum MacSearchGridLayout {
     public static let columnGap: CGFloat = 24
     public static let rowGap: CGFloat = 40
     public static let horizontalContentPadding: CGFloat = 8
-    public static let cardColumns = [GridItem(
-        .adaptive(minimum: minimumCardWidth, maximum: maximumCardWidth),
+    public static let cardColumns = AlbumGridLayout.cardColumns(
+        minimum: minimumCardWidth,
+        maximum: maximumCardWidth,
         spacing: columnGap
-    )]
+    )
 
     public static func gutter(windowWidth: CGFloat) -> CGFloat {
         if windowWidth < 1000 { return ResonantWindowTokens.compactGutter }

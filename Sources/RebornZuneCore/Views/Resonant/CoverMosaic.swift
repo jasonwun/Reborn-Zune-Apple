@@ -94,12 +94,20 @@ extension CoverArt {
         public let palette: [Color]
         public let monogram: String
         public let catalogTag: String?
+        public let artworkData: Data?
 
-        public init(seed: String, palette: [Color], monogram: String, catalogTag: String? = nil) {
+        public init(
+            seed: String,
+            palette: [Color],
+            monogram: String,
+            catalogTag: String? = nil,
+            artworkData: Data? = nil
+        ) {
             self.seed = seed
             self.palette = palette
             self.monogram = monogram
             self.catalogTag = catalogTag
+            self.artworkData = artworkData
         }
 
         public static let placeholder = Entry(
@@ -114,6 +122,7 @@ extension CoverArt {
                   palette: entry.palette,
                   monogram: entry.monogram,
                   catalogTag: entry.catalogTag,
+                  artworkData: entry.artworkData,
                   castsShadow: castsShadow)
     }
 }

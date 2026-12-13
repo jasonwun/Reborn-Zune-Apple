@@ -54,12 +54,45 @@ final class RealLibraryPresentationTests: XCTestCase {
         XCTAssertEqual(panels.first?.details, [RealHomeDetail(label: "TRACKS", lines: ["1"]), RealHomeDetail(label: "RELEASE", lines: ["2024"])])
     }
 
-    private func track(title: String, artist: String, album: String, genre: String?) -> Music {
+    func testAlbumArtworkUsesFirstAvailableTrackImage() {
+        let artwork = Data([0x89, 0x50, 0x4E, 0x47])
+        let library = ResonantLibrary.from(tracks: [
+            track(title: "A1", artist: "Artist A", album: "Album A", genre: nil),
+            track(title: "A2", artist: "Artist A", album: "Album A", genre: nil, artworkData: artwork),
+        ])
+
+        XCTAssertEqual(library.albums[0].artworkData, artwork)
+    }
+
+    func testAlbumAndNowPlayingCoverEntriesUseArtworkAndNilFallback() {
+        let artwork = Data([0x89, 0x50, 0x4E, 0x47])
+        let realTrack = track(
+            title: "A1", artist: "Artist A", album: "Album A", genre: nil,
+            artworkData: artwork
+        )
+        let emptyTrack = track(title: "B1", artist: "Artist B", album: "Album B", genre: nil)
+        let album = ResonantLibrary.from(tracks: [realTrack]).albums[0]
+        let emptyAlbum = ResonantLibrary.from(tracks: [emptyTrack]).albums[0]
+
+        XCTAssertEqual(album.coverEntry.artworkData, artwork)
+        XCTAssertEqual(MusicTileBuilderHelper.album(for: realTrack)?.coverEntry.artworkData, artwork)
+        XCTAssertNil(emptyAlbum.coverEntry.artworkData)
+        XCTAssertNil(MusicTileBuilderHelper.album(for: emptyTrack)?.coverEntry.artworkData)
+        XCTAssertEqual(emptyAlbum.coverEntry.monogram, emptyAlbum.resonantMonogram)
+    }
+
+    private func track(
+        title: String,
+        artist: String,
+        album: String,
+        genre: String?,
+        artworkData: Data? = nil
+    ) -> Music {
         let url = URL(fileURLWithPath: "/real/\(album)/\(title).mp3")
         return Music(
             id: url.path, url: url, title: title, artist: artist,
             albumArtist: artist, albumTitle: album, year: 2024,
-            genre: genre, duration: 60, artworkData: nil
+            genre: genre, duration: 60, artworkData: artworkData
         )
     }
 }
