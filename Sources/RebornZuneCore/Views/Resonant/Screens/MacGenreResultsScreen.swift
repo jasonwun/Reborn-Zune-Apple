@@ -56,13 +56,11 @@ struct MacGenreResultsScreen: View {
                         if !results.albums.isEmpty {
                             ResonantText("ALBUMS", style: .labelM, color: ResonantColors.ink2)
                             LazyVGrid(
-                                columns: [GridItem(
-                                    .adaptive(
-                                        minimum: MacSearchGridLayout.minimumCardWidth,
-                                        maximum: MacSearchGridLayout.maximumCardWidth
-                                    ),
+                                columns: AlbumGridLayout.cardColumns(
+                                    minimum: MacSearchGridLayout.minimumCardWidth,
+                                    maximum: MacSearchGridLayout.maximumCardWidth,
                                     spacing: MacSearchGridLayout.columnGap
-                                )],
+                                ),
                                 spacing: MacSearchGridLayout.rowGap
                             ) {
                                 ForEach(results.albums) { album in

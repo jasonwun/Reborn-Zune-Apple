@@ -89,7 +89,10 @@ public struct SearchScreen: View {
                             .padding(.top, 8)
                     } else {
                         LazyVGrid(
-                            columns: [GridItem(.adaptive(minimum: 200 * layout.windowScale), spacing: spacing.gap)],
+                            columns: AlbumGridLayout.cardColumns(
+                                minimum: 200 * layout.windowScale,
+                                spacing: spacing.gap
+                            ),
                             spacing: 48
                         ) {
                             ForEach(matches) { album in

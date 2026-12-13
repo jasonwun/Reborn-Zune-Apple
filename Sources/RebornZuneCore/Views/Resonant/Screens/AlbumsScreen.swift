@@ -1,5 +1,19 @@
 import SwiftUI
 
+public enum AlbumGridLayout {
+    public static func cardColumns(
+        minimum: CGFloat,
+        maximum: CGFloat = .infinity,
+        spacing: CGFloat
+    ) -> [GridItem] {
+        [GridItem(
+            .adaptive(minimum: minimum, maximum: maximum),
+            spacing: spacing,
+            alignment: .top
+        )]
+    }
+}
+
 public struct AlbumsScreen: View {
     let library: ResonantLibrary
     let spacing: ResonantSpacing
@@ -114,9 +128,11 @@ public struct AlbumsScreen: View {
                     // squeezing to a hard 200pt minimum.
                     LazyVStack {
                         LazyVGrid(
-                            columns: [GridItem(.adaptive(minimum: 200 * layout.windowScale,
-                                                         maximum: 280 * layout.windowScale),
-                                               spacing: spacing.gap)],
+                            columns: AlbumGridLayout.cardColumns(
+                                minimum: 200 * layout.windowScale,
+                                maximum: 280 * layout.windowScale,
+                                spacing: spacing.gap
+                            ),
                             spacing: 48
                         ) {
                             ForEach(sorted) { album in

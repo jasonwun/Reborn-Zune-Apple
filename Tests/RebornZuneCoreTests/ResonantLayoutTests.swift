@@ -112,6 +112,11 @@ final class ResonantLayoutTests: XCTestCase {
         XCTAssertEqual(MacSearchGridLayout.columnCount(availableWidth: 1312), 6)
         XCTAssertEqual(MacSearchGridLayout.columnCount(availableWidth: 100), 1)
         XCTAssertEqual(MacSearchGridLayout.cardColumns.count, 1)
+        XCTAssertEqual(MacSearchGridLayout.cardColumns[0].alignment, .top)
+        XCTAssertEqual(
+            AlbumGridLayout.cardColumns(minimum: 180, maximum: 240, spacing: 24)[0].alignment,
+            .top
+        )
     }
 
     // MARK: - resonantWindowSize environment default
