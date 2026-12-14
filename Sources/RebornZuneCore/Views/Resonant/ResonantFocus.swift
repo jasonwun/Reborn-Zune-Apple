@@ -8,10 +8,22 @@ public enum ResonantFocusTokens {
 }
 
 @MainActor
-private final class ResonantFocusInputMonitor {
+final class ResonantFocusInputMonitor {
     static let shared = ResonantFocusInputMonitor()
     private var monitor: Any?
     private(set) var lastInputWasKeyboard = false
+
+    var focusChangeSource: ResonantFocusChangeSource {
+        if lastInputWasKeyboard || NSApp.currentEvent?.type == .keyDown {
+            return .keyboard
+        }
+        switch NSApp.currentEvent?.type {
+        case .leftMouseDown, .rightMouseDown, .otherMouseDown:
+            return .pointer
+        default:
+            return .deferred
+        }
+    }
 
     func install() {
         guard monitor == nil else { return }
@@ -26,12 +38,30 @@ private final class ResonantFocusInputMonitor {
     }
 }
 
+enum ResonantFocusChangeSource {
+    case keyboard
+    case pointer
+    case deferred
+}
+
 struct ResonantFocusVisibility {
     private(set) var isVisible = false
     private var keyboardNavigation = false
 
     mutating func focusChanged(_ focused: Bool) {
         isVisible = focused && keyboardNavigation
+    }
+
+    mutating func focusChanged(_ focused: Bool, source: ResonantFocusChangeSource) {
+        switch source {
+        case .keyboard:
+            keyboardFocusChanged(focused)
+        case .pointer:
+            pointerPressed()
+            focusChanged(focused)
+        case .deferred:
+            focusChanged(focused)
+        }
     }
 
     mutating func keyboardFocusChanged(_ focused: Bool) {
@@ -65,12 +95,10 @@ private struct ResonantFocusable: ViewModifier {
             .focusEffectDisabled()
             .onAppear { ResonantFocusInputMonitor.shared.install() }
             .onChange(of: focusBinding.wrappedValue) { _, newValue in
-                if NSApp.currentEvent?.type == .keyDown || ResonantFocusInputMonitor.shared.lastInputWasKeyboard {
-                    visibility.keyboardFocusChanged(newValue)
-                } else {
-                    visibility.pointerPressed()
-                    visibility.focusChanged(newValue)
-                }
+                visibility.focusChanged(
+                    newValue,
+                    source: ResonantFocusInputMonitor.shared.focusChangeSource
+                )
                 publishVisibility()
             }
             .onKeyPress { _ in

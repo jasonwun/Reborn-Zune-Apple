@@ -8,7 +8,7 @@ public struct FilterChipRow<Value: Hashable>: View {
     public let onChange: (Value) -> Void
 
     @FocusState private var focusedIndex: Int?
-    @State private var focusVisible = false
+    @State private var focusVisibility = ResonantFocusVisibility()
 
     public init(label: String, value: Value,
                 options: [(Value, String)],
@@ -34,7 +34,7 @@ public struct FilterChipRow<Value: Hashable>: View {
                     .focusable()
                     .focused($focusedIndex, equals: index)
                     .focusEffectDisabled()
-                    .resonantFocusRing(visible: focusVisible && focusedIndex == index)
+                    .resonantFocusRing(visible: focusVisibility.isVisible && focusedIndex == index)
                     .onKeyPress(.leftArrow) {
                         moveFocus(from: index, by: -1)
                         return .handled
@@ -48,23 +48,27 @@ public struct FilterChipRow<Value: Hashable>: View {
                         return .handled
                     }
                     .onKeyPress { _ in
-                        focusVisible = focusedIndex != nil
+                        focusVisibility.keyPressed(focused: focusedIndex != nil)
                         return .ignored
                     }
-                    .simultaneousGesture(TapGesture().onEnded { focusVisible = false })
+                    .simultaneousGesture(TapGesture().onEnded { focusVisibility.pointerPressed() })
                 }
             }
         }
         .frame(minHeight: 44, alignment: .center)
+        .onAppear { ResonantFocusInputMonitor.shared.install() }
         .onChange(of: focusedIndex) { _, newValue in
-            focusVisible = newValue != nil && NSApp.currentEvent?.type == .keyDown
+            focusVisibility.focusChanged(
+                newValue != nil,
+                source: ResonantFocusInputMonitor.shared.focusChangeSource
+            )
         }
     }
 
     private func moveFocus(from index: Int, by offset: Int) {
         let destination = min(max(0, index + offset), options.count - 1)
         focusedIndex = destination
-        focusVisible = true
+        focusVisibility.keyboardFocusChanged(true)
         onChange(options[destination].0)
     }
 }
