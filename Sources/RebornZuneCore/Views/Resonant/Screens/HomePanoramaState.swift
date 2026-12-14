@@ -23,6 +23,16 @@ public struct ResonantPanoramaState: Equatable, Sendable {
         position = min(max(0, index), max(0, self.panelCount - 1))
     }
 
+    public static func relativePosition(index: Int, position: CGFloat, panelCount: Int) -> CGFloat {
+        guard panelCount > 0 else { return 0 }
+        let count = CGFloat(panelCount)
+        let normalizedPosition = position.truncatingRemainder(dividingBy: count)
+        var delta = (CGFloat(index) - normalizedPosition).truncatingRemainder(dividingBy: count)
+        if delta > count / 2 { delta -= count }
+        if delta < -count / 2 { delta += count }
+        return delta
+    }
+
     public mutating func updatePanelCount(_ count: Int) {
         let current = index
         panelCount = max(0, count)

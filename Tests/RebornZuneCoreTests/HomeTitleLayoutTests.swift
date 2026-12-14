@@ -32,6 +32,34 @@ final class HomeTitleLayoutTests: XCTestCase {
         XCTAssertEqual(compact.cjkSteps, [88, 72, 56, 40])
     }
 
+    func testIntermediateHeightUsesCompactHeroButWidthBasedGutter() {
+        let metrics = HomeHeroMetrics(windowSize: CGSize(width: 1120, height: 700))
+
+        XCTAssertTrue(metrics.compact)
+        XCTAssertEqual(metrics.gutter, 40)
+        XCTAssertEqual(metrics.titleTop, 104)
+        XCTAssertEqual(metrics.coverSize, 184)
+        XCTAssertEqual(metrics.detailCoverSize, 144)
+        XCTAssertEqual(metrics.coverTop, 400)
+        XCTAssertEqual(metrics.latinSteps, [104, 84, 64, 48])
+    }
+
+    func testExtraLargeWindowKeepsWideHeroWithinAvailableHeight() {
+        let metrics = HomeHeroMetrics(windowSize: CGSize(width: 1920, height: 1200))
+        let split = HomeTitleFitter.split(
+            "The Unbearable Lightness of Being Awake at 4 A.M. (Deluxe Edition) [2024 Remaster]")
+        let fitted = HomeTitleFitter.fit(
+            title: split.main.lowercased(), edition: split.edition,
+            metrics: metrics, measure: latinMeasure)
+
+        XCTAssertFalse(metrics.compact)
+        XCTAssertEqual(metrics.gutter, 56)
+        XCTAssertEqual(metrics.coverTop, 784)
+        XCTAssertLessThanOrEqual(
+            CGFloat(fitted.lines.count) * fitted.lineHeight + 44,
+            metrics.titleAvailableHeight)
+    }
+
     func testBracketedEditionsMoveToSubtitle() {
         let split = HomeTitleFitter.split(
             "The Unbearable Lightness of Being Awake at 4 A.M. (Deluxe Edition) [2024 Remaster]")
@@ -79,6 +107,47 @@ final class HomeTitleLayoutTests: XCTestCase {
         for line in fitted.lines {
             XCTAssertLessThanOrEqual(squareMeasure(line, fitted.fontSize, true), 742)
         }
+    }
+
+    func testEnglishFallbackWrapsAtWordBoundariesAndPreservesSpacesOnLastLine() {
+        let title = "what the lighthouse keeper wrote down on the backs of forty unsent postcards while he waited for the last boat to come around the point and carry every one of them home"
+        let fitted = HomeTitleFitter.fit(
+            title: title, edition: nil,
+            metrics: HomeHeroMetrics(windowSize: CGSize(width: 900, height: 600)),
+            measure: { text, _, _ in CGFloat(text.count) * 20 })
+        let originalWords = Set(title.split(separator: " ").map(String.init))
+        let lastLine = try! XCTUnwrap(fitted.lines.last)
+
+        XCTAssertTrue(fitted.isTruncated)
+        XCTAssertTrue(lastLine.hasSuffix("…"))
+        XCTAssertTrue(lastLine.contains(" "))
+        for word in lastLine.dropLast().split(separator: " ").map(String.init) {
+            XCTAssertTrue(originalWords.contains(word), "Broken word before ellipsis: \(word)")
+        }
+    }
+
+    func testSingleOversizedWordMayUseCharacterFallback() {
+        let title = "Counterclockwisenesses"
+        let fitted = HomeTitleFitter.fit(
+            title: title, edition: nil,
+            metrics: HomeHeroMetrics(windowSize: CGSize(width: 900, height: 600)),
+            measure: squareMeasure)
+
+        XCTAssertGreaterThan(fitted.lines.count, 1)
+        XCTAssertEqual(fitted.lines.joined(), title)
+    }
+
+    func testFallbackLineCountRespectsRemainingHeightAndEdition() {
+        let split = HomeTitleFitter.split(
+            "What the Lighthouse Keeper Wrote Down on the Backs of Forty Unsent Postcards While He Waited for the Last Boat to Come Around the Point and Carry Every One of Them Home (Deluxe Edition)")
+        let metrics = HomeHeroMetrics(windowSize: CGSize(width: 900, height: 600))
+        let fitted = HomeTitleFitter.fit(
+            title: split.main.lowercased(), edition: split.edition,
+            metrics: metrics, measure: squareMeasure)
+
+        XCTAssertLessThanOrEqual(
+            CGFloat(fitted.lines.count) * fitted.lineHeight + 44,
+            metrics.titleAvailableHeight)
     }
 
     @MainActor

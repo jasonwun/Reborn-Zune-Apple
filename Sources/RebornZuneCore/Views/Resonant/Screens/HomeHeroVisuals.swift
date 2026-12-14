@@ -82,7 +82,7 @@ struct HomeHeroTitle: View {
                     .offset(x: -HomeTitleTypography.leadingInk(
                         line, size: layout.fontSize,
                         isCJK: layout.isCJK, light: layout.usesLightWeight))
-                    .frame(height: layout.lineHeight, alignment: .topLeading)
+                    .frame(height: layout.lineHeight, alignment: .leading)
             }
             if let edition = layout.edition, !edition.isEmpty {
                 Text(layout.isCJK ? edition : edition.lowercased())
@@ -198,7 +198,8 @@ struct HomeHeroBackground: View {
             .overlay(Rectangle().fill(HomeArtworkTint.color(album: album)).blendMode(.multiply))
             .frame(width: side, height: side)
             .offset(x: -224 + drift, y: (windowSize.height - side) * 0.31)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .frame(width: windowSize.width, height: windowSize.height, alignment: .topLeading)
+            .clipped()
             .opacity(reduceMotion ? max(0, 1 - distance) : (relativePosition <= 0 ? 1 : max(0, 1 - distance)))
             .zIndex(relativePosition <= 0 ? 0 : 1)
             .accessibilityHidden(true)

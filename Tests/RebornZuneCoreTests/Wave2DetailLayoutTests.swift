@@ -36,6 +36,15 @@ final class Wave2DetailLayoutTests: XCTestCase {
         XCTAssertEqual(ResonantStatusLayout.symbolSize(windowWidth: 900), 64)
     }
 
+    func testCompactTwoLineAlbumHeroAlignsActionAndCoverBottoms() {
+        XCTAssertTrue(ResonantDetailLayout.alignsHeroActionsWithCoverBottom(
+            compact: true, titleLineCount: 2))
+        XCTAssertFalse(ResonantDetailLayout.alignsHeroActionsWithCoverBottom(
+            compact: true, titleLineCount: 1))
+        XCTAssertFalse(ResonantDetailLayout.alignsHeroActionsWithCoverBottom(
+            compact: false, titleLineCount: 2))
+    }
+
     func testNewPivotAndCompactTrackGeometryMatchesHomeArtboards() {
         XCTAssertEqual(PivotNavLayout.topPadding(windowWidth: 1440), 48)
         XCTAssertEqual(PivotNavLayout.height(windowWidth: 1440), 104)

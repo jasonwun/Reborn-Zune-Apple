@@ -1,0 +1,81 @@
+import CoreGraphics
+import SwiftUI
+import XCTest
+@testable import RebornZuneCore
+
+@MainActor
+final class HomeHeroRenderingTests: XCTestCase {
+    func testWideFirstLineInkStartsAt156() throws {
+        let metrics = HomeHeroMetrics(windowSize: CGSize(width: 1440, height: 900))
+        let layout = HomeTitleLayout(
+            lines: ["the unbearable lightness", "of being awake at 4 a.m."],
+            edition: nil, fontSize: 132, lineHeight: 119,
+            isCJK: false, isTruncated: false, usesLightWeight: false)
+        let title = HomeHeroTitle(title: "Wide", layout: layout, metrics: metrics)
+        let image = try render(title: title, originY: title.originY, metrics: metrics)
+
+        XCTAssertEqual(try firstInkY(image), 156, accuracy: 1)
+    }
+
+    func testCompactFirstLineInkStartsAt104() throws {
+        let metrics = HomeHeroMetrics(windowSize: CGSize(width: 900, height: 600))
+        let layout = HomeTitleLayout(
+            lines: ["low tide", "atlas"], edition: nil,
+            fontSize: 84, lineHeight: 76,
+            isCJK: false, isTruncated: false, usesLightWeight: false)
+        let title = HomeHeroTitle(title: "Compact", layout: layout, metrics: metrics)
+        let image = try render(title: title, originY: title.originY, metrics: metrics)
+
+        XCTAssertEqual(try firstInkY(image), 104, accuracy: 1)
+    }
+
+    func testBackgroundLayoutFootprintMatchesWindowInsteadOfOversizedArtwork() throws {
+        let size = CGSize(width: 1120, height: 700)
+        let album = Album(id: "background", title: "Background", albumArtist: "Artist", year: nil, tracks: [])
+        let renderer = ImageRenderer(content:
+            HomeHeroBackground(album: album, relativePosition: 0, reduceMotion: true, detail: false)
+                .environment(\.resonantWindowSize, size)
+        )
+        renderer.scale = 1
+        let image = try XCTUnwrap(renderer.cgImage)
+
+        XCTAssertEqual(CGFloat(image.width), size.width)
+        XCTAssertEqual(CGFloat(image.height), size.height)
+    }
+
+    private func render(
+        title: HomeHeroTitle,
+        originY: CGFloat,
+        metrics: HomeHeroMetrics
+    ) throws -> CGImage {
+        let renderer = ImageRenderer(content:
+            ZStack(alignment: .topLeading) {
+                Color.black
+                title.offset(x: metrics.gutter, y: originY)
+            }
+            .frame(width: metrics.windowSize.width, height: 500)
+        )
+        renderer.scale = 1
+        return try XCTUnwrap(renderer.cgImage)
+    }
+
+    private func firstInkY(_ image: CGImage) throws -> CGFloat {
+        var pixels = [UInt8](repeating: 0, count: image.width * image.height * 4)
+        let context = try XCTUnwrap(CGContext(
+            data: &pixels, width: image.width, height: image.height,
+            bitsPerComponent: 8, bytesPerRow: image.width * 4,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        for y in 0..<image.height {
+            for x in 0..<image.width {
+                let offset = (y * image.width + x) * 4
+                if pixels[offset] > 100 || pixels[offset + 1] > 100 || pixels[offset + 2] > 100 {
+                    return CGFloat(y)
+                }
+            }
+        }
+        XCTFail("No title ink rendered")
+        return 0
+    }
+}

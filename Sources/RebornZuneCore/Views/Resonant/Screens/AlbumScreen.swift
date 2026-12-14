@@ -124,7 +124,9 @@ public struct AlbumScreen: View {
     }
 
     private var heroHeader: some View {
-        HStack(alignment: .top, spacing: metrics.compact ? 24 : 32) {
+        HStack(alignment: ResonantDetailLayout.alignsHeroActionsWithCoverBottom(
+            compact: metrics.compact, titleLineCount: titleLayout.lines.count) ? .bottom : .top,
+               spacing: metrics.compact ? 24 : 32) {
             CoverArt(entry: album.coverEntry)
                 .frame(width: metrics.detailCoverSize, height: metrics.detailCoverSize)
             headerInfo
@@ -214,7 +216,7 @@ public struct AlbumScreen: View {
                 .foregroundColor(ResonantColors.ink)
                 .lineLimit(1)
                 .truncationMode(.tail)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: 360, alignment: .leading)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -275,7 +277,7 @@ private struct AlbumHeroTitle: View {
                     .fixedSize()
                     .offset(x: -HomeTitleTypography.leadingInk(
                         line, size: layout.fontSize, isCJK: layout.isCJK, light: layout.usesLightWeight))
-                    .frame(height: layout.lineHeight, alignment: .topLeading)
+                    .frame(height: layout.lineHeight, alignment: .leading)
             }
             if let edition = layout.edition, !edition.isEmpty {
                 Text(layout.isCJK ? edition : edition.lowercased())

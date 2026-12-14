@@ -9,9 +9,11 @@ public struct HomeScreen: View {
     let onOpen: (Album) -> Void
     let onArtist: (Artist) -> Void
     let onPlayAlbum: ((Album) -> Void)?
+    let isInteractionBlocked: Bool
 
     @State private var dragDX: CGFloat = 0
     @State private var scrollLockUntil = Date.distantPast
+    @FocusState private var homeFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.resonantWindowSize) private var windowSize
 
@@ -21,7 +23,8 @@ public struct HomeScreen: View {
                 router: ResonantRouter,
                 onOpen: @escaping (Album) -> Void,
                 onArtist: @escaping (Artist) -> Void,
-                onPlayAlbum: ((Album) -> Void)? = nil) {
+                onPlayAlbum: ((Album) -> Void)? = nil,
+                isInteractionBlocked: Bool = false) {
         self.library = library
         self.spacing = spacing
         self.engine = engine
@@ -29,6 +32,7 @@ public struct HomeScreen: View {
         self.onOpen = onOpen
         self.onArtist = onArtist
         self.onPlayAlbum = onPlayAlbum
+        self.isInteractionBlocked = isInteractionBlocked
     }
 
     public var body: some View {
@@ -39,7 +43,7 @@ public struct HomeScreen: View {
             ZStack(alignment: .topLeading) {
                 ResonantColors.paper
                 ForEach(Array(albums.enumerated()), id: \.element.id) { index, album in
-                    let relative = relativePosition(index: index, position: position, count: albums.count)
+                    let relative = ResonantPanoramaState.relativePosition(index: index, position: position, panelCount: albums.count)
                     if abs(relative) < 1 {
                         HomeHeroBackground(
                             album: album, relativePosition: relative,
@@ -49,7 +53,7 @@ public struct HomeScreen: View {
                 HomeHeroShade(detail: false)
 
                 ForEach(Array(albums.enumerated()), id: \.element.id) { index, album in
-                    let relative = relativePosition(index: index, position: position, count: albums.count)
+                    let relative = ResonantPanoramaState.relativePosition(index: index, position: position, panelCount: albums.count)
                     if abs(relative) < 1.99 {
                         HomeAlbumPanel(
                             album: album, metrics: metrics,
@@ -80,7 +84,10 @@ public struct HomeScreen: View {
             .contentShape(Rectangle())
             .highPriorityGesture(panoramaDrag(panelWidth: metrics.panelWidth))
             .background(PanoramaScrollWheel(onScroll: scroll))
-            .resonantFocusable()
+            .background(HomeArrowKeyMonitor(
+                isBlocked: isInteractionBlocked, onMove: move))
+            .resonantFocusable(focused: $homeFocused)
+            .onChange(of: router.homeFocusRequestID) { _, _ in homeFocused = true }
             .onKeyPress(.leftArrow) {
                 move(.backward)
                 return .handled
@@ -91,6 +98,7 @@ public struct HomeScreen: View {
             }
             .onAppear {
                 router.homePanorama.updatePanelCount(albums.count)
+                router.requestHomeFocus()
                 #if DEBUG
                 if !router.hasAppliedDebugHomePanel,
                    let raw = ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_HOME_INDEX"],
@@ -143,18 +151,13 @@ public struct HomeScreen: View {
             }
     }
 
-    private func relativePosition(index: Int, position: CGFloat, count: Int) -> CGFloat {
-        guard count > 0 else { return 0 }
-        let count = CGFloat(count)
-        let midpoint = CGFloat(Int(count) / 2)
-        let raw = (CGFloat(index) - position + midpoint).truncatingRemainder(dividingBy: count)
-        return (raw < 0 ? raw + count : raw) - midpoint
-    }
-
     private func pager(metrics: HomeHeroMetrics, total: Int) -> some View {
         HStack(spacing: 6) {
             ForEach(0..<total, id: \.self) { index in
-                Button { router.homePanorama.selectPanel(index) } label: {
+                Button {
+                    router.homePanorama.selectPanel(index)
+                    router.requestHomeFocus()
+                } label: {
                     ZStack {
                         Color.clear
                         Rectangle()
@@ -309,6 +312,77 @@ private struct HomeAlbumPanel: View {
             .truncationMode(.tail)
             .frame(maxWidth: .infinity, alignment: .leading)
             .help(row.title)
+    }
+}
+
+enum HomeArrowKeyPolicy {
+    static func direction(forKeyCode keyCode: UInt16) -> ResonantPanoramaState.Direction? {
+        switch keyCode {
+        case 123: .backward
+        case 124: .forward
+        default: nil
+        }
+    }
+
+    static func shouldHandle(
+        direction: ResonantPanoramaState.Direction?,
+        isTextEditing: Bool,
+        isBlocked: Bool
+    ) -> Bool {
+        direction != nil && !isTextEditing && !isBlocked
+    }
+}
+
+private struct HomeArrowKeyMonitor: NSViewRepresentable {
+    let isBlocked: Bool
+    let onMove: (ResonantPanoramaState.Direction) -> Void
+
+    final class Coordinator {
+        var monitor: Any?
+        weak var view: NSView?
+        var isBlocked = false
+        var onMove: ((ResonantPanoramaState.Direction) -> Void)?
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        context.coordinator.view = view
+        context.coordinator.isBlocked = isBlocked
+        context.coordinator.onMove = onMove
+        installMonitor(context.coordinator)
+        return view
+    }
+
+    func updateNSView(_ view: NSView, context: Context) {
+        context.coordinator.view = view
+        context.coordinator.isBlocked = isBlocked
+        context.coordinator.onMove = onMove
+    }
+
+    private func installMonitor(_ coordinator: Coordinator) {
+        guard coordinator.monitor == nil else { return }
+        coordinator.monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            guard let view = coordinator.view, let window = view.window, event.window == window,
+                  event.modifierFlags.intersection([.command, .option, .control, .shift]) == [] else {
+                return event
+            }
+            let direction = HomeArrowKeyPolicy.direction(forKeyCode: event.keyCode)
+            let responder = window.firstResponder
+            let isTextEditing = responder is NSTextView || responder is NSTextField
+            guard HomeArrowKeyPolicy.shouldHandle(
+                direction: direction, isTextEditing: isTextEditing,
+                isBlocked: coordinator.isBlocked), let direction else { return event }
+            let onMove = coordinator.onMove
+            Task { @MainActor in onMove?(direction) }
+            return nil
+        }
+    }
+
+    static func dismantleNSView(_ view: NSView, coordinator: Coordinator) {
+        if let monitor = coordinator.monitor { NSEvent.removeMonitor(monitor) }
+        coordinator.monitor = nil
     }
 }
 

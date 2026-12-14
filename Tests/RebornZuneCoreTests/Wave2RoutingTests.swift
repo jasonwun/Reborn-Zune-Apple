@@ -125,6 +125,19 @@ final class Wave2RoutingTests: XCTestCase {
         XCTAssertEqual(router.homePanorama.index, 1)
     }
 
+    func testHomeFocusRequestsCoverPagerAndReturningFromDetail() {
+        let router = ResonantRouter(initial: .home)
+        let initial = router.homeFocusRequestID
+
+        router.requestHomeFocus()
+        XCTAssertEqual(router.homeFocusRequestID, initial + 1)
+
+        router.go(.album("known-album"))
+        router.back()
+        XCTAssertEqual(router.route, .home)
+        XCTAssertEqual(router.homeFocusRequestID, initial + 2)
+    }
+
     func testAlbumsScrollOffsetSurvivesDetailRoundTrip() {
         let router = ResonantRouter(initial: .albums)
         router.albumsScrollOffset = 120

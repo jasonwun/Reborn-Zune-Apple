@@ -475,7 +475,8 @@ public struct ResonantApp: View {
                            router: router,
                            onOpen: openAlbum,
                            onArtist: openArtist,
-                           onPlayAlbum: playAlbum)
+                           onPlayAlbum: playAlbum,
+                           isInteractionBlocked: playlistInteraction.isPresentingSheet)
             case .albums:
                 AlbumsScreen(library: library, spacing: spacing,
                              router: router,

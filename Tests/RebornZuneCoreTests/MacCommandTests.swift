@@ -73,6 +73,11 @@ final class MacCommandTests: XCTestCase {
         XCTAssertEqual(router.route, .search)
     }
 
+    func testSearchCommandFocusOverridesRestoredResultFocus() {
+        XCTAssertFalse(MacSearchFocusPolicy.focusesFieldOnAppear(searchFocusRequestID: 0))
+        XCTAssertTrue(MacSearchFocusPolicy.focusesFieldOnAppear(searchFocusRequestID: 1))
+    }
+
     func testFocusingSearchNavigatesAndRequestsFieldFocusEachTime() {
         let router = ResonantRouter()
 

@@ -195,11 +195,7 @@ private struct ResonantHost: View {
         // M15.1: size tokens are fixed per screen (`.mac(screen:)`);
         // the live window size goes to `resonantWindowSize`, which views
         // use for discrete reflow decisions only (never as a multiplier).
-        let topExtension: Edge.Set = {
-            if router.route == .home { return .top }
-            if case .album = router.route { return .top }
-            return []
-        }()
+        let topExtension: Edge.Set = router.route == .nowPlaying ? [] : .top
         GeometryReader { proxy in
             ResonantApp(
                 engine: engine,

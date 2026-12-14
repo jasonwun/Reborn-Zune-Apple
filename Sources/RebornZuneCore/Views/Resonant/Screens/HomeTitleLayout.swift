@@ -21,8 +21,8 @@ public struct HomeHeroMetrics: Equatable, Sendable {
 
     public init(windowSize: CGSize) {
         self.windowSize = windowSize
-        compact = windowSize.width < 1000
-        gutter = compact ? 32 : (windowSize.width < 1280 ? 40 : 56)
+        compact = windowSize.width < 1000 || windowSize.height < 800
+        gutter = windowSize.width < 1000 ? 32 : (windowSize.width < 1280 ? 40 : 56)
         peek = compact ? 104 : 173
         titleAir = compact ? 54 : 119
         titleTop = compact ? 104 : 156
@@ -117,12 +117,15 @@ public enum HomeTitleFitter {
         }
 
         let size = steps.last ?? (metrics.compact ? 48 : 80)
+        let lineHeight = (size * (isCJK ? 1.08 : 0.905)).rounded()
+        let editionHeight: CGFloat = edition == nil ? 0 : 44
+        let availableLines = Int(((metrics.titleAvailableHeight - editionHeight) / lineHeight).rounded(.down))
         let fallback = truncate(
-            title, maxLines: 3, size: size, isCJK: isCJK,
+            title, maxLines: max(1, min(3, availableLines)), size: size, isCJK: isCJK,
             maxWidth: metrics.titleWidth, measure: measure)
         return HomeTitleLayout(
             lines: fallback.lines, edition: edition, fontSize: size,
-            lineHeight: (size * (isCJK ? 1.08 : 0.905)).rounded(),
+            lineHeight: lineHeight,
             isCJK: isCJK, isTruncated: fallback.truncated, usesLightWeight: true)
     }
 
@@ -215,6 +218,73 @@ public enum HomeTitleFitter {
     }
 
     private static func truncate(
+        _ title: String,
+        maxLines: Int,
+        size: CGFloat,
+        isCJK: Bool,
+        maxWidth: CGFloat,
+        measure: (String, CGFloat, Bool) -> CGFloat
+    ) -> (lines: [String], truncated: Bool) {
+        isCJK
+            ? truncateCharacters(title, maxLines: maxLines, size: size, isCJK: true, maxWidth: maxWidth, measure: measure)
+            : truncateWords(title, maxLines: maxLines, size: size, maxWidth: maxWidth, measure: measure)
+    }
+
+    private static func truncateWords(
+        _ title: String,
+        maxLines: Int,
+        size: CGFloat,
+        maxWidth: CGFloat,
+        measure: (String, CGFloat, Bool) -> CGFloat
+    ) -> (lines: [String], truncated: Bool) {
+        var words = title.split(whereSeparator: \.isWhitespace).map(String.init)
+        var wordIndex = 0
+        var lines: [String] = []
+        var truncated = false
+
+        for lineIndex in 0..<maxLines where wordIndex < words.count {
+            let lastLine = lineIndex == maxLines - 1
+            var line = ""
+            while wordIndex < words.count {
+                let candidate = line.isEmpty ? words[wordIndex] : line + " " + words[wordIndex]
+                let suffix = lastLine && wordIndex + 1 < words.count ? "…" : ""
+                guard measure(candidate + suffix, size, false) <= maxWidth else { break }
+                line = candidate
+                wordIndex += 1
+            }
+
+            if line.isEmpty {
+                let word = words[wordIndex]
+                var partial = ""
+                for character in word {
+                    let candidate = partial + String(character)
+                    let suffix = lastLine ? "…" : ""
+                    guard measure(candidate + suffix, size, false) <= maxWidth else { break }
+                    partial = candidate
+                }
+                if partial.isEmpty { partial = String(word.prefix(1)) }
+                let remainder = String(word.dropFirst(partial.count))
+                if remainder.isEmpty { wordIndex += 1 } else { words[wordIndex] = remainder }
+                line = partial
+            }
+
+            if lastLine && wordIndex < words.count {
+                truncated = true
+                while measure(line + "…", size, false) > maxWidth, line.contains(" ") {
+                    line = line.split(separator: " ").dropLast().joined(separator: " ")
+                }
+                while measure(line + "…", size, false) > maxWidth, !line.isEmpty {
+                    line.removeLast()
+                }
+                if !line.hasSuffix("…") { line += "…" }
+            }
+            lines.append(line)
+        }
+        if wordIndex < words.count { truncated = true }
+        return (lines, truncated)
+    }
+
+    private static func truncateCharacters(
         _ title: String,
         maxLines: Int,
         size: CGFloat,

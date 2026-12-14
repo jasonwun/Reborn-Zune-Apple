@@ -12,7 +12,9 @@ public enum MiniPlayerLayout {
     }
 
     public static func horizontalPadding(windowWidth: CGFloat) -> CGFloat {
-        windowWidth < 1000 ? ResonantWindowTokens.compactGutter : ResonantWindowTokens.wideGutter
+        if windowWidth < 1000 { return ResonantWindowTokens.compactGutter }
+        if windowWidth < 1280 { return ResonantWindowTokens.regularGutter }
+        return ResonantWindowTokens.wideGutter
     }
 }
 

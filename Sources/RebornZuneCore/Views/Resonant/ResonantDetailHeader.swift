@@ -7,6 +7,10 @@ public enum ResonantDetailLayout {
         headerBottom <= 0
     }
 
+    public static func alignsHeroActionsWithCoverBottom(compact: Bool, titleLineCount: Int) -> Bool {
+        compact && titleLineCount > 1
+    }
+
     public static func fullyVisibleTrackRows(
         viewportHeight: CGFloat,
         compactHeaderVisible: Bool
