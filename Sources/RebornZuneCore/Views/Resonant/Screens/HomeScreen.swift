@@ -11,7 +11,9 @@ public struct HomeScreen: View {
     let onPlayAlbum: ((Album) -> Void)?
 
     @State private var dragDX: CGFloat = 0
-    @Environment(\.resonantLayout) private var layout
+    @State private var scrollLockUntil = Date.distantPast
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.resonantWindowSize) private var windowSize
 
     public init(library: ResonantLibrary,
                 spacing: ResonantSpacing,
@@ -29,396 +31,286 @@ public struct HomeScreen: View {
         self.onPlayAlbum = onPlayAlbum
     }
 
-    fileprivate struct Pick: Identifiable {
-        enum Visual {
-            case cover(Album)
-            case mosaic([CoverArt.Entry])
-            case monogram(ArtistMonogram.Entry)
-        }
-        let id: String
-        let eyebrow: String
-        let title: String
-        let sub: String?
-        let meta: String
-        let reason: String
-        let visual: Visual
-        let primaryLabel: String
-        let secondaryLabel: String
-        let onPrimary: () -> Void
-        let onSecondary: () -> Void
-        let rail: [(label: String, lines: [String])]
-    }
-
-    private var picks: [Pick] {
-        return RealLibraryPresentation.homePanels(in: library).map { panel in
-            Pick(
-                id: "album-\(panel.id)",
-                eyebrow: panel.eyebrow,
-                title: panel.title,
-                sub: panel.subtitle,
-                meta: panel.meta,
-                reason: panel.reason,
-                visual: .cover(panel.album),
-                primaryLabel: "▶ Play album",
-                secondaryLabel: "View tracks",
-                onPrimary: {
-                    if let onPlayAlbum { onPlayAlbum(panel.album) }
-                    else { engine.setQueue(panel.album.tracks); engine.play() }
-                },
-                onSecondary: { onOpen(panel.album) },
-                rail: panel.details.map { ($0.label, $0.lines) }
-            )
-        }
-    }
-
-    private var idx: Int { router.homePanorama.index }
-
-    /// Width of the next-panel peek strip on the right. A 1440pt-canvas
-    /// fossil: scales with `windowScale` (= `displayFontScale` on Mac,
-    /// 1.0 on the unwired layout) so the strip keeps its
-    /// proportion of the window instead of crowding narrow windows.
-    private var peek: CGFloat { 173 * layout.windowScale }
-
     public var body: some View {
-        GeometryReader { geo in
-            let containerW = geo.size.width
-            let panelW = max(containerW - peek, 100)
-            let pks = picks
-            let total = pks.count
-
-            // Gesture lives on a stable parent (the ZStack), not on the
-            // moving HStack — otherwise SwiftUI computes the drag's
-            // coordinate space against the offset-translated view and the
-            // drag drifts. The Color.clear hit-target underneath catches
-            // pointer events across the entire panorama area (including
-            // the peek strip on the right where a panel isn't drawn).
-            ZStack(alignment: .bottom) {
-                Color.clear
-                    .contentShape(Rectangle())
-
-                // Panel strip — natural width is `panels.count * panelW`,
-                // which would push the parent ZStack wide enough to
-                // center the HUD off-screen (arrows ended up at
-                // x ≈ 3760 inside a 6335-wide ZStack). Pinning the
-                // strip's layout footprint to `containerW` with leading
-                // alignment lets the offset still slide panels visually
-                // (overflow is clipped externally) while keeping the
-                // ZStack — and so the HUD — at the visible window
-                // width, so arrows land at the right edge under the
-                // peek where the design puts them.
-                HStack(spacing: 0) {
-                    ForEach(Array(pks.enumerated()), id: \.element.id) { i, p in
-                        HomePickPanel(pick: p, active: i == idx, padX: spacing.padX)
-                            .frame(width: panelW, height: geo.size.height)
-                            .clipped()
+        GeometryReader { _ in
+            let metrics = HomeHeroMetrics(windowSize: windowSize)
+            let albums = library.albums
+            let position = CGFloat(router.homePanorama.position) - dragDX / metrics.panelWidth
+            ZStack(alignment: .topLeading) {
+                ResonantColors.paper
+                ForEach(Array(albums.enumerated()), id: \.element.id) { index, album in
+                    let relative = relativePosition(index: index, position: position, count: albums.count)
+                    if abs(relative) < 1 {
+                        HomeHeroBackground(
+                            album: album, relativePosition: relative,
+                            reduceMotion: reduceMotion, detail: false)
                     }
                 }
-                .offset(x: -CGFloat(idx) * panelW + dragDX)
-                .animation(.timingCurve(0.22, 0.61, 0.36, 1, duration: 0.7), value: idx)
-                .frame(width: containerW, height: geo.size.height, alignment: .leading)
-                .allowsHitTesting(true)
+                HomeHeroShade(detail: false)
 
-                hud(total: total)
+                ForEach(Array(albums.enumerated()), id: \.element.id) { index, album in
+                    let relative = relativePosition(index: index, position: position, count: albums.count)
+                    if abs(relative) < 1.99 {
+                        HomeAlbumPanel(
+                            album: album, metrics: metrics,
+                            relativePosition: relative, reduceMotion: reduceMotion,
+                            engine: engine,
+                            onOpen: { onOpen(album) },
+                            onArtist: {
+                                let artist = library.artists.first { $0.name == album.albumArtist }
+                                    ?? Artist(id: Artist.makeID(name: album.albumArtist), name: album.albumArtist, albums: [album])
+                                onArtist(artist)
+                            },
+                            onPlay: { onPlayAlbum?(album) ?? play(album) })
+                            .allowsHitTesting(abs(relative) < 0.01)
+                    }
+                }
+
+                PivotNav(router: router, spacing: spacing)
+                pager(metrics: metrics, total: albums.count)
+
+                Color.clear
+                    .frame(width: metrics.peek, height: max(0, windowSize.height - 162))
+                    .contentShape(Rectangle())
+                    .offset(x: metrics.panelWidth, y: 0)
+                    .onTapGesture { move(.forward) }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .clipped()
             .contentShape(Rectangle())
-            .modifier(PanoramaDrag(highPriority: !layout.arrangementDriven,
-                                   dragDX: $dragDX,
-                                   onSwipe: { dx in
-                                       if dx < -80 {
-                                           router.homePanorama.move(.forward)
-                                       } else if dx > 80 {
-                                           router.homePanorama.move(.backward)
-                                       }
-                                   }))
-            .background(PanoramaScrollWheel { router.homePanorama.scroll(horizontalDelta: $0) })
+            .highPriorityGesture(panoramaDrag(panelWidth: metrics.panelWidth))
+            .background(PanoramaScrollWheel(onScroll: scroll))
             .resonantFocusable()
             .onKeyPress(.leftArrow) {
-                router.homePanorama.move(.backward)
+                move(.backward)
                 return .handled
             }
             .onKeyPress(.rightArrow) {
-                router.homePanorama.move(.forward)
+                move(.forward)
                 return .handled
             }
-            .padding(ResonantFocusTokens.layoutClearance)
-            .clipped()
-            .onAppear { router.homePanorama.updatePanelCount(total) }
-            .onChange(of: total) { _, count in router.homePanorama.updatePanelCount(count) }
+            .onAppear {
+                router.homePanorama.updatePanelCount(albums.count)
+                #if DEBUG
+                if !router.hasAppliedDebugHomePanel,
+                   let raw = ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_HOME_INDEX"],
+                   let panel = Int(raw) {
+                    router.homePanorama.selectPanel(panel)
+                    router.hasAppliedDebugHomePanel = true
+                }
+                #endif
+            }
+            .onChange(of: albums.count) { _, count in router.homePanorama.updatePanelCount(count) }
+            .animation(
+                reduceMotion
+                    ? .linear(duration: HomeHeroMotion.duration(reduceMotion: true))
+                    : .timingCurve(0.16, 1, 0.3, 1, duration: HomeHeroMotion.duration(reduceMotion: false)),
+                value: router.homePanorama.position)
         }
     }
 
-    /// Panorama swipe. On the unwired layout it stays a
-    /// high-priority gesture — bit-identical interaction. On macOS
-    /// (M15.1) panels can scroll vertically when the composition
-    /// exceeds the window height, so the swipe runs as a simultaneous
-    /// gesture and only claims horizontal-dominant drags, leaving
-    /// vertical drags to the panel's ScrollView.
-    private struct PanoramaDrag: ViewModifier {
-        let highPriority: Bool
-        @Binding var dragDX: CGFloat
-        let onSwipe: (CGFloat) -> Void
+    private func play(_ album: Album) {
+        engine.setQueue(album.tracks)
+        engine.play()
+    }
 
-        func body(content: Content) -> some View {
-            if highPriority {
-                content.highPriorityGesture(drag)
-            } else {
-                content.simultaneousGesture(drag)
-            }
-        }
+    private func move(_ direction: ResonantPanoramaState.Direction) {
+        router.homePanorama.move(direction)
+    }
 
-        private var drag: some Gesture {
-            DragGesture(minimumDistance: 8)
-                .onChanged { v in
-                    let t = v.translation
-                    if highPriority || abs(t.width) > abs(t.height) {
-                        dragDX = t.width
-                    }
-                }
-                .onEnded { v in
-                    let t = v.translation
-                    if highPriority || abs(t.width) > abs(t.height) {
-                        onSwipe(t.width)
-                    }
-                    dragDX = 0
-                }
+    private func scroll(_ delta: CGFloat) {
+        let now = Date()
+        guard now >= scrollLockUntil else { return }
+        let previous = router.homePanorama.position
+        router.homePanorama.scroll(horizontalDelta: delta)
+        if router.homePanorama.position != previous {
+            scrollLockUntil = now.addingTimeInterval(0.65)
         }
     }
 
-    private func hud(total: Int) -> some View {
-        HStack {
-            HStack(spacing: 18) {
-                HStack(spacing: 4) {
-                    ResonantText(String(format: "%02d", total == 0 ? 0 : idx + 1), style: .numeric, color: ResonantColors.ink2)
-                    ResonantText("/ \(String(format: "%02d", total))", style: .numeric, color: ResonantColors.ink3)
-                }
-                HStack(spacing: 6) {
-                    ForEach(0..<total, id: \.self) { i in
-                        Button { router.homePanorama.selectPanel(i) } label: {
-                            ZStack {
-                                Color.clear
-                                Rectangle()
-                                    .fill(i == idx ? ResonantColors.accent : ResonantColors.ink3)
-                                    .frame(width: i == idx ? 28 : 8, height: 2)
-                            }
-                            .frame(width: i == idx ? 28 : 12, height: ResonantPanoramaState.pagerHitHeight)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .resonantFocusable()
-                        .accessibilityLabel("Go to panel \(i + 1)")
-                        .accessibilityIdentifier("home-pager-\(i)")
-                    }
-                }
+    private func panoramaDrag(panelWidth: CGFloat) -> some Gesture {
+        DragGesture(minimumDistance: 8)
+            .onChanged { value in
+                guard abs(value.translation.width) > abs(value.translation.height) else { return }
+                dragDX = value.translation.width
             }
-            Spacer()
-            HStack(spacing: 8) {
-                arrowButton(direction: -1, disabled: idx == 0) { router.homePanorama.move(.backward) }
-                arrowButton(direction: 1, disabled: idx >= total - 1) { router.homePanorama.move(.forward) }
+            .onEnded { value in
+                let distance = value.translation.width
+                defer { dragDX = 0 }
+                guard abs(distance) > abs(value.translation.height), abs(distance) > 80 else { return }
+                let pages = max(1, Int((abs(distance) / panelWidth).rounded()))
+                for _ in 0..<pages { move(distance < 0 ? .forward : .backward) }
             }
-        }
-        .padding(.horizontal, spacing.padX)
-        .padding(.bottom, 28)
     }
 
-    private func arrowButton(direction: Int, disabled: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            // Background + border live INSIDE the button label so the
-            // whole 38×38 square is part of the hit region. With
-            // .background applied outside the Button, only the
-            // chevron glyph (~12pt) was clickable — click on the
-            // visible border or empty interior did nothing.
-            // `.contentShape(Rectangle())` makes the hit test explicit.
-            ZStack {
-                Rectangle()
-                    .fill(ResonantColors.paper)
-                Rectangle()
-                    .strokeBorder(ResonantColors.ink4, lineWidth: 1)
-                Image(systemName: direction < 0 ? "chevron.left" : "chevron.right")
-                    .font(.system(size: 12, weight: .light))
-                    .foregroundColor(ResonantColors.ink)
+    private func relativePosition(index: Int, position: CGFloat, count: Int) -> CGFloat {
+        guard count > 0 else { return 0 }
+        let count = CGFloat(count)
+        let midpoint = CGFloat(Int(count) / 2)
+        let raw = (CGFloat(index) - position + midpoint).truncatingRemainder(dividingBy: count)
+        return (raw < 0 ? raw + count : raw) - midpoint
+    }
+
+    private func pager(metrics: HomeHeroMetrics, total: Int) -> some View {
+        HStack(spacing: 6) {
+            ForEach(0..<total, id: \.self) { index in
+                Button { router.homePanorama.selectPanel(index) } label: {
+                    ZStack {
+                        Color.clear
+                        Rectangle()
+                            .fill(index == router.homePanorama.index
+                                  ? ResonantColors.accent : ResonantColors.ink.opacity(0.35))
+                            .frame(width: index == router.homePanorama.index ? 28 : 8, height: 2)
+                    }
+                    .frame(width: index == router.homePanorama.index ? 28 : 12,
+                           height: ResonantPanoramaState.pagerHitHeight)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .resonantFocusable()
+                .accessibilityLabel("Go to album \(index + 1)")
+                .accessibilityIdentifier("home-pager-\(index)")
             }
-            .frame(width: 38, height: 38)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .disabled(disabled)
-        .opacity(disabled ? 0.3 : 1)
-        .resonantFocusable()
+        .offset(x: metrics.gutter, y: windowSize.height - (metrics.compact ? 90 : 100) - 14)
     }
 }
 
-private struct HomePickPanel: View {
-    let pick: HomeScreen.Pick
-    let active: Bool
-    let padX: CGFloat
+private struct HomeAlbumPanel: View {
+    let album: Album
+    let metrics: HomeHeroMetrics
+    let relativePosition: CGFloat
+    let reduceMotion: Bool
+    let engine: PlaybackEngine
+    let onOpen: () -> Void
+    let onArtist: () -> Void
+    let onPlay: () -> Void
 
-    @Environment(\.resonantLayout) private var layout
-    @Environment(\.resonantWindowSize) private var windowSize
+    private var titleLayout: HomeTitleLayout {
+        let split = HomeTitleFitter.split(album.title)
+        let isCJK = HomeTitleFitter.containsCJK(split.main)
+        let main = isCJK ? split.main : split.main.lowercased()
+        return HomeTitleFitter.fit(
+            title: main, edition: split.edition, metrics: metrics,
+            measure: { text, size, cjk in
+                HomeTitleTypography.width(
+                    text, size: size, isCJK: cjk,
+                    light: cjk || size <= (metrics.compact ? 64 : 104))
+            })
+    }
 
     var body: some View {
-        // Panel-level GeometryReader so we can place the title block at
-        // the top and the cover/meta/rail strip absolutely at the bottom
-        // — independent of Spacer behavior in nested padding chains,
-        // which collapsed to 0pt in earlier attempts and left the
-        // cover riding under the title.
-        GeometryReader { geo in
-            let innerW = geo.size.width - 2 * padX
-            let dScale = layout.displayFontScale
-            let hasSub = pick.sub?.isEmpty == false
-            let titleStyle = ResonantTextStyle.pageTitle(for: windowSize)
-            let titleBudget = 20 * dScale
-                + 10 * layout.textScale * 1.35 + 12 * dScale
-                + (hasSub ? titleStyle.size * titleStyle.lineHeight + titleStyle.size * 1.12
-                          : titleStyle.size * 1.12)
-            let minGap = 12 * layout.windowScale
-            let hudClear: CGFloat = 66
+        let title = titleLayout
+        let titleView = HomeHeroTitle(title: album.title, layout: title, metrics: metrics)
+        let titleWidth = titleView.measuredWidth
+        let detailsX = metrics.gutter + metrics.coverSize + (metrics.compact ? 24 : 32)
+        let titleOffset = HomeHeroMotion.offset(
+            layer: .title, relativePosition: relativePosition,
+            panelWidth: metrics.panelWidth, titleWidth: titleWidth,
+            rowIndex: 0, reduceMotion: reduceMotion)
+        let coverOffset = HomeHeroMotion.offset(
+            layer: .cover, relativePosition: relativePosition,
+            panelWidth: metrics.panelWidth, titleWidth: titleWidth,
+            rowIndex: 0, reduceMotion: reduceMotion)
+        let titleOpacity = HomeHeroMotion.opacity(
+            layer: .title, relativePosition: relativePosition,
+            rowIndex: 0, reduceMotion: reduceMotion)
 
-            if layout.arrangementDriven {
-                // M15.1 (macOS): sizes are screen-fixed — NO fit-factor
-                // shrink. The rail column stacks under the meta block
-                // when the panel is narrow, and when the composition
-                // exceeds the panel height the panel scrolls vertically
-                // (PivotNav / MiniPlayer / HUD stay pinned).
-                let s = dScale
-                let stackRail = innerW < 700
-                let stripH = 220 * s
-                let stripY = max(geo.size.height - 80 - stripH,
-                                 titleBudget + minGap)
-                let contentH = stripY + stripH + 80
-                ScrollView(.vertical, showsIndicators: false) {
-                    ZStack(alignment: .topLeading) {
-                        titleBlock(scale: s)
-                            .frame(width: innerW, alignment: .leading)
-                            .offset(x: padX, y: 20 * s)
-                        bottomStrip(scale: s, stackRail: stackRail)
-                            .frame(width: innerW, height: stripH, alignment: .bottomLeading)
-                            .offset(x: padX, y: stripY)
-                    }
-                    .frame(width: geo.size.width,
-                           height: max(geo.size.height, contentH),
-                           alignment: .topLeading)
-                }
-            } else {
-                // Unwired layout — legacy M15 R2 path,
-                // bit-identical: estimate the painted title height
-                // honestly (eyebrow tag at textScale, 12pt gap, 129pt
-                // baseline offset + a 1.12em line box per display line),
-                // reserve the HUD zone (66pt), and when title + gap +
-                // strip don't fit, shrink the whole composition by
-                // `fit` instead of letting them overlap. At the 1440pt
-                // anchor (and every size where they fit) `fit` == 1.
-                let stripH0 = 220 * dScale
-                let fit = min(1, (geo.size.height - minGap - hudClear)
-                                / (titleBudget + stripH0))
-                let s = dScale * max(fit, 0.6)
-                let stripH = 220 * s
-                let stripY = max(geo.size.height - 80 - stripH,
-                                 titleBudget * (s / dScale) + minGap)
-                ZStack(alignment: .topLeading) {
-                    titleBlock(scale: s)
-                        .frame(width: innerW, alignment: .leading)
-                        .offset(x: padX, y: 20 * s)
-                    bottomStrip(scale: s, stackRail: false)
-                        .frame(width: innerW, height: stripH, alignment: .bottomLeading)
-                        .offset(x: padX, y: stripY)
-                }
-            }
-        }
-        .opacity(active ? 1.0 : 0.55)
-        .animation(.timingCurve(0.22, 0.61, 0.36, 1, duration: 0.6), value: active)
-    }
-
-    private func titleBlock(scale: CGFloat) -> some View {
-        let style = ResonantTextStyle.pageTitle(for: windowSize)
-        let subOffsetY = style.size * style.lineHeight
-        return VStack(alignment: .leading, spacing: 0) {
-            ResonantText(pick.eyebrow, style: .labelS, color: ResonantColors.accent)
-                .padding(.leading, 12)
-                .padding(.bottom, 12 * scale)
-            ZStack(alignment: .topLeading) {
-                ResonantText(pick.title, style: style)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .help(pick.title)
-                if let sub = pick.sub, !sub.isEmpty {
-                    ResonantText(sub, style: style, color: ResonantColors.ink2)
-                        .lineLimit(1)
-                        .fixedSize()
-                        .offset(y: subOffsetY)
-                        .help(sub)
-                }
-            }
-            .frame(height: (pick.sub?.isEmpty == false)
-                   ? subOffsetY + style.size * 1.12
-                   : style.size * 1.12,
-                   alignment: .topLeading)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// Cover / meta / rail strip. Cover size tracks the panel scale so
-    /// the visual hierarchy matches the HUGE TITLE; on macOS (M15.1) the
-    /// scale is screen-fixed and the
-    /// strip instead reflows: `stackRail` (narrow panels) moves the
-    /// rail column under the meta block. The fixed gaps, the meta wrap
-    /// cap, and the rail column are 1440pt-canvas fossils that scale
-    /// with `windowScale` (1.0 on the unwired layout). The primary meta
-    /// line may wrap to two lines (M15 R2, evaluator-sanctioned).
-    private func bottomStrip(scale: CGFloat, stackRail: Bool) -> some View {
-        let coverSize: CGFloat = 220 * scale
-        let elastic = layout.windowScale
-        return HStack(alignment: .bottom, spacing: 36 * elastic) {
-            visual
-                .frame(width: coverSize, height: coverSize)
-            VStack(alignment: .leading, spacing: 14) {
-                ResonantText(pick.meta, style: .labelS, color: ResonantColors.ink2)
-                    .lineLimit(2)
-                ResonantText(pick.reason, style: .title2, color: ResonantColors.ink2)
-                    .frame(maxWidth: 520 * elastic, alignment: .leading)
-                HStack(spacing: 10) {
-                    ResonantButton(pick.primaryLabel, variant: .primary, size: .m, action: pick.onPrimary)
-                    ResonantButton(pick.secondaryLabel, variant: .secondary, size: .m, action: pick.onSecondary)
-                }
-                .padding(.top, 4)
-                if stackRail { rail }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if !stackRail {
-                rail
-            }
-        }
-    }
-
-    /// MOOD / BEST FOR-style label+lines column.
-    private var rail: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            ForEach(Array(pick.rail.enumerated()), id: \.offset) { _, item in
-                VStack(alignment: .leading, spacing: 6) {
-                    ResonantText(item.label, style: .labelS, color: ResonantColors.ink2)
-                    ForEach(item.lines, id: \.self) { line in
-                        ResonantText(line, style: .title2)
-                            .lineLimit(1)
-                    }
-                }
-            }
-        }
-        .frame(width: 200 * layout.windowScale, alignment: .leading)
-        .padding(.bottom, 4)
-    }
-
-    @ViewBuilder
-    private var visual: some View {
-        switch pick.visual {
-        case .cover(let album):
+        ZStack(alignment: .topLeading) {
+            titleView
+                .offset(x: metrics.gutter + titleOffset, y: titleView.originY)
+                .opacity(titleOpacity)
             CoverArt(entry: album.coverEntry)
-        case .mosaic(let entries):
-            CoverMosaic(entries: entries)
-        case .monogram(let entry):
-            ArtistMonogram(entry: entry)
+                .frame(width: metrics.coverSize, height: metrics.coverSize)
+                .offset(x: metrics.gutter + coverOffset, y: metrics.coverTop)
+                .opacity(HomeHeroMotion.opacity(
+                    layer: .cover, relativePosition: relativePosition,
+                    rowIndex: 0, reduceMotion: reduceMotion))
+                .accessibilityLabel("\(album.title) cover")
+
+            artist
+                .frame(width: metrics.compact ? 440 : 600, height: metrics.artistSize, alignment: .leading)
+                .offset(x: detailsX + detailOffset(row: 0, titleWidth: titleWidth),
+                        y: metrics.coverTop - (metrics.compact ? 4 : 5))
+                .opacity(detailOpacity)
+
+            let rows = HomeTrackRows.rows(for: album.tracks.map(\.title), limit: metrics.trackLimit)
+            ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                trackRow(row)
+                    .frame(width: metrics.compact ? 440 : 600,
+                           height: metrics.trackLineHeight, alignment: .leading)
+                    .offset(x: detailsX + detailOffset(row: index + 1, titleWidth: titleWidth),
+                            y: metrics.coverTop + metrics.artistSize
+                                + (metrics.compact ? 8 : 12) + CGFloat(index) * metrics.trackLineHeight)
+                    .opacity(HomeHeroMotion.opacity(
+                        layer: .details, relativePosition: relativePosition,
+                        rowIndex: index + 1, reduceMotion: reduceMotion))
+            }
+
+            HStack(spacing: 10) {
+                ResonantHeroButton(title: "play album", primary: true, height: metrics.buttonHeight, action: onPlay)
+                ResonantHeroButton(title: "view tracks", primary: false, height: metrics.buttonHeight, action: onOpen)
+            }
+            .offset(x: detailsX + detailOffset(row: rows.count + 1, titleWidth: titleWidth),
+                    y: metrics.coverTop + metrics.coverSize - metrics.buttonHeight)
+            .opacity(HomeHeroMotion.opacity(
+                layer: .details, relativePosition: relativePosition,
+                rowIndex: rows.count + 1, reduceMotion: reduceMotion))
         }
+        .frame(width: metrics.windowSize.width, height: metrics.windowSize.height, alignment: .topLeading)
+    }
+
+    private var artist: some View {
+        Button(action: onArtist) {
+            Text(album.albumArtist)
+                .font(HomeTitleFitter.containsCJK(album.albumArtist)
+                      ? .system(size: metrics.compact ? 24 : 30, weight: .light)
+                      : ResonantFont.display(metrics.artistSize, weight: .light))
+                .tracking(HomeTitleFitter.containsCJK(album.albumArtist) ? 0 : -0.01 * metrics.artistSize)
+                .foregroundColor(ResonantColors.ink)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .resonantFocusable()
+        .help(album.albumArtist)
+        .accessibilityLabel("Open artist \(album.albumArtist)")
+    }
+
+    private var detailOpacity: Double {
+        HomeHeroMotion.opacity(
+            layer: .details, relativePosition: relativePosition,
+            rowIndex: 0, reduceMotion: reduceMotion)
+    }
+
+    private func detailOffset(row: Int, titleWidth: CGFloat) -> CGFloat {
+        HomeHeroMotion.offset(
+            layer: .details, relativePosition: relativePosition,
+            panelWidth: metrics.panelWidth, titleWidth: titleWidth,
+            rowIndex: row, reduceMotion: reduceMotion)
+    }
+
+    private func trackRow(_ row: HomeTrackRows.Row) -> some View {
+        let isCJK = HomeTitleFitter.containsCJK(row.title)
+        let playing = row.trackIndex.flatMap { index in
+            album.tracks.indices.contains(index) ? album.tracks[index] : nil
+        }.map { engine.currentItem?.id == $0.id } == true
+        return Text(row.title)
+            .font(isCJK
+                  ? .system(size: metrics.compact ? 16 : 18, weight: .regular)
+                  : ResonantFont.display(metrics.trackSize, weight: .regular))
+            .tracking(isCJK ? 0 : metrics.trackSize * 0.005)
+            .foregroundColor(
+                playing ? ResonantColors.accent
+                    : ResonantColors.ink.opacity(row.isMore ? 0.55 : 0.8))
+            .lineLimit(1)
+            .truncationMode(.tail)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .help(row.title)
     }
 }
-
 
 private struct PanoramaScrollWheel: NSViewRepresentable {
     let onScroll: (CGFloat) -> Void
@@ -453,18 +345,9 @@ private struct PanoramaScrollWheel: NSViewRepresentable {
             guard event.momentumPhase == [] else { return nil }
             let location = view.convert(event.locationInWindow, from: nil)
             guard view.bounds.contains(location) else { return event }
-
             let horizontal = event.scrollingDeltaX
             let vertical = event.scrollingDeltaY
-            let shifted = event.modifierFlags.contains(.shift)
-            let delta: CGFloat
-            if abs(horizontal) > abs(vertical) {
-                delta = horizontal
-            } else if shifted, horizontal == 0 {
-                delta = vertical
-            } else {
-                return event
-            }
+            let delta = abs(horizontal) > abs(vertical) ? horizontal : vertical
             guard delta != 0 else { return event }
             let onScroll = coordinator.onScroll
             Task { @MainActor in onScroll?(delta) }
@@ -473,9 +356,7 @@ private struct PanoramaScrollWheel: NSViewRepresentable {
     }
 
     static func dismantleNSView(_ view: NSView, coordinator: Coordinator) {
-        if let monitor = coordinator.monitor {
-            NSEvent.removeMonitor(monitor)
-        }
+        if let monitor = coordinator.monitor { NSEvent.removeMonitor(monitor) }
         coordinator.monitor = nil
     }
 }

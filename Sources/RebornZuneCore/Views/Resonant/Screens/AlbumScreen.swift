@@ -4,6 +4,8 @@ public struct AlbumScreen: View {
     let album: Album
     let spacing: ResonantSpacing
     let engine: PlaybackEngine
+    let router: ResonantRouter
+    let onBack: () -> Void
     let onArtist: (String) -> Void
     let playlistActions: PlaylistActions?
 
@@ -12,73 +14,93 @@ public struct AlbumScreen: View {
     @State private var headerHeight: CGFloat = 0
     @State private var trackInteraction = ResonantTrackInteractionState()
     @FocusState private var focusedTrackID: String?
-    @Environment(\.resonantLayout) private var layout
     @Environment(\.resonantWindowSize) private var windowSize
 
     public init(album: Album, spacing: ResonantSpacing,
                 engine: PlaybackEngine,
+                router: ResonantRouter,
+                onBack: @escaping () -> Void,
                 onArtist: @escaping (String) -> Void,
                 playlistActions: PlaylistActions? = nil) {
         self.album = album
         self.spacing = spacing
         self.engine = engine
+        self.router = router
+        self.onBack = onBack
         self.onArtist = onArtist
         self.playlistActions = playlistActions
     }
 
+    private var metrics: HomeHeroMetrics { HomeHeroMetrics(windowSize: windowSize) }
+    private var gutter: CGFloat { metrics.gutter }
+
     public var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if ResonantDetailLayout.isHeaderCollapsed(headerBottom: headerBottom) {
-                compactHeader
-            }
-            ScrollViewReader { proxy in
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 0) {
-                        heroHeader
-                            .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { headerHeight = $0 }
-                        Rectangle()
-                            .fill(ResonantColors.ink4)
-                            .frame(height: 0.5)
-                        ForEach(album.trackPresentation) { (row: AlbumTrackPresentation) in
-                            if let heading = row.discHeading {
-                                ResonantText(heading, style: .labelS, color: ResonantColors.ink2)
-                                    .padding(.top, 24)
-                                    .padding(.bottom, 8)
-                            }
-                            ResonantTrackRow(
-                                variant: .album,
-                                number: row.displayNumber,
-                                track: row.track,
-                                playing: engine.currentItem?.id == row.track.id,
-                                selected: trackInteraction.selectedTrackID == row.track.id,
-                                playlistActions: playlistActions,
-                                onPlay: {
-                                    trackInteraction.handle(.returnKey, trackID: row.track.id)
-                                    engine.setQueue(album.tracks, startingAt: row.queueIndex)
-                                    engine.play()
-                                },
-                                onSelect: { trackInteraction.handle(.singleClick, trackID: row.track.id) },
-                                onPlayNext: { engine.playNext(row.track) },
-                                onPlayLater: { engine.playLater(row.track) }
-                            )
-                            .id(row.track.id)
-                            .focused($focusedTrackID, equals: row.track.id)
-                            .onKeyPress(keys: [.upArrow, .downArrow]) { press in
-                                moveTrackFocus(from: row.track.id, press: press, proxy: proxy)
+        GeometryReader { proxy in
+            albumBody
+                .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+        }
+    }
+
+    private var albumBody: some View {
+        ZStack(alignment: .topLeading) {
+            ResonantColors.paper
+            HomeHeroBackground(
+                album: album, relativePosition: 0,
+                reduceMotion: true, detail: true)
+            HomeHeroShade(detail: true)
+            VStack(alignment: .leading, spacing: 0) {
+                PivotNav(router: router, spacing: spacing)
+                ResonantBackRow(destination: router.backLabel?.lowercased() ?? "albums", action: onBack)
+                if ResonantDetailLayout.isHeaderCollapsed(headerBottom: headerBottom) {
+                    compactHeader
+                }
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        LazyVStack(alignment: .leading, spacing: 0) {
+                            heroHeader
+                                .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { headerHeight = $0 }
+                            ForEach(album.trackPresentation) { (row: AlbumTrackPresentation) in
+                                if let heading = row.discHeading {
+                                    ResonantText(heading, style: .labelS, color: ResonantColors.ink.opacity(0.72))
+                                        .padding(.top, 24)
+                                        .padding(.bottom, 8)
+                                }
+                                ResonantTrackRow(
+                                    variant: .album,
+                                    palette: .onArt,
+                                    number: row.displayNumber,
+                                    track: row.track,
+                                    playing: engine.currentItem?.id == row.track.id,
+                                    selected: trackInteraction.selectedTrackID == row.track.id,
+                                    playlistActions: playlistActions,
+                                    onPlay: {
+                                        trackInteraction.handle(.returnKey, trackID: row.track.id)
+                                        engine.setQueue(album.tracks, startingAt: row.queueIndex)
+                                        engine.play()
+                                    },
+                                    onSelect: { trackInteraction.handle(.singleClick, trackID: row.track.id) },
+                                    onPlayNext: { engine.playNext(row.track) },
+                                    onPlayLater: { engine.playLater(row.track) }
+                                )
+                                .id(row.track.id)
+                                .focused($focusedTrackID, equals: row.track.id)
+                                .onKeyPress(keys: [.upArrow, .downArrow]) { press in
+                                    moveTrackFocus(from: row.track.id, press: press, proxy: proxy)
+                                }
                             }
                         }
+                        .frame(width: max(0, windowSize.width - gutter * 2), alignment: .leading)
+                        .padding(.horizontal, gutter)
+                        .padding(.bottom, 24)
                     }
-                    .padding(ResonantFocusTokens.layoutClearance)
-                    .padding(.bottom, 68 * layout.windowScale)
-                }
-                .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y }) { _, offset in
-                    guard headerHeight > 0 else { return }
-                    headerBottom = headerHeight - offset
+                    .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y }) { _, offset in
+                        guard headerHeight > 0 else { return }
+                        headerBottom = headerHeight - offset
+                    }
                 }
             }
         }
-        .padding(.horizontal, spacing.padX)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .task(id: album.id) {
             headerBottom = .greatestFiniteMagnitude
             trackInteraction = ResonantTrackInteractionState()
@@ -102,23 +124,16 @@ public struct AlbumScreen: View {
     }
 
     private var heroHeader: some View {
-        Group {
-            if layout.arrangementDriven && windowSize.width < 1000 {
-                VStack(alignment: .leading, spacing: 24) {
-                    CoverArt(entry: album.coverEntry)
-                        .frame(width: 280 * layout.windowScale, height: 280 * layout.windowScale)
-                    headerInfo
-                }
-            } else {
-                HStack(alignment: .bottom, spacing: 48) {
-                    CoverArt(entry: album.coverEntry)
-                        .frame(width: 280 * layout.windowScale, height: 280 * layout.windowScale)
-                    headerInfo
-                }
-            }
+        HStack(alignment: .top, spacing: metrics.compact ? 24 : 32) {
+            CoverArt(entry: album.coverEntry)
+                .frame(width: metrics.detailCoverSize, height: metrics.detailCoverSize)
+            headerInfo
+                .frame(minWidth: 0, maxWidth: .infinity, minHeight: metrics.detailCoverSize,
+                       alignment: .topLeading)
         }
-        .padding(.top, 12)
-        .padding(.bottom, 24)
+        .padding(.top, metrics.compact ? 12 : 20)
+        .padding(.bottom, metrics.compact ? 8 : 28)
+        .accessibilityIdentifier("album-hero-header")
     }
 
     private var compactHeader: some View {
@@ -134,58 +149,52 @@ public struct AlbumScreen: View {
                 engine.play()
             }
         }
-        .padding(.horizontal, ResonantFocusTokens.layoutClearance)
+        .padding(.horizontal, gutter)
         .frame(height: ResonantDetailLayout.compactHeaderHeight)
-        .background(ResonantColors.paper)
+        .background(ResonantColors.paper.opacity(0.9))
         .overlay(alignment: .bottom) {
             Rectangle().fill(ResonantColors.ink4).frame(height: 1)
         }
         .accessibilityIdentifier("album-compact-header")
     }
 
+    private var titleLayout: HomeTitleLayout {
+        let split = HomeTitleFitter.split(album.title)
+        let isCJK = HomeTitleFitter.containsCJK(split.main)
+        let title = isCJK ? split.main : split.main.lowercased()
+        let width = max(100, windowSize.width - gutter * 2 - metrics.detailCoverSize
+            - (metrics.compact ? 24 : 32))
+        return HomeTitleFitter.fitDetail(
+            title: title, edition: split.edition, maxWidth: width,
+            compact: metrics.compact,
+            measure: { text, size, cjk in
+                HomeTitleTypography.width(text, size: size, isCJK: cjk, light: true)
+            })
+    }
+
     private var headerInfo: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ResonantText(
-                ["ALBUM", album.year.map(String.init), album.genre]
-                    .compactMap { $0 }.joined(separator: " · "),
-                style: .labelS,
-                color: ResonantColors.ink2
-            )
-            .padding(.bottom, 14)
-
-            ResonantText(album.title, style: .detailTitle(for: windowSize))
-                .lineLimit(2)
-                .multilineTextAlignment(.leading)
-                .help(album.title)
-
-            Button {
-                onArtist(album.albumArtist)
-            } label: {
-                ResonantText(album.albumArtist, style: .display5, color: ResonantColors.ink2)
-                    .lineLimit(1)
-                    .padding(.top, 8)
-            }
-            .buttonStyle(.plain)
-
-            HStack(spacing: 12) {
-                ResonantButton("▶ play album", variant: .primary, size: .m) {
-                    engine.setQueue(album.tracks)
-                    engine.play()
+        let title = titleLayout
+        return VStack(alignment: .leading, spacing: 0) {
+            AlbumHeroTitle(title: album.title, layout: title, compact: metrics.compact)
+            Spacer(minLength: 8)
+            if metrics.compact && title.lines.count > 1 {
+                HStack(spacing: 12) {
+                    artistButton
+                        .frame(width: 320, alignment: .leading)
+                    Spacer(minLength: 8)
+                    actionButtons(showPlaylistActions: false)
                 }
-                if let playlistActions {
-                    AddToPlaylistMenu(actions: playlistActions, tracks: album.tracks)
-                        .menuStyle(.borderlessButton)
-                    TrackPlaylistMenu(
-                        actions: playlistActions, tracks: album.tracks, hover: headerHover,
-                        onPlayNext: { engine.playNext(album.tracks) },
-                        onPlayLater: { engine.playLater(album.tracks) })
+                .frame(height: metrics.buttonHeight)
+            } else {
+                HStack(spacing: 8) {
+                    artistButton
+                    metadata
                 }
-                ResonantText("\(album.tracks.count) TRACKS · \(album.resonantRuntime)", style: .labelS, color: ResonantColors.ink2)
-                    .padding(.leading, 16)
+                .frame(height: 28)
+                .padding(.bottom, metrics.compact ? 10 : 16)
+                actionButtons(showPlaylistActions: true)
             }
-            .padding(.top, 22)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .onHover { headerHover = $0 }
         .contextMenu {
             QueueActionButtons(
@@ -196,5 +205,87 @@ public struct AlbumScreen: View {
                 AddToPlaylistMenu(actions: playlistActions, tracks: album.tracks)
             }
         }
+    }
+
+    private var artistButton: some View {
+        Button { onArtist(album.albumArtist) } label: {
+            Text(album.albumArtist)
+                .font(ResonantFont.display(24, weight: .regular))
+                .foregroundColor(ResonantColors.ink)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .resonantFocusable()
+        .help(album.albumArtist)
+    }
+
+    private var metadata: some View {
+        Text([
+            album.year.map(String.init),
+            "\(album.tracks.count) tracks",
+            album.resonantRuntime,
+        ].compactMap { $0 }.joined(separator: ", "))
+            .font(ResonantFont.display(24, weight: .regular))
+            .foregroundColor(ResonantColors.ink.opacity(0.55))
+            .lineLimit(1)
+            .fixedSize()
+    }
+
+    @ViewBuilder
+    private func actionButtons(showPlaylistActions: Bool) -> some View {
+        HStack(spacing: 10) {
+            ResonantHeroButton(title: "play album", primary: true, height: metrics.buttonHeight) {
+                engine.setQueue(album.tracks)
+                engine.play()
+            }
+            ResonantHeroButton(title: "shuffle", primary: false, height: metrics.buttonHeight) {
+                engine.shuffleArtist(album.tracks)
+            }
+            if showPlaylistActions, let playlistActions {
+                AddToPlaylistMenu(actions: playlistActions, tracks: album.tracks)
+                    .menuStyle(.borderlessButton)
+                    .frame(height: metrics.buttonHeight)
+                TrackPlaylistMenu(
+                    actions: playlistActions, tracks: album.tracks, hover: headerHover,
+                    onPlayNext: { engine.playNext(album.tracks) },
+                    onPlayLater: { engine.playLater(album.tracks) })
+                    .frame(height: metrics.buttonHeight)
+            }
+        }
+    }
+}
+
+private struct AlbumHeroTitle: View {
+    let title: String
+    let layout: HomeTitleLayout
+    let compact: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(layout.lines.enumerated()), id: \.offset) { index, line in
+                Text(line)
+                    .font(Font(HomeTitleTypography.font(
+                        size: layout.fontSize, isCJK: layout.isCJK, light: layout.usesLightWeight)))
+                    .tracking(layout.isCJK ? 0 : layout.fontSize * -0.035)
+                    .foregroundColor(index == 0 ? ResonantColors.ink : ResonantColors.ink.opacity(0.55))
+                    .lineLimit(1)
+                    .fixedSize()
+                    .offset(x: -HomeTitleTypography.leadingInk(
+                        line, size: layout.fontSize, isCJK: layout.isCJK, light: layout.usesLightWeight))
+                    .frame(height: layout.lineHeight, alignment: .topLeading)
+            }
+            if let edition = layout.edition, !edition.isEmpty {
+                Text(layout.isCJK ? edition : edition.lowercased())
+                    .font(ResonantFont.display(compact ? 20 : 24, weight: .regular))
+                    .foregroundColor(ResonantColors.ink.opacity(0.72))
+                    .lineLimit(1)
+                    .padding(.top, compact ? 8 : 12)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .help(title)
     }
 }

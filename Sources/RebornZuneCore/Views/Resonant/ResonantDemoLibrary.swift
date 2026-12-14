@@ -35,6 +35,14 @@ public enum ResonantDemoLibrary {
         .init(id: "a12", title: "After Hours",       artist: "Kove Tanaka",    year: 2023, trackCount: 12, runtimeSec: 2859),
     ]
 
+    private static let stressSeeds: [AlbumSeed] = [
+        .init(id: "stress-english", title: "The Unbearable Lightness of Being Awake at 4 A.M. (Deluxe Edition) [2024 Remaster]", artist: "Marisol Vega & The Night Shift Orchestra", year: 2024, trackCount: 14, runtimeSec: 3120),
+        .init(id: "stress-cjk", title: "潮汐与灯塔之间的漫长夏天和海边来信", artist: "青木 澄与海边室内乐团", year: 2024, trackCount: 8, runtimeSec: 2210),
+        .init(id: "stress-unbroken", title: "Counterclockwisenesses", artist: "Les Formes", year: 2023, trackCount: 5, runtimeSec: 1210),
+        .init(id: "stress-postcards", title: "What the Lighthouse Keeper Wrote Down on the Backs of Forty Unsent Postcards While He Waited for the Last Boat to Come Around the Point and Carry Every One of Them Home", artist: "The Harbor Lines", year: 2022, trackCount: 10, runtimeSec: 2510),
+        .init(id: "stress-short", title: "4", artist: "Ida Kessler", year: 2021, trackCount: 2, runtimeSec: 510),
+    ]
+
     private static let trackPool: [String] = [
         "Borrowed Window","East River, 4 AM","Holiday","Tape Hiss","Forty-Seven Steps",
         "Wayne","Pumphouse","Roosevelt","See You at the Bridge","Slow Year",
@@ -48,6 +56,8 @@ public enum ResonantDemoLibrary {
     @MainActor
     public static func makeMusic() -> [Music] {
         let flatCovers = ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_FLAT_COVERS"] == "1"
+        let seeds = ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_HOME_STRESS"] == "1"
+            ? stressSeeds : Self.seeds
         var out: [Music] = []
         for (albumIndex, seed) in seeds.enumerated() {
             // M16 follow-up: every album gets a synthesized cover so the

@@ -1,6 +1,20 @@
 import SwiftUI
 import SwiftData
 
+enum ResonantChromePolicy {
+    static func usesSelfContainedChrome(
+        route: ResonantRouter.Route,
+        hasResolvedDetailAlbum: Bool,
+        libraryStatus: LibraryStatus?,
+        needsLibraryFolder: Bool
+    ) -> Bool {
+        guard libraryStatus == nil, !needsLibraryFolder else { return false }
+        if route == .home { return true }
+        if case .album = route { return hasResolvedDetailAlbum }
+        return false
+    }
+}
+
 @MainActor
 public struct ResonantApp: View {
     let engine: PlaybackEngine
@@ -236,6 +250,24 @@ public struct ResonantApp: View {
         router.go(route)
     }
 
+    private var currentDetailAlbum: Album? {
+        guard case .album(let id) = router.route else { return nil }
+        return ResonantDetailRouteResolver.album(id: id, resolved: resolvedAlbums, library: library)
+    }
+
+    private var hasSelfContainedChrome: Bool {
+        ResonantChromePolicy.usesSelfContainedChrome(
+            route: router.route,
+            hasResolvedDetailAlbum: currentDetailAlbum != nil,
+            libraryStatus: libraryStatus,
+            needsLibraryFolder: needsLibraryFolder)
+    }
+
+    private var showsSharedBackRow: Bool {
+        guard !hasSelfContainedChrome else { return false }
+        return ResonantDetailEscapePolicy.fallbackRoute(for: router.route) != nil
+    }
+
     @ViewBuilder
     private var innerBody: some View {
         ZStack {
@@ -249,8 +281,15 @@ public struct ResonantApp: View {
             // wide-but-short window overflows). Overflow now compresses
             // the content's safe area instead.
             VStack(spacing: 0) {
-                if router.route != .nowPlaying {
+                if router.route != .nowPlaying && !hasSelfContainedChrome {
                     PivotNav(router: router, spacing: spacing)
+                }
+                if showsSharedBackRow, let fallback = ResonantDetailEscapePolicy.fallbackRoute(for: router.route) {
+                    ResonantBackRow(
+                        destination: router.backLabel?.lowercased() ?? fallback.label.lowercased(),
+                        action: { goBack(to: fallback) },
+                        accessibilityIdentifier: router.route.pivot == .search
+                            ? "genre-back-button" : "detail-back-button")
                 }
                 if let scanBanner {
                     ScanBanner(message: scanBanner, onRetry: onRetry, onGrantAccess: onGrantAccess)
@@ -454,6 +493,8 @@ public struct ResonantApp: View {
                 if let album = ResonantDetailRouteResolver.album(
                     id: id, resolved: resolvedAlbums, library: library) {
                     AlbumScreen(album: album, spacing: spacing, engine: engine,
+                                router: router,
+                                onBack: { goBack(to: .albums) },
                                 onArtist: openArtist(named:),
                                 playlistActions: playlistActions)
                 } else {

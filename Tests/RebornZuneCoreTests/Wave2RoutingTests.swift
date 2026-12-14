@@ -169,6 +169,24 @@ final class Wave2RoutingTests: XCTestCase {
         XCTAssertEqual(router.route, .home)
     }
 
+    func testLibraryStatusNeverLosesPivotChromeOnHomeOrAlbumRoutes() {
+        XCTAssertTrue(ResonantChromePolicy.usesSelfContainedChrome(
+            route: .home, hasResolvedDetailAlbum: false,
+            libraryStatus: nil, needsLibraryFolder: false))
+        XCTAssertFalse(ResonantChromePolicy.usesSelfContainedChrome(
+            route: .home, hasResolvedDetailAlbum: false,
+            libraryStatus: .loading, needsLibraryFolder: false))
+        XCTAssertFalse(ResonantChromePolicy.usesSelfContainedChrome(
+            route: .home, hasResolvedDetailAlbum: false,
+            libraryStatus: nil, needsLibraryFolder: true))
+        XCTAssertTrue(ResonantChromePolicy.usesSelfContainedChrome(
+            route: .album("known-album"), hasResolvedDetailAlbum: true,
+            libraryStatus: nil, needsLibraryFolder: false))
+        XCTAssertFalse(ResonantChromePolicy.usesSelfContainedChrome(
+            route: .album("known-album"), hasResolvedDetailAlbum: true,
+            libraryStatus: .failed(message: "failed"), needsLibraryFolder: false))
+    }
+
     func testDetailNavigationRequestIsDiscardedAfterRouteChange() {
         let router = ResonantRouter(initial: .albums)
         let request = router.beginDetailNavigation()

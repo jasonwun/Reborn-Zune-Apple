@@ -41,6 +41,10 @@ public struct ResonantTrackRow: View {
             self == .upNext ? 44 : 56
         }
 
+        public func rowHeight(windowWidth: CGFloat) -> CGFloat {
+            self == .album && windowWidth < 1000 ? 44 : rowHeight
+        }
+
         public var coverSize: CGFloat? {
             switch self {
             case .playlist, .upNext: 40
@@ -109,6 +113,11 @@ public struct ResonantTrackRow: View {
 
     @State private var hovering = false
     @FocusState private var focused: Bool
+    @Environment(\.resonantWindowSize) private var windowSize
+
+    private var resolvedRowHeight: CGFloat {
+        variant.rowHeight(windowWidth: windowSize.width)
+    }
 
     public init(
         variant: Variant,
@@ -182,7 +191,7 @@ public struct ResonantTrackRow: View {
         }
         .padding(.horizontal, Self.horizontalInset(hovering: hovering))
         .padding(.leading, Self.contentLeadingInset)
-        .frame(minHeight: variant.rowHeight)
+        .frame(minHeight: resolvedRowHeight)
         .background(selected ? ResonantColors.surfaceElevated : hovering ? palette.hoverBackground.color : .clear)
         .overlay(alignment: .leading) {
             if selected {

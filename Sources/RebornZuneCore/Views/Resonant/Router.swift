@@ -63,7 +63,7 @@ public final class ResonantRouter {
 
         public var label: String {
             switch self {
-            case .home:       return "Today"
+            case .home:       return "Home"
             case .albums:     return "Albums"
             case .playlists:  return "Playlists"
             case .artists:    return "Artists"
@@ -81,6 +81,9 @@ public final class ResonantRouter {
     /// Changes on every explicit Search-focus command, including repeated Cmd-F.
     public private(set) var searchFocusRequestID: UInt = 0
     public var homePanorama = ResonantPanoramaState(panelCount: 0)
+    #if DEBUG
+    public var hasAppliedDebugHomePanel = false
+    #endif
     public var albumsSort: AlbumsScreen.AlbumSort = .title
     public var albumsScrollPosition = ScrollPosition()
     public var albumsScrollOffset: CGFloat = 0

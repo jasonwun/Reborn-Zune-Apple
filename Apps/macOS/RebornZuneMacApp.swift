@@ -106,11 +106,8 @@ struct RebornZuneMacApp: App {
             ContentView(library: library, engine: engine, history: history,
                         router: router, playlistInteraction: playlistInteraction,
                         appDelegate: appDelegate, queueStore: queueStore)
-                // Window floor 900 × 600: below ~900pt the panorama's
-                // three-column bottom strip has no honest layout, so
-                // the window refuses to shrink further
-                // (`.windowResizability(.contentMinSize)` turns this
-                // frame's min into the window's minimum size).
+                // The Resonant window floor keeps Home, detail headers,
+                // lists, and the MiniPlayer usable at the compact breakpoint.
                 .frame(minWidth: 900, maxWidth: .infinity,
                        minHeight: 600, maxHeight: .infinity)
         }
