@@ -80,6 +80,7 @@ public final class ResonantRouter {
     public private(set) var route: Route = .home
     /// Changes on every explicit Search-focus command, including repeated Cmd-F.
     public private(set) var searchFocusRequestID: UInt = 0
+    public private(set) var handledSearchFocusRequestID: UInt = 0
     public private(set) var homeFocusRequestID: UInt = 0
     public var homePanorama = ResonantPanoramaState(panelCount: 0)
     #if DEBUG
@@ -166,6 +167,10 @@ public final class ResonantRouter {
     public func focusSearch() {
         go(.search)
         searchFocusRequestID &+= 1
+    }
+
+    public func markSearchFocusRequestHandled() {
+        handledSearchFocusRequestID = searchFocusRequestID
     }
 
     public func requestHomeFocus() {

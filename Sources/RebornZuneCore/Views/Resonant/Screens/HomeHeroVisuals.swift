@@ -35,6 +35,32 @@ enum HomeTitleTypography {
         return titleTop - correction
     }
 
+    static func inkBottom(
+        _ lastLine: String,
+        size: CGFloat,
+        lineHeight: CGFloat,
+        isCJK: Bool,
+        light: Bool
+    ) -> CGFloat {
+        let font = font(size: size, isCJK: isCJK, light: light)
+        let glyphBottom = imageBounds(lastLine, size: size, isCJK: isCJK, light: light).minY
+        return (lineHeight - font.ascender + font.descender) / 2
+            + font.ascender - glyphBottom
+    }
+
+    static func actionRowSpacing(
+        lastLine: String,
+        size: CGFloat,
+        lineHeight: CGFloat,
+        isCJK: Bool,
+        light: Bool
+    ) -> CGFloat {
+        let overflow = inkBottom(
+            lastLine, size: size, lineHeight: lineHeight,
+            isCJK: isCJK, light: light) - lineHeight
+        return max(12, overflow + 12)
+    }
+
     private static func attributes(
         text: String,
         size: CGFloat,

@@ -25,7 +25,7 @@ public struct HomeHeroMetrics: Equatable, Sendable {
         gutter = windowSize.width < 1000 ? 32 : (windowSize.width < 1280 ? 40 : 56)
         peek = compact ? 104 : 173
         titleAir = compact ? 54 : 119
-        titleTop = compact ? 104 : 156
+        titleTop = windowSize.width < 1000 ? 104 : (windowSize.height < 800 ? 124 : 156)
         coverSize = compact ? 184 : 288
         coverBottomMargin = compact ? 44 : 56
         coverTop = windowSize.height - ResonantWindowTokens.miniPlayerHeight
@@ -139,7 +139,7 @@ public enum HomeTitleFitter {
         let isCJK = containsCJK(title)
         let steps: [(size: CGFloat, lines: Int)] = compact
             ? (edition == nil
-               ? [(isCJK ? 56 : 64, 1), (isCJK ? 56 : 64, 2)]
+               ? [(isCJK ? 56 : 64, 1), (isCJK ? 56 : 64, 2), (isCJK ? 40 : 48, 2)]
                : [(isCJK ? 56 : 64, 1), (isCJK ? 40 : 48, 2)])
             : [(isCJK ? 112 : 132, 1), (isCJK ? 68 : 80, 2)]
         for step in steps {

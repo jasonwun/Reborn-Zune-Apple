@@ -176,19 +176,22 @@ public struct AlbumScreen: View {
 
     private var headerInfo: some View {
         let title = titleLayout
+        let titleSpacing = HomeTitleTypography.actionRowSpacing(
+            lastLine: title.lines.last ?? album.title,
+            size: title.fontSize, lineHeight: title.lineHeight,
+            isCJK: title.isCJK, light: title.usesLightWeight)
         return VStack(alignment: .leading, spacing: 0) {
             AlbumHeroTitle(title: album.title, layout: title, compact: metrics.compact)
-            Spacer(minLength: 8)
+            Spacer(minLength: titleSpacing)
             if metrics.compact && title.lines.count > 1 {
-                HStack(spacing: 12) {
+                HStack(spacing: 24) {
                     artistButton
-                        .frame(width: 320, alignment: .leading)
-                    Spacer(minLength: 8)
+                    Spacer(minLength: 0)
                     actionButtons(showPlaylistActions: false)
                 }
                 .frame(height: metrics.buttonHeight)
             } else {
-                HStack(spacing: 8) {
+                HStack(spacing: 24) {
                     artistButton
                     metadata
                 }
@@ -216,7 +219,6 @@ public struct AlbumScreen: View {
                 .foregroundColor(ResonantColors.ink)
                 .lineLimit(1)
                 .truncationMode(.tail)
-                .frame(maxWidth: 360, alignment: .leading)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -234,6 +236,7 @@ public struct AlbumScreen: View {
             .foregroundColor(ResonantColors.ink.opacity(0.55))
             .lineLimit(1)
             .fixedSize()
+            .layoutPriority(1)
     }
 
     @ViewBuilder

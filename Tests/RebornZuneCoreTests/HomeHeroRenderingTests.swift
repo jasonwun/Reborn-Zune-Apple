@@ -29,6 +29,21 @@ final class HomeHeroRenderingTests: XCTestCase {
         XCTAssertEqual(try firstInkY(image), 104, accuracy: 1)
     }
 
+    func testCompactTitleDescenderHasTwelvePointClearanceAboveActions() {
+        let lineHeight: CGFloat = 58
+        let lastLine = "down on the backs of forty"
+        let spacing = HomeTitleTypography.actionRowSpacing(
+            lastLine: lastLine, size: 64, lineHeight: lineHeight,
+            isCJK: false, light: true)
+        let inkBottom = lineHeight + HomeTitleTypography.inkBottom(
+            lastLine, size: 64, lineHeight: lineHeight,
+            isCJK: false, light: true)
+        let buttonTop = lineHeight * 2 + spacing
+
+        XCTAssertGreaterThanOrEqual(spacing, 12)
+        XCTAssertGreaterThanOrEqual(buttonTop - inkBottom, 12)
+    }
+
     func testBackgroundLayoutFootprintMatchesWindowInsteadOfOversizedArtwork() throws {
         let size = CGSize(width: 1120, height: 700)
         let album = Album(id: "background", title: "Background", albumArtist: "Artist", year: nil, tracks: [])

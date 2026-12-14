@@ -35,8 +35,11 @@ public enum MacSearchGridLayout {
 /// macOS Global Search. `SearchScreen` remains the fallback when no
 /// `LibrarySearchClient` is supplied.
 enum MacSearchFocusPolicy {
-    static func focusesFieldOnAppear(searchFocusRequestID: UInt) -> Bool {
-        searchFocusRequestID > 0
+    static func focusesFieldOnAppear(
+        searchFocusRequestID: UInt,
+        handledSearchFocusRequestID: UInt
+    ) -> Bool {
+        searchFocusRequestID > handledSearchFocusRequestID
     }
 }
 
@@ -85,7 +88,9 @@ struct MacSearchScreen: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .onAppear {
             let focusesSearchField = MacSearchFocusPolicy.focusesFieldOnAppear(
-                searchFocusRequestID: router.searchFocusRequestID)
+                searchFocusRequestID: router.searchFocusRequestID,
+                handledSearchFocusRequestID: router.handledSearchFocusRequestID)
+            if focusesSearchField { router.markSearchFocusRequestHandled() }
             suppressRestoredFocusRing = !focusesSearchField && controller.selectedResultID != nil
             focus = focusesSearchField ? .field : controller.selectedResultID.map(Focus.result) ?? .field
             if focusesSearchField {
@@ -116,7 +121,11 @@ struct MacSearchScreen: View {
             if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }
             keyMonitor = nil
         }
-        .onChange(of: router.searchFocusRequestID) { _, _ in
+        .onChange(of: router.searchFocusRequestID) { _, requestID in
+            guard MacSearchFocusPolicy.focusesFieldOnAppear(
+                searchFocusRequestID: requestID,
+                handledSearchFocusRequestID: router.handledSearchFocusRequestID) else { return }
+            router.markSearchFocusRequestHandled()
             focus = .field
             DispatchQueue.main.async { focus = .field }
         }

@@ -32,12 +32,19 @@ final class HomeTitleLayoutTests: XCTestCase {
         XCTAssertEqual(compact.cjkSteps, [88, 72, 56, 40])
     }
 
+    func testTitleTopUsesWidthAndHeightRules() {
+        XCTAssertEqual(HomeHeroMetrics(windowSize: CGSize(width: 900, height: 900)).titleTop, 104)
+        XCTAssertEqual(HomeHeroMetrics(windowSize: CGSize(width: 1120, height: 700)).titleTop, 124)
+        XCTAssertEqual(HomeHeroMetrics(windowSize: CGSize(width: 1120, height: 800)).titleTop, 156)
+        XCTAssertEqual(HomeHeroMetrics(windowSize: CGSize(width: 1440, height: 900)).titleTop, 156)
+    }
+
     func testIntermediateHeightUsesCompactHeroButWidthBasedGutter() {
         let metrics = HomeHeroMetrics(windowSize: CGSize(width: 1120, height: 700))
 
         XCTAssertTrue(metrics.compact)
         XCTAssertEqual(metrics.gutter, 40)
-        XCTAssertEqual(metrics.titleTop, 104)
+        XCTAssertEqual(metrics.titleTop, 124)
         XCTAssertEqual(metrics.coverSize, 184)
         XCTAssertEqual(metrics.detailCoverSize, 144)
         XCTAssertEqual(metrics.coverTop, 400)
@@ -188,6 +195,16 @@ final class HomeTitleLayoutTests: XCTestCase {
         XCTAssertEqual(fitted.fontSize, 48)
         XCTAssertEqual(fitted.lines.count, 2)
         XCTAssertEqual(fitted.lineHeight, 43, accuracy: 0.000_001)
+    }
+
+    func testVeryLongCompactAlbumTitleStepsDownBeforeTruncating() {
+        let fitted = HomeTitleFitter.fitDetail(
+            title: "what the lighthouse keeper wrote down on the backs of forty unsent postcards while he waited for the last boat to come around the point and carry every one of them home",
+            edition: nil, maxWidth: 668, compact: true, measure: latinMeasure)
+
+        XCTAssertEqual(fitted.fontSize, 48)
+        XCTAssertEqual(fitted.lines.count, 2)
+        XCTAssertTrue(fitted.isTruncated)
     }
 
     func testHomeTrackRowsShowFiveThenMoreAtWideAndTwoThenMoreAtCompact() {
