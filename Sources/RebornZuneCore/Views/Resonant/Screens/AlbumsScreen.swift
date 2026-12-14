@@ -17,6 +17,7 @@ public enum AlbumGridLayout {
 public struct AlbumsScreen: View {
     let library: ResonantLibrary
     let spacing: ResonantSpacing
+    let router: ResonantRouter
     let onOpen: (Album) -> Void
     let onPlay: (Album) -> Void
     let totalTrackCount: Int?
@@ -26,7 +27,6 @@ public struct AlbumsScreen: View {
     let onLoadMore: () -> Void
     let onSort: (AlbumSort) async -> Void
 
-    @State private var sort: AlbumSort = .title
     @Environment(\.resonantLayout) private var layout
     @Environment(\.resonantWindowSize) private var windowSize
 
@@ -45,6 +45,7 @@ public struct AlbumsScreen: View {
     public init(
         library: ResonantLibrary,
         spacing: ResonantSpacing,
+        router: ResonantRouter,
         totalTrackCount: Int? = nil,
         hasMoreTracks: Bool = false,
         loadedTrackCount: Int = 0,
@@ -56,6 +57,7 @@ public struct AlbumsScreen: View {
     ) {
         self.library = library
         self.spacing = spacing
+        self.router = router
         self.onPlay = onPlay
         self.totalTrackCount = totalTrackCount
         self.hasMoreTracks = hasMoreTracks
@@ -65,6 +67,8 @@ public struct AlbumsScreen: View {
         self.onSort = onSort
         self.onOpen = onOpen
     }
+
+    private var sort: AlbumSort { router.albumsSort }
 
     private var sorted: [Album] {
         if usesStoreOrdering { return library.albums }
@@ -87,6 +91,7 @@ public struct AlbumsScreen: View {
     }
 
     public var body: some View {
+        @Bindable var router = router
         let scale = layout.displayFontScale
         let compactHeight = windowSize.height <= 600
         return VStack(alignment: .leading, spacing: 0) {
@@ -110,7 +115,7 @@ public struct AlbumsScreen: View {
                 value: sort,
                 options: [(.title, "A → Z"), (.artist, "Artist"), (.year, "Year")],
                 onChange: { newSort in
-                    sort = newSort
+                    router.albumsSort = newSort
                     if usesStoreOrdering {
                         Task { await onSort(newSort) }
                     }
@@ -156,6 +161,17 @@ public struct AlbumsScreen: View {
                     // See MacArtistScreen: end-of-scroll clearance ≈
                     // MiniPlayer height on macOS (M15 R2).
                     .padding(.bottom, 68 * layout.windowScale)
+                }
+                .scrollPosition($router.albumsScrollPosition)
+                .onAppear {
+                    guard let offset = router.consumeAlbumsRestorationOffset() else { return }
+                    DispatchQueue.main.async {
+                        router.albumsScrollPosition.scrollTo(y: offset)
+                    }
+                }
+                .onDisappear(perform: router.preserveAlbumsScrollPosition)
+                .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y }) { _, offset in
+                    router.albumsScrollOffset = offset
                 }
             }
         }

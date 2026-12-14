@@ -74,7 +74,7 @@ public struct CoverMosaic: View {
                         .accessibilityLabel("Empty Playlist")
                 } else {
                     ForEach(Array(entries.prefix(CoverMosaicLayout.maximumCoverCount).enumerated()), id: \.offset) { index, entry in
-                        CoverArt(entry: entry, castsShadow: false)
+                        CoverArt(entry: entry, castsShadow: false, preservesSquareAspectRatio: false)
                             .frame(width: frames[index].width, height: frames[index].height)
                             .clipped()
                             .offset(x: frames[index].minX, y: frames[index].minY)
@@ -117,12 +117,13 @@ extension CoverArt {
         )
     }
 
-    public init(entry: Entry, castsShadow: Bool = true) {
+    public init(entry: Entry, castsShadow: Bool = true, preservesSquareAspectRatio: Bool = true) {
         self.init(seed: entry.seed,
                   palette: entry.palette,
                   monogram: entry.monogram,
                   catalogTag: entry.catalogTag,
                   artworkData: entry.artworkData,
-                  castsShadow: castsShadow)
+                  castsShadow: castsShadow,
+                  preservesSquareAspectRatio: preservesSquareAspectRatio)
     }
 }

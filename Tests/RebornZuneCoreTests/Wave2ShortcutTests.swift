@@ -52,6 +52,27 @@ final class Wave2ShortcutTests: XCTestCase {
         XCTAssertEqual(router.route, .albums)
     }
 
+    func testAlbumAndArtistBackReturnToTheirSourcesAndSheetsKeepPrecedence() {
+        let router = ResonantRouter(initial: .home)
+        let playlists = PlaylistInteractionState()
+        let commands = MacCommandHandler(
+            engine: PlaybackEngine(), router: router, playlistInteraction: playlists)
+        router.go(.albums)
+        router.go(.album("album"))
+        playlists.requestCreate(opensAfterCreation: true)
+
+        commands.perform(.back)
+        XCTAssertEqual(router.route, .album("album"))
+        playlists.cancelSheets()
+        commands.perform(.back)
+        XCTAssertEqual(router.route, .albums)
+
+        router.go(.artists)
+        router.go(.artist("Artist"))
+        commands.perform(.back)
+        XCTAssertEqual(router.route, .artists)
+    }
+
     func testFocusRingUsesOuterInkTokenWithLayoutClearance() {
         XCTAssertEqual(ResonantFocusTokens.ringWidth, 2)
         XCTAssertEqual(ResonantFocusTokens.ringOffset, 2)

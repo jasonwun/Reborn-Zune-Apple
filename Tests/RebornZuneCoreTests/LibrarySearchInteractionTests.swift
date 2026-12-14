@@ -108,6 +108,33 @@ final class LibrarySearchInteractionTests: XCTestCase {
         XCTAssertNil(controller.selectedSongID)
     }
 
+    func testQueryChangeFromShowAllReturnsToGroupedResults() {
+        let controller = LibrarySearchController(search: { _ in LibrarySearchResults() })
+        controller.updateQuery("old")
+        controller.showAll(.songs)
+
+        controller.updateQuery("世界")
+
+        XCTAssertEqual(controller.query, "世界")
+        XCTAssertEqual(controller.mode, .grouped)
+        XCTAssertNil(controller.selectedResultID)
+        XCTAssertNil(controller.scrollAnchorID)
+    }
+
+    func testEscapeFromShowAllReturnsToResultsBeforeClearingQuery() {
+        let controller = LibrarySearchController(search: { _ in LibrarySearchResults() })
+        controller.updateQuery("needle")
+        controller.showAll(.albums)
+
+        controller.escape()
+
+        XCTAssertEqual(controller.mode, .grouped)
+        XCTAssertEqual(controller.query, "needle")
+        controller.escape()
+        XCTAssertEqual(controller.query, "")
+        XCTAssertEqual(controller.mode, .grouped)
+    }
+
     func testKeyboardNavigationFollowsGroupedRowsAndCardGrids() {
         let items = [
             LibrarySearchNavigationItem(id: "s0", group: .songs, index: 0, columns: 1),
