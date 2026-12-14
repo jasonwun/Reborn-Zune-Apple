@@ -1,6 +1,24 @@
 import SwiftUI
 
 public enum AlbumGridLayout {
+    public static let minimumCardWidth: CGFloat = 180
+    public static let maximumCardWidth: CGFloat = 240
+    public static let columnGap: CGFloat = 24
+    public static let rowGap: CGFloat = 40
+    public static let focusClearance: CGFloat = ResonantFocusTokens.layoutClearance
+
+    public static func gridWidth(windowWidth: CGFloat) -> CGFloat {
+        max(0, windowWidth - ResonantWindowTokens.gutter(windowWidth: windowWidth) * 2)
+    }
+
+    public static func columnCount(windowWidth: CGFloat) -> Int {
+        columnCount(availableWidth: gridWidth(windowWidth: windowWidth))
+    }
+
+    public static func columnCount(availableWidth: CGFloat) -> Int {
+        max(1, Int((availableWidth + columnGap) / (minimumCardWidth + columnGap)))
+    }
+
     public static func cardColumns(
         minimum: CGFloat,
         maximum: CGFloat = .infinity,
@@ -120,18 +138,14 @@ public struct AlbumsScreen: View {
 
             ScrollViewReader { proxy in
                 ScrollView {
-                    // Adaptive floor scales with `windowScale` (= display
-                    // scale on Mac, 1.0 on the unwired layout) so tiles stay
-                    // readable at the 900pt window floor instead of
-                    // squeezing to a hard 200pt minimum.
                     LazyVStack {
                         LazyVGrid(
                             columns: AlbumGridLayout.cardColumns(
-                                minimum: 180 * layout.windowScale,
-                                maximum: 240 * layout.windowScale,
-                                spacing: spacing.gap
+                                minimum: AlbumGridLayout.minimumCardWidth,
+                                maximum: AlbumGridLayout.maximumCardWidth,
+                                spacing: AlbumGridLayout.columnGap
                             ),
-                            spacing: 40
+                            spacing: AlbumGridLayout.rowGap
                         ) {
                             ForEach(sorted) { album in
                                 AlbumTile(
@@ -149,12 +163,13 @@ public struct AlbumsScreen: View {
                             StoreLoadMoreSentinel(loadedTrackCount: loadedTrackCount, onLoadMore: onLoadMore)
                         }
                     }
-                    .padding(.top, 4)
-                    .padding(.horizontal, 8)
+                    .padding(.top, AlbumGridLayout.focusClearance)
+                    .padding(.horizontal, AlbumGridLayout.focusClearance)
                     // See MacArtistScreen: end-of-scroll clearance ≈
                     // MiniPlayer height on macOS (M15 R2).
                     .padding(.bottom, 68 * layout.windowScale)
                 }
+                .padding(.horizontal, -AlbumGridLayout.focusClearance)
                 .scrollPosition($router.albumsScrollPosition)
                 .onAppear {
                     guard let offset = router.consumeAlbumsRestorationOffset() else { return }
@@ -168,7 +183,7 @@ public struct AlbumsScreen: View {
                 }
             }
         }
-        .padding(.horizontal, spacing.padX)
+        .padding(.horizontal, ResonantWindowTokens.gutter(windowWidth: windowSize.width))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 }
@@ -206,7 +221,6 @@ struct AlbumTile: View {
                     }
                 }
                 .resonantFocusRing(visible: focusVisible)
-                .padding(ResonantFocusTokens.layoutClearance)
                 VStack(alignment: .leading, spacing: 4) {
                     ResonantText(album.title, style: .title1, color: hover ? ResonantColors.accent : ResonantColors.ink)
                         .lineLimit(2)
@@ -229,6 +243,5 @@ struct AlbumTile: View {
             onClick()
             return .handled
         }
-        .padding(ResonantFocusTokens.layoutClearance)
     }
 }

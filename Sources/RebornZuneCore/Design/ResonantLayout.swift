@@ -18,6 +18,12 @@ public enum ResonantWindowTokens {
     public static let regularGutter: CGFloat = 40
     public static let wideGutter: CGFloat = 56
     public static let miniPlayerHeight: CGFloat = 72
+
+    public static func gutter(windowWidth: CGFloat) -> CGFloat {
+        if windowWidth < 1000 { return compactGutter }
+        if windowWidth < 1280 { return regularGutter }
+        return wideGutter
+    }
 }
 
 public struct ResonantLayout: Equatable, Sendable {
@@ -27,10 +33,9 @@ public struct ResonantLayout: Equatable, Sendable {
     /// instead.
     public let textScale: CGFloat
 
-    /// Multiplier for display type — the panorama HUGE TITLE (150pt),
-    /// pivot row labels (42pt), and the big "albums" / "playlists" /
-    /// "artists" page titles (180pt), calibrated for the 1440pt design
-    /// canvas.
+    /// Multiplier for display type — the panorama hero title,
+    /// pivot row labels, and large detail titles, calibrated for the
+    /// 1440pt design canvas.
     public let displayFontScale: CGFloat
 
     /// Elastic multiplier for fixed point sizes inherited from the

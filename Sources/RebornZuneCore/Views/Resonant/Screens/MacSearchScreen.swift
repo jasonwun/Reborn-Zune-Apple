@@ -2,11 +2,11 @@ import AppKit
 import SwiftUI
 
 public enum MacSearchGridLayout {
-    public static let minimumCardWidth: CGFloat = 180
-    public static let maximumCardWidth: CGFloat = 240
-    public static let columnGap: CGFloat = 24
-    public static let rowGap: CGFloat = 40
-    public static let horizontalContentPadding: CGFloat = 8
+    public static let minimumCardWidth = AlbumGridLayout.minimumCardWidth
+    public static let maximumCardWidth = AlbumGridLayout.maximumCardWidth
+    public static let columnGap = AlbumGridLayout.columnGap
+    public static let rowGap = AlbumGridLayout.rowGap
+    public static let horizontalContentPadding = AlbumGridLayout.focusClearance
     public static let cardColumns = AlbumGridLayout.cardColumns(
         minimum: minimumCardWidth,
         maximum: maximumCardWidth,
@@ -14,21 +14,19 @@ public enum MacSearchGridLayout {
     )
 
     public static func gutter(windowWidth: CGFloat) -> CGFloat {
-        if windowWidth < 1000 { return ResonantWindowTokens.compactGutter }
-        if windowWidth < 1280 { return ResonantWindowTokens.regularGutter }
-        return ResonantWindowTokens.wideGutter
+        ResonantWindowTokens.gutter(windowWidth: windowWidth)
     }
 
     public static func gridWidth(windowWidth: CGFloat) -> CGFloat {
-        max(0, windowWidth - gutter(windowWidth: windowWidth) * 2 - horizontalContentPadding * 2)
+        AlbumGridLayout.gridWidth(windowWidth: windowWidth)
     }
 
     public static func columnCount(windowWidth: CGFloat) -> Int {
-        columnCount(availableWidth: gridWidth(windowWidth: windowWidth))
+        AlbumGridLayout.columnCount(windowWidth: windowWidth)
     }
 
     public static func columnCount(availableWidth: CGFloat) -> Int {
-        max(1, Int((availableWidth + columnGap) / (minimumCardWidth + columnGap)))
+        AlbumGridLayout.columnCount(availableWidth: availableWidth)
     }
 }
 
@@ -77,14 +75,18 @@ struct MacSearchScreen: View {
         MacSearchGridLayout.columnCount(windowWidth: windowSize.width)
     }
 
+    private var isEmptyQuery: Bool {
+        controller.mode == .grouped && LibrarySearchNormalizer.tokens(for: controller.query).isEmpty
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            header
+            if !isEmptyQuery { header }
             searchField
             content
         }
-        .padding(.top, 12)
-        .padding(.horizontal, MacSearchGridLayout.gutter(windowWidth: windowSize.width))
+        .padding(.top, isEmptyQuery ? (windowSize.width < 1000 ? 16 : 24) : 12)
+        .padding(.horizontal, ResonantWindowTokens.gutter(windowWidth: windowSize.width))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .onAppear {
             let focusesSearchField = MacSearchFocusPolicy.focusesFieldOnAppear(
@@ -175,6 +177,7 @@ struct MacSearchScreen: View {
                     controller.backToResults()
                     focus = .field
                 }
+                .padding(.horizontal, -(ResonantButtonStyle.focusRingOffset + ResonantButtonStyle.focusRingWidth))
             }
         }
         .padding(.bottom, 14)
@@ -228,9 +231,10 @@ struct MacSearchScreen: View {
                 }
                 .padding(.top, 16)
             }
-            .padding(.horizontal, 8)
+            .padding(.horizontal, ResonantFocusTokens.layoutClearance)
             .padding(.bottom, 68 * layout.windowScale)
         }
+        .padding(.horizontal, -ResonantFocusTokens.layoutClearance)
     }
 
     private var resultsView: some View {
@@ -254,9 +258,11 @@ struct MacSearchScreen: View {
                         }
                     }
                 }
+                .padding(.top, ResonantFocusTokens.layoutClearance)
                 .padding(.horizontal, MacSearchGridLayout.horizontalContentPadding)
                 .padding(.bottom, 68 * layout.windowScale)
             }
+            .padding(.horizontal, -MacSearchGridLayout.horizontalContentPadding)
             .onAppear {
                 scrollContext.proxy = proxy
                 restoreScroll(proxy: proxy)
@@ -370,6 +376,7 @@ struct MacSearchScreen: View {
             ResonantText("\(title) · \(count)", style: .labelM, color: ResonantColors.ink2)
             Spacer()
             ResonantButton("Show All", variant: .ghost, size: .s) { controller.showAll(mode) }
+                .padding(.horizontal, -(ResonantButtonStyle.focusRingOffset + ResonantButtonStyle.focusRingWidth))
         }
         .padding(.bottom, 10)
     }
@@ -539,7 +546,6 @@ private struct SearchArtistCard: View {
                     .frame(maxWidth: .infinity)
                     .aspectRatio(1, contentMode: .fit)
                     .resonantFocusRing(visible: isFocusVisible)
-                    .padding(ResonantFocusTokens.layoutClearance)
                 ResonantText(artist.name, style: .title1)
                     .lineLimit(2)
                     .help(artist.name)
@@ -548,11 +554,9 @@ private struct SearchArtistCard: View {
                     style: .labelS,
                     color: ResonantColors.ink2)
             }
-            .padding(8)
             .background(isSelected ? ResonantColors.ink4.opacity(0.45) : .clear)
         }
         .buttonStyle(.plain)
-        .padding(ResonantFocusTokens.layoutClearance)
     }
 }
 
@@ -576,7 +580,6 @@ struct SearchAlbumCard: View {
                     }
                 }
                 .resonantFocusRing(visible: isFocusVisible)
-                .padding(ResonantFocusTokens.layoutClearance)
                 ResonantText(album.title, style: .title1)
                     .lineLimit(2)
                     .help(album.title)
@@ -586,12 +589,10 @@ struct SearchAlbumCard: View {
                     color: ResonantColors.ink2)
                     .lineLimit(1)
             }
-            .padding(8)
             .background(isSelected ? ResonantColors.ink4.opacity(0.45) : .clear)
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
-        .padding(ResonantFocusTokens.layoutClearance)
     }
 }
 
@@ -647,6 +648,5 @@ private struct MacGenreTile: View {
             onTap()
             return .handled
         }
-        .padding(ResonantFocusTokens.layoutClearance)
     }
 }

@@ -74,11 +74,13 @@ struct MacArtistsScreen: View {
                         StoreLoadMoreSentinel(loadedTrackCount: loadedTrackCount, onLoadMore: onLoadMore)
                     }
                 }
-                .padding(.horizontal, 8)
+                .padding(.top, ResonantFocusTokens.layoutClearance)
+                .padding(.horizontal, ResonantFocusTokens.layoutClearance)
                 .padding(.bottom, 68 * layout.windowScale)
             }
+            .padding(.horizontal, -ResonantFocusTokens.layoutClearance)
         }
-        .padding(.horizontal, spacing.padX)
+        .padding(.horizontal, ResonantWindowTokens.gutter(windowWidth: windowSize.width))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 }
@@ -119,6 +121,5 @@ private struct MacArtistRow: View {
             onClick()
             return .handled
         }
-        .padding(ResonantFocusTokens.layoutClearance)
     }
 }
