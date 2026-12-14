@@ -14,6 +14,7 @@ public struct HomeScreen: View {
     @State private var dragDX: CGFloat = 0
     @State private var scrollLockUntil = Date.distantPast
     @FocusState private var homeFocused: Bool
+    @FocusState private var focusedPager: Int?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.resonantWindowSize) private var windowSize
 
@@ -55,7 +56,7 @@ public struct HomeScreen: View {
                 ForEach(Array(albums.enumerated()), id: \.element.id) { index, album in
                     let relative = ResonantPanoramaState.relativePosition(index: index, position: position, panelCount: albums.count)
                     if abs(relative) < 1.99 {
-                        HomeAlbumPanel(
+                        let panel = HomeAlbumPanel(
                             album: album, metrics: metrics,
                             relativePosition: relative, reduceMotion: reduceMotion,
                             engine: engine,
@@ -65,8 +66,22 @@ public struct HomeScreen: View {
                                     ?? Artist(id: Artist.makeID(name: album.albumArtist), name: album.albumArtist, albums: [album])
                                 onArtist(artist)
                             },
-                            onPlay: { onPlayAlbum?(album) ?? play(album) })
-                            .allowsHitTesting(abs(relative) < 0.01)
+                            onPlay: { onPlayAlbum?(album) ?? play(album) },
+                            onViewTracksTab: { focusedPager = 0 })
+                        Group {
+                            if HomeSlideInteractionPolicy.isInteractive(relativePosition: relative) {
+                                panel
+                            } else {
+                                panel
+                                    .focusable(false)
+                                    .disabled(true)
+                            }
+                        }
+                        .environment(
+                            \.resonantFocusEnabled,
+                            HomeSlideInteractionPolicy.isInteractive(relativePosition: relative)
+                        )
+                        .allowsHitTesting(HomeSlideInteractionPolicy.isInteractive(relativePosition: relative))
                     }
                 }
 
@@ -171,6 +186,7 @@ public struct HomeScreen: View {
                 }
                 .buttonStyle(.plain)
                 .resonantFocusable()
+                .focused($focusedPager, equals: index)
                 .resonantKeyboardActivation {
                     router.homePanorama.selectPanel(index)
                     router.requestHomeFocus()
@@ -192,6 +208,7 @@ private struct HomeAlbumPanel: View {
     let onOpen: () -> Void
     let onArtist: () -> Void
     let onPlay: () -> Void
+    let onViewTracksTab: () -> Void
 
     private var titleLayout: HomeTitleLayout {
         let split = HomeTitleFitter.split(album.title)
@@ -257,6 +274,12 @@ private struct HomeAlbumPanel: View {
             HStack(spacing: 10) {
                 ResonantHeroButton(title: "play album", primary: true, height: metrics.buttonHeight, action: onPlay)
                 ResonantHeroButton(title: "view tracks", primary: false, height: metrics.buttonHeight, action: onOpen)
+                    .onKeyPress { press in
+                        guard press.key == KeyEquivalent("\t"),
+                              !press.modifiers.contains(.shift) else { return .ignored }
+                        onViewTracksTab()
+                        return .handled
+                    }
             }
             .offset(x: detailsX + detailOffset(row: rows.count + 1, titleWidth: titleWidth),
                     y: metrics.coverTop + metrics.coverSize - metrics.buttonHeight)
@@ -310,6 +333,12 @@ private struct HomeAlbumPanel: View {
             .truncationMode(.tail)
             .frame(maxWidth: .infinity, alignment: .leading)
             .help(row.title)
+    }
+}
+
+enum HomeSlideInteractionPolicy {
+    static func isInteractive(relativePosition: CGFloat) -> Bool {
+        abs(relativePosition) < 0.01
     }
 }
 

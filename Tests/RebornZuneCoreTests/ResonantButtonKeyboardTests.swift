@@ -82,7 +82,7 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         XCTAssertEqual(activationCount, 2)
     }
 
-    func testFocusedTrackRowActivatesOnceOnSpaceAndReturn() {
+    func testFocusedTrackRowIgnoresSpaceAndActivatesOnceOnReturn() {
         var activationCount = 0
         let track = Music(
             id: "track", url: URL(fileURLWithPath: "/tmp/track.m4a"), title: "Track",
@@ -93,9 +93,9 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         focusButton()
 
         sendKey(keyCode: 49, characters: " ")
-        XCTAssertEqual(activationCount, 1)
+        XCTAssertEqual(activationCount, 0)
         sendKey(keyCode: 36, characters: "\r")
-        XCTAssertEqual(activationCount, 2)
+        XCTAssertEqual(activationCount, 1)
     }
 
     func testFocusedArtistButtonActivatesOnceOnSpaceAndReturn() {
@@ -199,7 +199,7 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         XCTAssertEqual(activationCount, 1)
     }
 
-    func testPlaylistDetailTabReachesAddTracks() throws {
+    func testPlaylistDetailTabReachesAddTracks() async throws {
         let fixture = try makePlaylistDetail()
         let container = fixture.container
         var addTracksCount = 0
@@ -215,6 +215,8 @@ final class ResonantButtonKeyboardTests: XCTestCase {
             .environment(\.resonantWindowSize, CGSize(width: 1200, height: 800)),
             size: CGSize(width: 1200, height: 800)
         )
+        await Task.yield()
+        await Task.yield()
 
         sendKey(keyCode: 48, characters: "\t")
         sendKey(keyCode: 36, characters: "\r")
@@ -222,7 +224,7 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         XCTAssertEqual(addTracksCount, 1)
     }
 
-    func testPlaylistDetailShiftTabReturnsFromAddTracksToPlayList() throws {
+    func testPlaylistDetailShiftTabReturnsFromAddTracksToPlayList() async throws {
         let fixture = try makePlaylistDetail()
         var addTracksCount = 0
         host(
@@ -237,6 +239,8 @@ final class ResonantButtonKeyboardTests: XCTestCase {
             .environment(\.resonantWindowSize, CGSize(width: 1200, height: 800)),
             size: CGSize(width: 1200, height: 800)
         )
+        await Task.yield()
+        await Task.yield()
 
         sendKey(keyCode: 48, characters: "\t")
         sendKey(keyCode: 49, characters: " ")

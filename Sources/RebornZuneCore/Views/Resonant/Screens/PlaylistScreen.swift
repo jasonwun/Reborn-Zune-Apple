@@ -1,4 +1,3 @@
-import AppKit
 import SwiftUI
 import SwiftData
 
@@ -78,67 +77,72 @@ public struct PlaylistScreen: View {
         VStack(alignment: .leading, spacing: 0) {
             if ResonantDetailLayout.isHeaderCollapsed(headerBottom: headerBottom) {
                 compactHeader
-            } else {
-                heroHeader
-                    .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { headerHeight = $0 }
             }
             ScrollViewReader { proxy in
-                List {
-                    if resolvedTracks.isEmpty {
-                        emptyState
-                            .listRowInsets(EdgeInsets(top: 32, leading: 4, bottom: 0, trailing: 4))
-                            .listRowSeparator(.hidden)
-                            .listRowBackground(Color.clear)
-                    } else {
-                        ForEach(Array(resolvedEntries.enumerated()), id: \.element.id) { index, resolved in
-                            ResonantTrackRow(
-                                variant: .playlist,
-                                number: index + 1,
-                                track: resolved.track,
-                                coverEntry: library.albums.first(where: { $0.tracks.contains(where: { $0.id == resolved.track.id }) })?.coverEntry,
-                                playing: engine.currentItem?.id == resolved.track.id,
-                                selected: trackInteraction.selectedTrackID == resolved.id.uuidString,
-                                playlistActions: playlistActions,
-                                onPlay: {
-                                    trackInteraction.handle(.returnKey, trackID: resolved.id.uuidString)
-                                    engine.setQueue(resolvedTracks, startingAt: index)
-                                    engine.play()
-                                },
-                                onSelect: { trackInteraction.handle(.singleClick, trackID: resolved.id.uuidString) },
-                                onPlayNext: { engine.playNext(resolved.track) },
-                                onPlayLater: { engine.playLater(resolved.track) },
-                                onRemove: { onRemoveEntry(playlist, resolved.entry) }
-                            )
-                            .accessibilityIdentifier("playlist-entry-\(resolved.id.uuidString)")
-                            .id(resolved.id.uuidString)
-                            .focused($focusedEntryID, equals: resolved.id.uuidString)
-                            .onKeyPress(keys: [.upArrow, .downArrow]) { press in
-                                moveEntryFocus(from: resolved.id.uuidString, press: press, proxy: proxy)
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        heroHeader(proxy: proxy)
+                            .id("playlist-header")
+                            .onAppear {
+                                if resolvedTracks.isEmpty {
+                                    addTracksFocused = true
+                                } else {
+                                    playFocused = true
+                                }
                             }
-                            .listRowInsets(EdgeInsets(
-                                top: 0,
-                                leading: ResonantFocusTokens.layoutClearance,
-                                bottom: 0,
-                                trailing: ResonantFocusTokens.layoutClearance
-                            ))
-                            .listRowSeparator(.hidden)
-                            .listRowBackground(Color.clear)
+                            .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { headerHeight = $0 }
+                        if resolvedTracks.isEmpty {
+                            emptyState
+                                .padding(EdgeInsets(top: 32, leading: 4, bottom: 0, trailing: 4))
+                        } else {
+                            ForEach(Array(resolvedEntries.enumerated()), id: \.element.id) { index, resolved in
+                                ResonantTrackRow(
+                                    variant: .playlist,
+                                    number: index + 1,
+                                    track: resolved.track,
+                                    coverEntry: library.albums.first(where: { $0.tracks.contains(where: { $0.id == resolved.track.id }) })?.coverEntry,
+                                    playing: engine.currentItem?.id == resolved.track.id,
+                                    selected: trackInteraction.selectedTrackID == resolved.id.uuidString,
+                                    playlistActions: playlistActions,
+                                    onPlay: {
+                                        trackInteraction.handle(.returnKey, trackID: resolved.id.uuidString)
+                                        engine.setQueue(resolvedTracks, startingAt: index)
+                                        engine.play()
+                                    },
+                                    onSelect: { trackInteraction.handle(.singleClick, trackID: resolved.id.uuidString) },
+                                    onPlayNext: { engine.playNext(resolved.track) },
+                                    onPlayLater: { engine.playLater(resolved.track) },
+                                    onRemove: { onRemoveEntry(playlist, resolved.entry) }
+                                )
+                                .accessibilityIdentifier("playlist-entry-\(resolved.id.uuidString)")
+                                .id(resolved.id.uuidString)
+                                .focused($focusedEntryID, equals: resolved.id.uuidString)
+                                .onKeyPress(keys: [.upArrow, .downArrow]) { press in
+                                    moveEntryFocus(from: resolved.id.uuidString, press: press, proxy: proxy)
+                                }
+                                .onKeyPress { press in
+                                    guard press.key == KeyEquivalent("\t") else { return .ignored }
+                                    return moveEntryTabFocus(
+                                        from: resolved.id.uuidString,
+                                        backward: press.modifiers.contains(.shift),
+                                        proxy: proxy
+                                    ) ? .handled : .ignored
+                                }
+                                .padding(ResonantFocusTokens.layoutClearance)
+                                .draggable(resolved.id.uuidString)
+                                .dropDestination(for: String.self) { draggedIDs, location in
+                                    moveDraggedEntry(draggedIDs, to: index, locationY: location.y)
+                                }
+                            }
                         }
-                        .onMove(perform: moveEntries)
                     }
                 }
-                .listStyle(.plain)
-                .scrollContentBackground(.hidden)
                 .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y }) { _, offset in
                     guard headerHeight > 0 else { return }
                     headerBottom = headerHeight - offset
                 }
             }
         }
-        .background(PlaylistTabKeyMonitor(hasFocusedEntry: focusedEntryID != nil) { backward in
-            guard let focusedEntryID else { return }
-            moveEntryTabFocus(from: focusedEntryID, backward: backward)
-        })
         .padding(.horizontal, spacing.padX)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .task(id: playlist.id) {
@@ -163,24 +167,35 @@ public struct PlaylistScreen: View {
         return .handled
     }
 
-    private func moveEntryTabFocus(from entryID: String, backward: Bool) {
+    private func moveEntryTabFocus(
+        from entryID: String,
+        backward: Bool,
+        proxy: ScrollViewProxy
+    ) -> Bool {
         let ids = resolvedEntries.map { $0.id.uuidString }
-        guard let index = ids.firstIndex(of: entryID) else { return }
+        guard let index = ids.firstIndex(of: entryID) else { return false }
+        if !backward && index == ids.count - 1 { return false }
         focusedEntryID = nil
         if backward {
             if index == 0 {
                 addTracksFocused = true
+                proxy.scrollTo("playlist-header", anchor: .top)
             } else {
                 focusedEntryID = ids[index - 1]
+                proxy.scrollTo(ids[index - 1], anchor: .center)
             }
-        } else if index == ids.count - 1 {
-            playFocused = true
         } else {
             focusedEntryID = ids[index + 1]
+            proxy.scrollTo(ids[index + 1], anchor: .center)
         }
+        return true
     }
 
-    private func moveHeaderTabFocus(fromPlayButton: Bool, press: KeyPress) -> KeyPress.Result {
+    private func moveHeaderTabFocus(
+        fromPlayButton: Bool,
+        press: KeyPress,
+        proxy: ScrollViewProxy
+    ) -> KeyPress.Result {
         guard press.key == KeyEquivalent("\t") else { return .ignored }
         let backward = press.modifiers.contains(.shift)
         if fromPlayButton {
@@ -194,13 +209,14 @@ public struct PlaylistScreen: View {
             playFocused = true
         } else if let first = resolvedEntries.first {
             focusedEntryID = first.id.uuidString
+            proxy.scrollTo(first.id.uuidString, anchor: .center)
         } else {
             return .ignored
         }
         return .handled
     }
 
-    private var heroHeader: some View {
+    private func heroHeader(proxy: ScrollViewProxy) -> some View {
         HStack(alignment: .bottom, spacing: 48) {
             CoverMosaic(entries: coverEntries)
                 .frame(width: 240, height: 240)
@@ -221,13 +237,13 @@ public struct PlaylistScreen: View {
                         engine.play()
                     }
                     .disabled(resolvedTracks.isEmpty)
-                    .onKeyPress { moveHeaderTabFocus(fromPlayButton: true, press: $0) }
+                    .onKeyPress { moveHeaderTabFocus(fromPlayButton: true, press: $0, proxy: proxy) }
                     .accessibilityIdentifier("playlist-play-button")
                     ResonantButton(
                         "+ add tracks", variant: .secondary, size: .m,
                         focused: $addTracksFocused, action: onAddTracks
                     )
-                    .onKeyPress { moveHeaderTabFocus(fromPlayButton: false, press: $0) }
+                    .onKeyPress { moveHeaderTabFocus(fromPlayButton: false, press: $0, proxy: proxy) }
                     .accessibilityIdentifier("playlist-add-tracks-button")
                     if playlistActions != nil {
                         Menu { managementMenuItems } label: {
@@ -286,12 +302,17 @@ public struct PlaylistScreen: View {
         }
     }
 
-    private func moveEntries(from sources: IndexSet, to destination: Int) {
-        guard let source = sources.first, sources.count == 1 else { return }
+    private func moveDraggedEntry(_ ids: [String], to index: Int, locationY: CGFloat) -> Bool {
+        guard ids.count == 1, let id = ids.first else { return false }
         let entries = resolvedEntries
-        guard entries.indices.contains(source) else { return }
-        let finalDestination = source < destination ? destination - 1 : destination
-        onMoveEntry(playlist, entries[source].entry, finalDestination)
+        guard let source = entries.firstIndex(where: { $0.id.uuidString == id }),
+              entries.indices.contains(index) else { return false }
+        let rowHeight = ResonantTrackRow.Variant.playlist.rowHeight(windowWidth: windowSize.width)
+            + ResonantFocusTokens.layoutClearance * 2
+        let target = index + (locationY >= rowHeight / 2 ? 1 : 0)
+        let destination = source < target ? target - 1 : target
+        onMoveEntry(playlist, entries[source].entry, destination)
+        return true
     }
 
     private var emptyState: some View {
@@ -303,52 +324,5 @@ public struct PlaylistScreen: View {
         }
         .padding(.top, 32)
         .frame(maxWidth: 640, alignment: .leading)
-    }
-}
-
-private struct PlaylistTabKeyMonitor: NSViewRepresentable {
-    let hasFocusedEntry: Bool
-    let onTab: (Bool) -> Void
-
-    final class Coordinator {
-        var monitor: Any?
-        weak var view: NSView?
-        var hasFocusedEntry = false
-        var onTab: ((Bool) -> Void)?
-    }
-
-    func makeCoordinator() -> Coordinator { Coordinator() }
-
-    func makeNSView(context: Context) -> NSView {
-        let view = NSView()
-        context.coordinator.view = view
-        context.coordinator.hasFocusedEntry = hasFocusedEntry
-        context.coordinator.onTab = onTab
-        installMonitor(context.coordinator)
-        return view
-    }
-
-    func updateNSView(_ view: NSView, context: Context) {
-        context.coordinator.view = view
-        context.coordinator.hasFocusedEntry = hasFocusedEntry
-        context.coordinator.onTab = onTab
-    }
-
-    private func installMonitor(_ coordinator: Coordinator) {
-        guard coordinator.monitor == nil else { return }
-        coordinator.monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
-            guard let window = coordinator.view?.window, event.window == window,
-                  event.keyCode == 48,
-                  event.modifierFlags.intersection([.command, .option, .control]) == [],
-                  coordinator.hasFocusedEntry else { return event }
-            let backward = event.modifierFlags.contains(.shift)
-            MainActor.assumeIsolated { coordinator.onTab?(backward) }
-            return nil
-        }
-    }
-
-    static func dismantleNSView(_ view: NSView, coordinator: Coordinator) {
-        if let monitor = coordinator.monitor { NSEvent.removeMonitor(monitor) }
-        coordinator.monitor = nil
     }
 }

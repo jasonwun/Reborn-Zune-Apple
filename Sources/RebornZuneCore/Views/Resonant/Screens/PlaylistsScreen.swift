@@ -114,6 +114,13 @@ public struct PlaylistsScreen: View {
     }
 }
 
+enum PlaylistTrackResolution {
+    static func orderedTracks(entryIDs: [String], availableTracks: [Music]) -> [Music] {
+        let tracksByID = Dictionary(availableTracks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return entryIDs.compactMap { tracksByID[$0] }
+    }
+}
+
 struct PlaylistTile: View {
     let playlist: StoredPlaylist
     let library: ResonantLibrary
@@ -135,8 +142,10 @@ struct PlaylistTile: View {
     }
 
     private var playlistTracks: [Music] {
-        availableTracks ?? store
-            .resolvedEntries(for: playlist, tracks: library.albums.flatMap(\.tracks)).map(\.track)
+        if let availableTracks {
+            return PlaylistTrackResolution.orderedTracks(entryIDs: entryIDs, availableTracks: availableTracks)
+        }
+        return store.resolvedEntries(for: playlist, tracks: library.albums.flatMap(\.tracks)).map(\.track)
     }
 
     private var coverEntries: [CoverArt.Entry] {
