@@ -43,10 +43,7 @@ public struct FilterChipRow<Value: Hashable>: View {
                         moveFocus(from: index, by: 1)
                         return .handled
                     }
-                    .onKeyPress(.space) {
-                        onChange(pair.0)
-                        return .handled
-                    }
+                    .resonantKeyboardActivation { onChange(pair.0) }
                     .onKeyPress { _ in
                         focusVisibility.keyPressed(focused: focusedIndex != nil)
                         return .ignored

@@ -205,6 +205,10 @@ public struct ResonantApp: View {
     public var body: some View {
         innerBody
             .preferredColorScheme(.dark)
+            .environment(
+                \.resonantScrubberTabAction,
+                MiniPlayerTabPolicy.action(for: router.route) { router.requestPlaylistFocus() }
+            )
             .onAppear { router.searchController = searchController }
             .task { await runAutoNav() }
             .task {
@@ -523,6 +527,7 @@ public struct ResonantApp: View {
                     library: library,
                     spacing: spacing,
                     engine: engine,
+                    focusRequestID: router.playlistFocusRequestID,
                     resolveTracks: resolveTracks,
                     playlistActions: playlistActions,
                     onBack: { goBack(to: .playlists) },
@@ -650,6 +655,7 @@ private struct PlaylistByIDScreen: View {
     let library: ResonantLibrary
     let spacing: ResonantSpacing
     let engine: PlaybackEngine
+    let focusRequestID: UInt
     let resolveTracks: (([String]) async -> [Music])?
     let playlistActions: PlaylistActions?
     let onBack: () -> Void
@@ -666,7 +672,7 @@ private struct PlaylistByIDScreen: View {
         if let playlist = playlists.first(where: { $0.id.uuidString == idString }) {
             let entryIDs = PlaylistEntryOrdering.sorted(playlist.entries).map(\.resolvedTrackID)
             Group {
-                if resolveTracks == nil || resolvedEntryIDs == entryIDs {
+                if resolveTracks == nil || resolvedEntryIDs == entryIDs || resolvedLibrary != nil {
                     PlaylistScreen(
                         playlist: playlist,
                         library: resolveTracks == nil
@@ -674,6 +680,7 @@ private struct PlaylistByIDScreen: View {
                             : resolvedLibrary ?? ResonantLibrary(albums: [], artists: []),
                         spacing: spacing,
                         engine: engine,
+                        focusRequestID: focusRequestID,
                         playlistActions: playlistActions,
                         onAddTracks: onAddTracks,
                         onRename: { onRename(playlist) },

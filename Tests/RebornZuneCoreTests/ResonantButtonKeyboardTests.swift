@@ -1,4 +1,5 @@
 import AppKit
+import SwiftData
 import SwiftUI
 import XCTest
 @testable import RebornZuneCore
@@ -33,6 +34,144 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         XCTAssertEqual(activationCount, 1)
     }
 
+    func testFocusedHeroButtonActivatesOnceOnSpaceAndReturn() {
+        var activationCount = 0
+        host(ResonantHeroButton(title: "Play album", primary: true, height: 44) {
+            activationCount += 1
+        })
+        focusButton()
+
+        sendKey(keyCode: 49, characters: " ")
+        XCTAssertEqual(activationCount, 1)
+        sendKey(keyCode: 36, characters: "\r")
+        XCTAssertEqual(activationCount, 2)
+    }
+
+    func testFocusedBackLinkActivatesOnceOnSpaceAndReturn() {
+        var activationCount = 0
+        host(ResonantBackLink(destination: "Albums") { activationCount += 1 })
+        focusButton()
+
+        sendKey(keyCode: 49, characters: " ")
+        XCTAssertEqual(activationCount, 1)
+        sendKey(keyCode: 36, characters: "\r")
+        XCTAssertEqual(activationCount, 2)
+    }
+
+    func testFocusedPivotActivatesOnceOnSpaceAndReturn() {
+        let router = ResonantRouter(initial: .albums)
+        host(PivotButton(pivot: .home, router: router))
+        focusButton()
+
+        sendKey(keyCode: 49, characters: " ")
+        XCTAssertEqual(router.route, .home)
+        router.go(.albums)
+        sendKey(keyCode: 36, characters: "\r")
+        XCTAssertEqual(router.route, .home)
+    }
+
+    func testFocusedAlbumCardActivatesOnceOnSpaceAndReturn() {
+        var activationCount = 0
+        let album = Album(id: "album", title: "Album", albumArtist: "Artist", year: nil, tracks: [])
+        host(AlbumTile(album: album, onClick: { activationCount += 1 }, onPlay: {}))
+        focusButton()
+
+        sendKey(keyCode: 49, characters: " ")
+        XCTAssertEqual(activationCount, 1)
+        sendKey(keyCode: 36, characters: "\r")
+        XCTAssertEqual(activationCount, 2)
+    }
+
+    func testFocusedTrackRowIgnoresSpaceAndActivatesOnceOnReturn() {
+        var activationCount = 0
+        let track = Music(
+            id: "track", url: URL(fileURLWithPath: "/tmp/track.m4a"), title: "Track",
+            artist: "Artist", albumArtist: "Artist", albumTitle: "Album", year: nil,
+            duration: 60, artworkData: nil
+        )
+        host(ResonantTrackRow(variant: .playlist, track: track, onPlay: { activationCount += 1 }))
+        focusButton()
+
+        sendKey(keyCode: 49, characters: " ")
+        XCTAssertEqual(activationCount, 0)
+        sendKey(keyCode: 36, characters: "\r")
+        XCTAssertEqual(activationCount, 1)
+    }
+
+    func testFocusedArtistButtonActivatesOnceOnSpaceAndReturn() {
+        var activationCount = 0
+        host(
+            ResonantArtistButton(name: "Artist", font: .body, tracking: 0, expands: false) {
+                activationCount += 1
+            }
+            .frame(width: 200, height: 40)
+        )
+        focusButton()
+
+        sendKey(keyCode: 49, characters: " ")
+        XCTAssertEqual(activationCount, 1)
+        sendKey(keyCode: 36, characters: "\r")
+        XCTAssertEqual(activationCount, 2)
+    }
+
+    func testFocusedSettingsButtonActivatesOnceOnSpaceAndReturn() {
+        var activationCount = 0
+        host(PivotSettingsButton { activationCount += 1 })
+        focusButton()
+
+        sendKey(keyCode: 49, characters: " ")
+        XCTAssertEqual(activationCount, 1)
+        sendKey(keyCode: 36, characters: "\r")
+        XCTAssertEqual(activationCount, 2)
+    }
+
+    func testButtonIgnoresKeyRepeatAndKeyUp() {
+        var activationCount = 0
+        host(ResonantButton("Play album", variant: .primary) { activationCount += 1 })
+        focusButton()
+
+        sendKey(keyCode: 49, characters: " ")
+        sendKey(keyCode: 49, characters: " ", isARepeat: true)
+        sendKey(keyCode: 49, characters: " ", isARepeat: true)
+        sendKey(keyCode: 49, characters: " ", type: .keyUp)
+        sendKey(keyCode: 36, characters: "\r", isARepeat: true)
+        sendKey(keyCode: 36, characters: "\r", type: .keyUp)
+
+        XCTAssertEqual(activationCount, 1)
+    }
+
+    func testDisabledHeroButtonDoesNotActivateOnSpaceOrReturn() {
+        var activationCount = 0
+        host(
+            ResonantHeroButton(title: "Play album", primary: true, height: 44) {
+                activationCount += 1
+            }
+            .disabled(true)
+        )
+        focusButton()
+
+        sendKey(keyCode: 49, characters: " ")
+        sendKey(keyCode: 36, characters: "\r")
+
+        XCTAssertEqual(activationCount, 0)
+    }
+
+    func testHeroButtonIgnoresKeyRepeatAndKeyUp() {
+        var activationCount = 0
+        host(ResonantHeroButton(title: "Play album", primary: true, height: 44) {
+            activationCount += 1
+        })
+        focusButton()
+
+        sendKey(keyCode: 49, characters: " ")
+        sendKey(keyCode: 49, characters: " ", isARepeat: true)
+        sendKey(keyCode: 49, characters: " ", type: .keyUp)
+        sendKey(keyCode: 36, characters: "\r", isARepeat: true)
+        sendKey(keyCode: 36, characters: "\r", type: .keyUp)
+
+        XCTAssertEqual(activationCount, 1)
+    }
+
     func testDisabledButtonDoesNotActivateOnSpaceOrReturn() {
         var activationCount = 0
         host(
@@ -60,6 +199,92 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         XCTAssertEqual(activationCount, 1)
     }
 
+    func testPlaylistTabMonitorHandlesFocusedForwardTab() {
+        var requestCount = 0
+        host(
+            Text("Playlist")
+                .background(PlaylistTabMonitor(focus: .play) { backward in
+                    XCTAssertFalse(backward)
+                    requestCount += 1
+                    return true
+                })
+        )
+
+        sendKey(keyCode: 48, characters: "\t")
+
+        XCTAssertEqual(requestCount, 1)
+    }
+
+    func testScrubberTabPassesThroughOutsidePlaylistDetail() {
+        let routes: [ResonantRouter.Route] = [.albums, .artists, .search, .playlists]
+
+        for route in routes {
+            var requestCount = 0
+            var forwardedTabCount = 0
+            host(
+                MiniPlayer(
+                    engine: PlaybackEngine(),
+                    spacing: ResonantSpacing.for(.cozy),
+                    onOpenNowPlaying: {}
+                )
+                .environment(
+                    \.resonantScrubberTabAction,
+                    MiniPlayerTabPolicy.action(for: route) { requestCount += 1 }
+                )
+            )
+            let monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+                if event.keyCode == 48 { forwardedTabCount += 1 }
+                return event
+            }
+
+            sendKey(keyCode: 48, characters: "\t")
+            if let monitor { NSEvent.removeMonitor(monitor) }
+
+            XCTAssertEqual(requestCount, 0, "Tab must not request Playlist focus on \(route)")
+            XCTAssertEqual(forwardedTabCount, 1, "Tab must pass through on \(route)")
+        }
+    }
+
+    func testScrubberTabUsesPlaylistFocusAction() {
+        var requestCount = 0
+        host(
+            MiniPlayer(
+                engine: PlaybackEngine(),
+                spacing: ResonantSpacing.for(.cozy),
+                onOpenNowPlaying: {}
+            )
+            .environment(
+                \.resonantScrubberTabAction,
+                MiniPlayerTabPolicy.action(for: .playlist("playlist")) { requestCount += 1 }
+            )
+        )
+
+        sendKey(keyCode: 48, characters: "\t")
+
+        XCTAssertEqual(requestCount, 1)
+    }
+
+    func testEnteringPlaylistDoesNotAutoFocusPlayList() async throws {
+        let fixture = try makePlaylistDetail()
+        host(
+            PlaylistScreen(
+                playlist: fixture.playlist,
+                library: fixture.library,
+                spacing: ResonantSpacing.for(.cozy),
+                engine: fixture.engine
+            )
+            .modelContainer(fixture.container)
+            .environment(\.resonantWindowSize, CGSize(width: 1200, height: 800)),
+            size: CGSize(width: 1200, height: 800)
+        )
+        await Task.yield()
+        await Task.yield()
+
+        sendKey(keyCode: 49, characters: " ")
+
+        XCTAssertNil(fixture.engine.currentItem, "Space must not activate an unfocused playlist")
+    }
+
     func testPlaylistNameFieldReturnSubmitsOnce() {
         var submittedNames: [String] = []
         host(MacPlaylistNameSheet(
@@ -75,19 +300,49 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         XCTAssertEqual(submittedNames, ["Keyboard"])
     }
 
-    private func host<Content: View>(_ content: Content) {
+    private func makePlaylistDetail() throws -> (
+        container: ModelContainer,
+        playlist: StoredPlaylist,
+        library: ResonantLibrary,
+        engine: PlaybackEngine,
+        tracks: [Music]
+    ) {
+        let tracks = (1...2).map { index in
+            Music(
+                id: "track-\(index)", url: URL(fileURLWithPath: "/tmp/track-\(index).m4a"),
+                title: "Track \(index)", artist: "Artist", albumArtist: "Artist",
+                albumTitle: "Album", year: nil, duration: 60, artworkData: nil
+            )
+        }
+        let container = try RebornZunePersistence.makeInMemoryContainer()
+        let context = ModelContext(container)
+        let playlist = StoredPlaylist(name: "Keyboard")
+        context.insert(playlist)
+        for (index, track) in tracks.enumerated() {
+            context.insert(StoredPlaylistEntry(
+                orderIndex: index, musicID: track.id, playlist: playlist))
+        }
+        try context.save()
+        return (container, playlist, ResonantLibrary.from(tracks: tracks), PlaybackEngine(), tracks)
+    }
+
+    private func host<Content: View>(_ content: Content, size: CGSize = CGSize(width: 560, height: 240)) {
         let controller = NSHostingController(rootView: content)
+        controller.sizingOptions = []
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 560, height: 240),
+            contentRect: NSRect(origin: .zero, size: size),
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false
         )
         window.contentViewController = controller
+        controller.view.frame = NSRect(origin: .zero, size: size)
         window.orderFrontRegardless()
         window.makeKey()
+        window.makeMain()
         window.makeFirstResponder(controller.view)
         controller.view.layoutSubtreeIfNeeded()
+        RunLoop.current.run(until: Date())
         self.window = window
     }
 
@@ -95,21 +350,28 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         sendKey(keyCode: 48, characters: "\t")
     }
 
-    private func sendKey(keyCode: UInt16, characters: String) {
+    private func sendKey(
+        keyCode: UInt16,
+        characters: String,
+        type: NSEvent.EventType = .keyDown,
+        isARepeat: Bool = false,
+        modifiers: NSEvent.ModifierFlags = []
+    ) {
         guard let event = NSEvent.keyEvent(
-            with: .keyDown,
+            with: type,
             location: .zero,
-            modifierFlags: [],
+            modifierFlags: modifiers,
             timestamp: ProcessInfo.processInfo.systemUptime,
             windowNumber: window?.windowNumber ?? 0,
             context: nil,
             characters: characters,
             charactersIgnoringModifiers: characters,
-            isARepeat: false,
+            isARepeat: isARepeat,
             keyCode: keyCode
         ) else {
             return XCTFail("Could not create key event")
         }
         NSApp.sendEvent(event)
+        RunLoop.current.run(until: Date())
     }
 }

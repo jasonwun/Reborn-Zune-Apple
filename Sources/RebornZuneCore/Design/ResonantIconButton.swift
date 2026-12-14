@@ -61,6 +61,7 @@ public struct ResonantIconButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(ResonantIconButtonStyle(palette: palette, active: active))
+        .resonantKeyboardActivation(action: action)
         .focusable()
         .focused($focused)
         .focusEffectDisabled()

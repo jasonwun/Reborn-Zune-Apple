@@ -1,6 +1,27 @@
 import SwiftUI
 import AppKit
 
+@MainActor private struct ResonantScrubberTabActionKey: @preconcurrency EnvironmentKey {
+    static let defaultValue: (() -> Void)? = nil
+}
+
+extension EnvironmentValues {
+    var resonantScrubberTabAction: (() -> Void)? {
+        get { self[ResonantScrubberTabActionKey.self] }
+        set { self[ResonantScrubberTabActionKey.self] = newValue }
+    }
+}
+
+enum MiniPlayerTabPolicy {
+    static func action(
+        for route: ResonantRouter.Route,
+        requestFocus: @escaping () -> Void
+    ) -> (() -> Void)? {
+        guard case .playlist = route else { return nil }
+        return requestFocus
+    }
+}
+
 public enum MiniPlayerLayout {
     public static let nextPreviewMinimumWindowWidth: CGFloat = 1100
     public static let artworkSize: CGFloat = 48
@@ -41,6 +62,7 @@ public struct MiniPlayer: View {
 
     @Environment(\.resonantLayout) private var layout
     @Environment(\.resonantWindowSize) private var windowSize
+    @Environment(\.resonantScrubberTabAction) private var scrubberTabAction
 
     public init(engine: PlaybackEngine,
                 spacing: ResonantSpacing,
@@ -110,6 +132,10 @@ public struct MiniPlayer: View {
                 .frame(maxWidth: .infinity)
                 .offset(y: -ResonantScrubber.hitTargetHeight / 2)
         }
+        .background(MiniPlayerTabMonitor(
+            isScrubberFocused: scrubberFocused,
+            action: scrubberTabAction
+        ))
     }
 
     private var nowView: some View {
@@ -141,6 +167,7 @@ public struct MiniPlayer: View {
     }
 
     @State private var draggedTime: TimeInterval?
+    @FocusState private var scrubberFocused: Bool
 
     private var displayedTime: TimeInterval {
         draggedTime ?? engine.currentTime
@@ -159,6 +186,7 @@ public struct MiniPlayer: View {
             duration: engine.duration,
             restingTrackHeight: MiniPlayerLayout.restingScrubberHeight,
             draggedTime: $draggedTime,
+            focused: $scrubberFocused,
             onSeek: engine.seek
         )
     }
@@ -228,4 +256,51 @@ public struct MiniPlayer: View {
     }
 
     private func decodeImage(_ data: Data) -> NSImage? { NSImage(data: data) }
+}
+
+struct MiniPlayerTabMonitor: NSViewRepresentable {
+    let isScrubberFocused: Bool
+    let action: (() -> Void)?
+
+    final class Coordinator {
+        var monitor: Any?
+        weak var view: NSView?
+        var isScrubberFocused = false
+        var action: (() -> Void)?
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        context.coordinator.view = view
+        context.coordinator.isScrubberFocused = isScrubberFocused
+        context.coordinator.action = action
+        installMonitor(context.coordinator)
+        return view
+    }
+
+    func updateNSView(_ view: NSView, context: Context) {
+        context.coordinator.view = view
+        context.coordinator.isScrubberFocused = isScrubberFocused
+        context.coordinator.action = action
+    }
+
+    private func installMonitor(_ coordinator: Coordinator) {
+        guard coordinator.monitor == nil else { return }
+        coordinator.monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            guard coordinator.isScrubberFocused,
+                  coordinator.action != nil,
+                  let window = coordinator.view?.window, event.window == window,
+                  event.keyCode == 48, !event.modifierFlags.contains(.shift),
+                  event.modifierFlags.intersection([.command, .option, .control]) == [] else { return event }
+            MainActor.assumeIsolated { coordinator.action?() }
+            return nil
+        }
+    }
+
+    static func dismantleNSView(_ view: NSView, coordinator: Coordinator) {
+        if let monitor = coordinator.monitor { NSEvent.removeMonitor(monitor) }
+        coordinator.monitor = nil
+    }
 }

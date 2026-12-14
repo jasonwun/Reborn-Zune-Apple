@@ -28,6 +28,7 @@ struct ResonantHeroButton: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .resonantFocusable()
+        .resonantKeyboardActivation(action: action)
         .help(title)
     }
 }

@@ -29,17 +29,7 @@ public struct PivotNav: View {
                 PivotButton(pivot: pivot, router: router)
             }
             Spacer(minLength: 16)
-            Button { openSettings() } label: {
-                Image(systemName: "gearshape")
-                    .font(.system(size: 16, weight: .regular))
-                    .foregroundColor(ResonantColors.ink2)
-                    .frame(width: 36, height: PivotNavLayout.lineHeight(windowWidth: windowSize.width))
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .resonantFocusable()
-            .help("Settings (⌘,)")
-            .accessibilityLabel("Settings")
+            PivotSettingsButton { openSettings() }
         }
         .padding(.leading, gutter - 2)
         .padding(.trailing, gutter)
@@ -72,7 +62,27 @@ public enum PivotID: String, CaseIterable, Identifiable, Hashable, Sendable {
     var label: String { rawValue }
 }
 
-private struct PivotButton: View {
+struct PivotSettingsButton: View {
+    let action: () -> Void
+    @Environment(\.resonantWindowSize) private var windowSize
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "gearshape")
+                .font(.system(size: 16, weight: .regular))
+                .foregroundColor(ResonantColors.ink2)
+                .frame(width: 36, height: PivotNavLayout.lineHeight(windowWidth: windowSize.width))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .resonantFocusable()
+        .resonantKeyboardActivation(action: action)
+        .help("Settings (⌘,)")
+        .accessibilityLabel("Settings")
+    }
+}
+
+struct PivotButton: View {
     let pivot: PivotID
     let router: ResonantRouter
     @State private var hovering = false
@@ -96,6 +106,8 @@ private struct PivotButton: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .resonantFocusable()
+        .resonantKeyboardActivation { router.go(pivot.route) }
+        .accessibilityIdentifier("pivot-\(pivot.rawValue)")
         .onKeyPress(.leftArrow) {
             move(by: -1)
             return .handled

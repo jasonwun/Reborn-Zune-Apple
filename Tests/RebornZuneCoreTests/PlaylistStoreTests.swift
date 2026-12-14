@@ -156,6 +156,20 @@ final class PlaylistStoreTests: XCTestCase {
         XCTAssertEqual(resolved.map(\.track), [track, track])
     }
 
+    func testPlaylistCardResolutionPreservesDuplicateTrackEntries() {
+        let first = Music(id: "first", url: URL(fileURLWithPath: "/tmp/first.m4a"),
+                          title: "First", artist: nil, albumArtist: nil, albumTitle: nil,
+                          year: nil, duration: 60, artworkData: nil)
+        let second = Music(id: "second", url: URL(fileURLWithPath: "/tmp/second.m4a"),
+                           title: "Second", artist: nil, albumArtist: nil, albumTitle: nil,
+                           year: nil, duration: 60, artworkData: nil)
+
+        let tracks = PlaylistTrackResolution.orderedTracks(
+            entryIDs: ["first", "first", "second"], availableTracks: [second, first])
+
+        XCTAssertEqual(tracks.map(\.id), ["first", "first", "second"])
+    }
+
     func testPlaylistPlaybackSnapshotsManualOrderAndSurvivesLaterEdits() throws {
         let (store, _) = try makeStore()
         let playlist = try store.createPlaylist(named: "Playback")

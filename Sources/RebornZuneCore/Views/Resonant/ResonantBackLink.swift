@@ -21,6 +21,7 @@ struct ResonantBackLink: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .resonantFocusable()
+        .resonantKeyboardActivation(action: action)
         .help("Back to \(destination) (⌘[)")
         .accessibilityLabel("Back to \(destination)")
         .accessibilityIdentifier(accessibilityIdentifier)

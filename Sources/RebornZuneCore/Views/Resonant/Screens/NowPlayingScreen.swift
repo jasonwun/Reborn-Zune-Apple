@@ -287,6 +287,7 @@ public struct NowPlayingScreen: View {
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)
+        .resonantKeyboardActivation { engine.togglePlayPause() }
         .focusable()
         .focused($playFocused)
         .focusEffectDisabled()

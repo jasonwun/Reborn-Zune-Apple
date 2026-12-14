@@ -214,17 +214,14 @@ public struct AlbumScreen: View {
     }
 
     private var artistButton: some View {
-        Button { onArtist(album.albumArtist) } label: {
-            Text(album.albumArtist)
-                .font(ResonantFont.display(24, weight: .regular))
-                .foregroundColor(ResonantColors.ink)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .contentShape(Rectangle())
+        ResonantArtistButton(
+            name: album.albumArtist,
+            font: ResonantFont.display(24, weight: .regular),
+            tracking: 0,
+            expands: false
+        ) {
+            onArtist(album.albumArtist)
         }
-        .buttonStyle(.plain)
-        .resonantFocusable()
-        .help(album.albumArtist)
     }
 
     private var metadata: some View {

@@ -239,9 +239,6 @@ struct AlbumTile: View {
         .onChange(of: focused) { _, newValue in
             onFocus(newValue)
         }
-        .onKeyPress(.return) {
-            onClick()
-            return .handled
-        }
+        .resonantKeyboardActivation(action: onClick)
     }
 }

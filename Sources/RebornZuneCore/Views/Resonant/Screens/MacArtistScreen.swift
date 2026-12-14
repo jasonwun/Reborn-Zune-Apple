@@ -138,10 +138,7 @@ struct MacArtistScreen: View {
                         }
                         .buttonStyle(.plain)
                         .resonantFocusable()
-                        .onKeyPress(.return) {
-                            onAlbum(album)
-                            return .handled
-                        }
+                        .resonantKeyboardActivation { onAlbum(album) }
                         .padding(ResonantFocusTokens.layoutClearance)
                     }
                 }
@@ -170,10 +167,7 @@ struct MacArtistScreen: View {
                     }
                     .buttonStyle(.plain)
                     .resonantFocusable()
-                    .onKeyPress(.return) {
-                        onArtist(similarArtist)
-                        return .handled
-                    }
+                    .resonantKeyboardActivation { onArtist(similarArtist) }
                     .padding(ResonantFocusTokens.layoutClearance)
                 }
             }

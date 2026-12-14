@@ -41,6 +41,20 @@ final class ResonantFocusTests: XCTestCase {
         XCTAssertFalse(visibility.isVisible, "the externally supplied focus value must win over stale internal state")
     }
 
+    func testScrubberExternalFocusBindingControlsRingVisibility() {
+        var visibility = ResonantFocusVisibility()
+
+        visibility.keyboardFocusChanged(false)
+        visibility.focusChanged(true, source: .deferred)
+        XCTAssertTrue(visibility.isVisible, "the externally bound MiniPlayer scrubber must show its ring after Tab")
+
+        visibility.keyPressed(focused: true)
+        XCTAssertTrue(visibility.isVisible)
+
+        visibility.focusChanged(false, source: .deferred)
+        XCTAssertFalse(visibility.isVisible, "losing external focus must remove the ring")
+    }
+
     func testDeferredTabFocusChangeKeepsNewPlaylistRingVisible() {
         var visibility = ResonantFocusVisibility()
 

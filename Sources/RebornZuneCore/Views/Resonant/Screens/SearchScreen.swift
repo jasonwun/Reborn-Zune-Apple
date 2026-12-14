@@ -154,10 +154,7 @@ private struct GenreTile: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .resonantFocusable()
-        .onKeyPress(.return) {
-            onTap()
-            return .handled
-        }
+        .resonantKeyboardActivation(action: onTap)
         .padding(ResonantFocusTokens.layoutClearance)
     }
 }

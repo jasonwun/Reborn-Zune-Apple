@@ -52,6 +52,38 @@ final class PlaylistInteractionTests: XCTestCase {
         XCTAssertNil(state.addedFeedback)
     }
 
+    func testInsertionIndicatorUsesExactTopOrBottomEdge() {
+        XCTAssertEqual(PlaylistInsertionPolicy.edge(locationY: 31, rowHeight: 64), .top)
+        XCTAssertEqual(PlaylistInsertionPolicy.edge(locationY: 32, rowHeight: 64), .bottom)
+        XCTAssertEqual(PlaylistInsertionPolicy.edge(locationY: 63, rowHeight: 64), .bottom)
+    }
+
+    func testInsertionIndicatorAndDropShareDestinationParity() {
+        XCTAssertEqual(PlaylistInsertionPolicy.destination(
+            sourceIndex: 0, targetIndex: 2, edge: .top), 1)
+        XCTAssertEqual(PlaylistInsertionPolicy.destination(
+            sourceIndex: 0, targetIndex: 2, edge: .bottom), 2)
+        XCTAssertEqual(PlaylistInsertionPolicy.destination(
+            sourceIndex: 3, targetIndex: 1, edge: .top), 1)
+        XCTAssertEqual(PlaylistInsertionPolicy.destination(
+            sourceIndex: 3, targetIndex: 1, edge: .bottom), 2)
+    }
+
+    func testInsertionTargetStaysNilWhenDropUpdatedArrivesAfterPerformDrop() {
+        var state = PlaylistDragState()
+        state.dropEntered(entryID: "target", locationY: 31, rowHeight: 64)
+        XCTAssertEqual(
+            state.insertionTarget,
+            PlaylistInsertionTarget(entryID: "target", edge: .top)
+        )
+
+        state.performDrop()
+        state.dropUpdated(entryID: "target", locationY: 48, rowHeight: 64)
+
+        XCTAssertNil(state.insertionTarget)
+        XCTAssertNil(state.activeDragEntryID)
+    }
+
     func testUndoableFeedbackRunsLatestActionAndErrorsRemainUntilDismissed() {
         let state = PlaylistInteractionState()
         var undoCount = 0

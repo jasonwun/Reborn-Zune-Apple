@@ -72,6 +72,13 @@ final class Wave2PanoramaTests: XCTestCase {
             index: 0, position: 0.5, panelCount: 2), -0.5)
     }
 
+    func testAdjacentHomeSlidesAreExcludedFromKeyboardAndPointerInteraction() {
+        XCTAssertTrue(HomeSlideInteractionPolicy.isInteractive(relativePosition: 0))
+        XCTAssertFalse(HomeSlideInteractionPolicy.isInteractive(relativePosition: 1))
+        XCTAssertFalse(HomeSlideInteractionPolicy.isInteractive(relativePosition: -1))
+        XCTAssertFalse(HomeSlideInteractionPolicy.isInteractive(relativePosition: 0.01))
+    }
+
     func testPagerHitTargetMeetsMinimum() {
         XCTAssertEqual(ResonantPanoramaState.pagerHitHeight, 28)
     }

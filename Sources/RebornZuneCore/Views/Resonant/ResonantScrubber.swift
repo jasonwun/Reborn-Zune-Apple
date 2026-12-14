@@ -25,11 +25,14 @@ public struct ResonantScrubber: View {
     let restHeight: CGFloat
     @Binding var draggedTime: TimeInterval?
     let onSeek: (TimeInterval) -> Void
+    let externalFocus: FocusState<Bool>.Binding?
 
     @State private var hovering = false
     @State private var hoverLocation: CGPoint?
     @FocusState private var focused: Bool
-    @State private var focusVisible = false
+    @State private var focusVisibility = ResonantFocusVisibility()
+
+    private var focusBinding: FocusState<Bool>.Binding { externalFocus ?? $focused }
 
     private var screenshotHoverRequested: Bool {
         #if DEBUG
@@ -45,6 +48,7 @@ public struct ResonantScrubber: View {
         palette: Palette = .standard,
         restingTrackHeight: CGFloat = ResonantScrubber.restingTrackHeight,
         draggedTime: Binding<TimeInterval?>,
+        focused: FocusState<Bool>.Binding? = nil,
         onSeek: @escaping (TimeInterval) -> Void
     ) {
         self.currentTime = currentTime
@@ -52,6 +56,7 @@ public struct ResonantScrubber: View {
         self.palette = palette
         self.restHeight = restingTrackHeight
         self._draggedTime = draggedTime
+        self.externalFocus = focused
         self.onSeek = onSeek
     }
 
@@ -121,7 +126,7 @@ public struct ResonantScrubber: View {
                 Rectangle()
                     .strokeBorder(ResonantColors.focusRing, lineWidth: ResonantButtonStyle.focusRingWidth)
                     .padding(-(ResonantButtonStyle.focusRingOffset + ResonantButtonStyle.focusRingWidth / 2))
-                    .opacity(focusVisible ? 1 : 0)
+                    .opacity(focusVisibility.isVisible && focusBinding.wrappedValue ? 1 : 0)
                     .allowsHitTesting(false)
             }
             .contentShape(Rectangle())
@@ -137,6 +142,7 @@ public struct ResonantScrubber: View {
                 }
             }
             .onAppear {
+                ResonantFocusInputMonitor.shared.install()
                 guard screenshotHoverRequested else { return }
                 hoverLocation = CGPoint(x: width * 0.52, y: Self.hitTargetHeight / 2)
                 hovering = true
@@ -144,7 +150,7 @@ public struct ResonantScrubber: View {
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { value in
-                        focusVisible = false
+                        focusVisibility.pointerPressed()
                         hoverLocation = value.location
                         draggedTime = Self.time(at: value.location.x, width: width, duration: duration)
                     }
@@ -155,23 +161,26 @@ public struct ResonantScrubber: View {
                     }
             )
             .focusable()
-            .focused($focused)
+            .focused(focusBinding)
             .focusEffectDisabled()
-            .onChange(of: focused) { _, newValue in
-                focusVisible = newValue && NSApp.currentEvent?.type == .keyDown
+            .onChange(of: focusBinding.wrappedValue) { _, newValue in
+                focusVisibility.focusChanged(
+                    newValue,
+                    source: ResonantFocusInputMonitor.shared.focusChangeSource
+                )
             }
             .onKeyPress(.leftArrow) {
-                focusVisible = focused
+                focusVisibility.keyPressed(focused: focusBinding.wrappedValue)
                 seek(by: -5)
                 return .handled
             }
             .onKeyPress(.rightArrow) {
-                focusVisible = focused
+                focusVisibility.keyPressed(focused: focusBinding.wrappedValue)
                 seek(by: 5)
                 return .handled
             }
             .onKeyPress { _ in
-                focusVisible = focused
+                focusVisibility.keyPressed(focused: focusBinding.wrappedValue)
                 return .ignored
             }
             .accessibilityLabel("Playback position")
