@@ -16,6 +16,34 @@ struct PlaylistInsertionTarget: Equatable {
     let edge: PlaylistInsertionEdge
 }
 
+struct PlaylistDragState {
+    private(set) var activeDragEntryID: String?
+    private(set) var insertionTarget: PlaylistInsertionTarget?
+
+    mutating func dropEntered(entryID: String, locationY: CGFloat, rowHeight: CGFloat) {
+        activeDragEntryID = entryID
+        dropUpdated(entryID: entryID, locationY: locationY, rowHeight: rowHeight)
+    }
+
+    mutating func dropUpdated(entryID: String, locationY: CGFloat, rowHeight: CGFloat) {
+        guard activeDragEntryID != nil else { return }
+        insertionTarget = PlaylistInsertionTarget(
+            entryID: entryID,
+            edge: PlaylistInsertionPolicy.edge(locationY: locationY, rowHeight: rowHeight)
+        )
+    }
+
+    mutating func dropExited(entryID: String) {
+        guard activeDragEntryID == entryID else { return }
+        performDrop()
+    }
+
+    mutating func performDrop() {
+        activeDragEntryID = nil
+        insertionTarget = nil
+    }
+}
+
 enum PlaylistInsertionPolicy {
     static func edge(locationY: CGFloat, rowHeight: CGFloat) -> PlaylistInsertionEdge {
         locationY < rowHeight / 2 ? .top : .bottom
@@ -52,7 +80,7 @@ public struct PlaylistScreen: View {
     let onMoveEntry: (StoredPlaylist, StoredPlaylistEntry, Int) -> Void
 
     @State private var trackInteraction = ResonantTrackInteractionState()
-    @State private var insertionTarget: PlaylistInsertionTarget?
+    @State private var dragState = PlaylistDragState()
     @State private var headerBottom = CGFloat.greatestFiniteMagnitude
     @State private var headerHeight: CGFloat = 0
     @FocusState private var focusedEntryID: String?
@@ -196,8 +224,8 @@ public struct PlaylistScreen: View {
             moveEntryFocus(from: resolved.id.uuidString, press: press, proxy: proxy)
         }
         .padding(ResonantFocusTokens.layoutClearance)
-        .overlay(alignment: insertionTarget?.edge.alignment ?? .top) {
-            if insertionTarget?.entryID == resolved.id.uuidString {
+        .overlay(alignment: dragState.insertionTarget?.edge.alignment ?? .top) {
+            if dragState.insertionTarget?.entryID == resolved.id.uuidString {
                 Rectangle()
                     .fill(ResonantColors.accent)
                     .frame(height: 2)
@@ -382,14 +410,16 @@ public struct PlaylistScreen: View {
         return PlaylistInsertionDropDelegate(
             entryID: entryID,
             index: index,
-            rowHeight: rowHeight,
-            onHover: { insertionTarget = $0 },
-            onExit: {
-                if insertionTarget?.entryID == $0 { insertionTarget = nil }
+            onEnter: { entryID, locationY in
+                dragState.dropEntered(entryID: entryID, locationY: locationY, rowHeight: rowHeight)
             },
+            onHover: { entryID, locationY in
+                dragState.dropUpdated(entryID: entryID, locationY: locationY, rowHeight: rowHeight)
+            },
+            onExit: { dragState.dropExited(entryID: $0) },
             onDrop: { [self] id, targetIndex, locationY in
                 let moved = moveDraggedEntry([id], to: targetIndex, locationY: locationY)
-                insertionTarget = nil
+                dragState.performDrop()
                 return moved
             }
         )
@@ -410,13 +440,13 @@ public struct PlaylistScreen: View {
 private struct PlaylistInsertionDropDelegate: DropDelegate {
     let entryID: String
     let index: Int
-    let rowHeight: CGFloat
-    let onHover: (PlaylistInsertionTarget) -> Void
+    let onEnter: (String, CGFloat) -> Void
+    let onHover: (String, CGFloat) -> Void
     let onExit: (String) -> Void
     let onDrop: (String, Int, CGFloat) -> Bool
 
     func dropEntered(info: DropInfo) {
-        update(info)
+        onEnter(entryID, info.location.y)
     }
 
     func dropUpdated(info: DropInfo) -> DropProposal? {
@@ -443,8 +473,7 @@ private struct PlaylistInsertionDropDelegate: DropDelegate {
     }
 
     private func update(_ info: DropInfo) {
-        let edge = PlaylistInsertionPolicy.edge(locationY: info.location.y, rowHeight: rowHeight)
-        onHover(PlaylistInsertionTarget(entryID: entryID, edge: edge))
+        onHover(entryID, info.location.y)
     }
 }
 

@@ -12,6 +12,16 @@ extension EnvironmentValues {
     }
 }
 
+enum MiniPlayerTabPolicy {
+    static func action(
+        for route: ResonantRouter.Route,
+        requestFocus: @escaping () -> Void
+    ) -> (() -> Void)? {
+        guard case .playlist = route else { return nil }
+        return requestFocus
+    }
+}
+
 public enum MiniPlayerLayout {
     public static let nextPreviewMinimumWindowWidth: CGFloat = 1100
     public static let artworkSize: CGFloat = 48

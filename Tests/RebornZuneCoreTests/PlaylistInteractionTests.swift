@@ -69,6 +69,21 @@ final class PlaylistInteractionTests: XCTestCase {
             sourceIndex: 3, targetIndex: 1, edge: .bottom), 2)
     }
 
+    func testInsertionTargetStaysNilWhenDropUpdatedArrivesAfterPerformDrop() {
+        var state = PlaylistDragState()
+        state.dropEntered(entryID: "target", locationY: 31, rowHeight: 64)
+        XCTAssertEqual(
+            state.insertionTarget,
+            PlaylistInsertionTarget(entryID: "target", edge: .top)
+        )
+
+        state.performDrop()
+        state.dropUpdated(entryID: "target", locationY: 48, rowHeight: 64)
+
+        XCTAssertNil(state.insertionTarget)
+        XCTAssertNil(state.activeDragEntryID)
+    }
+
     func testUndoableFeedbackRunsLatestActionAndErrorsRemainUntilDismissed() {
         let state = PlaylistInteractionState()
         var undoCount = 0

@@ -205,9 +205,10 @@ public struct ResonantApp: View {
     public var body: some View {
         innerBody
             .preferredColorScheme(.dark)
-            .environment(\.resonantScrubberTabAction, {
-                if case .playlist = router.route { router.requestPlaylistFocus() }
-            })
+            .environment(
+                \.resonantScrubberTabAction,
+                MiniPlayerTabPolicy.action(for: router.route) { router.requestPlaylistFocus() }
+            )
             .onAppear { router.searchController = searchController }
             .task { await runAutoNav() }
             .task {

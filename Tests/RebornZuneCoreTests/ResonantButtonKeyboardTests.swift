@@ -215,6 +215,36 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         XCTAssertEqual(requestCount, 1)
     }
 
+    func testScrubberTabPassesThroughOutsidePlaylistDetail() {
+        let routes: [ResonantRouter.Route] = [.albums, .artists, .search, .playlists]
+
+        for route in routes {
+            var requestCount = 0
+            var forwardedTabCount = 0
+            host(
+                MiniPlayer(
+                    engine: PlaybackEngine(),
+                    spacing: ResonantSpacing.for(.cozy),
+                    onOpenNowPlaying: {}
+                )
+                .environment(
+                    \.resonantScrubberTabAction,
+                    MiniPlayerTabPolicy.action(for: route) { requestCount += 1 }
+                )
+            )
+            let monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+                if event.keyCode == 48 { forwardedTabCount += 1 }
+                return event
+            }
+
+            sendKey(keyCode: 48, characters: "\t")
+            if let monitor { NSEvent.removeMonitor(monitor) }
+
+            XCTAssertEqual(requestCount, 0, "Tab must not request Playlist focus on \(route)")
+            XCTAssertEqual(forwardedTabCount, 1, "Tab must pass through on \(route)")
+        }
+    }
+
     func testScrubberTabUsesPlaylistFocusAction() {
         var requestCount = 0
         host(
@@ -223,7 +253,10 @@ final class ResonantButtonKeyboardTests: XCTestCase {
                 spacing: ResonantSpacing.for(.cozy),
                 onOpenNowPlaying: {}
             )
-            .environment(\.resonantScrubberTabAction, { requestCount += 1 })
+            .environment(
+                \.resonantScrubberTabAction,
+                MiniPlayerTabPolicy.action(for: .playlist("playlist")) { requestCount += 1 }
+            )
         )
 
         sendKey(keyCode: 48, characters: "\t")
