@@ -290,23 +290,19 @@ public struct ResonantApp: View {
                 .presentationCornerRadius(0)
         }
         .background(ResonantEscapeKeyMonitor(
-            isActive: isAlbumOrArtistRoute && !playlistInteraction.isPresentingSheet,
+            isActive: ResonantDetailEscapePolicy.allowsEscape(
+                route: router.route,
+                isPresentingSheet: playlistInteraction.isPresentingSheet),
             onEscape: handleDetailEscape))
     }
 
-    private var isAlbumOrArtistRoute: Bool {
-        switch router.route {
-        case .album, .artist: return true
-        default: return false
-        }
-    }
-
     private func handleDetailEscape() {
-        switch router.route {
-        case .album: goBack(to: .albums)
-        case .artist: goBack(to: .artists)
-        default: break
-        }
+        guard ResonantDetailEscapePolicy.allowsEscape(
+            route: router.route,
+            isPresentingSheet: playlistInteraction.isPresentingSheet),
+            let fallback = ResonantDetailEscapePolicy.fallbackRoute(for: router.route)
+        else { return }
+        goBack(to: fallback)
     }
 
     private var playlistSheetRoute: Binding<MacPlaylistSheetRoute?> {
@@ -678,6 +674,25 @@ public enum LibraryStatus: Equatable, Sendable {
     case loading
     case empty(path: String)
     case failed(message: String)
+}
+
+enum ResonantDetailEscapePolicy {
+    static func fallbackRoute(for route: ResonantRouter.Route) -> ResonantRouter.Route? {
+        switch route {
+        case .album: return .albums
+        case .artist: return .artists
+        case .genre: return .search
+        case .playlist: return .playlists
+        default: return nil
+        }
+    }
+
+    static func allowsEscape(
+        route: ResonantRouter.Route,
+        isPresentingSheet: Bool
+    ) -> Bool {
+        !isPresentingSheet && fallbackRoute(for: route) != nil
+    }
 }
 
 /// Shown when a refresh failed but a previously committed Library is still

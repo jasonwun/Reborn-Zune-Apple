@@ -81,7 +81,7 @@ public struct CoverMosaic: View {
                     }
                 }
             }
-            .frame(width: side, height: side)
+            .frame(width: side, height: side, alignment: .topLeading)
             .resonantArtShadow()
         }
         .aspectRatio(1, contentMode: .fit)
