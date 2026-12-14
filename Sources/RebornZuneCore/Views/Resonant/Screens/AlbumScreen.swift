@@ -179,7 +179,8 @@ public struct AlbumScreen: View {
         let titleSpacing = HomeTitleTypography.actionRowSpacing(
             lastLine: title.lines.last ?? album.title,
             size: title.fontSize, lineHeight: title.lineHeight,
-            isCJK: title.isCJK, light: title.usesLightWeight)
+            isCJK: title.isCJK, light: title.usesLightWeight,
+            hasEdition: title.edition != nil)
         return VStack(alignment: .leading, spacing: 0) {
             AlbumHeroTitle(title: album.title, layout: title, compact: metrics.compact)
             Spacer(minLength: titleSpacing)

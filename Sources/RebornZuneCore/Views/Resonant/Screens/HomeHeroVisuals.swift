@@ -53,8 +53,10 @@ enum HomeTitleTypography {
         size: CGFloat,
         lineHeight: CGFloat,
         isCJK: Bool,
-        light: Bool
+        light: Bool,
+        hasEdition: Bool
     ) -> CGFloat {
+        guard !hasEdition else { return 8 }
         let overflow = inkBottom(
             lastLine, size: size, lineHeight: lineHeight,
             isCJK: isCJK, light: light) - lineHeight

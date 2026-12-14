@@ -33,6 +33,7 @@ public enum ResonantDemoLibrary {
         .init(id: "a10", title: "Garage Days",       artist: "The Reckless",   year: 2025, trackCount: 9,  runtimeSec: 2062),
         .init(id: "a11", title: "Wide Open",         artist: "Sundial",        year: 2024, trackCount: 10, runtimeSec: 2328),
         .init(id: "a12", title: "After Hours",       artist: "Kove Tanaka",    year: 2023, trackCount: 12, runtimeSec: 2859),
+        .init(id: "a13", title: "Late Light",        artist: "Aurelia Moss",   year: 2022, trackCount: 10, runtimeSec: 2380),
     ]
 
     private static let stressSeeds: [AlbumSeed] = [

@@ -34,7 +34,7 @@ final class HomeHeroRenderingTests: XCTestCase {
         let lastLine = "down on the backs of forty"
         let spacing = HomeTitleTypography.actionRowSpacing(
             lastLine: lastLine, size: 64, lineHeight: lineHeight,
-            isCJK: false, light: true)
+            isCJK: false, light: true, hasEdition: false)
         let inkBottom = lineHeight + HomeTitleTypography.inkBottom(
             lastLine, size: 64, lineHeight: lineHeight,
             isCJK: false, light: true)
@@ -42,6 +42,28 @@ final class HomeHeroRenderingTests: XCTestCase {
 
         XCTAssertGreaterThanOrEqual(spacing, 12)
         XCTAssertGreaterThanOrEqual(buttonTop - inkBottom, 12)
+    }
+
+    func testWideTwoLineAlbumTitleWithEditionAlignsActionsToCoverBottom() {
+        let metrics = HomeHeroMetrics(windowSize: CGSize(width: 1440, height: 900))
+        let split = HomeTitleFitter.split(
+            "The Unbearable Lightness of Being Awake at 4 A.M. (Deluxe Edition) [2024 Remaster]")
+        let fitted = HomeTitleFitter.fitDetail(
+            title: split.main.lowercased(), edition: split.edition,
+            maxWidth: 1008, compact: false,
+            measure: { HomeTitleTypography.width($0, size: $1, isCJK: $2, light: true) })
+        let spacing = HomeTitleTypography.actionRowSpacing(
+            lastLine: fitted.lines.last ?? split.main, size: fitted.fontSize,
+            lineHeight: fitted.lineHeight, isCJK: fitted.isCJK,
+            light: fitted.usesLightWeight, hasEdition: fitted.edition != nil)
+        let titleHeight = CGFloat(fitted.lines.count) * fitted.lineHeight + 44
+        let contentBottom = titleHeight + spacing + 28 + 16 + metrics.buttonHeight
+        let actionBottom = max(metrics.detailCoverSize, contentBottom)
+
+        XCTAssertEqual(fitted.lines.count, 2)
+        XCTAssertEqual(fitted.fontSize, 80)
+        XCTAssertEqual(spacing, 8)
+        XCTAssertEqual(actionBottom, metrics.detailCoverSize)
     }
 
     func testBackgroundLayoutFootprintMatchesWindowInsteadOfOversizedArtwork() throws {

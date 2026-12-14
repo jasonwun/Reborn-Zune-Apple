@@ -22,7 +22,7 @@ public struct HomeHeroMetrics: Equatable, Sendable {
     public init(windowSize: CGSize) {
         self.windowSize = windowSize
         compact = windowSize.width < 1000 || windowSize.height < 800
-        gutter = windowSize.width < 1000 ? 32 : (windowSize.width < 1280 ? 40 : 56)
+        gutter = ResonantWindowTokens.gutter(windowWidth: windowSize.width)
         peek = compact ? 104 : 173
         titleAir = compact ? 54 : 119
         titleTop = windowSize.width < 1000 ? 104 : (windowSize.height < 800 ? 124 : 156)

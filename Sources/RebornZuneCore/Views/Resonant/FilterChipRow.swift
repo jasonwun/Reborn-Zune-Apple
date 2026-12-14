@@ -52,7 +52,6 @@ public struct FilterChipRow<Value: Hashable>: View {
                         return .ignored
                     }
                     .simultaneousGesture(TapGesture().onEnded { focusVisible = false })
-                    .padding(ResonantFocusTokens.layoutClearance)
                 }
             }
         }

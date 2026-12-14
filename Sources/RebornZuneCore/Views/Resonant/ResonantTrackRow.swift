@@ -190,7 +190,7 @@ public struct ResonantTrackRow: View {
             actions
         }
         .padding(.horizontal, Self.horizontalInset(hovering: hovering))
-        .padding(.leading, Self.contentLeadingInset)
+        .padding(.leading, variant == .search ? 0 : Self.contentLeadingInset)
         .frame(minHeight: resolvedRowHeight)
         .background(selected ? ResonantColors.surfaceElevated : hovering ? palette.hoverBackground.color : .clear)
         .overlay(alignment: .leading) {

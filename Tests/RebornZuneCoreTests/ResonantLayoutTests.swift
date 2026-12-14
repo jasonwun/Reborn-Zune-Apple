@@ -103,11 +103,50 @@ final class ResonantLayoutTests: XCTestCase {
         }
     }
 
+    func testBrowseScreensUseSharedBreakpointGutters() {
+        let cases: [(CGFloat, CGFloat)] = [
+            (900, 32), (999, 32), (1000, 40),
+            (1120, 40), (1279, 40), (1280, 56), (1440, 56),
+        ]
+        for (width, expected) in cases {
+            XCTAssertEqual(ResonantWindowTokens.gutter(windowWidth: width), expected)
+            XCTAssertEqual(MacSearchGridLayout.gutter(windowWidth: width), expected)
+            XCTAssertEqual(HomeHeroMetrics(windowSize: CGSize(width: width, height: 900)).gutter, expected)
+        }
+    }
+
+    func testBrowseGridsShareWidthColumnsAndFocusClearance() {
+        let cases: [(CGFloat, CGFloat, Int)] = [
+            (900, 836, 4), (1120, 1040, 5), (1440, 1328, 6),
+        ]
+        for (windowWidth, gridWidth, columns) in cases {
+            XCTAssertEqual(AlbumGridLayout.gridWidth(windowWidth: windowWidth), gridWidth)
+            XCTAssertEqual(MacSearchGridLayout.gridWidth(windowWidth: windowWidth), gridWidth)
+            XCTAssertEqual(AlbumGridLayout.columnCount(windowWidth: windowWidth), columns)
+            XCTAssertEqual(MacSearchGridLayout.columnCount(windowWidth: windowWidth), columns)
+            let columnWidth = (gridWidth - CGFloat(columns - 1) * AlbumGridLayout.columnGap) / CGFloat(columns)
+            XCTAssertGreaterThanOrEqual(columnWidth, AlbumGridLayout.minimumCardWidth)
+            XCTAssertLessThanOrEqual(columnWidth, AlbumGridLayout.maximumCardWidth)
+            XCTAssertEqual(
+                columnWidth * CGFloat(columns) + CGFloat(columns - 1) * AlbumGridLayout.columnGap,
+                gridWidth,
+                accuracy: 0.000_001
+            )
+            let viewportWidth = gridWidth + 2 * AlbumGridLayout.focusClearance
+            XCTAssertEqual(viewportWidth - 2 * AlbumGridLayout.focusClearance, gridWidth)
+        }
+        XCTAssertEqual(AlbumGridLayout.focusClearance, 4)
+        XCTAssertEqual(AlbumGridLayout.columnGap, 24)
+        XCTAssertEqual(AlbumGridLayout.rowGap, 40)
+        XCTAssertEqual(MacSearchGridLayout.horizontalContentPadding, AlbumGridLayout.focusClearance)
+        XCTAssertEqual(MacSearchGridLayout.rowGap, AlbumGridLayout.rowGap)
+    }
+
     func testSearchCardGridUsesResponsiveGuttersAndActualGridWidth() {
         XCTAssertEqual(MacSearchGridLayout.gutter(windowWidth: 900), 32)
         XCTAssertEqual(MacSearchGridLayout.gutter(windowWidth: 1000), 40)
         XCTAssertEqual(MacSearchGridLayout.gutter(windowWidth: 1280), 56)
-        XCTAssertEqual(MacSearchGridLayout.gridWidth(windowWidth: 900), 820)
+        XCTAssertEqual(MacSearchGridLayout.gridWidth(windowWidth: 900), 836)
         XCTAssertEqual(MacSearchGridLayout.columnCount(windowWidth: 900), 4)
         XCTAssertEqual(MacSearchGridLayout.columnCount(availableWidth: 1312), 6)
         XCTAssertEqual(MacSearchGridLayout.columnCount(availableWidth: 100), 1)

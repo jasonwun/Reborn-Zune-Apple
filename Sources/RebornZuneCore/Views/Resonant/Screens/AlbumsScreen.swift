@@ -1,6 +1,24 @@
 import SwiftUI
 
 public enum AlbumGridLayout {
+    public static let minimumCardWidth: CGFloat = 180
+    public static let maximumCardWidth: CGFloat = 240
+    public static let columnGap: CGFloat = 24
+    public static let rowGap: CGFloat = 40
+    public static let focusClearance: CGFloat = ResonantFocusTokens.layoutClearance
+
+    public static func gridWidth(windowWidth: CGFloat) -> CGFloat {
+        max(0, windowWidth - ResonantWindowTokens.gutter(windowWidth: windowWidth) * 2)
+    }
+
+    public static func columnCount(windowWidth: CGFloat) -> Int {
+        columnCount(availableWidth: gridWidth(windowWidth: windowWidth))
+    }
+
+    public static func columnCount(availableWidth: CGFloat) -> Int {
+        max(1, Int((availableWidth + columnGap) / (minimumCardWidth + columnGap)))
+    }
+
     public static func cardColumns(
         minimum: CGFloat,
         maximum: CGFloat = .infinity,
@@ -92,53 +110,42 @@ public struct AlbumsScreen: View {
 
     public var body: some View {
         @Bindable var router = router
-        let scale = layout.displayFontScale
         let compactHeight = windowSize.height <= 600
         return VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: 32) {
                 ResonantText(usesStoreOrdering
                      ? "COLLECTION · \(totalTrackCount ?? 0) TRACKS · \(sortLabel)"
                      : "COLLECTION · \(library.albums.count) ALBUMS · \(sortLabel)",
                      style: .labelS,
                      color: ResonantColors.ink2)
-                    .padding(.leading, 12)
-                    .padding(.bottom, 12)
-                ResonantText("albums", style: .pageTitle(for: windowSize))
                     .lineLimit(1)
-                    .offset(x: -4)
-            }
-            .padding(.top, 12 * scale)
-            .padding(.bottom, (compactHeight ? 0 : 12) * scale)
-
-            FilterChipRow(
-                label: "SORT",
-                value: sort,
-                options: [(.title, "A → Z"), (.artist, "Artist"), (.year, "Year")],
-                onChange: { newSort in
-                    router.albumsSort = newSort
-                    if usesStoreOrdering {
-                        Task { await onSort(newSort) }
+                Spacer(minLength: 32)
+                FilterChipRow(
+                    label: "SORT",
+                    value: sort,
+                    options: [(.title, "A → Z"), (.artist, "Artist"), (.year, "Year")],
+                    onChange: { newSort in
+                        router.albumsSort = newSort
+                        if usesStoreOrdering {
+                            Task { await onSort(newSort) }
+                        }
                     }
-                }
-            )
-            .padding(.leading, 12)
-            .padding(.top, 4 * scale)
-            .padding(.bottom, (compactHeight ? 0 : 20) * scale)
+                )
+            }
+            .frame(minHeight: 52)
+            .padding(.top, 16)
+            .padding(.bottom, compactHeight ? 16 : 24)
 
             ScrollViewReader { proxy in
                 ScrollView {
-                    // Adaptive floor scales with `windowScale` (= display
-                    // scale on Mac, 1.0 on the unwired layout) so tiles stay
-                    // readable at the 900pt window floor instead of
-                    // squeezing to a hard 200pt minimum.
                     LazyVStack {
                         LazyVGrid(
                             columns: AlbumGridLayout.cardColumns(
-                                minimum: 200 * layout.windowScale,
-                                maximum: 280 * layout.windowScale,
-                                spacing: spacing.gap
+                                minimum: AlbumGridLayout.minimumCardWidth,
+                                maximum: AlbumGridLayout.maximumCardWidth,
+                                spacing: AlbumGridLayout.columnGap
                             ),
-                            spacing: 48
+                            spacing: AlbumGridLayout.rowGap
                         ) {
                             ForEach(sorted) { album in
                                 AlbumTile(
@@ -156,12 +163,13 @@ public struct AlbumsScreen: View {
                             StoreLoadMoreSentinel(loadedTrackCount: loadedTrackCount, onLoadMore: onLoadMore)
                         }
                     }
-                    .padding(.top, 4)
-                    .padding(.horizontal, 8)
+                    .padding(.top, AlbumGridLayout.focusClearance)
+                    .padding(.horizontal, AlbumGridLayout.focusClearance)
                     // See MacArtistScreen: end-of-scroll clearance ≈
                     // MiniPlayer height on macOS (M15 R2).
                     .padding(.bottom, 68 * layout.windowScale)
                 }
+                .padding(.horizontal, -AlbumGridLayout.focusClearance)
                 .scrollPosition($router.albumsScrollPosition)
                 .onAppear {
                     guard let offset = router.consumeAlbumsRestorationOffset() else { return }
@@ -175,8 +183,7 @@ public struct AlbumsScreen: View {
                 }
             }
         }
-        .padding(.top, (compactHeight ? 0 : 8) * scale)
-        .padding(.horizontal, spacing.padX)
+        .padding(.horizontal, ResonantWindowTokens.gutter(windowWidth: windowSize.width))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 }
@@ -214,7 +221,6 @@ struct AlbumTile: View {
                     }
                 }
                 .resonantFocusRing(visible: focusVisible)
-                .padding(ResonantFocusTokens.layoutClearance)
                 VStack(alignment: .leading, spacing: 4) {
                     ResonantText(album.title, style: .title1, color: hover ? ResonantColors.accent : ResonantColors.ink)
                         .lineLimit(2)
@@ -237,6 +243,5 @@ struct AlbumTile: View {
             onClick()
             return .handled
         }
-        .padding(ResonantFocusTokens.layoutClearance)
     }
 }

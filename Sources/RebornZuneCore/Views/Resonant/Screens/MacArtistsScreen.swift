@@ -46,31 +46,24 @@ struct MacArtistsScreen: View {
     }
 
     var body: some View {
-        let scale = layout.displayFontScale
         VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: 32) {
                 ResonantText(totalTrackCount.map { "COLLECTION · \($0) TRACKS" }
                      ?? "COLLECTION · \(library.artists.count) ARTISTS",
                      style: .labelS,
                      color: ResonantColors.ink2)
-                    .padding(.leading, 12)
-                    .padding(.bottom, 12)
-                ResonantText("artists", style: .pageTitle(for: windowSize))
                     .lineLimit(1)
-                    .offset(x: -4)
+                Spacer(minLength: 32)
+                FilterChipRow(
+                    label: "SORT",
+                    value: sort,
+                    options: [(.az, "A → Z"), (.albums, "Albums")],
+                    onChange: { sort = $0 }
+                )
             }
-            .padding(.top, 12 * scale)
-            .padding(.bottom, 12 * scale)
-
-            FilterChipRow(
-                label: "SORT",
-                value: sort,
-                options: [(.az, "A → Z"), (.albums, "Albums")],
-                onChange: { sort = $0 }
-            )
-            .padding(.leading, 12)
-            .padding(.top, 4 * scale)
-            .padding(.bottom, 20 * scale)
+            .frame(minHeight: 52)
+            .padding(.top, 16)
+            .padding(.bottom, windowSize.height <= 600 ? 16 : 24)
 
             ScrollView {
                 LazyVStack(spacing: 0) {
@@ -81,12 +74,13 @@ struct MacArtistsScreen: View {
                         StoreLoadMoreSentinel(loadedTrackCount: loadedTrackCount, onLoadMore: onLoadMore)
                     }
                 }
-                .padding(.horizontal, 8)
+                .padding(.top, ResonantFocusTokens.layoutClearance)
+                .padding(.horizontal, ResonantFocusTokens.layoutClearance)
                 .padding(.bottom, 68 * layout.windowScale)
             }
+            .padding(.horizontal, -ResonantFocusTokens.layoutClearance)
         }
-        .padding(.top, 8 * scale)
-        .padding(.horizontal, spacing.padX)
+        .padding(.horizontal, ResonantWindowTokens.gutter(windowWidth: windowSize.width))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 }
@@ -127,6 +121,5 @@ private struct MacArtistRow: View {
             onClick()
             return .handled
         }
-        .padding(ResonantFocusTokens.layoutClearance)
     }
 }

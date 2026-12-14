@@ -40,20 +40,16 @@ public struct PlaylistsScreen: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .bottom) {
-                VStack(alignment: .leading, spacing: 0) {
-                    ResonantText("YOUR LISTS · \(playlists.count) TOTAL", style: .labelS, color: ResonantColors.ink2)
-                        .padding(.leading, 12)
-                        .padding(.bottom, 12)
-                    ResonantText("playlists", style: .pageTitle(for: windowSize))
-                        .lineLimit(1)
-                        .offset(x: -4)
-                }
+            HStack(alignment: .center, spacing: 32) {
+                ResonantText("YOUR LISTS · \(playlists.count) TOTAL", style: .labelS, color: ResonantColors.ink2)
+                    .lineLimit(1)
                 Spacer(minLength: 32)
                 ResonantButton("+ new playlist", variant: .secondary, size: .m, action: onCreateTapped)
+                    .padding(.horizontal, -(ResonantButtonStyle.focusRingOffset + ResonantButtonStyle.focusRingWidth))
             }
-            .padding(.top, 12)
-            .padding(.bottom, 28)
+            .frame(minHeight: 52)
+            .padding(.top, 16)
+            .padding(.bottom, windowSize.height <= 600 ? 16 : 24)
 
             if playlists.isEmpty {
                 emptyState
@@ -62,10 +58,11 @@ public struct PlaylistsScreen: View {
                     ScrollView {
                         LazyVGrid(
                             columns: AlbumGridLayout.cardColumns(
-                                minimum: 200 * layout.windowScale,
-                                spacing: spacing.gap
+                                minimum: AlbumGridLayout.minimumCardWidth,
+                                maximum: AlbumGridLayout.maximumCardWidth,
+                                spacing: AlbumGridLayout.columnGap
                             ),
-                            spacing: 48
+                            spacing: AlbumGridLayout.rowGap
                         ) {
                             ForEach(playlists) { playlist in
                                 PlaylistTile(playlist: playlist, library: library, onClick: { onOpen(playlist) },
@@ -79,15 +76,15 @@ public struct PlaylistsScreen: View {
                                     .id(playlist.id)
                             }
                         }
-                        .padding(.top, 4)
-                        .padding(.horizontal, 8)
+                        .padding(.top, AlbumGridLayout.focusClearance)
+                        .padding(.horizontal, AlbumGridLayout.focusClearance)
                         .padding(.bottom, 68 * layout.windowScale)
                     }
+                    .padding(.horizontal, -AlbumGridLayout.focusClearance)
                 }
             }
         }
-        .padding(.top, 8)
-        .padding(.horizontal, spacing.padX)
+        .padding(.horizontal, ResonantWindowTokens.gutter(windowWidth: windowSize.width))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
@@ -166,7 +163,6 @@ struct PlaylistTile: View {
                     }
                 }
                 .resonantFocusRing(visible: focusVisible)
-                .padding(ResonantFocusTokens.layoutClearance)
                 VStack(alignment: .leading, spacing: 4) {
                     ResonantText(playlist.name, style: .title1, color: hover ? ResonantColors.accent : ResonantColors.ink)
                         .lineLimit(1)
@@ -198,7 +194,6 @@ struct PlaylistTile: View {
             return .ignored
         }
         .simultaneousGesture(TapGesture().onEnded { focusVisible = false })
-        .padding(ResonantFocusTokens.layoutClearance)
         .contextMenu {
             Button("Rename…", action: onRename)
             Button("Delete Playlist…", role: .destructive, action: onDelete)
