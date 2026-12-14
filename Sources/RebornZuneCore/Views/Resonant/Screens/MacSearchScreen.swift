@@ -220,8 +220,7 @@ struct MacSearchScreen: View {
     private var emptyQuery: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                ResonantText("Search your library", style: .display4)
-                ResonantText("Songs, artists, and albums.", style: .bodyL, color: ResonantColors.ink2)
+                ResonantText("BROWSE BY GENRE", style: .labelS, color: ResonantColors.ink2)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: 12)], spacing: 12) {
                     ForEach(controller.genres) { genre in
                         MacGenreTile(genre: genre) { router.go(.genre(genre.name)) }

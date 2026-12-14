@@ -40,20 +40,15 @@ public struct PlaylistsScreen: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .bottom) {
-                VStack(alignment: .leading, spacing: 0) {
-                    ResonantText("YOUR LISTS · \(playlists.count) TOTAL", style: .labelS, color: ResonantColors.ink2)
-                        .padding(.leading, 12)
-                        .padding(.bottom, 12)
-                    ResonantText("playlists", style: .pageTitle(for: windowSize))
-                        .lineLimit(1)
-                        .offset(x: -4)
-                }
+            HStack(alignment: .center, spacing: 32) {
+                ResonantText("YOUR LISTS · \(playlists.count) TOTAL", style: .labelS, color: ResonantColors.ink2)
+                    .lineLimit(1)
                 Spacer(minLength: 32)
                 ResonantButton("+ new playlist", variant: .secondary, size: .m, action: onCreateTapped)
             }
-            .padding(.top, 12)
-            .padding(.bottom, 28)
+            .frame(minHeight: 52)
+            .padding(.top, 16)
+            .padding(.bottom, windowSize.height <= 600 ? 16 : 24)
 
             if playlists.isEmpty {
                 emptyState
@@ -86,7 +81,6 @@ public struct PlaylistsScreen: View {
                 }
             }
         }
-        .padding(.top, 8)
         .padding(.horizontal, spacing.padX)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }

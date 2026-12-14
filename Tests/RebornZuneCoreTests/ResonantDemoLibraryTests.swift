@@ -8,7 +8,7 @@ final class ResonantDemoLibraryTests: XCTestCase {
     @MainActor
     func testEveryDemoTrackHasDecodableArtwork() {
         let tracks = ResonantDemoLibrary.makeMusic()
-        XCTAssertEqual(tracks.count, 129)
+        XCTAssertEqual(tracks.count, 139)
         for track in tracks {
             XCTAssertNotNil(track.artworkData, "\(track.id) has no artwork")
             XCTAssertNotNil(

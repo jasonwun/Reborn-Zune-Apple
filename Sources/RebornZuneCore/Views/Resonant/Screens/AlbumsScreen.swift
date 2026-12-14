@@ -92,38 +92,31 @@ public struct AlbumsScreen: View {
 
     public var body: some View {
         @Bindable var router = router
-        let scale = layout.displayFontScale
         let compactHeight = windowSize.height <= 600
         return VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: 32) {
                 ResonantText(usesStoreOrdering
                      ? "COLLECTION · \(totalTrackCount ?? 0) TRACKS · \(sortLabel)"
                      : "COLLECTION · \(library.albums.count) ALBUMS · \(sortLabel)",
                      style: .labelS,
                      color: ResonantColors.ink2)
-                    .padding(.leading, 12)
-                    .padding(.bottom, 12)
-                ResonantText("albums", style: .pageTitle(for: windowSize))
                     .lineLimit(1)
-                    .offset(x: -4)
-            }
-            .padding(.top, 12 * scale)
-            .padding(.bottom, (compactHeight ? 0 : 12) * scale)
-
-            FilterChipRow(
-                label: "SORT",
-                value: sort,
-                options: [(.title, "A → Z"), (.artist, "Artist"), (.year, "Year")],
-                onChange: { newSort in
-                    router.albumsSort = newSort
-                    if usesStoreOrdering {
-                        Task { await onSort(newSort) }
+                Spacer(minLength: 32)
+                FilterChipRow(
+                    label: "SORT",
+                    value: sort,
+                    options: [(.title, "A → Z"), (.artist, "Artist"), (.year, "Year")],
+                    onChange: { newSort in
+                        router.albumsSort = newSort
+                        if usesStoreOrdering {
+                            Task { await onSort(newSort) }
+                        }
                     }
-                }
-            )
-            .padding(.leading, 12)
-            .padding(.top, 4 * scale)
-            .padding(.bottom, (compactHeight ? 0 : 20) * scale)
+                )
+            }
+            .frame(minHeight: 52)
+            .padding(.top, 16)
+            .padding(.bottom, compactHeight ? 16 : 24)
 
             ScrollViewReader { proxy in
                 ScrollView {
@@ -134,11 +127,11 @@ public struct AlbumsScreen: View {
                     LazyVStack {
                         LazyVGrid(
                             columns: AlbumGridLayout.cardColumns(
-                                minimum: 200 * layout.windowScale,
-                                maximum: 280 * layout.windowScale,
+                                minimum: 180 * layout.windowScale,
+                                maximum: 240 * layout.windowScale,
                                 spacing: spacing.gap
                             ),
-                            spacing: 48
+                            spacing: 40
                         ) {
                             ForEach(sorted) { album in
                                 AlbumTile(
@@ -175,7 +168,6 @@ public struct AlbumsScreen: View {
                 }
             }
         }
-        .padding(.top, (compactHeight ? 0 : 8) * scale)
         .padding(.horizontal, spacing.padX)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
