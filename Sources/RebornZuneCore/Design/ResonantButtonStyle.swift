@@ -28,7 +28,7 @@ public struct ResonantButton: View {
     let action: () -> Void
 
     @FocusState private var focused: Bool
-    @State private var focusVisible = false
+    @State private var focusVisibility = ResonantFocusVisibility()
 
     var displayTitle: String { size.textStyle.transformedText(title) }
     var tracking: CGFloat { size.textStyle.trackingPoints(for: title) }
@@ -55,19 +55,23 @@ public struct ResonantButton: View {
         .focusable()
         .focused($focused)
         .focusEffectDisabled()
+        .onAppear { ResonantFocusInputMonitor.shared.install() }
         .onChange(of: focused) { _, newValue in
-            focusVisible = newValue && NSApp.currentEvent?.type == .keyDown
+            focusVisibility.focusChanged(
+                newValue,
+                source: ResonantFocusInputMonitor.shared.focusChangeSource
+            )
         }
         .onKeyPress { _ in
-            focusVisible = focused
+            focusVisibility.keyPressed(focused: focused)
             return .ignored
         }
-        .simultaneousGesture(TapGesture().onEnded { focusVisible = false })
+        .simultaneousGesture(TapGesture().onEnded { focusVisibility.pointerPressed() })
         .overlay {
             Rectangle()
                 .strokeBorder(ResonantColors.focusRing, lineWidth: ResonantButtonStyle.focusRingWidth)
                 .padding(-(ResonantButtonStyle.focusRingOffset + ResonantButtonStyle.focusRingWidth / 2))
-                .opacity(focusVisible ? 1 : 0)
+                .opacity(focusVisibility.isVisible ? 1 : 0)
                 .allowsHitTesting(false)
         }
         .padding(ResonantButtonStyle.focusRingOffset + ResonantButtonStyle.focusRingWidth)
