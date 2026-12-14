@@ -184,11 +184,7 @@ struct PlaylistTile: View {
             focusVisible = newValue
             onFocus(newValue)
         }
-        .onKeyPress(.return) {
-            focusVisible = focused
-            onClick()
-            return .handled
-        }
+        .resonantKeyboardActivation(action: onClick)
         .onKeyPress { _ in
             focusVisible = focused
             return .ignored

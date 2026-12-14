@@ -79,6 +79,20 @@ struct ResonantFocusVisibility {
     }
 }
 
+private struct ResonantKeyboardActivation: ViewModifier {
+    let action: (() -> Void)?
+    @Environment(\.isEnabled) private var isEnabled
+
+    func body(content: Content) -> some View {
+        content
+            .onKeyPress(keys: [.space, .return], phases: .down) { _ in
+                guard isEnabled, let action else { return .ignored }
+                action()
+                return .handled
+            }
+    }
+}
+
 private struct ResonantFocusable: ViewModifier {
     let externalFocus: FocusState<Bool>.Binding?
     let externalVisibility: Binding<Bool>?
@@ -119,6 +133,12 @@ private struct ResonantFocusable: ViewModifier {
 }
 
 extension View {
+    /// Buttons, links, cards, and playable rows activate on Space and Return.
+    /// A nil action leaves both keys unhandled so container playback shortcuts still work.
+    public func resonantKeyboardActivation(action: (() -> Void)?) -> some View {
+        modifier(ResonantKeyboardActivation(action: action))
+    }
+
     public func resonantFocusable() -> some View {
         modifier(ResonantFocusable(externalFocus: nil, externalVisibility: nil, drawsRing: true))
     }
@@ -171,5 +191,6 @@ public struct ResonantPlayDisc: View {
         .accessibilityLabel(title)
         .help(title)
         .resonantFocusable()
+        .resonantKeyboardActivation(action: action)
     }
 }

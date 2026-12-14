@@ -171,6 +171,10 @@ public struct HomeScreen: View {
                 }
                 .buttonStyle(.plain)
                 .resonantFocusable()
+                .resonantKeyboardActivation {
+                    router.homePanorama.selectPanel(index)
+                    router.requestHomeFocus()
+                }
                 .accessibilityLabel("Go to album \(index + 1)")
                 .accessibilityIdentifier("home-pager-\(index)")
             }
@@ -264,22 +268,16 @@ private struct HomeAlbumPanel: View {
     }
 
     private var artist: some View {
-        Button(action: onArtist) {
-            Text(album.albumArtist)
-                .font(HomeTitleFitter.containsCJK(album.albumArtist)
-                      ? .system(size: metrics.compact ? 24 : 30, weight: .light)
-                      : ResonantFont.display(metrics.artistSize, weight: .light))
-                .tracking(HomeTitleFitter.containsCJK(album.albumArtist) ? 0 : -0.01 * metrics.artistSize)
-                .foregroundColor(ResonantColors.ink)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .resonantFocusable()
-        .help(album.albumArtist)
-        .accessibilityLabel("Open artist \(album.albumArtist)")
+        ResonantArtistButton(
+            name: album.albumArtist,
+            font: HomeTitleFitter.containsCJK(album.albumArtist)
+                ? .system(size: metrics.compact ? 24 : 30, weight: .light)
+                : ResonantFont.display(metrics.artistSize, weight: .light),
+            tracking: HomeTitleFitter.containsCJK(album.albumArtist) ? 0 : -0.01 * metrics.artistSize,
+            expands: true,
+            action: onArtist,
+            accessibilityLabel: "Open artist \(album.albumArtist)"
+        )
     }
 
     private var detailOpacity: Double {

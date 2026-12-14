@@ -206,11 +206,7 @@ public struct ResonantTrackRow: View {
         .modifier(ResonantTrackRowTapBehavior(onPlay: onPlay, onSelect: onSelect))
         .onHover { hovering = $0 }
         .resonantFocusable(focused: $focused)
-        .onKeyPress(.return) {
-            guard let onPlay else { return .ignored }
-            onPlay()
-            return .handled
-        }
+        .resonantKeyboardActivation(action: onPlay)
         .contextMenu { menuItems }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(track.title), \(artistLine), \(ResonantSynth.runtime(seconds: track.duration))")

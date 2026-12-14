@@ -26,9 +26,11 @@ public struct ResonantButton: View {
     let size: ResonantButtonStyle.Size
     let role: ButtonRole?
     let action: () -> Void
+    let externalFocus: FocusState<Bool>.Binding?
 
     @FocusState private var focused: Bool
-    @State private var focusVisibility = ResonantFocusVisibility()
+
+    private var focusBinding: FocusState<Bool>.Binding { externalFocus ?? $focused }
 
     var displayTitle: String { size.textStyle.transformedText(title) }
     var tracking: CGFloat { size.textStyle.trackingPoints(for: title) }
@@ -38,12 +40,14 @@ public struct ResonantButton: View {
         variant: ResonantButtonStyle.Variant,
         size: ResonantButtonStyle.Size = .m,
         role: ButtonRole? = nil,
+        focused: FocusState<Bool>.Binding? = nil,
         action: @escaping () -> Void
     ) {
         self.title = title
         self.variant = variant
         self.size = size
         self.role = role
+        self.externalFocus = focused
         self.action = action
     }
 
@@ -52,38 +56,8 @@ public struct ResonantButton: View {
             Text(displayTitle)
         }
         .buttonStyle(ResonantButtonStyle(variant, size: size, title: title))
-        .focusable()
-        .focused($focused)
-        .focusEffectDisabled()
-        .onAppear { ResonantFocusInputMonitor.shared.install() }
-        .onChange(of: focused) { _, newValue in
-            focusVisibility.focusChanged(
-                newValue,
-                source: ResonantFocusInputMonitor.shared.focusChangeSource
-            )
-        }
-        .onKeyPress(.space) {
-            focusVisibility.keyPressed(focused: focused)
-            action()
-            return .handled
-        }
-        .onKeyPress(.return) {
-            focusVisibility.keyPressed(focused: focused)
-            action()
-            return .handled
-        }
-        .onKeyPress { _ in
-            focusVisibility.keyPressed(focused: focused)
-            return .ignored
-        }
-        .simultaneousGesture(TapGesture().onEnded { focusVisibility.pointerPressed() })
-        .overlay {
-            Rectangle()
-                .strokeBorder(ResonantColors.focusRing, lineWidth: ResonantButtonStyle.focusRingWidth)
-                .padding(-(ResonantButtonStyle.focusRingOffset + ResonantButtonStyle.focusRingWidth / 2))
-                .opacity(focusVisibility.isVisible ? 1 : 0)
-                .allowsHitTesting(false)
-        }
+        .resonantFocusable(focused: focusBinding)
+        .resonantKeyboardActivation(action: action)
         .padding(ResonantButtonStyle.focusRingOffset + ResonantButtonStyle.focusRingWidth)
     }
 }

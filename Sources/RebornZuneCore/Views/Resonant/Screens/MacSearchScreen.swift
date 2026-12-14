@@ -337,10 +337,7 @@ struct MacSearchScreen: View {
                         .focusable()
                         .focused($focus, equals: .result(id))
                         .focusEffectDisabled()
-                        .onKeyPress(.return) {
-                            open(artist: artist)
-                            return .handled
-                        }
+                        .resonantKeyboardActivation { open(artist: artist) }
                     }
                 }
             }
@@ -369,10 +366,7 @@ struct MacSearchScreen: View {
                         .focusable()
                         .focused($focus, equals: .result(id))
                         .focusEffectDisabled()
-                        .onKeyPress(.return) {
-                            open(album: album)
-                            return .handled
-                        }
+                        .resonantKeyboardActivation { open(album: album) }
                         .task(id: album.artworkTrackID) {
                             if let id = album.artworkTrackID { await loadArtwork(id) }
                         }
@@ -655,9 +649,6 @@ private struct MacGenreTile: View {
         }
         .buttonStyle(.plain)
         .resonantFocusable()
-        .onKeyPress(.return) {
-            onTap()
-            return .handled
-        }
+        .resonantKeyboardActivation(action: onTap)
     }
 }

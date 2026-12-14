@@ -188,6 +188,7 @@ struct PlaylistTrackPickerSheet: View {
                             }
                             .buttonStyle(.plain)
                             .resonantFocusable()
+                            .resonantKeyboardActivation { picker.toggleSelection(for: track) }
                             .accessibilityIdentifier("track-picker-track-\(track.id)")
                             Rectangle().fill(ResonantColors.ink4).frame(height: 1)
                         }

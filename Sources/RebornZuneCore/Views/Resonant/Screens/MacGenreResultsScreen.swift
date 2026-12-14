@@ -197,9 +197,6 @@ private struct GenreAlbumCard: View {
             onOpen: onOpen
         )
         .resonantFocusable(focused: $focused, focusVisible: $focusVisible)
-        .onKeyPress(.return) {
-            onOpen()
-            return .handled
-        }
+        .resonantKeyboardActivation(action: onOpen)
     }
 }
