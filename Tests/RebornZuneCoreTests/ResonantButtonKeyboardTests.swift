@@ -199,41 +199,46 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         XCTAssertEqual(activationCount, 1)
     }
 
-    func testPlaylistDetailTabReachesAddTracks() async throws {
-        let fixture = try makePlaylistDetail()
-        let container = fixture.container
-        var addTracksCount = 0
+    func testPlaylistTabMonitorHandlesFocusedForwardTab() {
+        var requestCount = 0
         host(
-            PlaylistScreen(
-                playlist: fixture.playlist,
-                library: fixture.library,
-                spacing: ResonantSpacing.for(.cozy),
-                engine: fixture.engine,
-                onAddTracks: { addTracksCount += 1 }
-            )
-            .modelContainer(container)
-            .environment(\.resonantWindowSize, CGSize(width: 1200, height: 800)),
-            size: CGSize(width: 1200, height: 800)
+            Text("Playlist")
+                .background(PlaylistTabMonitor(focus: .play) { backward in
+                    XCTAssertFalse(backward)
+                    requestCount += 1
+                    return true
+                })
         )
-        await Task.yield()
-        await Task.yield()
 
         sendKey(keyCode: 48, characters: "\t")
-        sendKey(keyCode: 36, characters: "\r")
 
-        XCTAssertEqual(addTracksCount, 1)
+        XCTAssertEqual(requestCount, 1)
     }
 
-    func testPlaylistDetailShiftTabReturnsFromAddTracksToPlayList() async throws {
+    func testScrubberTabUsesPlaylistFocusAction() {
+        var requestCount = 0
+        host(
+            MiniPlayer(
+                engine: PlaybackEngine(),
+                spacing: ResonantSpacing.for(.cozy),
+                onOpenNowPlaying: {}
+            )
+            .environment(\.resonantScrubberTabAction, { requestCount += 1 })
+        )
+
+        sendKey(keyCode: 48, characters: "\t")
+
+        XCTAssertEqual(requestCount, 1)
+    }
+
+    func testEnteringPlaylistDoesNotAutoFocusPlayList() async throws {
         let fixture = try makePlaylistDetail()
-        var addTracksCount = 0
         host(
             PlaylistScreen(
                 playlist: fixture.playlist,
                 library: fixture.library,
                 spacing: ResonantSpacing.for(.cozy),
-                engine: fixture.engine,
-                onAddTracks: { addTracksCount += 1 }
+                engine: fixture.engine
             )
             .modelContainer(fixture.container)
             .environment(\.resonantWindowSize, CGSize(width: 1200, height: 800)),
@@ -242,13 +247,9 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         await Task.yield()
         await Task.yield()
 
-        sendKey(keyCode: 48, characters: "\t")
         sendKey(keyCode: 49, characters: " ")
-        XCTAssertEqual(addTracksCount, 1)
 
-        sendKey(keyCode: 48, characters: "\t", modifiers: .shift)
-        sendKey(keyCode: 49, characters: " ")
-        XCTAssertEqual(fixture.engine.currentItem?.id, fixture.tracks[0].id)
+        XCTAssertNil(fixture.engine.currentItem, "Space must not activate an unfocused playlist")
     }
 
     func testPlaylistNameFieldReturnSubmitsOnce() {

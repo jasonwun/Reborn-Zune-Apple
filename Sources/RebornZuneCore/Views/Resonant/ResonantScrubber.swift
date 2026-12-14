@@ -25,11 +25,14 @@ public struct ResonantScrubber: View {
     let restHeight: CGFloat
     @Binding var draggedTime: TimeInterval?
     let onSeek: (TimeInterval) -> Void
+    let externalFocus: FocusState<Bool>.Binding?
 
     @State private var hovering = false
     @State private var hoverLocation: CGPoint?
     @FocusState private var focused: Bool
     @State private var focusVisible = false
+
+    private var focusBinding: FocusState<Bool>.Binding { externalFocus ?? $focused }
 
     private var screenshotHoverRequested: Bool {
         #if DEBUG
@@ -45,6 +48,7 @@ public struct ResonantScrubber: View {
         palette: Palette = .standard,
         restingTrackHeight: CGFloat = ResonantScrubber.restingTrackHeight,
         draggedTime: Binding<TimeInterval?>,
+        focused: FocusState<Bool>.Binding? = nil,
         onSeek: @escaping (TimeInterval) -> Void
     ) {
         self.currentTime = currentTime
@@ -52,6 +56,7 @@ public struct ResonantScrubber: View {
         self.palette = palette
         self.restHeight = restingTrackHeight
         self._draggedTime = draggedTime
+        self.externalFocus = focused
         self.onSeek = onSeek
     }
 
@@ -155,7 +160,7 @@ public struct ResonantScrubber: View {
                     }
             )
             .focusable()
-            .focused($focused)
+            .focused(focusBinding)
             .focusEffectDisabled()
             .onChange(of: focused) { _, newValue in
                 focusVisible = newValue && NSApp.currentEvent?.type == .keyDown

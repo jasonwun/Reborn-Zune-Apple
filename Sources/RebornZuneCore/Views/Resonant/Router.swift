@@ -82,6 +82,7 @@ public final class ResonantRouter {
     public private(set) var searchFocusRequestID: UInt = 0
     public private(set) var handledSearchFocusRequestID: UInt = 0
     public private(set) var homeFocusRequestID: UInt = 0
+    public private(set) var playlistFocusRequestID: UInt = 0
     public var homePanorama = ResonantPanoramaState(panelCount: 0)
     #if DEBUG
     public var hasAppliedDebugHomePanel = false
@@ -175,6 +176,10 @@ public final class ResonantRouter {
 
     public func requestHomeFocus() {
         homeFocusRequestID &+= 1
+    }
+
+    public func requestPlaylistFocus() {
+        playlistFocusRequestID &+= 1
     }
 
     public func back() {
