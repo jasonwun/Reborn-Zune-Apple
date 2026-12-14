@@ -62,6 +62,16 @@ public struct ResonantButton: View {
                 source: ResonantFocusInputMonitor.shared.focusChangeSource
             )
         }
+        .onKeyPress(.space) {
+            focusVisibility.keyPressed(focused: focused)
+            action()
+            return .handled
+        }
+        .onKeyPress(.return) {
+            focusVisibility.keyPressed(focused: focused)
+            action()
+            return .handled
+        }
         .onKeyPress { _ in
             focusVisibility.keyPressed(focused: focused)
             return .ignored
