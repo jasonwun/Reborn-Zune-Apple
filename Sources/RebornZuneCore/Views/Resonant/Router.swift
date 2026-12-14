@@ -23,6 +23,15 @@ public enum ResonantDetailRouteResolver {
         let matches = library.artists.filter { $0.name == name }
         return matches.count == 1 ? matches[0] : nil
     }
+
+    public static func artistReference(
+        name: String,
+        resolved: [String: Artist],
+        library: ResonantLibrary
+    ) -> Artist {
+        artist(name: name, resolved: resolved, library: library)
+            ?? Artist(id: Artist.makeID(name: name), name: name, albums: [])
+    }
 }
 
 @MainActor
@@ -71,9 +80,22 @@ public final class ResonantRouter {
     public private(set) var route: Route = .home
     /// Changes on every explicit Search-focus command, including repeated Cmd-F.
     public private(set) var searchFocusRequestID: UInt = 0
+    public var homePanorama = ResonantPanoramaState(panelCount: 0)
+    public var albumsSort: AlbumsScreen.AlbumSort = .title
+    public var albumsScrollPosition = ScrollPosition()
+    public var albumsScrollOffset: CGFloat = 0
+    private var albumsRestorationOffset: CGFloat?
+    @ObservationIgnored public weak var searchController: LibrarySearchController?
     private var history: [Route] = []
     private var forwardHistory: [Route] = []
     private let historyMax = 50
+    private var navigationRevision: UInt = 0
+    private var detailRequestSerial: UInt = 0
+
+    public struct DetailNavigationRequest: Equatable, Sendable {
+        fileprivate let serial: UInt
+        fileprivate let navigationRevision: UInt
+    }
 
     public init(initial: Route? = nil) {
         if let r = initial { route = r }
@@ -108,9 +130,19 @@ public final class ResonantRouter {
         }
     }
 
-    public var canGoBack: Bool { !history.isEmpty }
+    public var canGoBack: Bool {
+        if route == .search, searchController?.mode != .grouped, searchController != nil {
+            return true
+        }
+        return !history.isEmpty || route == .nowPlaying
+    }
     public var canGoForward: Bool { !forwardHistory.isEmpty }
-    public var backLabel: String? { history.last?.label }
+    public var backLabel: String? {
+        if route == .search, searchController?.mode != .grouped, searchController != nil {
+            return "Search Results"
+        }
+        return history.last?.label
+    }
     public var forwardLabel: String? { forwardHistory.last?.label }
     public var activePivot: Route? { route.pivot }
 
@@ -122,6 +154,7 @@ public final class ResonantRouter {
             history.removeFirst(history.count - historyMax)
         }
         route = next
+        navigationRevision &+= 1
         forwardHistory.removeAll()
     }
 
@@ -132,12 +165,22 @@ public final class ResonantRouter {
     }
 
     public func back() {
-        guard let prev = history.popLast() else { return }
-        forwardHistory.append(route)
-        if forwardHistory.count > historyMax {
-            forwardHistory.removeFirst(forwardHistory.count - historyMax)
+        if route == .search, let searchController, searchController.mode != .grouped {
+            searchController.backToResults()
+            navigationRevision &+= 1
+            return
         }
-        route = prev
+        if let prev = history.popLast() {
+            forwardHistory.append(route)
+            if forwardHistory.count > historyMax {
+                forwardHistory.removeFirst(forwardHistory.count - historyMax)
+            }
+            route = prev
+            navigationRevision &+= 1
+        } else if route == .nowPlaying {
+            route = .home
+            navigationRevision &+= 1
+        }
     }
 
     public func forward() {
@@ -147,5 +190,25 @@ public final class ResonantRouter {
             history.removeFirst(history.count - historyMax)
         }
         route = next
+        navigationRevision &+= 1
+    }
+
+    public func beginDetailNavigation() -> DetailNavigationRequest {
+        detailRequestSerial &+= 1
+        return DetailNavigationRequest(
+            serial: detailRequestSerial, navigationRevision: navigationRevision)
+    }
+
+    public func preserveAlbumsScrollPosition() {
+        albumsRestorationOffset = albumsScrollOffset
+    }
+
+    public func consumeAlbumsRestorationOffset() -> CGFloat? {
+        defer { albumsRestorationOffset = nil }
+        return albumsRestorationOffset
+    }
+
+    public func isCurrentDetailNavigation(_ request: DetailNavigationRequest) -> Bool {
+        request.serial == detailRequestSerial && request.navigationRevision == navigationRevision
     }
 }

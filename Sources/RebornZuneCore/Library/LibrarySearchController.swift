@@ -95,6 +95,8 @@ public final class LibrarySearchController {
     }
 
     public func updateQuery(_ text: String) {
+        mode = .grouped
+        scrollAnchorID = nil
         start(text: text, debounceNanoseconds: 200_000_000, preserveSelection: false)
     }
 
@@ -160,7 +162,10 @@ public final class LibrarySearchController {
     }
 
     public func escape() {
-        mode = .grouped
+        if mode != .grouped {
+            backToResults()
+            return
+        }
         scrollAnchorID = nil
         start(text: "", debounceNanoseconds: 0, preserveSelection: false)
     }

@@ -5,23 +5,25 @@ public struct HomeScreen: View {
     let library: ResonantLibrary
     let spacing: ResonantSpacing
     let engine: PlaybackEngine
+    let router: ResonantRouter
     let onOpen: (Album) -> Void
     let onArtist: (Artist) -> Void
     let onPlayAlbum: ((Album) -> Void)?
 
-    @State private var panorama = ResonantPanoramaState(panelCount: 0)
     @State private var dragDX: CGFloat = 0
     @Environment(\.resonantLayout) private var layout
 
     public init(library: ResonantLibrary,
                 spacing: ResonantSpacing,
                 engine: PlaybackEngine,
+                router: ResonantRouter,
                 onOpen: @escaping (Album) -> Void,
                 onArtist: @escaping (Artist) -> Void,
                 onPlayAlbum: ((Album) -> Void)? = nil) {
         self.library = library
         self.spacing = spacing
         self.engine = engine
+        self.router = router
         self.onOpen = onOpen
         self.onArtist = onArtist
         self.onPlayAlbum = onPlayAlbum
@@ -69,7 +71,7 @@ public struct HomeScreen: View {
         }
     }
 
-    private var idx: Int { panorama.index }
+    private var idx: Int { router.homePanorama.index }
 
     /// Width of the next-panel peek strip on the right. A 1440pt-canvas
     /// fossil: scales with `windowScale` (= `displayFontScale` on Mac,
@@ -123,25 +125,25 @@ public struct HomeScreen: View {
                                    dragDX: $dragDX,
                                    onSwipe: { dx in
                                        if dx < -80 {
-                                           panorama.move(.forward)
+                                           router.homePanorama.move(.forward)
                                        } else if dx > 80 {
-                                           panorama.move(.backward)
+                                           router.homePanorama.move(.backward)
                                        }
                                    }))
-            .background(PanoramaScrollWheel { panorama.scroll(horizontalDelta: $0) })
+            .background(PanoramaScrollWheel { router.homePanorama.scroll(horizontalDelta: $0) })
             .resonantFocusable()
             .onKeyPress(.leftArrow) {
-                panorama.move(.backward)
+                router.homePanorama.move(.backward)
                 return .handled
             }
             .onKeyPress(.rightArrow) {
-                panorama.move(.forward)
+                router.homePanorama.move(.forward)
                 return .handled
             }
             .padding(ResonantFocusTokens.layoutClearance)
             .clipped()
-            .onAppear { panorama.updatePanelCount(total) }
-            .onChange(of: total) { _, count in panorama.updatePanelCount(count) }
+            .onAppear { router.homePanorama.updatePanelCount(total) }
+            .onChange(of: total) { _, count in router.homePanorama.updatePanelCount(count) }
         }
     }
 
@@ -191,7 +193,7 @@ public struct HomeScreen: View {
                 }
                 HStack(spacing: 6) {
                     ForEach(0..<total, id: \.self) { i in
-                        Button { panorama.selectPanel(i) } label: {
+                        Button { router.homePanorama.selectPanel(i) } label: {
                             ZStack {
                                 Color.clear
                                 Rectangle()
@@ -210,8 +212,8 @@ public struct HomeScreen: View {
             }
             Spacer()
             HStack(spacing: 8) {
-                arrowButton(direction: -1, disabled: idx == 0) { panorama.move(.backward) }
-                arrowButton(direction: 1, disabled: idx >= total - 1) { panorama.move(.forward) }
+                arrowButton(direction: -1, disabled: idx == 0) { router.homePanorama.move(.backward) }
+                arrowButton(direction: 1, disabled: idx >= total - 1) { router.homePanorama.move(.forward) }
             }
         }
         .padding(.horizontal, spacing.padX)

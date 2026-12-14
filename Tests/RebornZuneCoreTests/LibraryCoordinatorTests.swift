@@ -160,6 +160,36 @@ final class LibraryCoordinatorTests: XCTestCase {
         XCTAssertEqual(loaded?.albums.flatMap(\.tracks).count, 101)
     }
 
+    func testArtistReferenceOutsideLoadedPageResolvesAgainstFullStore() async throws {
+        let container = try container()
+        let context = ModelContext(container)
+        for index in 0..<100 {
+            context.insert(StoredTrack(
+                id: UUID(), path: "/fake/early-\(index).mp3", sourcePath: "/fake",
+                modificationDate: t0, fileSize: 1, volumeID: nil, fileID: nil,
+                title: "Early \(index)", artist: "Early Artist", albumArtist: "Early Artist",
+                albumTitle: "Early Album", year: nil, duration: 60, hasArtwork: false,
+                metadataVersion: currentMetadataVersion))
+        }
+        context.insert(StoredTrack(
+            id: UUID(), path: "/fake/late.mp3", sourcePath: "/fake",
+            modificationDate: t0, fileSize: 1, volumeID: nil, fileID: nil,
+            title: "Late Track", artist: "Late Artist", albumArtist: "Late Artist",
+            albumTitle: "Late Album", year: nil, duration: 60, hasArtwork: false,
+            metadataVersion: currentMetadataVersion))
+        try context.save()
+        let coordinator = coordinator(container, FakeSource())
+        let loadedLibrary = ResonantLibrary(albums: [], artists: [])
+
+        let reference = ResonantDetailRouteResolver.artistReference(
+            name: "Late Artist", resolved: [:], library: loadedLibrary)
+        let loaded = await coordinator.loadArtist(reference)
+
+        XCTAssertEqual(reference.name, "Late Artist")
+        XCTAssertEqual(loaded?.name, "Late Artist")
+        XCTAssertEqual(loaded?.albums.flatMap(\.tracks).map(\.title), ["Late Track"])
+    }
+
     func testUnknownAlbumDetailUsesTheSameFallbackGroupingRules() async throws {
         let source = FakeSource()
         source.files = [file("a.mp3")]

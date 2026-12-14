@@ -73,7 +73,18 @@ public struct ResonantApp: View {
         self.scanBanner = scanBanner
         self.onRetry = onRetry
         self.onGrantAccess = onGrantAccess
-        _router = State(initialValue: router ?? ResonantRouter(initial: ResonantRouter.envInitialRoute()))
+        let searchController = LibrarySearchController(
+            search: { query in
+                if let searchClient { return try await searchClient.search(query) }
+                return LibrarySearchResults()
+            },
+            genres: {
+                if let searchClient { return try await searchClient.genres() }
+                return []
+            })
+        let router = router ?? ResonantRouter(initial: ResonantRouter.envInitialRoute())
+        _router = State(initialValue: router)
+        _searchController = State(initialValue: searchController)
         self.playlistInteraction = playlistInteraction ?? PlaylistInteractionState()
         self.usesStoreBrowsing = usesStoreBrowsing
         self.loadedTrackCount = loadedTrackCount
@@ -88,39 +99,31 @@ public struct ResonantApp: View {
         self.searchClient = searchClient
         self.committedRevision = committedRevision
         self.isScanning = isScanning
-        _searchController = State(initialValue: LibrarySearchController(
-            search: { query in
-                if let searchClient { return try await searchClient.search(query) }
-                return LibrarySearchResults()
-            },
-            genres: {
-                if let searchClient { return try await searchClient.genres() }
-                return []
-            }))
     }
 
     private func openAlbum(_ album: Album) {
+        let request = router.beginDetailNavigation()
         Task {
             let resolved = await resolveAlbum(album) ?? album
+            guard router.isCurrentDetailNavigation(request) else { return }
             resolvedAlbums[resolved.id] = resolved
             router.go(.album(resolved.id))
         }
     }
 
     private func openArtist(_ artist: Artist) {
+        let request = router.beginDetailNavigation()
         Task {
             let resolved = await resolveArtist(artist) ?? artist
+            guard router.isCurrentDetailNavigation(request) else { return }
             resolvedArtists[resolved.name] = resolved
             router.go(.artist(resolved.name))
         }
     }
 
     private func openArtist(named name: String) {
-        guard let artist = resolvedArtists[name] ?? library.artists.first(where: { $0.name == name }) else {
-            router.go(.artist(name))
-            return
-        }
-        openArtist(artist)
+        openArtist(ResonantDetailRouteResolver.artistReference(
+            name: name, resolved: resolvedArtists, library: library))
     }
 
     private func goBack(to fallback: ResonantRouter.Route) {
@@ -188,6 +191,7 @@ public struct ResonantApp: View {
     public var body: some View {
         innerBody
             .preferredColorScheme(.dark)
+            .onAppear { router.searchController = searchController }
             .task { await runAutoNav() }
             .task {
                 #if DEBUG
@@ -199,7 +203,7 @@ public struct ResonantApp: View {
             .task {
                 guard usesStoreBrowsing else { return }
                 if router.route == .albums {
-                    await onBrowse(LibraryTrackQuery(sort: .albumTitle))
+                    await onBrowse(LibraryTrackQuery(sort: router.albumsSort.trackSort))
                 } else if router.route == .artists {
                     await onBrowse(LibraryTrackQuery(sort: .artist))
                 }
@@ -212,7 +216,7 @@ public struct ResonantApp: View {
                 if current == .artists && previous.pivot != .artists {
                     Task { await onBrowse(LibraryTrackQuery(sort: .artist)) }
                 } else if current == .albums && previous.pivot != .albums {
-                    Task { await onBrowse(LibraryTrackQuery(sort: .albumTitle)) }
+                    Task { await onBrowse(LibraryTrackQuery(sort: router.albumsSort.trackSort)) }
                 } else if previous == .search && current != .search {
                     Task { await onBrowse(LibraryTrackQuery()) }
                 }
@@ -285,6 +289,20 @@ public struct ResonantApp: View {
                 .presentationBackground(ResonantColors.surfaceElevated)
                 .presentationCornerRadius(0)
         }
+        .background(ResonantEscapeKeyMonitor(
+            isActive: ResonantDetailEscapePolicy.allowsEscape(
+                route: router.route,
+                isPresentingSheet: playlistInteraction.isPresentingSheet),
+            onEscape: handleDetailEscape))
+    }
+
+    private func handleDetailEscape() {
+        guard ResonantDetailEscapePolicy.allowsEscape(
+            route: router.route,
+            isPresentingSheet: playlistInteraction.isPresentingSheet),
+            let fallback = ResonantDetailEscapePolicy.fallbackRoute(for: router.route)
+        else { return }
+        goBack(to: fallback)
     }
 
     private var playlistSheetRoute: Binding<MacPlaylistSheetRoute?> {
@@ -394,7 +412,15 @@ public struct ResonantApp: View {
 
     @ViewBuilder
     private var content: some View {
-        if router.route == .search {
+        if router.route == .nowPlaying {
+            NowPlayingScreen(tiles: tiles,
+                             lightingAnimator: lightingAnimator,
+                             engine: engine,
+                             upNext: upNext,
+                             spacing: spacing,
+                             onBack: { router.back() },
+                             isEscapeActive: !playlistInteraction.isPresentingSheet)
+        } else if router.route == .search {
             searchRoute
         } else if let libraryStatus {
             LibraryStatusView(status: libraryStatus, onRetry: onRetry, onPickFolder: onPickFolder,
@@ -407,11 +433,13 @@ public struct ResonantApp: View {
                 HomeScreen(library: library,
                            spacing: spacing,
                            engine: engine,
+                           router: router,
                            onOpen: openAlbum,
                            onArtist: openArtist,
                            onPlayAlbum: playAlbum)
             case .albums:
                 AlbumsScreen(library: library, spacing: spacing,
+                             router: router,
                              totalTrackCount: totalTrackCount,
                              hasMoreTracks: hasMoreTracks,
                              loadedTrackCount: loadedTrackCount,
@@ -524,15 +552,7 @@ public struct ResonantApp: View {
                         onBack: { goBack(to: .search) })
                 }
             case .nowPlaying:
-                NowPlayingScreen(tiles: tiles,
-                                 lightingAnimator: lightingAnimator,
-                                 engine: engine,
-                                 upNext: upNext,
-                                 spacing: spacing,
-                                 onBack: {
-                                     if router.canGoBack { router.back() }
-                                     else { router.go(.home) }
-                                 })
+                EmptyView()
             }
         }
     }
@@ -656,6 +676,25 @@ public enum LibraryStatus: Equatable, Sendable {
     case failed(message: String)
 }
 
+enum ResonantDetailEscapePolicy {
+    static func fallbackRoute(for route: ResonantRouter.Route) -> ResonantRouter.Route? {
+        switch route {
+        case .album: return .albums
+        case .artist: return .artists
+        case .genre: return .search
+        case .playlist: return .playlists
+        default: return nil
+        }
+    }
+
+    static func allowsEscape(
+        route: ResonantRouter.Route,
+        isPresentingSheet: Bool
+    ) -> Bool {
+        !isPresentingSheet && fallbackRoute(for: route) != nil
+    }
+}
+
 /// Shown when a refresh failed but a previously committed Library is still
 /// browsable and playing.
 private struct ScanBanner: View {
@@ -678,45 +717,61 @@ private struct ScanBanner: View {
     }
 }
 
+enum ResonantStatusLayout {
+    static func contentPadding(windowWidth: CGFloat) -> CGFloat {
+        windowWidth < 1000 ? ResonantWindowTokens.compactGutter : 80
+    }
+
+    static func symbolSize(windowWidth: CGFloat) -> CGFloat {
+        windowWidth < 1000 ? 64 : 88
+    }
+}
+
 private struct LibraryStatusView: View {
     let status: LibraryStatus
     let onRetry: () -> Void
     let onPickFolder: () -> Void
     let onGrantAccess: (() -> Void)?
+    @Environment(\.resonantWindowSize) private var windowSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            ResonantStack().frame(width: 88, height: 88)
-            switch status {
-            case .loading:
-                ResonantText("RESONANT · SCANNING", style: .labelS, color: ResonantColors.accent)
-                ResonantText("Scanning your library…", style: .display3)
-                ProgressView().controlSize(.small)
-            case .empty(let path):
-                ResonantText("RESONANT · YOUR LIBRARY IS EMPTY", style: .labelS, color: ResonantColors.accent)
-                ResonantText("No music found", style: .display2)
-                ResonantText("There are no supported audio files (MP3, M4A, MP4, AAC, FLAC, WAV, AIFF) in \(path). Add music to the folder, then scan again.", style: .bodyL, color: ResonantColors.ink2)
-                    .frame(maxWidth: 540, alignment: .leading)
-                HStack(spacing: 18) {
-                    retryButton("Scan again")
-                    ResonantButton("Manage Sources", variant: .ghost, size: .s, action: onPickFolder)
-                        .padding(.top, 8)
-                }
-            case .failed(let message):
-                ResonantText("RESONANT · SCAN FAILED", style: .labelS, color: ResonantColors.accent)
-                ResonantText("Couldn’t read your library", style: .display3)
-                ResonantText(message, style: .bodyL, color: ResonantColors.ink2)
-                    .frame(maxWidth: 540, alignment: .leading)
-                HStack(spacing: 18) {
-                    retryButton("Retry")
-                    if let onGrantAccess {
-                        ResonantButton("Grant Access…", variant: .ghost, size: .s, action: onGrantAccess)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                ResonantStack().frame(
+                    width: ResonantStatusLayout.symbolSize(windowWidth: windowSize.width),
+                    height: ResonantStatusLayout.symbolSize(windowWidth: windowSize.width))
+                switch status {
+                case .loading:
+                    ResonantText("RESONANT · SCANNING", style: .labelS, color: ResonantColors.accent)
+                    ResonantText("Scanning your library…", style: .display3)
+                    ProgressView().controlSize(.small)
+                case .empty(let path):
+                    ResonantText("RESONANT · YOUR LIBRARY IS EMPTY", style: .labelS, color: ResonantColors.accent)
+                    ResonantText("No music found", style: .display2)
+                    ResonantText("There are no supported audio files (MP3, M4A, MP4, AAC, FLAC, WAV, AIFF) in \(path). Add music to the folder, then scan again.", style: .bodyL, color: ResonantColors.ink2)
+                        .frame(maxWidth: 540, alignment: .leading)
+                    HStack(spacing: 18) {
+                        retryButton("Scan again")
+                        ResonantButton("Manage Sources", variant: .ghost, size: .s, action: onPickFolder)
                             .padding(.top, 8)
+                    }
+                case .failed(let message):
+                    ResonantText("RESONANT · SCAN FAILED", style: .labelS, color: ResonantColors.accent)
+                    ResonantText("Couldn’t read your library", style: .display3)
+                    ResonantText(message, style: .bodyL, color: ResonantColors.ink2)
+                        .frame(maxWidth: 540, alignment: .leading)
+                    HStack(spacing: 18) {
+                        retryButton("Retry")
+                        if let onGrantAccess {
+                            ResonantButton("Grant Access…", variant: .ghost, size: .s, action: onGrantAccess)
+                                .padding(.top, 8)
+                        }
                     }
                 }
             }
+            .padding(ResonantStatusLayout.contentPadding(windowWidth: windowSize.width))
+            .frame(maxWidth: .infinity, alignment: .topLeading)
         }
-        .padding(80)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
@@ -728,20 +783,26 @@ private struct LibraryStatusView: View {
 
 private struct FolderEmptyState: View {
     let onPickFolder: () -> Void
+    @Environment(\.resonantWindowSize) private var windowSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            ResonantStack().frame(width: 88, height: 88)
-            ResonantText("RESONANT · YOUR LIBRARY IS EMPTY", style: .labelS, color: ResonantColors.accent)
-            ResonantText("Pick a folder", style: .display2)
-            ResonantText("Resonant recursively scans the folder you choose and adds its supported audio files to your Library.", style: .bodyL, color: ResonantColors.ink2)
-                .frame(maxWidth: 540, alignment: .leading)
-            HStack(spacing: 12) {
-                ResonantButton("Choose folder…", variant: .primary, size: .m, action: onPickFolder)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                ResonantStack().frame(
+                    width: ResonantStatusLayout.symbolSize(windowWidth: windowSize.width),
+                    height: ResonantStatusLayout.symbolSize(windowWidth: windowSize.width))
+                ResonantText("RESONANT · YOUR LIBRARY IS EMPTY", style: .labelS, color: ResonantColors.accent)
+                ResonantText("Pick a folder", style: .display2)
+                ResonantText("Resonant recursively scans the folder you choose and adds its supported audio files to your Library.", style: .bodyL, color: ResonantColors.ink2)
+                    .frame(maxWidth: 540, alignment: .leading)
+                HStack(spacing: 12) {
+                    ResonantButton("Choose folder…", variant: .primary, size: .m, action: onPickFolder)
+                }
+                .padding(.top, 8)
             }
-            .padding(.top, 8)
+            .padding(ResonantStatusLayout.contentPadding(windowWidth: windowSize.width))
+            .frame(maxWidth: .infinity, alignment: .topLeading)
         }
-        .padding(80)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }

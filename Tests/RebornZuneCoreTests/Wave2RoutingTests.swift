@@ -102,4 +102,98 @@ final class Wave2RoutingTests: XCTestCase {
         router.forward()
         XCTAssertEqual(router.route, .artists)
     }
+
+    func testNowPlayingHasABackExitEvenWithoutHistory() {
+        let router = ResonantRouter(initial: .nowPlaying)
+
+        XCTAssertTrue(router.canGoBack)
+        router.back()
+
+        XCTAssertEqual(router.route, .home)
+        XCTAssertFalse(router.canGoForward)
+    }
+
+    func testHomePanelSurvivesAlbumDetailRoundTrip() {
+        let router = ResonantRouter(initial: .home)
+        router.homePanorama.updatePanelCount(3)
+        router.homePanorama.selectPanel(1)
+
+        router.go(.album("known-album"))
+        router.back()
+
+        XCTAssertEqual(router.route, .home)
+        XCTAssertEqual(router.homePanorama.index, 1)
+    }
+
+    func testAlbumsScrollOffsetSurvivesDetailRoundTrip() {
+        let router = ResonantRouter(initial: .albums)
+        router.albumsScrollOffset = 120
+        router.preserveAlbumsScrollPosition()
+
+        router.go(.album("known-album"))
+        router.back()
+
+        XCTAssertEqual(router.route, .albums)
+        XCTAssertEqual(router.consumeAlbumsRestorationOffset(), 120)
+        XCTAssertNil(router.consumeAlbumsRestorationOffset())
+    }
+
+    func testAlbumsSortSurvivesArtistAndBackNavigation() {
+        let router = ResonantRouter(initial: .albums)
+        router.albumsSort = .artist
+
+        router.go(.album("known-album"))
+        router.go(.artist("Artist"))
+        router.back()
+        router.back()
+
+        XCTAssertEqual(router.route, .albums)
+        XCTAssertEqual(router.albumsSort, .artist)
+        XCTAssertEqual(router.albumsSort.trackSort, .artist)
+    }
+
+    func testSearchShowAllConsumesBackBeforeRouterLeavesSearch() {
+        let router = ResonantRouter(initial: .home)
+        let search = LibrarySearchController(search: { _ in LibrarySearchResults() })
+        router.searchController = search
+        router.go(.search)
+        search.showAll(.songs)
+
+        XCTAssertTrue(router.canGoBack)
+        XCTAssertEqual(router.backLabel, "Search Results")
+        router.back()
+
+        XCTAssertEqual(router.route, .search)
+        XCTAssertEqual(search.mode, .grouped)
+        router.back()
+        XCTAssertEqual(router.route, .home)
+    }
+
+    func testDetailNavigationRequestIsDiscardedAfterRouteChange() {
+        let router = ResonantRouter(initial: .albums)
+        let request = router.beginDetailNavigation()
+
+        router.go(.artists)
+
+        XCTAssertFalse(router.isCurrentDetailNavigation(request))
+        XCTAssertEqual(router.route, .artists)
+    }
+
+    func testNewerDetailNavigationRequestSupersedesOlderRequest() {
+        let router = ResonantRouter(initial: .search)
+        let older = router.beginDetailNavigation()
+        let newer = router.beginDetailNavigation()
+
+        XCTAssertFalse(router.isCurrentDetailNavigation(older))
+        XCTAssertTrue(router.isCurrentDetailNavigation(newer))
+    }
+
+    func testCurrentDetailNavigationRequestRemainsValidUntilItNavigates() {
+        let router = ResonantRouter(initial: .search)
+        let request = router.beginDetailNavigation()
+
+        XCTAssertTrue(router.isCurrentDetailNavigation(request))
+        router.go(.album("known-album"))
+        XCTAssertFalse(router.isCurrentDetailNavigation(request))
+    }
 }

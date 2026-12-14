@@ -160,7 +160,6 @@ struct PlaylistTile: View {
             VStack(alignment: .leading, spacing: 14) {
                 ZStack(alignment: .bottomTrailing) {
                     CoverMosaic(entries: coverEntries)
-                        .aspectRatio(1, contentMode: .fit)
                     if hover {
                         ResonantPlayDisc(title: "Play \(playlist.name)", action: onPlay)
                             .padding(12)

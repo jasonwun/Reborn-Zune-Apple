@@ -29,4 +29,19 @@ final class Wave2DetailLayoutTests: XCTestCase {
         XCTAssertEqual(style.resolvedWeight(for: "夜间 Drive"), .light)
         XCTAssertEqual(style.size, 128)
     }
+
+    func testCompactLibraryStatusUsesScrollableCompactInsets() {
+        XCTAssertEqual(ResonantStatusLayout.contentPadding(windowWidth: 900), 32)
+        XCTAssertEqual(ResonantStatusLayout.contentPadding(windowWidth: 1440), 80)
+        XCTAssertEqual(ResonantStatusLayout.symbolSize(windowWidth: 900), 64)
+    }
+
+    func testMosaicCellsCanFillTheirTwoCoverRectsWithoutAspectRatioOverflow() {
+        XCTAssertEqual(CoverArtLayout.contentSize(
+            in: CGSize(width: 100, height: 200), preservesSquareAspectRatio: false),
+            CGSize(width: 100, height: 200))
+        XCTAssertEqual(CoverArtLayout.contentSize(
+            in: CGSize(width: 100, height: 200), preservesSquareAspectRatio: true),
+            CGSize(width: 100, height: 100))
+    }
 }

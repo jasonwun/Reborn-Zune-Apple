@@ -18,6 +18,7 @@ public struct NowPlayingScreen: View {
     let upNext: [Music]
     let spacing: ResonantSpacing
     let onBack: () -> Void
+    let isEscapeActive: Bool
 
     @State private var upNextInteraction = UpNextInteractionState()
     @State private var draggedTime: TimeInterval?
@@ -31,13 +32,15 @@ public struct NowPlayingScreen: View {
                 engine: PlaybackEngine,
                 upNext: [Music],
                 spacing: ResonantSpacing,
-                onBack: @escaping () -> Void) {
+                onBack: @escaping () -> Void,
+                isEscapeActive: Bool = true) {
         self.tiles = tiles
         self.lightingAnimator = lightingAnimator
         self.engine = engine
         self.upNext = upNext
         self.spacing = spacing
         self.onBack = onBack
+        self.isEscapeActive = isEscapeActive
     }
 
     private var showUpNext: Bool { upNextInteraction.isOpen }
@@ -153,7 +156,7 @@ public struct NowPlayingScreen: View {
         }
         .background(ResonantColors.paper)
         .animation(.easeInOut(duration: 0.36), value: showUpNext)
-        .background(EscapeKeyMonitor(isActive: true, onEscape: handleEscape))
+        .background(ResonantEscapeKeyMonitor(isActive: isEscapeActive, onEscape: handleEscape))
         .onAppear {
             PerfProbe.mark("nowplaying.appear")
             #if DEBUG
@@ -340,6 +343,7 @@ public struct NowPlayingScreen: View {
     }
 
     private func handleEscape() {
+        guard isEscapeActive else { return }
         switch upNextInteraction.handleEscape(at: windowSize.width) {
         case .dismissUpNext:
             break
@@ -354,7 +358,7 @@ public struct NowPlayingScreen: View {
     }
 }
 
-private struct EscapeKeyMonitor: NSViewRepresentable {
+struct ResonantEscapeKeyMonitor: NSViewRepresentable {
     let isActive: Bool
     let onEscape: () -> Void
 

@@ -1,6 +1,19 @@
 import SwiftUI
 import AppKit
 
+public enum CoverArtLayout {
+    public static func contentSize(
+        in proposedSize: CGSize,
+        preservesSquareAspectRatio: Bool
+    ) -> CGSize {
+        if preservesSquareAspectRatio {
+            let side = min(proposedSize.width, proposedSize.height)
+            return CGSize(width: side, height: side)
+        }
+        return proposedSize
+    }
+}
+
 /// Album artwork with a deterministic geometric fallback — six variants by seed,
 /// each carrying the album's palette, a monogram from the title's initials,
 /// and a `[ALB-NN]` catalog tag in the bottom-left.
@@ -11,24 +24,38 @@ public struct CoverArt: View {
     public let catalogTag: String?
     public let artworkData: Data?
     public let castsShadow: Bool
+    public let preservesSquareAspectRatio: Bool
 
     public init(seed: String,
                 palette: [Color],
                 monogram: String,
                 catalogTag: String? = nil,
                 artworkData: Data? = nil,
-                castsShadow: Bool = true) {
+                castsShadow: Bool = true,
+                preservesSquareAspectRatio: Bool = true) {
         self.seed = seed
         self.palette = palette
         self.monogram = monogram
         self.catalogTag = catalogTag
         self.artworkData = artworkData
         self.castsShadow = castsShadow
+        self.preservesSquareAspectRatio = preservesSquareAspectRatio
     }
 
+    @ViewBuilder
     public var body: some View {
+        if preservesSquareAspectRatio {
+            content.aspectRatio(1, contentMode: .fit)
+        } else {
+            content
+        }
+    }
+
+    private var content: some View {
         GeometryReader { geo in
-            let size = min(geo.size.width, geo.size.height)
+            let contentSize = CoverArtLayout.contentSize(
+                in: geo.size, preservesSquareAspectRatio: preservesSquareAspectRatio)
+            let size = min(contentSize.width, contentSize.height)
             Group {
                 if let artworkData, let image = NSImage(data: artworkData) {
                     Image(nsImage: image)
@@ -38,11 +65,10 @@ public struct CoverArt: View {
                     placeholder(size: size)
                 }
             }
-            .frame(width: size, height: size)
+            .frame(width: contentSize.width, height: contentSize.height)
             .clipped()
             .resonantArtShadow(enabled: castsShadow)
         }
-        .aspectRatio(1, contentMode: .fit)
     }
 
     private func placeholder(size: CGFloat) -> some View {

@@ -52,6 +52,58 @@ final class Wave2ShortcutTests: XCTestCase {
         XCTAssertEqual(router.route, .albums)
     }
 
+    func testAlbumAndArtistBackReturnToTheirSourcesAndSheetsKeepPrecedence() {
+        let router = ResonantRouter(initial: .home)
+        let playlists = PlaylistInteractionState()
+        let commands = MacCommandHandler(
+            engine: PlaybackEngine(), router: router, playlistInteraction: playlists)
+        router.go(.albums)
+        router.go(.album("album"))
+        playlists.requestCreate(opensAfterCreation: true)
+
+        commands.perform(.back)
+        XCTAssertEqual(router.route, .album("album"))
+        playlists.cancelSheets()
+        commands.perform(.back)
+        XCTAssertEqual(router.route, .albums)
+
+        router.go(.artists)
+        router.go(.artist("Artist"))
+        commands.perform(.back)
+        XCTAssertEqual(router.route, .artists)
+    }
+
+    func testGenreAndPlaylistEscapeRoutesAndModalPrecedence() {
+        let router = ResonantRouter(initial: .home)
+        let playlists = PlaylistInteractionState()
+        let commands = MacCommandHandler(
+            engine: PlaybackEngine(), router: router, playlistInteraction: playlists)
+
+        router.go(.search)
+        router.go(.genre("Jazz"))
+        XCTAssertEqual(ResonantDetailEscapePolicy.fallbackRoute(for: router.route), .search)
+        commands.perform(.back)
+        XCTAssertEqual(router.route, .search)
+
+        router.go(.playlists)
+        router.go(.playlist("playlist"))
+        XCTAssertEqual(ResonantDetailEscapePolicy.fallbackRoute(for: router.route), .playlists)
+        playlists.requestCreate(opensAfterCreation: true)
+        XCTAssertFalse(ResonantDetailEscapePolicy.allowsEscape(
+            route: router.route, isPresentingSheet: playlists.isPresentingSheet))
+        playlists.cancelSheets()
+        XCTAssertTrue(ResonantDetailEscapePolicy.allowsEscape(
+            route: router.route, isPresentingSheet: playlists.isPresentingSheet))
+        commands.perform(.back)
+        XCTAssertEqual(router.route, .playlists)
+
+        var drawer = UpNextInteractionState()
+        drawer.toggle()
+        XCTAssertEqual(drawer.handleEscape(at: 900), .dismissUpNext)
+        XCTAssertFalse(drawer.isOpen)
+        XCTAssertEqual(drawer.handleEscape(at: 900), .exitNowPlaying)
+    }
+
     func testFocusRingUsesOuterInkTokenWithLayoutClearance() {
         XCTAssertEqual(ResonantFocusTokens.ringWidth, 2)
         XCTAssertEqual(ResonantFocusTokens.ringOffset, 2)
