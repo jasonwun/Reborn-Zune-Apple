@@ -1,6 +1,6 @@
 # Resonant 设计系统 · Reborn Zune（macOS）
 
-> 版本 1.1（与 Wave 1–4 上线实现对齐）· 仅 macOS · 仅深色主题（token 为语义化命名，未来可加浅色主题）
+> 版本 1.2（Home 分层切换、Pivot 新位置、长名字规则；app 尚未实现）· 仅 macOS · 仅深色主题（token 为语义化命名，未来可加浅色主题）
 > 源文件：`design/system/tokens.json`（权威）、`design/system/tokens.css`（Web/画布实现）、`design/canvas/*.dc.html`（OpenDesign 画布）
 > 画布生成器：`python3 design/tools/build_canvas.py`
 
@@ -26,7 +26,7 @@
 | # | 原则 | 含义 |
 |---|------|------|
 | P1 | **字即界面（Type is the interface）** | 层级只靠字号、字重与留白建立；不用卡片阴影、圆角、毛玻璃制造层级。 |
-| P2 | **单一强调色** | 品红 `#FF0080` 是唯一 UI 强调色：主动作（播放）、当前项、进度、焦点外的选择指示。封面色只留在封面里，不取色。 |
+| P2 | **单一强调色** | 品红 `#FF0080` 是唯一 UI 强调色：主动作（播放）、当前项、进度、焦点外的选择指示。封面色不做强调色；只在 Home 与专辑详情里取一个暗色，用来染背景（§3.14）。 |
 | P3 | **零圆角、零玻璃** | 所有 UI 元素 radius = 0。例外只有三类：Play Disc 与 scrubber 把手（圆形，属于形状而非圆角）；macOS 窗口与红绿灯；以及 macOS 为 `.sheet` 容器绘制的系统圆角（平台例外，接受它，Sheet 内部一律 radius 0，不用私有 API 去掉）。 |
 | P4 | **巨字但不挤压内容** | 展示字（display）可以出血、可以被窗口裁切，但**不得挤压可操作内容**：在 900×600 下列表区仍须至少显示 5 行。 |
 | P5 | **Mac 原生交互优先** | 鼠标、触控板、键盘三者等价：每个可点元素有 hover / pressed / focus-visible；全景可滚轮/触控板/方向键；有标准快捷键。 |
@@ -77,7 +77,7 @@ NowPlaying 全部硬编码 `Color.white.opacity(x)` / `Color.black.opacity(x)` �
 | `scrim.artBottom` | 0 → 0.86（40–100%） | NowPlaying 底部控制台 |
 | `scrim.panel` | `rgba(22,21,18,0.96)` | Up Next rail / drawer（近乎不透明，**不是毛玻璃**，不加 blur） |
 
-**删除**：`#ED2E8C`、`magentaSoft #FFD3E6`（无使用场景）、封面取色强调。
+**删除**：`#ED2E8C`、`magentaSoft #FFD3E6`（无使用场景）、封面取色强调（取色只用于 Home / 专辑详情的暗背景）。
 
 #### 对比度表（WCAG 2.x）
 
@@ -112,10 +112,10 @@ NowPlaying 全部硬编码 `Color.white.opacity(x)` / `Color.black.opacity(x)` �
 
 | Token | 字号 / 行高 | 字重 | 字距（em） | 大小写 | 字族 | 典型用法 |
 |---|---|---|---|---|---|---|
-| `display-1` | 128 / 0.86 | 200 | **-0.035em** | 小写 | Barlow C. | Home 全景页名（wide） |
-| `display-2` | 96 / 0.88 | 200 | **-0.03em** | 小写 | Barlow C. | 页面标题（Albums / Artists / Playlists / Search，wide） |
-| `display-3` | 72 / 0.9 | 300 | **-0.025em** | 小写 | Barlow C. | 详情标题（Album / Playlist / Artist）；compact 下的页面标题 |
-| `display-4` | 48 / 0.95 | 300 | **-0.02em** | 小写 | Barlow C. | Pivot、空状态 / 未找到标题、Sheet 标题 |
+| `display-1` | 128 / 0.86 | 200 | **-0.035em** | 小写 | Barlow C. | 大标题备用级 |
+| `display-2` | 96 / 0.88 | 200 | **-0.03em** | 小写 | Barlow C. | 流派标题（wide）。列表页不再重复页名 |
+| `display-3` | 72 / 0.9 | 300 | **-0.025em** | 小写 | Barlow C. | 歌单 / 艺人详情标题、流派标题（compact） |
+| `display-4` | 48 / 0.95 | 300 | **-0.02em** | 小写 | Barlow C. | 空状态 / 未找到标题、Sheet 标题 |
 | `display-5` | 32 / 1.0 | 300 | **-0.015em** | 原样 | Barlow C. | Artist 行名、GenreTile、NowPlaying 曲名 |
 | `title-1` | 24 / 1.1 | 400 | **-0.005em** | 原样 | Barlow C. | 曲目行标题（专辑 / 歌单）、大卡片标题 |
 | `title-2` | 20 / 1.15 | 400 | **0** | 原样 | Barlow C. | 卡片标题、搜索行标题、MiniPlayer 曲名 |
@@ -131,6 +131,8 @@ NowPlaying 全部硬编码 `Color.white.opacity(x)` / `Color.black.opacity(x)` �
 
 #### 响应式降级（按窗口宽度断点，而非连续缩放）
 
+Home 与专辑详情的标题另用 §3.14 的四档，不走这张表。
+
 | 断点 | 页面巨字 | 详情标题 | 区块标题 |
 |---|---|---|---|
 | wide ≥1280 | display-1 128 | display-2 96 | display-4 48 |
@@ -141,6 +143,7 @@ NowPlaying 全部硬编码 `Color.white.opacity(x)` / `Color.black.opacity(x)` �
 #### CJK 规则
 
 - 中日韩文本**不做大小写变换**（`textCase(.uppercase)` 只作用于拉丁文本）；标签中 CJK 字距归零。
+- 大标题里的中日韩文字按同档拉丁字号 × 0.86（取 4 的倍数）、行高 1.08：方块字占满字框，同字号会显得更大。
 - CJK 标题字重下限 300（Barlow 200 回退到 PingFang Ultralight 时过细）。
 - 截断：单行尾部省略（`…`），曲名/艺人名最大 1 行，卡片标题最多 2 行；hover 显示完整 tooltip（`.help()`）。
 
@@ -163,7 +166,7 @@ NowPlaying 全部硬编码 `Color.white.opacity(x)` / `Color.black.opacity(x)` �
 | `layout.gutter` | 32 / 40 / 56 | compact / regular / wide 页面左右边距 |
 | `layout.titlebar` | 28 | 透明标题栏的拖拽区高度（不绘制） |
 | `layout.trafficClearX` | 96 | 红绿灯安全区：此区域内（x<96, y<28）不得放可点元素 |
-| `layout.pivotBar` | 64 | |
+| `layout.pivotBar` | 104 / 80 | wide、regular / compact，含顶部留白 48 / 36 |
 | `layout.miniPlayer` | 72 | |
 | `layout.upNextRail` | 320 | 仅当窗口宽 ≥ **1200** 时常驻（原 1000，过窄导致与 meta 重叠） |
 | `layout.drawer` | 360 | < 1200 时从右侧滑出，带模态遮罩 |
@@ -192,9 +195,9 @@ NowPlaying 全部硬编码 `Color.white.opacity(x)` / `Color.black.opacity(x)` �
 | 动效 Token | 值 | 用途 |
 |---|---|---|
 | `motion.ease.standard` | cubic-bezier(0.22,0.61,0.36,1) | 绝大多数 |
-| `motion.ease.emphasized` | cubic-bezier(0.16,1,0.3,1) | 全景切换、NowPlaying 进入 |
+| `motion.ease.emphasized` | cubic-bezier(0.16,1,0.3,1) | Home 换专辑、NowPlaying 进入 |
 | `motion.ease.exit` | cubic-bezier(0.4,0,1,1) | 退出 |
-| `motion.duration` | 80 / 140 / 220 / 360 / 600 ms | pressed / hover / 小转场 / 页面 / 全景 |
+| `motion.duration` | 80 / 140 / 220 / 360 / 600 / 900 ms | pressed / hover / 小转场 / 页面 / NowPlaying / Home 换专辑 |
 | reduced motion | 全部转场 → 0–80ms 交叉淡入 | 遵循 `accessibilityReduceMotion` |
 
 ---
@@ -216,7 +219,9 @@ NowPlaying 全部硬编码 `Color.white.opacity(x)` / `Color.black.opacity(x)` �
 | S | 28 | 12 | label-m |
 | M | 36 | 20 | label-m |
 | L | 44 | 28 | label-l |
+| hero | 44（compact 36） | 20（16） | Barlow Condensed 500，18（17），原大小写，无图标 |
 
+- hero 只用在 Home、专辑详情、流派页的主动作行。
 - 图标与文字间距 8–10；图标 12pt。
 - 每个视图**最多一个 Primary**（播放类主动作）。
 - **决策：`+ NEW PLAYLIST` 使用 Secondary M**，快捷键 ⌘N。原 ink 实心底版本在 Playlists 页上抢走了"播放"的视觉主导。
@@ -229,9 +234,18 @@ NowPlaying 全部硬编码 `Color.white.opacity(x)` / `Color.black.opacity(x)` �
 
 ### 3.3 PivotNav
 
-- display-4（compact 34）小写；当前项 ink，其余 ink3 → hover ink2；当前项下方无下划线，靠字色与全景位置。
+- Pivot 就是页面标题，页内不再重复页名。40 / 48、字重 300、字距 -0.01em（compact 32 / 40），小写，间距 40（28）。当前项 ink，其余 onArt.55 → hover onArt.72，无下划线。
 - 支持：点击、⌘1–⌘5、触控板横向滑动、滚轮（Shift+滚轮）、← / → 方向键（焦点在 pivot 栏时）。
-- 位置：pivot 栏左边距需避让红绿灯（x ≥ 96 或位于 titlebar 下方）。
+- 位置：每页相同。顶部 48（36），首字母墨迹对齐页面左边距 56（32），在红绿灯下方，不需要横向避让。右侧只放设置。
+- 返回：专辑、艺人、歌单、流派四种详情页的内容首行都放 `‹ back`（箭头图标 20 + Barlow 20 / 28、400，小写，onArt.72 → hover ink；箭头墨迹对齐页面左边距，距 pivot 栏 16 / compact 12，行高 28）。各页位置相同，不随内容滚动；tooltip 写明去处和快捷键，如 `Back to albums (⌘[)`。列表页不放。
+
+**返回规则**
+
+- `‹ back`、⌘[、Esc 三者结果相同：回到来源页，不是固定回到列表。例：艺人 → 专辑 → 返回，回到那位艺人。
+- Esc 的顺序：先关 Sheet / 菜单 / Drawer，再返回上一页。搜索页有搜索词时，Esc 先清空搜索词。
+- 返回后保留离开时的状态：Home 停在同一张专辑；列表保留滚动位置与排序，排序标签必须与内容一致；搜索保留搜索词与结果位置。
+- 搜索的 SHOW ALL 算一级：返回先回到全部结果，再返回才离开搜索。换搜索词时回到全部结果。
+- 任何状态都要有可见出口。曲库为空、加载中、读取失败时，状态页必须带 pivot 栏；NowPlaying 在这些状态下也保留自己的返回键。
 
 ### 3.4 FilterChip（筛选条）
 
@@ -265,7 +279,7 @@ NowPlaying 全部硬编码 `Color.white.opacity(x)` / `Color.black.opacity(x)` �
 ### 3.7 GenreTile
 
 - surfaceElevated 底 + 3pt 左侧色条（色值取该流派**播放最多的封面**主色，颜色只留在封面相关的装饰里），display-5 小写标题，label-s 计数 "128 TRACKS · 10 ALBUMS"，右上角旋转封面裁切。
-- 点击进入**流派结果页**（已上线，见画板 03 · 3.13 / 3.14）：`← BACK` Ghost S + `GENRE · N TRACKS · N ALBUMS`，流派名作页面标题，`▶ PLAY GENRE` Primary，下接 ALBUMS 网格与 TRACKS 搜索行。
+- 点击进入**流派结果页**（已上线，见画板 03 · 3.13 / 3.14）：`‹ back`（§3.3）+ `GENRE · N TRACKS · N ALBUMS`，流派名作页面标题，`▶ PLAY GENRE` Primary，下接 ALBUMS 网格与 TRACKS 搜索行。
 
 ### 3.8 UnderlineInput
 
@@ -294,8 +308,8 @@ NowPlaying 全部硬编码 `Color.white.opacity(x)` / `Color.black.opacity(x)` �
 ### 3.11 MiniPlayer
 
 - 高 72，paper 底 + elevation.1；顶边 3pt 可拖动进度条（hover 变 6pt，显示时间提示）。
-- 网格：封面 48 · 曲名（title-1）/ 艺人（label-s）· 控制组（prev / Play Disc 40 / next）· 音量 · Up Next 按钮。
-- 无自动轮播；"下一首"预告固定位于右侧的 label-s ink3 文本 `NEXT · Paper Moons`，窗口宽 <1100 时隐藏。
+- 网格：左右留白 = 页面边距（56 / 32），封面左缘与内容对齐；封面 48 · 曲名（title-2）/ 艺人（Barlow 16 / 20，ink2，原大小写）· 控制组（prev / Play Disc 40 / next）· 音量 · Up Next 按钮。
+- 无自动轮播；"下一首"预告默认不显示，需要时固定在曲名右侧，窗口宽 <1100 时隐藏。
 - 点击封面/曲名 → NowPlaying（⌘L 亦可）。
 
 ### 3.12 NowPlaying Console
@@ -315,6 +329,26 @@ NowPlaying 全部硬编码 `Color.white.opacity(x)` / `Color.black.opacity(x)` �
 | Not Found | display-4 标题 + 原因 + "BACK ⌘[" Secondary；**禁止回退显示第一张专辑/艺人** |
 | Loading | 骨架：surfaceElevated 块（封面/标题行/副行），1.2s 透明度呼吸 0.5↔1（reduce motion 下静止） |
 | Local Error | 写入失败（歌单）：错误 Toast，常驻，`DISMISS` 关闭。读取失败（资料库 / 流派结果）：页内 display-4 + 说明 + `RETRY` Secondary |
+
+### 3.14 Home 与专辑详情的大标题
+
+一屏一张专辑，右侧露出下一张，首尾循环。可交互版：`canvas/Home-Prototype.html`；静态画板：03 的 3.1a–3.1h。
+
+| 元素 | 1440 × 900 | 900 × 600 | 位置 |
+|---|---|---|---|
+| 标题（拉丁） | 168 · 132 · 104 · 80 | 104 · 84 · 64 · 48 | 首行墨迹顶端 y 156（104）；行高 0.905，字距 -0.035em；字重 200，≤104（≤64）用 300 |
+| 标题（中日韩） | 144 · 112 · 88 · 68 | 88 · 72 · 56 · 40 | 同上；行高 1.08，字距 0，字重 300 |
+| 版本副行 | 24 / 32，400，onArt.72 | 20 / 24 | 标题下 12（8） |
+| 封面 | 288 | 184 | 左下，底边距播放条 56（44） |
+| 艺人 | 36，300（CJK 30） | 28（CJK 24） | 封面右侧 32（24），墨迹顶端对齐封面顶边 |
+| 曲目 | 20 / 28，400，80% ink（CJK 18） | 18 / 26（CJK 16） | 最多 6（3）行；超出时显示 5（2）行 + `N more` |
+| 按钮 | hero 44 | hero 36 | 底边对齐封面底边 |
+
+- **对齐**：标题、艺人、封面、Pivot 的左缘都按字形墨迹对齐页面边距，需补偿首字母的左侧空隙。标题第二行起用 onArt.55。
+- **长名字**：从最大档往下试，前三档最多 2 行，最小档 3 行；英文在空格处断，中文按词断，不留单字成行。标题右缘距窗口右缘至少留 119 + 173（compact 54 + 104），不碰下一张专辑。括号内的版本信息移到副行。最小档仍放不下才省略，hover 显示全名。
+- **背景**：专辑自己的封面，宽 = 窗口宽 + 448，去色，再乘上一个封面取色（oklch L 0.56，C ≤ 0.12），上面压暗。取色不进入任何控件。
+- **切换**（900ms，emphasized）：背景漂移 200 并溶解；标题速度约为封面的 0.45，落后到位；封面 1:1；艺人、曲目、按钮逐行错开 38。静止位置各层一致。Reduce Motion：只做交叉淡入。
+- **专辑详情**：同一背景，压得更暗；首行 `‹ back`（§3.3），封面 288（144）在左，标题在右（单行 132，两行 80，compact 64）。曲目列表照旧。
 
 ---
 
@@ -350,6 +384,7 @@ NowPlaying 全部硬编码 `Color.white.opacity(x)` / `Color.black.opacity(x)` �
 | 切换 Pivot | ⌘1–⌘5 | 已实现 |
 | 全景翻页 | ← / →；触控板横扫；横向滚轮；分页指示器可点 | 已实现 |
 | 返回 / 前进 | ⌘[ / ⌘] | 已实现 |
+| 详情页返回 | Esc（同 ⌘[） | 待办 |
 | 关闭 Sheet / Drawer / NowPlaying | Esc（先关 Drawer，再退出 NowPlaying） | 已实现 |
 | 搜索 | ⌘F | 已实现 |
 | 新建歌单 | ⌘N | 已实现 |
@@ -377,6 +412,8 @@ NowPlaying 全部硬编码 `Color.white.opacity(x)` / `Color.black.opacity(x)` �
 
 ## 5. 实现状态与待办
 
+> Home 分层切换、Pivot 新位置、长名字规则（§3.3、§3.11、§3.14）是新设计，app 尚未实现。
+
 本规范的迁移已分四批上线（#71 Wave 1 基础 token 与组件 · #72 Wave 2 浏览与输入 · #73 Wave 3 播放器与 NowPlaying · #74 Wave 4 歌单、搜索与设置）。已上线部分不再单列；以下是规范要求但尚未实现的部分：
 
 - **Playlist Picker sheet**（§3.9）：从专辑 / 曲目把歌曲加入某个歌单的模态选择器，替代当前的 `AddToPlaylistMenu` 上下文菜单。
@@ -395,9 +432,10 @@ NowPlaying 全部硬编码 `Color.white.opacity(x)` / `Color.black.opacity(x)` �
 | 文件 | 尺寸 | 内容 |
 |---|---|---|
 | `01-Foundations.dc.html` | 2200 × 5240 | 颜色、对比度表、onArt、字阶样张、CJK、间距、断点、标题栏/拖拽区、描边/层级、动效曲线、焦点 |
-| `02-Components.dc.html` | 2200 × 6120 | 按钮矩阵 + new-playlist 决策、IconButton/Play Disc、Pivot/Chip/Back、5 种 Track Row 与状态矩阵（焦点单独一行）、MediaCard、GenreTile、UnderlineInput、4 个 Sheet（Name、Delete、Track Picker、Playlist Picker 目标）、Toast、空/未找到/错误/加载 |
-| `03-Home-Browse.dc.html` | 3696 × 7875 | 透明标题栏说明、Home 全景、Albums、Album 详情、Playlists、Artists（索引条）、Search 结果、Album 900×600、Search 空（流派）、Playlists 空、Not Found、Loading、本地错误 Toast、Genre 结果（wide + 900×600） |
+| `02-Components.dc.html` | 2200 × 6780 | 按钮矩阵 + new-playlist 决策、IconButton/Play Disc、Pivot/Chip/Back、5 种 Track Row 与状态矩阵（焦点单独一行）、MediaCard、GenreTile、UnderlineInput、4 个 Sheet（Name、Delete、Track Picker、Playlist Picker 目标）、Toast、空/未找到/错误/加载 |
+| `03-Home-Browse.dc.html` | 3696 × 12120 | 透明标题栏说明、Home（默认、切换中、短名、长名、三张 900×600、文字规格）、Albums、Album 详情（含长名）、Playlists、Artists（索引条）、Search 结果、Album 900×600、Search 空（流派）、Playlists 空、Not Found、Loading、本地错误 Toast、Genre 结果（wide + 900×600） |
 | `04-Player-NowPlaying.dc.html` | 3696 × 3632 | MiniPlayer 状态与解剖、Up Next 规则、NowPlaying wide+rail（scrubber hover）、rail 关闭、compact、compact drawer |
+| `Home-Prototype.html` | 可交互 | Home 的切换、长名字、900×600；滚轮 / 拖动 / ← →，按键 1 / 2 / 3。模板在 `tools/home_prototype.tpl.html` |
 | `canvas.json` | — | 画板坐标、页面、启动视图 |
 | `ds/resonant/tokens.css` · `components.css` | — | 画布共享样式（tokens.css 由生成器从 `design/system/tokens.css` 生成，网络字体换成本地 `fonts.css`） |
 | `ds/resonant/fonts.css` · `fonts/` | — | 本地字体：Barlow Condensed 200–600、JetBrains Mono 可变字重（与 app 打包的字体文件相同） |

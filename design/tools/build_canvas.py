@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import shutil
 from pathlib import Path
+from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
 CANVAS = ROOT / "canvas"
@@ -114,6 +115,8 @@ ALBUMS = [
     ("Rotor", "Kinetic Unit", 2019, 11, "Techno"),
     ("海の記憶", "青木 澄", 2021, 12, "City Pop"),
 ]
+MORE_ALBUMS = [(9, "Ash Wednesday Radio", "RED MERIDIAN · 2017"), (6, "Études for Rain", "CORVID ENSEMBLE · 2018"), (12, "灯塔", "林夕岚 · 2024"),
+               (2, "Breakwater", "THE HARBOR LINES · 2022"), (11, "Quiet Engines", "NIGHTCOACH · 2020"), (5, "Zugvögel", "OTTO BRANDT QUARTET · 2019")]
 LONG = ("The Unbearable Lightness of Being Awake at 4 A.M. (Deluxe Edition)", "Marisol Vega & The Night Shift Orchestra")
 
 TRACKS = [
@@ -172,7 +175,8 @@ def desktop(w: int, h: int, window_html: str) -> str:
             f'<div class="desk-win" style="left:{(sw - w) // 2}px;top:68px">{window_html}</div>{dock()}</div>')
 
 
-def pivotbar(active: str, back: bool = True, compact: bool = False, hover: str | None = None) -> str:
+def pivotbar(active: str, compact: bool = False, hover: str | None = None) -> str:
+    """The pivots are the page title: the same place and size on every page, first letter on the gutter."""
     items = []
     for p in PIVOTS:
         c = "pivot"
@@ -181,18 +185,16 @@ def pivotbar(active: str, back: bool = True, compact: bool = False, hover: str |
         elif p == hover:
             c += " is-hover"
         items.append(f'<span class="{c}">{p}</span>')
-    bcls = "back" if back else "back is-disabled"
-    return (f'<div class="pivotbar"><span class="{bcls}">{ic("back", 18)}</span>'
-            f'<div class="pivots">{"".join(items)}</div>'
+    return (f'<div class="pivotbar"><div class="pivots">{"".join(items)}</div>'
             f'<div class="tools"><span class="ibtn s">{ic("gear", 16)}</span></div></div>')
 
 
-def mini(compact: bool = False, playing: bool = True, progress: float = 0.38, tease: bool = True,
+def mini(compact: bool = False, playing: bool = True, progress: float = 0.38, tease: bool = False,
          scrub_hover: bool = False, empty: bool = False) -> str:
     if empty:
         return ('<div class="mini" style="grid-template-columns:1fr auto 1fr">'
                 '<div class="now"><div style="width:48px;height:48px;border:1px dashed var(--rz-ink-4)"></div>'
-                '<div class="tx"><span class="t2 i3">nothing playing</span><span class="ls i3">PICK A TRACK · OR PRESS SPACE TO RESUME</span></div></div>'
+                '<div class="tx"><span class="t2 i3">nothing playing</span><span class="by i3">pick a track, or press space to resume</span></div></div>'
                 f'<div class="tp">{tp_buttons(False, disabled=True)}</div><div></div></div>')
     a = ALBUMS[0]
     tease_html = ""
@@ -206,7 +208,7 @@ def mini(compact: bool = False, playing: bool = True, progress: float = 0.38, te
                  f'<span class="scrub tip" style="position:absolute;left:{(progress+0.06)*100:.1f}%;bottom:12px;height:auto;display:block"><span class="tip" style="position:static;transform:none;display:inline-block">2:04 / 4:12</span></span></div>')
     return (f'<div class="mini">{scrub}'
             f'<div class="now">{cover(1, 48)}<div class="tx"><span class="t2">Undertow</span>'
-            f'<span class="ls i2 ell">{a[1].upper()} · {a[0].upper()}</span></div>{tease_html}</div>'
+            f'<span class="by ell">{a[1]}</span></div>{tease_html}</div>'
             f'<div class="tp">{tp_buttons(playing)}</div>'
             f'<div class="rt"><span class="tc">1:36 / 4:12</span><span class="vol"><span class="ibtn s">{ic("vol", 16)}</span>'
             f'<span class="bar"><b style="width:64%"></b></span></span><span class="ibtn s">{ic("queue", 18)}</span></div></div>')
@@ -278,10 +280,20 @@ def media_card(i: int, title: str, sub: str, state: str = "", w: int | None = No
             f'<div class="meta"><span class="{tcls}">{title}</span><span class="sub ell">{sub}</span></div></div>')
 
 
-def page_head(eyebrow: str, title: str, right: str = "", g: int = 56, size: str = "d2", sub: str = "") -> str:
-    return (f'<div style="padding:28px {g}px 0;display:flex;align-items:flex-end;justify-content:space-between;gap:32px;flex:none">'
-            f'<div style="min-width:0"><div class="ls i2" style="margin-bottom:14px">{eyebrow}</div>'
-            f'<div class="{size} ell">{title}</div>{sub}</div><div style="display:flex;gap:12px;align-items:center;flex:none;padding-bottom:6px">{right}</div></div>')
+def page_head(meta: str, right: str = "", g: int = 56) -> str:
+    """One quiet row under the pivots. The page name is never repeated."""
+    return (f'<div style="padding:16px {g}px 0;display:flex;align-items:center;justify-content:space-between;gap:32px;flex:none;min-height:52px">'
+            f'<div class="t2 i2 ell">{meta}</div><div style="display:flex;gap:12px;align-items:center;flex:none">{right}</div></div>')
+
+
+
+BACK = f'<span class="backlink">{ic("back", 20)}back</span>'
+
+
+def back_row(g: int = 56, right: str = "") -> str:
+    """First row of every detail page: the visible way back, same place everywhere, arrow ink on the gutter."""
+    return (f'<div style="display:flex;justify-content:space-between;align-items:center;flex:none;height:28px;margin-top:{12 if g == 32 else 16}px;padding:0 {g}px">'
+            f'{BACK}{right}</div>')
 
 # ==========================================================================
 # 01 · Foundations
@@ -291,11 +303,11 @@ def foundations() -> str:
     W, H = 2200, 5240
     sw = [
         ("paper", "#0E0D0A", "--rz-paper", "window / page bg"),
-        ("surfaceElevated", "#161512", "--rz-surface-elevated", "sheet · mini player · tile"),
+        ("surfaceElevated", "#161512", "--rz-surface-elevated", "sheet · drawer · tile"),
         ("surfaceHover", "#1F1D19", "--rz-surface-hover", "row / tile hover"),
         ("ink", "#F4F1EC", "--rz-ink", "primary text"),
         ("ink2", "#8A847B", "--rz-ink-2", "secondary text, meta"),
-        ("ink3", "#736D64", "--rz-ink-3", "inactive pivot, placeholder"),
+        ("ink3", "#736D64", "--rz-ink-3", "placeholder, indexes"),
         ("ink4", "#2A2722", "--rz-ink-4", "hairline only — never text"),
         ("accent", "#FF0080", "--rz-accent", "single accent"),
     ]
@@ -341,10 +353,10 @@ def foundations() -> str:
 
     # type scale
     scale = [
-        ("display-1", 128, 200, "0.86", "-0.035em", "lowercase", "home panorama title (wide)", "listening"),
-        ("display-2", 96, 200, "0.88", "-0.030em", "lowercase", "page title · wide", "albums"),
-        ("display-3", 72, 300, "0.90", "-0.025em", "lowercase", "detail title · page title compact", "low tide atlas"),
-        ("display-4", 48, 300, "0.95", "-0.020em", "lowercase", "pivot · empty headline · sheet title", "playlists"),
+        ("display-1", 128, 200, "0.86", "-0.035em", "lowercase", "large page headline (wide)", "listening"),
+        ("display-2", 96, 200, "0.88", "-0.030em", "lowercase", "genre title, wide", "jazz"),
+        ("display-3", 72, 300, "0.90", "-0.025em", "lowercase", "not found, genre compact", "low tide atlas"),
+        ("display-4", 48, 300, "0.95", "-0.020em", "lowercase", "empty headline · sheet title", "playlists"),
         ("display-5", 32, 300, "1.00", "-0.015em", "as-is", "artist row · genre · now playing title", "Marisol Vega"),
         ("title-1", 24, 400, "1.10", "-0.005em", "as-is", "album / playlist track row", "Harbour Lights at Dusk"),
         ("title-2", 20, 400, "1.15", "0", "as-is", "card · search row · mini player", "Signal &amp; Static"),
@@ -401,14 +413,13 @@ def foundations() -> str:
     chrome = (f'<div class="panel" style="margin-top:36px;height:220px;padding:0;overflow:hidden">'
               f'<div style="position:absolute;left:0;right:0;top:0;height:28px;background:repeating-linear-gradient(45deg,rgba(255,0,128,.10) 0 6px,transparent 6px 12px);border-bottom:1px dashed rgba(255,0,128,.5)"></div>'
               f'<div class="tl"><i></i><i></i><i></i></div>'
-              f'<div style="position:absolute;left:0;top:0;width:96px;height:72px;border-right:1px dashed var(--rz-ink-3)"></div>'
-              f'<div style="position:absolute;left:96px;top:0;right:0;height:72px;border-bottom:1px dashed var(--rz-ink-3);display:flex;align-items:flex-end;padding:0 0 10px 0;gap:8px">'
-              f'<span class="back" style="width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--rz-ink-4);color:var(--rz-ink-2);margin-right:16px">{ic("back")}</span>'
-              f'<span class="pivot on">home</span><span class="pivot" style="margin-left:24px">albums</span><span class="pivot" style="margin-left:24px">playlists</span></div>'
-              f'<div style="position:absolute;left:24px;top:110px;right:24px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px">'
+              f'<div style="position:absolute;left:0;top:0;width:96px;height:28px;border-right:1px dashed var(--rz-ink-3)"></div>'
+              f'<div style="position:absolute;left:53px;top:48px;right:0;display:flex;gap:40px"><span class="pivot on">home</span><span class="pivot">albums</span><span class="pivot">playlists</span><span class="pivot">artists</span><span class="pivot">search</span></div>'
+              f'<div style="position:absolute;left:0;right:0;top:104px;border-top:1px dashed var(--rz-ink-3)"></div>'
+              f'<div style="position:absolute;left:24px;top:124px;right:24px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px">'
               f'<div><div class="lm acc">titlebar · 28 · transparent</div><div class="bd i2" style="margin-top:6px">hatched = invisible drag strip, never painted. Empty pivot-bar area also drags (WindowDragGesture).</div></div>'
-              f'<div><div class="lm acc">traffic clear · 96</div><div class="bd i2" style="margin-top:6px">No control may sit in x &lt; 96, y &lt; 28 — back button starts after the lights.</div></div>'
-              f'<div><div class="lm acc">pivot bar · 72 / 60</div><div class="bd i2" style="margin-top:6px">wide / compact. Pivots baseline-aligned, display-4.</div></div>'
+              f'<div><div class="lm acc">traffic clear · 96</div><div class="bd i2" style="margin-top:6px">Nothing clickable in x &lt; 96, y &lt; 28. Pivots start at y 48, so they need no side clearance.</div></div>'
+              f'<div><div class="lm acc">pivot bar · 104 / 80</div><div class="bd i2" style="margin-top:6px">wide / compact. First letter on the gutter, below the traffic lights.</div></div>'
               f'<div><div class="lm acc">window bg = paper</div><div class="bd i2" style="margin-top:6px">NSWindow.backgroundColor #0E0D0A (was white 0.10 #1A1A1A) — no flash on resize.</div></div></div></div>')
     spacing = (f'<div style="display:flex;gap:40px;align-items:flex-end">{space}</div>'
                f'<div class="ls i2" style="margin:44px 0 20px">WINDOW BREAKPOINTS · min 900×600 · default 1440×900</div>{grid}{chrome}')
@@ -423,7 +434,7 @@ def foundations() -> str:
                         ("underline", "2px solid var(--rz-accent)", "2pt accent · focused input")])
     elev = (f'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:28px">'
             f'<div class="panel" style="height:150px"><div class="lm">elev 0</div><div class="bd i2" style="margin-top:8px">paper · flat. Default for every page.</div></div>'
-            f'<div class="panel elev" style="height:150px"><div class="lm">elev 1</div><div class="bd i2" style="margin-top:8px">surfaceElevated + hairline. Mini player, tiles, drawer.</div></div>'
+            f'<div class="panel elev" style="height:150px"><div class="lm">elev 1</div><div class="bd i2" style="margin-top:8px">surfaceElevated + hairline. Tiles, drawer.</div></div>'
             f'<div class="panel elev" style="height:150px;box-shadow:var(--rz-shadow-overlay)"><div class="lm">elev 2</div><div class="bd i2" style="margin-top:8px">+ 0 24 64 / .55. Sheets, menus, toast. Only overlays cast shadow.</div></div>'
             f'<div style="display:flex;gap:20px;align-items:center">{cover(4, 120)}<div><div class="lm">art</div><div class="bd i2" style="margin-top:8px;max-width:170px">0 12 32 / .45. Replaces the 2pt #C5C0B8 artBorder and the 5 legacy shadow sets.</div></div></div></div>')
     def curve(name, pts, dur, use):
@@ -437,13 +448,13 @@ def foundations() -> str:
                 f'<div class="bd i2" style="margin-top:6px">{dur} · {use}</div></div>')
     motion = (f'<div style="display:grid;grid-template-columns:repeat(3,260px) 1fr;gap:28px">'
               + curve("standard", (0.22, 0.61, 0.36, 1), "140–360ms", "hover, sheet, row")
-              + curve("emphasized", (0.16, 1, 0.3, 1), "600ms", "panorama, now playing")
+              + curve("emphasized", (0.16, 1, 0.3, 1), "600–900ms", "home 900, now playing 600")
               + curve("exit", (0.4, 0, 1, 1), "140ms", "dismiss, toast out")
               + '<div style="display:flex;flex-direction:column;gap:0">'
               + "".join(f'<div style="display:grid;grid-template-columns:120px 80px 1fr;padding:12px 0;border-bottom:var(--rz-stroke-hairline)"><span class="lm">{n}</span><span class="num acc">{v}</span><span class="bd i2">{u}</span></div>'
                         for n, v, u in [("instant", "80ms", "pressed feedback"), ("fast", "140ms", "hover color / lift, focus ring"),
                                         ("base", "220ms", "sheet, drawer, chip, toast in"), ("slow", "360ms", "page push, header collapse"),
-                                        ("panorama", "600ms", "panel snap"), ("reduce motion", "0ms", "opacity only; skeleton pulse and EQ static")])
+                                        ("home", "900ms", "album switch, layered"), ("reduce motion", "0ms", "opacity only; skeleton pulse and EQ static")])
               + '</div></div>')
     focus = (f'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:28px">'
              f'<div class="panel"><div class="ls i2" style="margin-bottom:18px">BUTTON · KEYBOARD FOCUS</div>{btn("Play album","primary","","is-focus","▶")}</div>'
@@ -458,7 +469,7 @@ def foundations() -> str:
             + sec("04", "space · grid · window", "4pt base. Three width classes plus a short-height modifier.", spacing)
             + sec("05", "stroke · elevation", "Zero radius. Hairlines over fills. Shadow only on overlays and art.",
                   f'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:28px">{strokes}</div>{elev}')
-            + sec("06", "motion", "One easing family. Everything ≤ 600ms. Respect Reduce Motion.", motion)
+            + sec("06", "motion", "One easing family. Home 900ms, everything else ≤ 600ms. Respect Reduce Motion.", motion)
             + sec("07", "focus", "Keyboard focus is a separate layer from selection.", focus))
     return page("Resonant — Foundations", W, H, body)
 
@@ -467,16 +478,16 @@ def foundations() -> str:
 # ==========================================================================
 
 def components() -> str:
-    W, H = 2200, 6120
+    W, H = 2200, 6780
     states = ["", "is-hover", "is-pressed", "is-focus", "is-disabled"]
     snames = ["default", "hover", "pressed", "focus-visible", "disabled"]
     head = '<span class="h"></span>' + "".join(f'<span class="h">{s}</span>' for s in snames)
 
     def bgrid(kind, text, glyph=""):
         out = ""
-        for size, sz in [("s", "S · 28"), ("", "M · 36"), ("l", "L · 44")]:
+        for size, sz in [("s", "S · 28"), ("", "M · 36"), ("l", "L · 44")] + ([("hero", "hero · 44")] if kind != "ghost" else []):
             out += f'<span class="lm i2">{kind} {sz}</span>' + "".join(
-                f'<span>{btn(text, kind, size, st, glyph)}</span>' for st in states)
+                f'<span>{btn(text.lower() if size == "hero" else text, kind, size, st, "" if size == "hero" else glyph)}</span>' for st in states)
         return out
     buttons = (f'<div class="stategrid" style="grid-template-columns:200px repeat(5,1fr)">{head}'
                + bgrid("primary", "Play album", "▶") + bgrid("secondary", "Add to playlist", "+")
@@ -505,7 +516,7 @@ def components() -> str:
 
     pivots = (f'<div class="stategrid" style="grid-template-columns:200px repeat(5,1fr)">'
               + '<span class="h"></span>' + "".join(f'<span class="h">{s}</span>' for s in ["inactive", "hover", "pressed", "active", "focus-visible"])
-              + '<span class="lm i2">pivot · display-4</span>'
+              + '<span class="lm i2">pivot · 40 / 300</span>'
               + '<span class="pivot">albums</span><span class="pivot is-hover">albums</span><span class="pivot" style="color:var(--rz-ink)">albums</span>'
               + '<span class="pivot on">albums</span><span><span class="pivot is-focus">albums</span></span>'
               + '<span class="lm i2">chips · label-m</span>'
@@ -513,7 +524,7 @@ def components() -> str:
               + '<span><span class="chip sel">A → Z</span></span><span><span class="chip is-focus">A → Z</span></span>'
               + '</div><div style="display:flex;gap:48px;margin-top:28px;align-items:center">'
               + '<div class="chips"><span class="lab">SORT</span><span class="chip sel">A → Z</span><span class="chip">Artist</span><span class="chip">Year</span><span class="chip">Recently added</span></div>'
-              + f'<span class="back" style="width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--rz-ink-4);color:var(--rz-ink-2)">{ic("back")}</span><span class="cap">BACK · 36 · ⌘[ · HOVER = INK + SURFACE · DISABLED = INK4</span></div>')
+              + f'{BACK}<span class="backlink is-hover">{ic("back", 20)}back</span><span class="cap">FIRST ROW OF EVERY DETAIL PAGE · ESC · ⌘[ · HOVER = INK</span></div>')
 
     # track rows
     rows_variants = (
@@ -648,61 +659,201 @@ def components() -> str:
 # 03 · Home & Browse
 # ==========================================================================
 
-def home_window() -> str:
-    a = ALBUMS
-    recent = "".join(f'<div style="width:148px;flex:none">{cover(x[3], 148)}<div class="t3 ell" style="margin-top:10px">{x[0]}</div><div class="ls i2 ell" style="margin-top:3px">{x[1].upper()}</div></div>'
-                     for x in [a[1], a[2], a[7], a[3]])
-    panel = (f'<div style="position:absolute;left:96px;top:0;bottom:0;width:1180px;display:flex;flex-direction:column">'
-             f'<div class="ls i2" style="margin-top:8px">01 / 04 · LISTENING</div>'
-             f'<div class="d1" style="margin-top:6px">listening</div>'
-             f'<div style="display:flex;gap:40px;margin-top:40px">{cover(1, 300, "lo")}'
-             f'<div style="display:flex;flex-direction:column;min-width:0;flex:1">'
-             f'<div><div class="ls acc">RESUME · 1:36 OF 4:12</div><div class="d3" style="margin-top:14px">low tide atlas</div>'
-             f'<div class="t1 i2" style="margin-top:12px">Marisol Vega · 2021 · 10 tracks</div></div>'
-             f'<div style="display:flex;gap:12px;margin-top:24px">{btn("Resume","primary","l","","▶")}{btn("View album","secondary","l")}</div>'
-             f'<div style="margin-top:48px"><div class="ls i2" style="margin-bottom:14px">RECENTLY PLAYED</div><div style="display:flex;gap:20px">{recent}</div></div></div></div></div>')
-    peek = (f'<div style="position:absolute;left:1316px;top:0;bottom:0;width:400px;overflow:hidden">'
-            f'<div class="ls i3" style="margin-top:8px">02</div><div class="d1 i3" style="margin-top:6px;white-space:nowrap">new</div>'
-            f'<div style="margin-top:40px;opacity:.45">{cover(10,300)}</div></div>')
-    hud = (f'<div style="position:absolute;left:96px;right:56px;bottom:20px;display:flex;align-items:center;gap:20px">'
-           f'<span class="ibtn is-disabled" style="border:1px solid var(--rz-ink-4)">{ic("back",16)}</span>'
-           f'<div style="display:flex;gap:6px;align-items:center">'
-           + '<span style="width:36px;height:24px;display:grid;place-items:center"><i style="display:block;width:28px;height:2px;background:var(--rz-ink)"></i></span>'
-           + "".join('<span style="width:36px;height:24px;display:grid;place-items:center"><i style="display:block;width:12px;height:2px;background:var(--rz-ink-3)"></i></span>' for _ in range(3))
-           + f'</div><span class="ibtn" style="border:1px solid var(--rz-ink-4)">{ic("fwd",16)}</span>'
-           f'<span class="ls i3" style="margin-left:8px">← → · TWO-FINGER SWIPE · ⌘1–5</span></div>')
-    body = pivotbar("home", back=False) + f'<div style="position:relative;flex:1;overflow:hidden">{panel}{peek}{hud}</div>' + mini()
-    return win(1440, 900, body)
+# Home geometry. The same numbers drive tools/home_prototype.tpl.html.
+HOME = {
+    1440: dict(h=900, L=56, cover=288, gap=32, top=156, peek=173, below=56, artist=36, agap=12, row=28, btn=44, light=104),
+    900: dict(h=600, L=32, cover=184, gap=24, top=104, peek=104, below=44, artist=28, agap=8, row=26, btn=36, light=64),
+}
+# background tint per stand-in cover: oklch chroma, hue
+TINT = {1: (.10, 38), 2: (.06, 235), 3: (.035, 80), 4: (.10, 345), 5: (.05, 145), 6: (.035, 80), 7: (.06, 62), 8: (.07, 188),
+        9: (.10, 15), 10: (.08, 262), 11: (.06, 75), 12: (.09, 250)}
+# left side bearing (em) of Barlow Condensed lowercase + digits, so the first letter's ink sits on the gutter
+LSB = dict(a=.046, b=.069, c=.056, d=.056, e=.056, f=.031, g=.056, h=.069, i=.054, j=-.02, k=.069, l=.063, m=.069, n=.069, o=.056,
+           p=.075, q=.056, r=.069, s=.048, t=.03, u=.063, v=.027, w=.027, x=.022, y=.02, z=.038)
+ASC = 0.74  # ascender ink height of Barlow Condensed lowercase, em
+
+
+def is_cjk(t: str) -> bool:
+    return any("\u3040" <= c <= "\u9fff" for c in t)
+
+
+def hero_title(lines: list[str], size: int, light: int, note: str = "", small: bool = False) -> tuple[str, float]:
+    """Title block and the distance from its box top to the top of the first line's ink."""
+    zh = is_cjk("".join(lines))
+    lh = round(size * (1.08 if zh else .905))
+    weight = 300 if zh or size <= light else 200
+    rows = "".join(f'<div style="margin-left:{-(.06 if zh else LSB.get(x[0], .05)) * size:.1f}px{"" if i == 0 else ";color:var(--rz-on-art-55)"}">{x}</div>'
+                   for i, x in enumerate(lines))
+    ink = (lh - size * 1.4) / 2 + size * 1.06 - size * .86 if zh else (lh - size * 1.2) / 2 + size - size * ASC
+    n = f'<div class="hero-note{" s" if small else ""}">{note}</div>' if note else ""
+    return f'<div class="hero-title{" cjk" if zh else ""}" style="font-size:{size}px;line-height:{lh}px;font-weight:{weight}">{rows}</div>{n}', ink
+
+
+def home_bg(cv: int, w: int, dx: float = 0, opacity: float = 1) -> str:
+    c, h = TINT[cv]
+    side = w + 448
+    top = (HOME[w]["h"] - side) * .31
+    return (f'<div class="hero-bg" style="opacity:{opacity}"><div class="cover cv{cv}" style="position:absolute;left:{-224 + dx:.0f}px;top:{top:.0f}px;width:{side}px;height:{side}px"></div>'
+            f'<i style="background:oklch(.56 {c} {h})"></i></div>')
+
+
+def home_panel(item: dict, w: int, r: float = 0) -> str:
+    """One album at offset r (0 = resting, 1 = the next one, peeking). Layers travel at different speeds."""
+    g = HOME[w]
+    step = w - g["peek"]
+    a = abs(r)
+    lag = r if a >= 1 else (1 if r > 0 else -1) * (.45 * a + .55 * a ** 3)
+    dim = 1 - .45 * min(1, a)
+    top = g["h"] - 72 - g["below"] - g["cover"]
+    title, ink = hero_title(item["lines"], item["size"][0 if w == 1440 else 1], g["light"], item.get("note", ""), w == 900)
+    x = g["L"] + g["cover"] + g["gap"]
+    tracks = item["tracks"]
+    cap = 6 if w == 1440 else 3
+    total = item.get("total", len(tracks))
+    rows = [(t, "") for t in tracks] if total <= cap else [(t, "") for t in tracks[:cap - 1]] + [(f"{total - cap + 1} more", " more")]
+    out = [f'<div class="lay" style="left:{g["L"] + lag * step:.0f}px;top:{g["top"] - ink:.1f}px;opacity:{dim:.2f}">{title}</div>',
+           f'<div class="lay" style="left:{g["L"] + r * step:.0f}px;top:{top}px;opacity:{dim:.2f}">{cover(item["cv"], g["cover"])}</div>']
+    fade = max(0, 1 - 1.4 * a)
+    def text(j: int, cls: str, html: str, y: int) -> None:
+        if fade:
+            out.append(f'<div class="lay {cls}" style="left:{x + r * step + min(1, a) * (70 + j * 38):.0f}px;top:{y}px;opacity:{fade:.2f}">{html}</div>')
+    text(0, "hero-artist ell" + (" cjk" if is_cjk(item["artist"]) else ""), item["artist"], top - (5 if w == 1440 else 4))
+    for j, (t, c) in enumerate(rows):
+        text(j + 1, "hero-track ell" + c + (" cjk" if is_cjk(t) else ""), t, top + g["artist"] + g["agap"] + j * g["row"])
+    text(len(rows) + 1, "hero-acts", btn("play album", "primary", "hero") + btn("view tracks", "secondary", "hero"), top + g["cover"] - g["btn"])
+    return "".join(out)
+
+
+HOME_ITEMS = {
+    "tide": dict(cv=1, lines=["low tide", "atlas"], size=(168, 84), artist="Marisol Vega", total=10,
+                 tracks=["Undertow", "Salt Lines", "Atlas, Unfolded", "Kelp Forest Choir", "Neap"]),
+    "glass": dict(cv=8, lines=["northern", "glass"], size=(168, 84), artist="Aurelia Moss",
+                  tracks=["Northern Glass", "Cold Harbour", "Against the Tide, Slowly"]),
+    "fernweh": dict(cv=5, lines=["fernweh"], size=(168, 104), artist="Otto Brandt Quartet", tracks=["Fernweh", "Zugvögel"]),
+    "train": dict(cv=7, lines=["夜行列车"], size=(144, 88), artist="林夕岚", tracks=["夜行列车", "潮汐 (Tide)", "末班站台", "灯塔"]),
+    "sea": dict(cv=12, lines=["潮汐与灯塔之间的", "漫长夏天和海边来信"], size=(112, 72), artist="青木 澄", tracks=["海の記憶", "灯塔", "漫长夏天"]),
+    "long": dict(cv=4, lines=["the unbearable lightness", "of being awake at 4 a.m."], size=(132, 64), note="deluxe edition · 2024 remaster",
+                 artist="Marisol Vega &amp; The Night Shift Orchestra", total=14,
+                 tracks=["The Unbearable Lightness of Being Awake at 4 A.M.", "Streetlight Sonata", "Second Coffee", "Kitchen Radio", "Half Past"]),
+}
+
+
+def home_window(key: str, nxt: str, w: int = 1440, at: float = 0, index: int = 0) -> str:
+    g = HOME[w]
+    a, b = HOME_ITEMS[key], HOME_ITEMS[nxt]
+    compact = w == 900
+    bg = home_bg(a["cv"], w, -200 * at) + (home_bg(b["cv"], w, 200 * (1 - at), at) if at else "")
+    dots = "".join(f'<i class="{"on" if i == index else ""}"></i>' for i in range(12))
+    body = (f'{bg}<div class="hero-shade"></div>{home_panel(a, w, -at)}{home_panel(b, w, 1 - at)}'
+            f'<div class="hero-dots" style="left:{g["L"]}px;bottom:{72 + (28 if not compact else 18)}px">{dots}</div>'
+            + pivotbar("home", compact=compact) + '<div style="flex:1"></div>' + mini(compact=compact))
+    return win(w, g["h"], body, "home" + (" compact" if compact else ""))
+
+
+def home_spec() -> str:
+    rows = [("Pivot", "Barlow Condensed 300", "40 / 48", "32 / 40", "Ink on gutter x 56, top 48. Others 55% ink. Gap 40."),
+            ("Title", "Barlow Condensed 200, ≤ 104 uses 300", "168 · 132 · 104 · 80", "104 · 84 · 64 · 48", "Largest step that fits. First line’s ink starts at y 156. Lines 1 / 2 at 100% / 55%."),
+            ("Title · CJK", "PingFang SC 300, no tracking", "144 · 112 · 88 · 68", "88 · 72 · 56 · 40", "0.86 × the Latin step: a CJK glyph fills its box."),
+            ("Edition", "Barlow Condensed 400", "24 / 32", "20 / 24", "Anything in brackets leaves the title and drops here."),
+            ("Artist", "Barlow Condensed 300 (CJK 30)", "36 / 36", "28 / 28", "Ink top aligns with the cover’s top edge."),
+            ("Tracks", "Barlow Condensed 400 (CJK 18)", "20 / 28", "18 / 26", "80% ink. Max 6 lines (compact 3), then “N more” at 55%. Playing track is accent."),
+            ("Buttons", "Barlow Condensed 500", "18 · 44 high", "17 · 36 high", "Bottom edge aligns with the cover’s bottom edge."),
+            ("Player", "Barlow Condensed 400", "20 / 24 + 16 / 20", "same", "Art on the gutter, under the cover’s left edge.")]
+    cols = "grid-template-columns:150px 340px 220px 200px 1fr"
+    table = (f'<div class="rowhead" style="{cols};padding-left:0"><span>Text</span><span>Face</span><span>1440</span><span>900</span><span>Position</span></div>'
+             + "".join(f'<div style="display:grid;{cols};column-gap:20px;padding:13px 0;border-bottom:var(--rz-stroke-hairline);align-items:baseline">'
+                       f'<span class="t2">{a}</span><span class="bd i2">{b}</span><span class="num">{c}</span><span class="num i2">{d}</span><span class="bd i2">{e}</span></div>' for a, b, c, d, e in rows))
+    def rule(t, d):
+        return f'<div><div class="t1">{t}</div><div class="bdl i2" style="margin-top:8px">{d}</div></div>'
+    rules = "".join(rule(*x) for x in [
+        ("Background", "The album’s own cover, greyscale, window width + 448, multiplied by one tint taken from the cover (oklch L .56, C ≤ .12). It colours the background only; controls stay magenta."),
+        ("Switching", "900 ms, emphasized ease, loops. Background drifts 200 and dissolves, the title trails at 0.45 speed, the cover moves 1:1, artist, tracks and buttons arrive 38 apart per line."),
+        ("Long names", "Try 168 → 132 → 104 → 80, at most 2 / 2 / 2 / 3 lines. Break at spaces, then at word boundaries, never leaving one CJK character alone. Ellipsis only after the last step; hover shows the full name."),
+        ("Limits", "Title stops 119 short of the window edge, so it never touches the next album. Artist and track names are one line, 600 wide (compact 440). Reduce Motion: cross-fade, nothing travels.")])
+    return (f'<div style="margin-bottom:96px">{label("3.1h", "Home · type, position, behaviour", "interactive: Home-Prototype.html")}'
+            f'<div class="panel" style="padding:40px;display:grid;grid-template-columns:1.5fr 1fr;gap:80px"><div>{table}</div>'
+            f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:40px 48px;align-content:start">{rules}</div></div></div>')
+
+
+# The same stand-in covers as components.css .cv1-.cv12, as SVG, for the interactive prototype.
+FONT_FILES = {200: "BarlowCondensed-ExtraLight.ttf", 300: "BarlowCondensed-Light.ttf", 400: "BarlowCondensed-Regular.ttf", 500: "BarlowCondensed-Medium.ttf"}
+COVER_SVG = {
+    1: '<rect width="100" height="100" fill="#C4502F"/><circle cx="59" cy="41" r="23" fill="#EFD9B4"/>',
+    2: '<rect width="100" height="100" fill="#1E3A4C"/><path fill="#E9C46A" d="M0 55h100v12H0z"/><path fill="#E9C46A" opacity=".6" d="M0 70h100v4H0z"/>',
+    3: '<rect width="100" height="100" fill="#E8E2D6"/><path fill="#121212" d="M12 12h50v76H12z"/>',
+    4: '<linearGradient id="g" x1=".25" y1="0" x2=".6" y2="1"><stop stop-color="#3D2C5E"/><stop offset=".6" stop-color="#8C3F6B"/><stop offset="1" stop-color="#E07A5F"/></linearGradient><rect width="100" height="100" fill="url(#g)"/>',
+    5: '<rect width="100" height="100" fill="#3E5641"/><circle cx="25" cy="75" r="43" fill="none" stroke="#D7C9A7" stroke-width="4"/>',
+    7: '<rect width="100" height="100" fill="#B9A27A"/><path fill="#2F2B25" d="M50 0h50v100H50z"/><path fill="#C4502F" d="M30 30h40v40H30z"/>',
+    8: '<radialGradient id="g" cx=".3" cy=".3" r=".99"><stop stop-color="#5FA8A0"/><stop offset=".55" stop-color="#20403F"/><stop offset="1" stop-color="#0F1B1B"/></radialGradient><rect width="100" height="100" fill="url(#g)"/>',
+    9: '<rect width="100" height="100" fill="#5B1F2A"/><path fill="none" stroke="#F1C6A8" d="M10 10h80v80H10z"/>',
+    10: '<rect width="100" height="100" fill="#D9D4C7"/><path fill="#233D7A" d="M0 0h100v33H0z"/><path fill="#C9392F" d="M0 67h100v33H0z"/>',
+    12: '<linearGradient id="g" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#0E1A2B"/><stop offset=".55" stop-color="#27496D"/><stop offset="1" stop-color="#8FB8DE"/></linearGradient><rect width="100" height="100" fill="url(#g)"/><path fill="#0B1420" d="M0 70h100v30H0z"/><circle cx="69" cy="37" r="11" fill="#F1C6A8"/>',
+}
+PROTO_LIBRARY = [
+    [1, "Low Tide Atlas", "Marisol Vega", ["Undertow", "Salt Lines", "Atlas, Unfolded", "Kelp Forest Choir", "Neap", "Harbour Lights at Dusk", "Low Tide", "Drift Map", "Estuary", "Slack Water"]],
+    [8, "Northern Glass", "Aurelia Moss", ["Northern Glass", "Cold Harbour", "Against the Tide, Slowly"]],
+    [7, "夜行列车", "林夕岚", ["夜行列车", "潮汐 (Tide)", "末班站台", "灯塔"]],
+    [5, "Fernweh", "Otto Brandt Quartet", ["Fernweh", "Zugvögel"]],
+    [4, "Velvet Interstate", "Nightcoach", ["Velvet Interstate", "Exit 41", "Motel Pool", "High Beams"]],
+    [12, "海の記憶", "青木 澄", ["海の記憶"]],
+    [2, "Signal & Static", "The Harbor Lines", ["Signal & Static", "Under the Pier", "Riptide Signal"]],
+    [9, "Saint Ember", "Red Meridian", ["Saint Ember", "Ash Wednesday Radio"]],
+]
+PROTO_LONG = [
+    [4, "The Unbearable Lightness of Being Awake at 4 A.M. (Deluxe Edition) [2024 Remaster]", "Marisol Vega & The Night Shift Orchestra", ["The Unbearable Lightness of Being Awake at 4 A.M.", "Streetlight Sonata", "Second Coffee", "Kitchen Radio", "Half Past", "Blue Hour", "First Tram"]],
+    [12, "潮汐与灯塔之间的漫长夏天和海边来信", "青木 澄", ["海の記憶", "灯塔", "漫长夏天"]],
+    [10, "Counterclockwisenesses", "Les Formes", ["Counterclockwisenesses"]],
+    [1, "What the Lighthouse Keeper Wrote Down on the Backs of Forty Unsent Postcards While He Waited for the Last Boat to Come Around the Point and Carry Every One of Them Home", "The Harbor Lines", ["Postcard One", "Postcard Two"]],
+    [3, "4", "Ida Kessler", ["Paper Moons", "Tidewater Hymn"]],
+]
+
+
+def home_prototype() -> str:
+    """Interactive Home: swipe, wheel, drag or arrow keys; keys 1 / 2 / 3 switch library, long names, window size."""
+    uri = {c: "data:image/svg+xml," + quote(f'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 100 100">{b}</svg>')
+           for c, b in COVER_SVG.items()}
+    faces = "".join(f'@font-face{{font-family:BC;font-weight:{w};src:url("ds/resonant/fonts/%FONT_{w}%")}}' for w in (200, 300, 400, 500))
+    for w, n in FONT_FILES.items():
+        faces = faces.replace(f"%FONT_{w}%", n)
+    t = (Path(__file__).parent / "home_prototype.tpl.html").read_text()
+    for k, v in {"%FONTS%": faces, "%NOW%": uri[1], "%COVERS%": json.dumps(uri), "%ALBUMS%": json.dumps(PROTO_LIBRARY, ensure_ascii=False),
+                 "%LONG%": json.dumps(PROTO_LONG, ensure_ascii=False)}.items():
+        t = t.replace(k, v)
+    return t
 
 
 def albums_window(bare: bool = False) -> str:
     cards = "".join(media_card(x[3], x[0], f"{x[1].upper()} · {x[2]}", "is-hover" if i == 2 else "", cjk=not x[0].isascii())
-                    for i, x in enumerate(ALBUMS[:11])) + media_card(4, LONG[0], "MARISOL VEGA &amp; THE NIGHT SHIFT ORCHESTRA")
+                    for i, x in enumerate(ALBUMS[:11])) + media_card(4, LONG[0], "MARISOL VEGA &amp; THE NIGHT SHIFT ORCHESTRA") + "".join(media_card(c, t, a, cjk=not t.isascii()) for c, t, a in MORE_ALBUMS)
     right = '<div class="chips"><span class="lab">SORT</span><span class="chip sel">A → Z</span><span class="chip">Artist</span><span class="chip">Year</span><span class="chip">Added</span></div>'
-    body = (pivotbar("albums") + page_head("COLLECTION · 248 ALBUMS · 3,112 TRACKS", "albums", right)
-            + f'<div style="flex:1;overflow:hidden;padding:36px 56px 0"><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:40px 24px">{cards}</div></div>'
+    body = (pivotbar("albums") + page_head("248 albums, 3,112 tracks", right)
+            + f'<div style="flex:1;overflow:hidden;padding:24px 56px 0"><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:40px 24px">{cards}</div></div>'
             + mini())
     return (window if bare else win)(1440, 900, body)
 
 
-def album_detail_window(compact: bool = False) -> str:
+def album_detail_window(compact: bool = False, long: bool = False) -> str:
     g = 32 if compact else 56
-    cov = 180 if compact else 240
-    rows = "".join(album_row(i + 1, t, d, playing=(i == 1)) for i, (t, d) in enumerate(TRACKS[: (5 if compact else 10)]))
-    if compact:
-        rows = "".join(album_row(i + 1, t, d, playing=(i == 1)) for i, (t, d) in enumerate(TRACKS[:6]))
-    title_cls = "d4" if compact else "d3"
-    header = (f'<div style="display:flex;gap:{28 if compact else 40}px;align-items:flex-end;padding:{16 if compact else 28}px {g}px 0">'
-              f'{cover(1, cov, "lo")}<div style="min-width:0;flex:1;display:flex;flex-direction:column;gap:{10 if compact else 14}px">'
-              f'<div class="ls i2">ALBUM · AMBIENT · 2021</div><div class="{title_cls} ell">low tide atlas</div>'
-              f'<div class="{"t2" if compact else "t1"} i2">Marisol Vega · 10 tracks · 46 min</div>'
-              f'<div style="display:flex;gap:12px;margin-top:{6 if compact else 12}px">{btn("Play","primary","" if compact else "l","","▶")}{btn("Shuffle","secondary","" if compact else "l")}'
-              f'<span class="ibtn" style="border:1px solid var(--rz-ink-4);{"" if compact else "width:44px;height:44px"}">{ic("plus",18)}</span><span class="ibtn" style="border:1px solid var(--rz-ink-4);{"" if compact else "width:44px;height:44px"}">{ic("more",18)}</span></div></div></div>')
-    rowhead = ('<div class="rowhead" style="grid-template-columns:28px minmax(0,1fr) 120px 28px 56px;margin-top:%dpx"><span>#</span><span>Title</span><span></span><span></span><span style="text-align:right">Time</span></div>' % (20 if compact else 36))
-    body = (pivotbar("albums", compact=compact) + f'<div style="flex:1;overflow:hidden;position:relative">{header}'
-            f'<div style="padding:0 {g}px">{rowhead}<div class="rows">{rows}</div></div>'
-            + '</div>' + mini(compact=compact))
-    return win(900 if compact else 1440, 600 if compact else 900, body, "compact" if compact else "")
+    w = 900 if compact else 1440
+    cov = 144 if compact else 288
+    cv = 4 if long else 1
+    rows = "".join(album_row(i + 1, t, d, playing=(i == 1 and not long)) for i, (t, d) in enumerate(TRACKS[: (5 if compact else 7)]))
+    lines, size = (["the unbearable lightness", "of being awake at 4 a.m."], 80) if long else (["low tide atlas"], 64 if compact else 132)
+    title, _ = hero_title(lines, size, 104)
+    if long:
+        title += '<div class="hero-note">deluxe edition · 2024 remaster</div>'
+    artist = "Marisol Vega &amp; The Night Shift Orchestra" if long else "Marisol Vega"
+    small = " s" if compact else ""
+    sq = 36 if compact else 44
+    tools = "".join(f'<span class="ibtn" style="border:1px solid var(--rz-on-art-40);width:{sq}px;height:{sq}px;color:var(--rz-ink)">{ic(n, 18)}</span>' for n in ["plus", "more"])
+    header = (f'<div style="display:flex;gap:{24 if compact else 32}px;padding:{12 if compact else 20}px {g}px 0">'
+              f'{cover(cv, cov)}<div style="min-width:0;flex:1;height:{cov}px;display:flex;flex-direction:column;justify-content:space-between">'
+              f'<div>{title}</div><div><div class="t1 ell" style="margin-bottom:{10 if compact else 16}px">{artist}<span style="color:var(--rz-on-art-55)">&ensp;2021, 10 tracks, 46 min</span></div>'
+              f'<div class="hero-acts" style="display:flex">{btn("play album", "primary", "hero" + small)}{btn("shuffle", "secondary", "hero" + small)}{tools}</div></div></div></div>')
+    body = (home_bg(cv, w) + '<div class="hero-shade list"></div>' + pivotbar("albums", compact=compact)
+            + f'<div style="flex:1;overflow:hidden;position:relative">{back_row(g)}{header}<div class="rows on-art" style="padding:0 {g}px;margin-top:{8 if compact else 28}px">{rows}</div></div>'
+            + mini(compact=compact))
+    return win(w, 600 if compact else 900, body, "home" + (" compact" if compact else ""))
 
 
 def playlists_window() -> str:
@@ -716,8 +867,8 @@ def playlists_window() -> str:
         return f'<div class="card {"is-hover" if hov else ""}"><div class="cv-wrap">{art}{play_disc if cvs else ""}</div><div class="meta"><span class="ttl ell{cj}">{n}</span><span class="sub">{s}</span></div></div>'
     tiles = "".join(tile(n, s, c, i == 0) for i, (n, s, c) in enumerate(pls))
     right = btn("New playlist", "secondary", "", "", "+")
-    body = (pivotbar("playlists") + page_head("6 PLAYLISTS · 127 TRACKS", "playlists", right)
-            + f'<div style="flex:1;overflow:hidden;padding:36px 56px 0"><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:40px 24px">{tiles}</div></div>'
+    body = (pivotbar("playlists") + page_head("6 playlists, 127 tracks", right)
+            + f'<div style="flex:1;overflow:hidden;padding:24px 56px 0"><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:40px 24px">{tiles}</div></div>'
             + mini())
     return win(1440, 900, body)
 
@@ -738,8 +889,8 @@ def artists_window() -> str:
     rows = "".join(arow(i, *a) for i, a in enumerate(arts))
     right = '<div class="chips"><span class="lab">SORT</span><span class="chip sel">A → Z</span><span class="chip">Most albums</span></div>'
     letters = "".join(f'<span class="ls {"i1" if c in "ACIKLM" else "i3"}" style="letter-spacing:0">{c}</span>' for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ#")
-    body = (pivotbar("artists") + page_head("142 ARTISTS", "artists", right)
-            + f'<div style="flex:1;overflow:hidden;padding:28px 56px 0;display:grid;grid-template-columns:1fr 20px;gap:24px"><div class="rows">{rows}</div>'
+    body = (pivotbar("artists") + page_head("142 artists", right)
+            + f'<div style="flex:1;overflow:hidden;padding:12px 56px 0;display:grid;grid-template-columns:1fr 20px;gap:24px"><div class="rows">{rows}</div>'
               f'<div style="display:flex;flex-direction:column;gap:5px;align-items:center;padding-top:8px">{letters}</div></div>'
             + mini())
     return win(1440, 900, body)
@@ -791,11 +942,10 @@ def genre_window(compact: bool = False) -> str:
              ("Fernweh", "OTTO BRANDT QUARTET · FERNWEH", 5, "5:48"), ("Northern Glass", "AURELIA MOSS · NORTHERN GLASS", 8, "4:20"),
              ("Paper Moons", "IDA KESSLER · PAPER MOONS", 3, "3:51")][: 2 if compact else 5]
     rows = "".join(search_row(t, s, cv, d) for t, s, cv, d in songs)
-    head = (f'<div style="padding:{12 if compact else 20}px {g}px 0;flex:none">'
-            f'<div style="display:flex;justify-content:space-between;align-items:center">{btn("Back","ghost","s","","←")}'
-            f'<span class="ls i2">GENRE · 64 TRACKS · 6 ALBUMS</span></div>'
+    head = (back_row(g, '<span class="t2 i2">64 tracks, 6 albums</span>')
+            + f'<div style="padding:0 {g}px;flex:none">'
             f'<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-top:12px">'
-            f'<div class="{"d3" if compact else "d1"} ell">jazz</div><div style="padding-bottom:6px;flex:none">{btn("Play genre","primary","","","▶")}</div></div></div>')
+            f'<div class="{"d3" if compact else "d1"} ell">jazz</div><div style="padding-bottom:6px;flex:none">{btn("play genre","primary","hero")}</div></div></div>')
     content = (f'<div style="flex:1;overflow:hidden;padding:28px {g}px 0">'
                f'<div class="lm i2" style="margin-bottom:16px">Albums</div>'
                f'<div style="display:grid;grid-template-columns:repeat({cols},1fr);gap:40px 24px">{cards}</div>'
@@ -821,14 +971,14 @@ def state_window(kind: str) -> str:
         return win(900, 600, pivotbar("artists", compact=True) + content + mini(compact=True), "compact")
     if kind == "loading":
         cards = "".join('<div class="card"><div class="sk shine" style="aspect-ratio:1/1"></div><div class="sk line" style="width:80%;margin-top:4px"></div><div class="sk line" style="width:50%;height:8px"></div></div>' for _ in range(8))
-        content = (f'<div style="padding:16px 32px 0"><div class="sk line" style="width:180px;height:10px"></div><div class="d3 i3" style="margin-top:14px">albums</div></div>'
+        content = (f'<div style="padding:16px 32px 0"><div class="sk line" style="width:180px;height:14px"></div></div>'
                    f'<div style="padding:24px 32px 0;flex:1;overflow:hidden"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:28px 20px">{cards}</div></div>')
         return win(900, 600, pivotbar("albums", compact=True) + content + mini(compact=True, empty=True), "compact")
     # local error + toast
     rows = "".join(playlist_row(i + 1, t, a, al, c, d) for i, (t, a, al, c, d) in enumerate([
         ("Northern Glass", "Aurelia Moss", "Northern Glass", 8, "4:20"), ("夜行列车", "林夕岚", "夜行列车", 7, "3:55"),
         ("Velvet Interstate", "Nightcoach", "Velvet Interstate", 4, "5:02")]))
-    content = (f'<div style="display:flex;gap:28px;align-items:flex-end;padding:16px 32px 0"><div style="width:140px;flex:none"><div class="mosaic">{cover(1)}{cover(2)}{cover(8)}{cover(4)}</div></div>'
+    content = (back_row(32) + f'<div style="display:flex;gap:28px;align-items:flex-end;padding:12px 32px 0"><div style="width:140px;flex:none"><div class="mosaic">{cover(1)}{cover(2)}{cover(8)}{cover(4)}</div></div>'
                f'<div><div class="ls i2">PLAYLIST · 24 TRACKS</div><div class="d4" style="margin-top:10px">road at night</div>'
                f'<div style="display:flex;gap:10px;margin-top:16px">{btn("Play","primary","","","▶")}{btn("Add tracks","secondary","","","+")}<span class="ibtn" style="border:1px solid var(--rz-ink-4)">{ic("more")}</span></div></div></div>'
                f'<div style="padding:20px 32px 0;position:relative;flex:1"><div class="rows">{rows}</div>'
@@ -856,7 +1006,7 @@ def titlebar_spec() -> str:
 
 def home_browse() -> str:
     W = 80 * 2 + 1728 * 2 + 80
-    H = 7875
+    H = 12120
     def pair(l1, w1, l2, w2):
         return (f'<div style="display:grid;grid-template-columns:1728px 1728px;gap:80px;margin-bottom:96px">'
                 f'<div>{l1}{w1}</div><div>{l2}{w2}</div></div>')
@@ -864,10 +1014,18 @@ def home_browse() -> str:
                           + "".join(f'<div>{l}{w}</div>' for l, w in items) + '</div>')
     body = (board_head("home &amp; browse", "RESONANT · macOS · 1440×900 DEFAULT · 900×600 FLOOR<br>NO FOCUS RINGS IN DEFAULT FRAMES")
             + titlebar_spec()
-            + pair(label("3.1", "Home · panorama", "1440 × 900 · wheel / swipe / ← →"), home_window(),
-                   label("3.2", "Albums", "1440 × 900 · 6 col · hover on card 3"), albums_window())
-            + pair(label("3.3", "Album detail", "1440 × 900 · header scrolls with list"), album_detail_window(),
+            + pair(label("3.1a", "Home", "1440 × 900 · wheel / swipe / ← →"), home_window("tide", "glass"),
+                   label("3.1b", "Home · halfway to the next album", "four layers at four speeds"), home_window("tide", "glass", at=.5))
+            + pair(label("3.1c", "Home · shortest content", "one word, two tracks"), home_window("fernweh", "train", index=4),
+                   label("3.1d", "Home · long name with an edition", "step 132, two lines"), home_window("long", "tide", index=3))
+            + trio([(label("3.1e", "Home · compact", "900 × 600"), home_window("tide", "glass", 900)),
+                    (label("3.1f", "Home · compact · Chinese", "900 × 600"), home_window("train", "glass", 900, index=6)),
+                    (label("3.1g", "Home · compact · long Chinese", "900 × 600"), home_window("sea", "fernweh", 900, index=11))])
+            + home_spec()
+            + pair(label("3.2", "Albums", "1440 × 900 · 6 col · hover on card 3"), albums_window(),
                    label("3.4", "Playlists", "1440 × 900 · own-track mosaics only"), playlists_window())
+            + pair(label("3.3", "Album detail", "1440 × 900 · ← back is the first row of every detail page"), album_detail_window(),
+                   label("3.3b", "Album detail · long name", "step 80, two lines"), album_detail_window(long=True))
             + pair(label("3.5", "Artists", "1440 × 900 · index rail"), artists_window(),
                    label("3.6", "Search · results", "1440 × 900 · keyboard selection"), search_window())
             + trio([(label("3.7", "Album detail · compact", "900 × 600 · display −1"), album_detail_window(True)),
@@ -938,8 +1096,8 @@ def mini_spec() -> str:
     def frame(inner, w=1440):
         return f'<div style="width:{w}px;background:var(--rz-paper);border:var(--rz-stroke-hairline);display:flex;flex-direction:column;padding-top:24px">{inner}</div>'
     items = [
-        ("4.1", "Mini player · playing", "≥ 1100 · next tease is static, not rotating", frame(mini())),
-        ("4.2", "Mini player · scrubber hover", "track grows 3 → 6 · knob · time tooltip", frame(mini(scrub_hover=True))),
+        ("4.1", "Mini player · playing", "≥ 1100 · next tease is static, not rotating", frame(mini(tease=True))),
+        ("4.2", "Mini player · scrubber hover", "track grows 3 → 6 · knob · time tooltip", frame(mini(scrub_hover=True, tease=True))),
         ("4.3", "Mini player · paused · regular", "1000–1099 · tease hidden", frame(mini(playing=False, tease=False), 1100)),
         ("4.4", "Mini player · compact", "900", frame(mini(compact=True), 900)),
         ("4.5", "Mini player · nothing playing", "idle, disabled transport", frame(mini(empty=True))),
@@ -948,7 +1106,7 @@ def mini_spec() -> str:
     for n, t, s, f in items:
         out += f'<div style="margin-bottom:44px">{label(n, t, s)}{f}</div>'
     anatomy = (f'<div class="panel" style="width:1440px;margin-bottom:56px"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:28px">'
-               f'<div><div class="lm acc">height 72</div><div class="bd i2" style="margin-top:6px">art 48 · padding 12 · surfaceElevated + top hairline. Lives in safeAreaInset(.bottom).</div></div>'
+               f'<div><div class="lm acc">height 72</div><div class="bd i2" style="margin-top:6px">Art 48 on the page gutter (56 / 32) · paper, scrubber as the only edge · artist in Barlow 16. Lives in safeAreaInset(.bottom).</div></div>'
                f'<div><div class="lm acc">scrubber 3 → 6pt</div><div class="bd i2" style="margin-top:6px">Full-width top edge, 20pt hit band. Hover shows knob + timecode tip. ←/→ with ⌘⇧ seeks ±15s.</div></div>'
                f'<div><div class="lm acc">no rotation</div><div class="bd i2" style="margin-top:6px">The 5.5s “now ↔ up next” rotator is removed. Next track sits in a static tease slot (≥ 1100) and in the Up Next rail.</div></div>'
                f'<div><div class="lm acc">click targets</div><div class="bd i2" style="margin-top:6px">Art + title open Now Playing (⌘L). Queue button toggles the Up Next rail/drawer. Play = magenta disc 40.</div></div></div></div>')
@@ -983,8 +1141,8 @@ def player() -> str:
 
 BOARDS = [
     ("01-Foundations.dc.html", foundations, "01 · Foundations — color, contrast, type, space, motion", 2200, 5240),
-    ("02-Components.dc.html", components, "02 · Components — buttons, rows, cards, sheets, states", 2200, 6120),
-    ("03-Home-Browse.dc.html", home_browse, "03 · Home & Browse — panorama, albums, detail, playlists, artists, search, genre", 3696, 7875),
+    ("02-Components.dc.html", components, "02 · Components — buttons, rows, cards, sheets, states", 2200, 6780),
+    ("03-Home-Browse.dc.html", home_browse, "03 · Home & Browse — panorama, albums, detail, playlists, artists, search, genre", 3696, 12120),
     ("04-Player-NowPlaying.dc.html", player, "04 · Player — mini player, now playing, up next", 3696, 3632),
 ]
 
@@ -993,6 +1151,7 @@ def main() -> None:
     tokens = (ROOT / "system" / "tokens.css").read_text(encoding="utf-8")
     remote = next(line for line in tokens.splitlines() if line.startswith("@import url(\"https://fonts.googleapis.com"))
     (CANVAS / "ds" / "resonant" / "tokens.css").write_text(tokens.replace(remote, '@import url("fonts.css");'), encoding="utf-8")
+    (CANVAS / "Home-Prototype.html").write_text(home_prototype(), encoding="utf-8")
     x = 0
     artboards = []
     for fname, fn, title, w, h in BOARDS:

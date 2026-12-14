@@ -89,7 +89,8 @@
   --rz-gutter-wide: 56px;
   --rz-titlebar-h: 28px;
   --rz-traffic-clear-x: 96px;
-  --rz-pivot-h: 64px;
+  --rz-pivot-h: 104px;
+  --rz-pivot-h-compact: 80px;
   --rz-miniplayer-h: 72px;
   --rz-upnext-rail-w: 320px;
   --rz-upnext-drawer-w: 360px;
@@ -122,6 +123,7 @@
   --rz-dur-base: 220ms;
   --rz-dur-slow: 360ms;
   --rz-dur-panorama: 600ms;
+  --rz-dur-home: 900ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -130,6 +132,7 @@
     --rz-dur-base: 0ms;
     --rz-dur-slow: 0ms;
     --rz-dur-panorama: 0ms;
+    --rz-dur-home: 0ms;
   }
 }
 
