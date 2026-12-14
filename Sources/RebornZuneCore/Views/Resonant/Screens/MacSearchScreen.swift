@@ -41,6 +41,21 @@ enum MacSearchFocusPolicy {
     }
 }
 
+enum MacSearchHeaderPolicy {
+    static func showsHeader(mode: LibrarySearchMode, query: String) -> Bool {
+        mode != .grouped
+    }
+
+    static func showsBackToResults(mode: LibrarySearchMode) -> Bool {
+        mode != .grouped
+    }
+
+    static func topPadding(mode: LibrarySearchMode, windowWidth: CGFloat) -> CGFloat {
+        guard mode == .grouped else { return 12 }
+        return windowWidth < 1000 ? 16 : 24
+    }
+}
+
 struct MacSearchScreen: View {
     let controller: LibrarySearchController
     let client: LibrarySearchClient
@@ -75,17 +90,13 @@ struct MacSearchScreen: View {
         MacSearchGridLayout.columnCount(windowWidth: windowSize.width)
     }
 
-    private var isEmptyQuery: Bool {
-        controller.mode == .grouped && LibrarySearchNormalizer.tokens(for: controller.query).isEmpty
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if !isEmptyQuery { header }
+            if MacSearchHeaderPolicy.showsHeader(mode: controller.mode, query: controller.query) { header }
             searchField
             content
         }
-        .padding(.top, isEmptyQuery ? (windowSize.width < 1000 ? 16 : 24) : 12)
+        .padding(.top, MacSearchHeaderPolicy.topPadding(mode: controller.mode, windowWidth: windowSize.width))
         .padding(.horizontal, ResonantWindowTokens.gutter(windowWidth: windowSize.width))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .onAppear {
@@ -165,14 +176,14 @@ struct MacSearchScreen: View {
 
     private var header: some View {
         HStack(alignment: .firstTextBaseline) {
-            ResonantText(controller.mode == .grouped ? "SEARCH · YOUR LIBRARY" : "SHOW ALL · \(modeTitle)", style: .labelS, color: ResonantColors.ink2)
+            ResonantText("SHOW ALL · \(modeTitle)", style: .labelS, color: ResonantColors.ink2)
             Spacer()
             if controller.showsLoadingIndicator {
                 ProgressView()
                     .controlSize(.small)
                     .accessibilityLabel("Searching")
             }
-            if controller.mode != .grouped {
+            if MacSearchHeaderPolicy.showsBackToResults(mode: controller.mode) {
                 ResonantButton("Back to Results", variant: .ghost, size: .s) {
                     controller.backToResults()
                     focus = .field
