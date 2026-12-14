@@ -34,6 +34,15 @@ public enum MacSearchGridLayout {
 
 /// macOS Global Search. `SearchScreen` remains the fallback when no
 /// `LibrarySearchClient` is supplied.
+enum MacSearchFocusPolicy {
+    static func focusesFieldOnAppear(
+        searchFocusRequestID: UInt,
+        handledSearchFocusRequestID: UInt
+    ) -> Bool {
+        searchFocusRequestID > handledSearchFocusRequestID
+    }
+}
+
 struct MacSearchScreen: View {
     let controller: LibrarySearchController
     let client: LibrarySearchClient
@@ -78,8 +87,15 @@ struct MacSearchScreen: View {
         .padding(.horizontal, MacSearchGridLayout.gutter(windowWidth: windowSize.width))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .onAppear {
-            suppressRestoredFocusRing = controller.selectedResultID != nil
-            focus = controller.selectedResultID.map(Focus.result) ?? .field
+            let focusesSearchField = MacSearchFocusPolicy.focusesFieldOnAppear(
+                searchFocusRequestID: router.searchFocusRequestID,
+                handledSearchFocusRequestID: router.handledSearchFocusRequestID)
+            if focusesSearchField { router.markSearchFocusRequestHandled() }
+            suppressRestoredFocusRing = !focusesSearchField && controller.selectedResultID != nil
+            focus = focusesSearchField ? .field : controller.selectedResultID.map(Focus.result) ?? .field
+            if focusesSearchField {
+                DispatchQueue.main.async { focus = .field }
+            }
             keyHandler.move = { move($0, proxy: nil) }
             keyHandler.isFieldFocused = focus == .field
             if keyMonitor == nil {
@@ -105,8 +121,13 @@ struct MacSearchScreen: View {
             if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }
             keyMonitor = nil
         }
-        .onChange(of: router.searchFocusRequestID) { _, _ in
+        .onChange(of: router.searchFocusRequestID) { _, requestID in
+            guard MacSearchFocusPolicy.focusesFieldOnAppear(
+                searchFocusRequestID: requestID,
+                handledSearchFocusRequestID: router.handledSearchFocusRequestID) else { return }
+            router.markSearchFocusRequestHandled()
             focus = .field
+            DispatchQueue.main.async { focus = .field }
         }
         .onChange(of: focus) { _, newValue in
             keyHandler.isFieldFocused = newValue == .field

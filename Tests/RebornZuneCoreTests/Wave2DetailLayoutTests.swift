@@ -36,6 +36,30 @@ final class Wave2DetailLayoutTests: XCTestCase {
         XCTAssertEqual(ResonantStatusLayout.symbolSize(windowWidth: 900), 64)
     }
 
+    func testCompactTwoLineAlbumHeroAlignsActionAndCoverBottoms() {
+        XCTAssertTrue(ResonantDetailLayout.alignsHeroActionsWithCoverBottom(
+            compact: true, titleLineCount: 2))
+        XCTAssertFalse(ResonantDetailLayout.alignsHeroActionsWithCoverBottom(
+            compact: true, titleLineCount: 1))
+        XCTAssertFalse(ResonantDetailLayout.alignsHeroActionsWithCoverBottom(
+            compact: false, titleLineCount: 2))
+    }
+
+    func testNewPivotAndCompactTrackGeometryMatchesHomeArtboards() {
+        XCTAssertEqual(PivotNavLayout.topPadding(windowWidth: 1440), 48)
+        XCTAssertEqual(PivotNavLayout.height(windowWidth: 1440), 104)
+        XCTAssertEqual(PivotNavLayout.fontSize(windowWidth: 1440), 40)
+        XCTAssertEqual(PivotNavLayout.lineHeight(windowWidth: 1440), 48)
+        XCTAssertEqual(PivotNavLayout.gap(windowWidth: 1440), 40)
+        XCTAssertEqual(PivotNavLayout.topPadding(windowWidth: 900), 36)
+        XCTAssertEqual(PivotNavLayout.height(windowWidth: 900), 80)
+        XCTAssertEqual(PivotNavLayout.fontSize(windowWidth: 900), 32)
+        XCTAssertEqual(PivotNavLayout.lineHeight(windowWidth: 900), 40)
+        XCTAssertEqual(PivotNavLayout.gap(windowWidth: 900), 28)
+        XCTAssertEqual(ResonantTrackRow.Variant.album.rowHeight(windowWidth: 900), 44)
+        XCTAssertEqual(ResonantTrackRow.Variant.album.rowHeight(windowWidth: 1440), 56)
+    }
+
     func testMosaicCellsCanFillTheirTwoCoverRectsWithoutAspectRatioOverflow() {
         XCTAssertEqual(CoverArtLayout.contentSize(
             in: CGSize(width: 100, height: 200), preservesSquareAspectRatio: false),

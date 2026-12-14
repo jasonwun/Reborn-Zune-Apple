@@ -22,6 +22,7 @@ final class Wave3MiniPlayerTests: XCTestCase {
         XCTAssertEqual(MiniPlayerLayout.playDiscSize, 40)
         XCTAssertEqual(MiniPlayerLayout.restingScrubberHeight, 3)
         XCTAssertEqual(MiniPlayerLayout.horizontalPadding(windowWidth: 900), 32)
+        XCTAssertEqual(MiniPlayerLayout.horizontalPadding(windowWidth: 1120), 40)
         XCTAssertEqual(MiniPlayerLayout.horizontalPadding(windowWidth: 1440), 56)
     }
 }

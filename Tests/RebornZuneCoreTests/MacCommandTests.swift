@@ -73,6 +73,35 @@ final class MacCommandTests: XCTestCase {
         XCTAssertEqual(router.route, .search)
     }
 
+    func testSearchCommandFocusOverridesRestoredResultFocusOnlyWhilePending() {
+        XCTAssertTrue(MacSearchFocusPolicy.focusesFieldOnAppear(
+            searchFocusRequestID: 1, handledSearchFocusRequestID: 0))
+        XCTAssertFalse(MacSearchFocusPolicy.focusesFieldOnAppear(
+            searchFocusRequestID: 1, handledSearchFocusRequestID: 1))
+        XCTAssertFalse(MacSearchFocusPolicy.focusesFieldOnAppear(
+            searchFocusRequestID: 0, handledSearchFocusRequestID: 0))
+    }
+
+    func testSearchFocusRequestIsConsumedBeforeDetailRoundTrip() {
+        let router = ResonantRouter(initial: .home)
+        let controller = LibrarySearchController(search: { _ in LibrarySearchResults() })
+        controller.select(albumID: "selected-album")
+        router.focusSearch()
+        XCTAssertTrue(MacSearchFocusPolicy.focusesFieldOnAppear(
+            searchFocusRequestID: router.searchFocusRequestID,
+            handledSearchFocusRequestID: router.handledSearchFocusRequestID))
+
+        router.markSearchFocusRequestHandled()
+        router.go(.album("selected-album"))
+        router.back()
+
+        XCTAssertEqual(router.route, .search)
+        XCTAssertEqual(controller.selectedResultID, "album:selected-album")
+        XCTAssertFalse(MacSearchFocusPolicy.focusesFieldOnAppear(
+            searchFocusRequestID: router.searchFocusRequestID,
+            handledSearchFocusRequestID: router.handledSearchFocusRequestID))
+    }
+
     func testFocusingSearchNavigatesAndRequestsFieldFocusEachTime() {
         let router = ResonantRouter()
 

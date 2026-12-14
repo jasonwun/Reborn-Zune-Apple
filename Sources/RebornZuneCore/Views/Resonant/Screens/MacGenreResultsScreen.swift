@@ -24,8 +24,6 @@ struct MacGenreResultsScreen: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                ResonantButton("← Back", variant: .ghost, size: .s, action: onBack)
-                    .accessibilityIdentifier("genre-back-button")
                 Spacer()
                 ResonantText("GENRE · \(results?.songs.count ?? 0) TRACKS · \(results?.albums.count ?? 0) ALBUMS", style: .labelS, color: ResonantColors.ink2)
             }

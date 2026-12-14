@@ -125,6 +125,19 @@ final class Wave2RoutingTests: XCTestCase {
         XCTAssertEqual(router.homePanorama.index, 1)
     }
 
+    func testHomeFocusRequestsCoverPagerAndReturningFromDetail() {
+        let router = ResonantRouter(initial: .home)
+        let initial = router.homeFocusRequestID
+
+        router.requestHomeFocus()
+        XCTAssertEqual(router.homeFocusRequestID, initial + 1)
+
+        router.go(.album("known-album"))
+        router.back()
+        XCTAssertEqual(router.route, .home)
+        XCTAssertEqual(router.homeFocusRequestID, initial + 2)
+    }
+
     func testAlbumsScrollOffsetSurvivesDetailRoundTrip() {
         let router = ResonantRouter(initial: .albums)
         router.albumsScrollOffset = 120
@@ -167,6 +180,24 @@ final class Wave2RoutingTests: XCTestCase {
         XCTAssertEqual(search.mode, .grouped)
         router.back()
         XCTAssertEqual(router.route, .home)
+    }
+
+    func testLibraryStatusNeverLosesPivotChromeOnHomeOrAlbumRoutes() {
+        XCTAssertTrue(ResonantChromePolicy.usesSelfContainedChrome(
+            route: .home, hasResolvedDetailAlbum: false,
+            libraryStatus: nil, needsLibraryFolder: false))
+        XCTAssertFalse(ResonantChromePolicy.usesSelfContainedChrome(
+            route: .home, hasResolvedDetailAlbum: false,
+            libraryStatus: .loading, needsLibraryFolder: false))
+        XCTAssertFalse(ResonantChromePolicy.usesSelfContainedChrome(
+            route: .home, hasResolvedDetailAlbum: false,
+            libraryStatus: nil, needsLibraryFolder: true))
+        XCTAssertTrue(ResonantChromePolicy.usesSelfContainedChrome(
+            route: .album("known-album"), hasResolvedDetailAlbum: true,
+            libraryStatus: nil, needsLibraryFolder: false))
+        XCTAssertFalse(ResonantChromePolicy.usesSelfContainedChrome(
+            route: .album("known-album"), hasResolvedDetailAlbum: true,
+            libraryStatus: .failed(message: "failed"), needsLibraryFolder: false))
     }
 
     func testDetailNavigationRequestIsDiscardedAfterRouteChange() {

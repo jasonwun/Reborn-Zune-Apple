@@ -63,7 +63,7 @@ public final class ResonantRouter {
 
         public var label: String {
             switch self {
-            case .home:       return "Today"
+            case .home:       return "Home"
             case .albums:     return "Albums"
             case .playlists:  return "Playlists"
             case .artists:    return "Artists"
@@ -80,7 +80,12 @@ public final class ResonantRouter {
     public private(set) var route: Route = .home
     /// Changes on every explicit Search-focus command, including repeated Cmd-F.
     public private(set) var searchFocusRequestID: UInt = 0
+    public private(set) var handledSearchFocusRequestID: UInt = 0
+    public private(set) var homeFocusRequestID: UInt = 0
     public var homePanorama = ResonantPanoramaState(panelCount: 0)
+    #if DEBUG
+    public var hasAppliedDebugHomePanel = false
+    #endif
     public var albumsSort: AlbumsScreen.AlbumSort = .title
     public var albumsScrollPosition = ScrollPosition()
     public var albumsScrollOffset: CGFloat = 0
@@ -164,6 +169,14 @@ public final class ResonantRouter {
         searchFocusRequestID &+= 1
     }
 
+    public func markSearchFocusRequestHandled() {
+        handledSearchFocusRequestID = searchFocusRequestID
+    }
+
+    public func requestHomeFocus() {
+        homeFocusRequestID &+= 1
+    }
+
     public func back() {
         if route == .search, let searchController, searchController.mode != .grouped {
             searchController.backToResults()
@@ -176,6 +189,7 @@ public final class ResonantRouter {
                 forwardHistory.removeFirst(forwardHistory.count - historyMax)
             }
             route = prev
+            if route == .home { requestHomeFocus() }
             navigationRevision &+= 1
         } else if route == .nowPlaying {
             route = .home

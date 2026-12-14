@@ -195,6 +195,7 @@ private struct ResonantHost: View {
         // M15.1: size tokens are fixed per screen (`.mac(screen:)`);
         // the live window size goes to `resonantWindowSize`, which views
         // use for discrete reflow decisions only (never as a multiplier).
+        let topExtension: Edge.Set = router.route == .nowPlaying ? [] : .top
         GeometryReader { proxy in
             ResonantApp(
                 engine: engine,
@@ -250,6 +251,7 @@ private struct ResonantHost: View {
             .environment(\.resonantWindowSize, proxy.size)
             .environment(\.resonantScreenSize, screenSize)
         }
+        .ignoresSafeArea(.container, edges: topExtension)
         .background(WindowSizeAccessor(targetSize: Self.initialWindowTarget))
         .background(WindowChromeConfigurator())
         .alert("Library Access", isPresented: Binding(
