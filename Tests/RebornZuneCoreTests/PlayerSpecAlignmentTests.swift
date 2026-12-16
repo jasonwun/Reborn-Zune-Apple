@@ -35,8 +35,19 @@ final class PlayerSpecAlignmentTests: XCTestCase {
         XCTAssertEqual(MiniPlayerLayout.sideColumnWidth(windowWidth: 1440, scale: 1), 548)
     }
 
-    func testVolumeControlDoesNotDisplayNumericPercentage() {
-        XCTAssertFalse(InlineVolumeControl.displaysNumericValue)
+    func testVolumeControlDoesNotDisplayNumericPercentage() throws {
+        let repositoryRoot = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let source = try String(
+            contentsOf: repositoryRoot.appending(
+                path: "Sources/RebornZuneCore/Views/Resonant/InlineVolumeControl.swift"
+            ),
+            encoding: .utf8
+        )
+        XCTAssertTrue(source.contains(".accessibilityValue"))
+        XCTAssertFalse(source.contains("ResonantText"))
     }
 
     func testCompactNowPlayingContentStaysInsideCompactGutters() {
@@ -79,7 +90,52 @@ final class PlayerSpecAlignmentTests: XCTestCase {
             "FROM Long Island City"
         )
         XCTAssertNil(NowPlayingLayout.sourceEyebrow(albumTitle: nil, year: 2024))
-        XCTAssertEqual(NowPlayingLayout.backHeaderTopInset, 0)
+        XCTAssertEqual(NowPlayingLayout.backHeaderTopInset, 10)
+    }
+
+    @MainActor
+    func testMiniPlayerArtistFontIsBarlowRegularAtSixteenPoints() {
+        let font = MiniPlayerArtistText.font(for: "Wayne Holloway", scale: 1)
+        XCTAssertEqual(font.pointSize, 16)
+        XCTAssertEqual(font.fontName, "BarlowCondensed-Regular")
+
+        let cjkFont = MiniPlayerArtistText.font(for: "林夕岚", scale: 1)
+        XCTAssertEqual(cjkFont.pointSize, 16)
+        XCTAssertNotEqual(cjkFont.fontName, "BarlowCondensed-Regular")
+    }
+
+    @MainActor
+    func testUpNextDropDestinationHandlesDownwardAndUpwardDrags() {
+        let tracks = (0..<4).map { index in
+            Music(
+                id: "drag-\(index)",
+                url: URL(fileURLWithPath: "/tmp/drag-\(index).m4a"),
+                title: "Drag \(index)",
+                artist: nil,
+                albumArtist: nil,
+                albumTitle: nil,
+                year: nil,
+                duration: 60,
+                artworkData: nil
+            )
+        }
+        let downward = PlaybackEngine()
+        downward.setQueue(tracks)
+        XCTAssertEqual(NowPlayingLayout.dropDestination(source: 0, destination: 1), 2)
+        downward.moveUpNext(
+            fromOffsets: IndexSet(integer: 0),
+            toOffset: NowPlayingLayout.dropDestination(source: 0, destination: 1)
+        )
+        XCTAssertEqual(downward.upNext.map(\.id), ["drag-2", "drag-1", "drag-3"])
+
+        let upward = PlaybackEngine()
+        upward.setQueue(tracks)
+        XCTAssertEqual(NowPlayingLayout.dropDestination(source: 2, destination: 0), 0)
+        upward.moveUpNext(
+            fromOffsets: IndexSet(integer: 2),
+            toOffset: NowPlayingLayout.dropDestination(source: 2, destination: 0)
+        )
+        XCTAssertEqual(upward.upNext.map(\.id), ["drag-3", "drag-1", "drag-2"])
     }
 
     func testUpNextMetadataUsesLiveCountAndWholeRemainingMinutes() {

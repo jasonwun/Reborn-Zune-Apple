@@ -106,9 +106,9 @@ struct RebornZuneMacApp: App {
             ContentView(library: library, engine: engine, history: history,
                         router: router, playlistInteraction: playlistInteraction,
                         appDelegate: appDelegate, queueStore: queueStore)
-                .frame(idealWidth: Self.initialWindowSize.width,
-                       idealHeight: Self.initialWindowSize.height)
+                .frame(minWidth: 1, minHeight: 1)
         }
+        .windowResizability(.contentMinSize)
         // First-launch window size (later launches restore the user's
         // frame). `idealWidth/idealHeight` on the content frame is NOT
         // honored by WindowGroup initial sizing — the window falls back

@@ -1,8 +1,9 @@
 import SwiftUI
 import AppKit
+import UniformTypeIdentifiers
 
 public enum NowPlayingLayout {
-    public static let backHeaderTopInset: CGFloat = 0
+    public static let backHeaderTopInset: CGFloat = 10
 
     public static func sourceEyebrow(albumTitle: String?, year: Int?) -> String? {
         guard let albumTitle else { return nil }
@@ -23,6 +24,10 @@ public enum NowPlayingLayout {
     public static func contentTrailingEdge(windowWidth: CGFloat, showsRail: Bool) -> CGFloat {
         ResonantWindowTokens.gutter(windowWidth: windowWidth)
             + contentWidth(windowWidth: windowWidth, showsRail: showsRail)
+    }
+
+    public static func dropDestination(source: Int, destination: Int) -> Int {
+        destination > source ? destination + 1 : destination
     }
 
     public static func drawerFrame(windowSize: CGSize) -> CGRect {
@@ -89,22 +94,6 @@ public struct NowPlayingScreen: View {
 
     private var displayedTime: TimeInterval { draggedTime ?? engine.currentTime }
     private var drawerFrame: CGRect { NowPlayingLayout.drawerFrame(windowSize: windowSize) }
-
-    private var disablesUpNextAnimation: Bool {
-        #if DEBUG
-        ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_NO_ANIMATION"] == "1"
-        #else
-        false
-        #endif
-    }
-
-    private var upNextAnimation: Animation? {
-        disablesUpNextAnimation ? nil : .easeInOut(duration: 0.36)
-    }
-
-    private var upNextTransition: AnyTransition {
-        disablesUpNextAnimation ? .identity : .move(edge: .trailing).combined(with: .opacity)
-    }
 
     public var body: some View {
         ZStack {
@@ -178,7 +167,7 @@ public struct NowPlayingScreen: View {
                     upNextEditor
                         .frame(width: ResonantWindowTokens.upNextRailWidth)
                         .frame(maxHeight: .infinity)
-                        .transition(upNextTransition)
+                        .transition(.move(edge: .trailing).combined(with: .opacity))
                 }
                 .padding(.trailing, ResonantWindowTokens.wideGutter)
                 .padding(.top, ResonantWindowTokens.upNextRailTop)
@@ -216,13 +205,13 @@ public struct NowPlayingScreen: View {
                     upNextEditor
                         .frame(width: drawerFrame.width, height: drawerFrame.height)
                         .resonantElevatedShadow()
-                        .transition(upNextTransition)
+                        .transition(.move(edge: .trailing).combined(with: .opacity))
                         .position(x: drawerFrame.midX, y: drawerFrame.midY)
                 }
                 .ignoresSafeArea()
             }
         }
-        .animation(upNextAnimation, value: showUpNext)
+        .animation(.easeInOut(duration: 0.36), value: showUpNext)
         .background(ResonantEscapeKeyMonitor(isActive: isEscapeActive, onEscape: handleEscape))
         .onAppear {
             PerfProbe.mark("nowplaying.appear")
@@ -317,7 +306,7 @@ public struct NowPlayingScreen: View {
                             )
                             .padding(.horizontal, 12)
                             .onDrag { NSItemProvider(object: String(index) as NSString) }
-                            .onDrop(of: ["public.text"], isTargeted: nil) { providers in
+                            .onDrop(of: [UTType.plainText.identifier], isTargeted: nil) { providers in
                                 dropUpNext(providers, at: index)
                             }
                         }
@@ -452,7 +441,10 @@ public struct NowPlayingScreen: View {
         provider.loadObject(ofClass: NSString.self) { value, _ in
             guard let value = value as? NSString, let source = Int(value as String) else { return }
             DispatchQueue.main.async {
-                engine.moveUpNext(fromOffsets: IndexSet(integer: source), toOffset: destination)
+                engine.moveUpNext(
+                    fromOffsets: IndexSet(integer: source),
+                    toOffset: NowPlayingLayout.dropDestination(source: source, destination: destination)
+                )
             }
         }
         return true

@@ -2,8 +2,6 @@ import SwiftUI
 
 /// Layout-stable volume control shared by the macOS player surfaces.
 struct InlineVolumeControl: View {
-    static let displaysNumericValue = false
-
     @Bindable var engine: PlaybackEngine
     let foregroundColor: Color
     let accentColor: Color
@@ -31,11 +29,6 @@ struct InlineVolumeControl: View {
                 .tint(accentColor)
                 .accessibilityLabel("Volume")
                 .accessibilityValue("\(percentage) percent")
-
-            if Self.displaysNumericValue {
-                ResonantText("\(percentage)", style: .numeric, color: foregroundColor)
-                    .frame(width: 26, alignment: .trailing)
-            }
         }
     }
 

@@ -56,6 +56,29 @@ public enum MiniPlayerLayout {
     }
 }
 
+struct MiniPlayerArtistText: View {
+    let text: String
+    let scale: CGFloat
+
+    static func font(for text: String, scale: CGFloat) -> NSFont {
+        ResonantFontRegistrar.ensureRegistered()
+        let size = MiniPlayerLayout.artistSubtitleSize * scale
+        guard !ResonantTextStyle.title3.containsCJK(text) else {
+            return NSFont.systemFont(ofSize: size, weight: .regular)
+        }
+        return NSFont(name: "BarlowCondensed-Regular", size: size)
+            ?? NSFont.systemFont(ofSize: size, weight: .regular)
+    }
+
+    var body: some View {
+        Text(text)
+            .font(Font(Self.font(for: text, scale: scale)))
+            .foregroundColor(ResonantColors.ink2)
+            .lineSpacing((MiniPlayerLayout.artistSubtitleLineHeight - MiniPlayerLayout.artistSubtitleSize) * scale)
+            .lineLimit(1)
+    }
+}
+
 public struct ResonantPlayingIndicator: View {
     public init() {}
 
@@ -75,7 +98,7 @@ public struct MiniPlayer: View {
     @Bindable var engine: PlaybackEngine
     let spacing: ResonantSpacing
     let onOpenNowPlaying: () -> Void
-    let onToggleUpNext: () -> Void
+    let onOpenUpNext: () -> Void
     let upNext: Music?
 
     @Environment(\.resonantLayout) private var layout
@@ -86,12 +109,12 @@ public struct MiniPlayer: View {
                 spacing: ResonantSpacing,
                 upNext: Music? = nil,
                 onOpenNowPlaying: @escaping () -> Void,
-                onToggleUpNext: @escaping () -> Void = {}) {
+                onOpenUpNext: @escaping () -> Void = {}) {
         self._engine = Bindable(wrappedValue: engine)
         self.spacing = spacing
         self.upNext = upNext
         self.onOpenNowPlaying = onOpenNowPlaying
-        self.onToggleUpNext = onToggleUpNext
+        self.onOpenUpNext = onOpenUpNext
     }
 
     private var elastic: CGFloat { layout.windowScale }
@@ -175,11 +198,7 @@ public struct MiniPlayer: View {
                 if engine.state == .playing {
                     ResonantPlayingIndicator()
                 }
-                ResonantText(metaLine(for: engine.currentItem), style: .title3, color: ResonantColors.ink2)
-                    .font(ResonantFont.display(MiniPlayerLayout.artistSubtitleSize * elastic, weight: .regular))
-                    .tracking(0)
-                    .lineSpacing((MiniPlayerLayout.artistSubtitleLineHeight - MiniPlayerLayout.artistSubtitleSize) * elastic)
-                    .lineLimit(1)
+                MiniPlayerArtistText(text: metaLine(for: engine.currentItem), scale: elastic)
             }
         }
     }
@@ -238,7 +257,7 @@ public struct MiniPlayer: View {
             ResonantText(
                 "\(ResonantScrubber.formatTime(displayedTime)) / \(ResonantScrubber.formatTime(engine.duration))",
                 style: .numeric,
-                color: ResonantColors.ink2
+                color: ResonantColors.ink3
             )
             .fixedSize()
             InlineVolumeControl(
@@ -250,9 +269,9 @@ public struct MiniPlayer: View {
                 systemName: "list.bullet",
                 label: "Up Next",
                 size: 28,
-                action: onToggleUpNext
+                action: onOpenUpNext
             )
-            .accessibilityIdentifier("mini-player-up-next-toggle")
+            .accessibilityIdentifier("mini-player-up-next-open")
         }
     }
 

@@ -452,7 +452,7 @@ public struct ResonantApp: View {
                    spacing: spacing,
                    upNext: upNext.first,
                    onOpenNowPlaying: { router.go(.nowPlaying) },
-                   onToggleUpNext: {
+                   onOpenUpNext: {
                        router.go(.nowPlaying)
                        upNextInteraction.open()
                    })
