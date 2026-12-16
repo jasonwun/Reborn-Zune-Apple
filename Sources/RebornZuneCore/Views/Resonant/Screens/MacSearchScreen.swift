@@ -28,6 +28,7 @@ public enum MacSearchResultsLayout {
     public static let overviewAlbumColumnCount = 3
     public static let overviewSongLimit = 5
     public static let compactArtistCoverSize: CGFloat = 44
+    public static let overviewArtistGap: CGFloat = 24
     public static let keyboardGroupOrder: [LibrarySearchMode] = [.songs, .albums, .artists]
 
     public static func columnCount(windowWidth: CGFloat) -> Int {
@@ -122,6 +123,13 @@ struct MacSearchScreen: View {
 
     private var cardColumnCount: Int {
         MacSearchGridLayout.columnCount(windowWidth: windowSize.width)
+    }
+
+    private var queryFieldActive: Bool {
+        MacSearchSelectionPolicy.queryFieldIsActive(
+            isFieldFocused: focus == .field,
+            selectedSongID: controller.selectedSongID
+        )
     }
 
     var body: some View {
@@ -232,7 +240,7 @@ struct MacSearchScreen: View {
         HStack(spacing: 16) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: windowSize.width < 1000 ? 24 : 30, weight: .light))
-                .foregroundColor(focus == .field ? ResonantColors.ink2 : ResonantColors.ink3)
+                .foregroundColor(queryFieldActive ? ResonantColors.ink2 : ResonantColors.ink3)
                 .accessibilityHidden(true)
             MacSearchNativeTextField(
                 text: Binding(
@@ -240,7 +248,7 @@ struct MacSearchScreen: View {
                     set: { controller.updateQuery($0) }
                 ),
                 placeholder: "songs, albums, artists",
-                isActive: focus == .field,
+                isActive: queryFieldActive,
                 onFocusChange: { active in
                     if active { focus = .field }
                     else if focus == .field { focus = nil }
@@ -281,8 +289,11 @@ struct MacSearchScreen: View {
         .padding(.bottom, 10)
         .overlay(alignment: .bottom) {
             Rectangle()
-                .fill(focus == .field ? ResonantColors.accent : ResonantColors.ink4)
-                .frame(height: focus == .field ? 2 : 1)
+                .fill(queryFieldActive ? ResonantColors.accent : ResonantColors.ink4)
+                .frame(height: MacSearchSelectionPolicy.queryUnderlineHeight(
+                    isFieldFocused: focus == .field,
+                    selectedSongID: controller.selectedSongID
+                ))
         }
         .padding(.bottom, 4)
     }
@@ -436,38 +447,44 @@ struct MacSearchScreen: View {
                 if showHeader {
                     groupHeader(title: "Artists", count: controller.results.artists.count, mode: .artists)
                 }
-                LazyVGrid(
-                    columns: overview
-                        ? Array(repeating: GridItem(.flexible(), spacing: 16, alignment: .top), count: 2)
-                        : MacSearchGridLayout.cardColumns,
-                    spacing: overview ? 24 : MacSearchGridLayout.rowGap
-                ) {
-                    ForEach(artists) { artist in
-                        let id = resultID(artist: artist)
-                        Group {
-                            if overview {
-                                SearchArtistCompactRow(
-                                    artist: artist,
-                                    isSelected: controller.selectedResultID == id,
-                                    isFocusVisible: keyboardFocusVisible && focus == .result(id),
-                                    onOpen: { open(artist: artist) }
-                                )
-                            } else {
-                                SearchArtistCard(
-                                    artist: artist,
-                                    isSelected: controller.selectedResultID == id,
-                                    isFocusVisible: keyboardFocusVisible && focus == .result(id),
-                                    onOpen: { open(artist: artist) })
-                            }
-                        }
-                        .id(id)
-                        .focusable()
-                        .focused($focus, equals: .result(id))
-                        .focusEffectDisabled()
-                        .resonantKeyboardActivation { open(artist: artist) }
+                if overview {
+                    HStack(spacing: MacSearchResultsLayout.overviewArtistGap) {
+                        artistRows(artists, overview: true)
+                    }
+                } else {
+                    LazyVGrid(columns: MacSearchGridLayout.cardColumns, spacing: MacSearchGridLayout.rowGap) {
+                        artistRows(artists, overview: false)
                     }
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private func artistRows(_ artists: [LibrarySearchArtist], overview: Bool) -> some View {
+        ForEach(artists) { artist in
+            let id = resultID(artist: artist)
+            Group {
+                if overview {
+                    SearchArtistCompactRow(
+                        artist: artist,
+                        isSelected: controller.selectedResultID == id,
+                        isFocusVisible: keyboardFocusVisible && focus == .result(id),
+                        onOpen: { open(artist: artist) }
+                    )
+                } else {
+                    SearchArtistCard(
+                        artist: artist,
+                        isSelected: controller.selectedResultID == id,
+                        isFocusVisible: keyboardFocusVisible && focus == .result(id),
+                        onOpen: { open(artist: artist) })
+                }
+            }
+            .id(id)
+            .focusable()
+            .focused($focus, equals: .result(id))
+            .focusEffectDisabled()
+            .resonantKeyboardActivation { open(artist: artist) }
         }
     }
 
@@ -742,15 +759,9 @@ private struct SearchArtistCompactRow: View {
     var body: some View {
         Button(action: onOpen) {
             HStack(spacing: 12) {
-                ArtistMonogram(entry: ArtistMonogram.Entry(
-                    seed: artist.id,
-                    palette: [ResonantColors.ink, ResonantColors.surfaceElevated, ResonantColors.accent],
-                    monogram: String(artist.name.prefix(2)),
-                    catalogTag: nil
-                ))
-                .frame(
-                    width: MacSearchResultsLayout.compactArtistCoverSize,
-                    height: MacSearchResultsLayout.compactArtistCoverSize
+                ArtistInitialsAvatar(
+                    name: artist.name,
+                    size: MacSearchResultsLayout.compactArtistCoverSize
                 )
                 .resonantFocusRing(visible: isFocusVisible)
                 ResonantText(artist.name, style: .title2)
@@ -825,6 +836,14 @@ struct SearchArtwork: View {
 }
 
 enum MacSearchSelectionPolicy {
+    static func queryFieldIsActive(isFieldFocused: Bool, selectedSongID: UUID?) -> Bool {
+        isFieldFocused || selectedSongID != nil
+    }
+
+    static func queryUnderlineHeight(isFieldFocused: Bool, selectedSongID: UUID?) -> CGFloat {
+        queryFieldIsActive(isFieldFocused: isFieldFocused, selectedSongID: selectedSongID) ? 2 : 1
+    }
+
     static func shouldCollapseAutomaticSelection(from previousActive: Bool, to active: Bool) -> Bool {
         !previousActive && active
     }

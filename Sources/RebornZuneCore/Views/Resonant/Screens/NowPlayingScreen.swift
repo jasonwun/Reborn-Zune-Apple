@@ -485,7 +485,18 @@ public struct NowPlayingScreen: View {
 
 struct ResonantEscapeKeyMonitor: NSViewRepresentable {
     let isActive: Bool
+    let isSuppressed: () -> Bool
     let onEscape: () -> Void
+
+    init(
+        isActive: Bool,
+        isSuppressed: @escaping () -> Bool = { false },
+        onEscape: @escaping () -> Void
+    ) {
+        self.isActive = isActive
+        self.isSuppressed = isSuppressed
+        self.onEscape = onEscape
+    }
 
     final class Coordinator { var monitor: Any? }
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -504,7 +515,7 @@ struct ResonantEscapeKeyMonitor: NSViewRepresentable {
             context.coordinator.monitor = nil
         } else if isActive, context.coordinator.monitor == nil {
             context.coordinator.monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
-                guard event.keyCode == 53 else { return event }
+                guard event.keyCode == 53, !isSuppressed() else { return event }
                 Task { @MainActor in onEscape() }
                 return nil
             }

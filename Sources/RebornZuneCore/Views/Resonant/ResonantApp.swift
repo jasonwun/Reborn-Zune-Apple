@@ -338,6 +338,7 @@ public struct ResonantApp: View {
             isActive: ResonantDetailEscapePolicy.allowsEscape(
                 route: router.route,
                 isPresentingSheet: playlistInteraction.isPresentingSheet),
+            isSuppressed: { AlbumMenuPresentationState.shared.isOpen },
             onEscape: handleDetailEscape))
     }
 
@@ -512,8 +513,10 @@ public struct ResonantApp: View {
                                 playlistActions: playlistActions)
                 } else {
                     ResonantNotFoundView(
-                        itemDescription: "The album “\(id)” is missing or no longer exists in your Library.",
-                        onBack: { goBack(to: .albums) })
+                        entity: .album,
+                        itemDescription: "The album “\(id)” is missing or no longer exists in your Library. Its files may have moved or a Library Source was disconnected.",
+                        onBack: { goBack(to: .albums) },
+                        onOpenCollection: { router.go(.albums) })
                 }
             case .playlists:
                 PlaylistsScreen(
@@ -539,6 +542,7 @@ public struct ResonantApp: View {
                     resolveTracks: resolveTracks,
                     playlistActions: playlistActions,
                     onBack: { goBack(to: .playlists) },
+                    onOpenCollection: { router.go(.playlists) },
                     onAddTracks: { playlistInteraction.requestTrackPicker(playlistID: UUID(uuidString: id) ?? UUID()) },
                     onRename: { playlist in
                         playlistInteraction.requestRename(
@@ -569,7 +573,6 @@ public struct ResonantApp: View {
                     })
             case .artists:
                 MacArtistsScreen(library: library, spacing: spacing,
-                                 totalTrackCount: totalTrackCount,
                                  hasMoreTracks: hasMoreTracks,
                                  loadedTrackCount: loadedTrackCount,
                                  onLoadMore: onLoadMore,
@@ -583,8 +586,10 @@ public struct ResonantApp: View {
                                     playlistActions: playlistActions)
                 } else {
                     ResonantNotFoundView(
-                        itemDescription: "The artist “\(name)” is missing or no longer exists in your Library.",
-                        onBack: { goBack(to: .artists) })
+                        entity: .artist,
+                        itemDescription: "The artist “\(name)” is missing or no longer exists in your Library. Its files may have moved or a Library Source was disconnected.",
+                        onBack: { goBack(to: .artists) },
+                        onOpenCollection: { router.go(.artists) })
                 }
             case .search:
                 searchRoute
@@ -603,8 +608,10 @@ public struct ResonantApp: View {
                     )
                 } else {
                     ResonantNotFoundView(
-                        itemDescription: "Genre results require a Library search index.",
-                        onBack: { goBack(to: .search) })
+                        entity: .genre,
+                        itemDescription: "The genre “\(name)” is unavailable. Genre results require a Library search index.",
+                        onBack: { goBack(to: .search) },
+                        onOpenCollection: { router.go(.search) })
                 }
             case .nowPlaying:
                 EmptyView()
@@ -667,6 +674,7 @@ private struct PlaylistByIDScreen: View {
     let resolveTracks: (([String]) async -> [Music])?
     let playlistActions: PlaylistActions?
     let onBack: () -> Void
+    let onOpenCollection: () -> Void
     let onAddTracks: () -> Void
     let onRename: (StoredPlaylist) -> Void
     let onDelete: (StoredPlaylist) -> Void
@@ -719,8 +727,10 @@ private struct PlaylistByIDScreen: View {
             }
         } else {
             ResonantNotFoundView(
-                itemDescription: "This Playlist is missing or no longer exists.",
-                onBack: onBack)
+                entity: .playlist,
+                itemDescription: "This Playlist is missing or no longer exists. It may have been removed from this Library.",
+                onBack: onBack,
+                onOpenCollection: onOpenCollection)
         }
     }
 }

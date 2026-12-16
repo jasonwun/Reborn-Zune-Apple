@@ -4,6 +4,8 @@ public enum CoverMosaicLayout {
     public static let maximumCoverCount = 4
     public static let emptyIconMinimumSize: CGFloat = ResonantSpaceTokens.space4
     public static let emptyIconScale: CGFloat = 0.12
+    public static let emptyBorderDash: [CGFloat] = [6, 4]
+    public static let emptyBorderColor = ResonantColorTokens.ink3
 
     public static func frames(count: Int, size: CGSize) -> [CGRect] {
         let side = min(size.width, size.height)
@@ -62,9 +64,15 @@ public struct CoverMosaic: View {
             ZStack(alignment: .topLeading) {
                 if entries.isEmpty {
                     Rectangle()
-                        .fill(ResonantColors.surfaceElevated)
+                        .fill(.clear)
                         .overlay {
-                            Rectangle().strokeBorder(ResonantColors.ink4, lineWidth: ResonantStrokeTokens.hairline)
+                            Rectangle().strokeBorder(
+                                CoverMosaicLayout.emptyBorderColor.color,
+                                style: StrokeStyle(
+                                    lineWidth: ResonantStrokeTokens.hairline,
+                                    dash: CoverMosaicLayout.emptyBorderDash
+                                )
+                            )
                         }
                         .overlay {
                             Image(systemName: "plus")

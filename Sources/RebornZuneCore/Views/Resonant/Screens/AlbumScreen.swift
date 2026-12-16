@@ -1,5 +1,13 @@
 import SwiftUI
 
+public enum AlbumDetailActionLayout {
+    public static let iconSize: CGFloat = 18
+
+    public static func buttonSize(windowWidth: CGFloat) -> CGFloat {
+        windowWidth < 1000 ? 36 : 44
+    }
+}
+
 public struct AlbumScreen: View {
     let album: Album
     let spacing: ResonantSpacing
@@ -9,7 +17,6 @@ public struct AlbumScreen: View {
     let onArtist: (String) -> Void
     let playlistActions: PlaylistActions?
 
-    @State private var headerHover = false
     @State private var headerBottom = CGFloat.greatestFiniteMagnitude
     @State private var headerHeight: CGFloat = 0
     @State private var trackInteraction = ResonantTrackInteractionState()
@@ -201,7 +208,6 @@ public struct AlbumScreen: View {
                 actionButtons(showPlaylistActions: true)
             }
         }
-        .onHover { headerHover = $0 }
         .contextMenu {
             QueueActionButtons(
                 onPlayNext: { engine.playNext(album.tracks) },
@@ -248,14 +254,28 @@ public struct AlbumScreen: View {
                 engine.shuffleArtist(album.tracks)
             }
             if showPlaylistActions, let playlistActions {
-                AddToPlaylistMenu(actions: playlistActions, tracks: album.tracks)
-                    .menuStyle(.borderlessButton)
-                    .frame(height: metrics.buttonHeight)
-                TrackPlaylistMenu(
-                    actions: playlistActions, tracks: album.tracks, hover: headerHover,
-                    onPlayNext: { engine.playNext(album.tracks) },
-                    onPlayLater: { engine.playLater(album.tracks) })
-                    .frame(height: metrics.buttonHeight)
+                AlbumActionMenu(
+                    systemName: "plus",
+                    label: "Add album to playlist",
+                    accessibilityID: "album-add-to-playlist-button",
+                    size: AlbumDetailActionLayout.buttonSize(windowWidth: windowSize.width),
+                    entries: AlbumMenuEntry.playlistItems(actions: playlistActions, tracks: album.tracks)
+                )
+                AlbumActionMenu(
+                    systemName: "ellipsis",
+                    label: "More album actions",
+                    accessibilityID: "album-more-button",
+                    size: AlbumDetailActionLayout.buttonSize(windowWidth: windowSize.width),
+                    entries: [
+                        AlbumMenuEntry(title: "Play Next") { engine.playNext(album.tracks) },
+                        AlbumMenuEntry(title: "Play Later") { engine.playLater(album.tracks) },
+                        .divider(),
+                        AlbumMenuEntry(
+                            title: "Add to Playlist",
+                            children: AlbumMenuEntry.playlistItems(actions: playlistActions, tracks: album.tracks)
+                        ),
+                    ]
+                )
             }
         }
     }

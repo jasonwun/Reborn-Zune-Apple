@@ -30,6 +30,10 @@ public struct ResonantTrackInteractionState: Equatable, Sendable {
 }
 
 public struct ResonantTrackRow: View {
+    public enum TrailingMetadata: Sendable, Equatable {
+        case album
+    }
+
     public enum Variant: Sendable {
         case album
         case playlist
@@ -60,6 +64,13 @@ public struct ResonantTrackRow: View {
 
         var showsDragHandle: Bool {
             self == .playlist || self == .upNext
+        }
+
+        public var trailingMetadata: TrailingMetadata? {
+            switch self {
+            case .playlist, .artist: .album
+            case .album, .search, .upNext: nil
+            }
         }
     }
 
@@ -179,10 +190,7 @@ public struct ResonantTrackRow: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if variant == .album {
-                ResonantText(track.genre ?? "—", style: .labelS, color: palette.secondary(disabled: disabled).color)
-                    .lineLimit(1)
-            } else if variant == .playlist || variant == .artist {
+            if variant.trailingMetadata == .album {
                 ResonantText(track.albumTitle ?? "—", style: .labelS, color: palette.secondary(disabled: disabled).color)
                     .lineLimit(1)
                     .frame(maxWidth: 180, alignment: .leading)

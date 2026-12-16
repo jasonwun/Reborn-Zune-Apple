@@ -1,10 +1,14 @@
 import SwiftUI
 import SwiftData
 
-private enum PlaylistEmptyStateLayout {
+enum PlaylistEmptyStateLayout {
     static let contentGap: CGFloat = 40
     static let mosaicSide: CGFloat = 160
     static let copyMaxWidth: CGFloat = 420
+
+    static func showsHeader(playlistCount: Int) -> Bool {
+        playlistCount > 0
+    }
 }
 
 public struct PlaylistsScreen: View {
@@ -40,16 +44,18 @@ public struct PlaylistsScreen: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .center, spacing: 32) {
-                ResonantText("YOUR LISTS · \(playlists.count) TOTAL", style: .labelS, color: ResonantColors.ink2)
-                    .lineLimit(1)
-                Spacer(minLength: 32)
-                ResonantButton("+ new playlist", variant: .secondary, size: .m, action: onCreateTapped)
-                    .padding(.horizontal, -(ResonantButtonStyle.focusRingOffset + ResonantButtonStyle.focusRingWidth))
+            if PlaylistEmptyStateLayout.showsHeader(playlistCount: playlists.count) {
+                HStack(alignment: .center, spacing: 32) {
+                    ResonantText("YOUR LISTS · \(playlists.count) TOTAL", style: .labelS, color: ResonantColors.ink2)
+                        .lineLimit(1)
+                    Spacer(minLength: 32)
+                    ResonantButton("+ new playlist", variant: .secondary, size: .m, action: onCreateTapped)
+                        .padding(.horizontal, -(ResonantButtonStyle.focusRingOffset + ResonantButtonStyle.focusRingWidth))
+                }
+                .frame(minHeight: 52)
+                .padding(.top, 16)
+                .padding(.bottom, windowSize.height <= 600 ? 16 : 24)
             }
-            .frame(minHeight: 52)
-            .padding(.top, 16)
-            .padding(.bottom, windowSize.height <= 600 ? 16 : 24)
 
             if playlists.isEmpty {
                 emptyState

@@ -13,6 +13,7 @@ final class SearchSpecAlignmentTests: XCTestCase {
         XCTAssertEqual(MacSearchResultsLayout.overviewAlbumColumnCount, 3)
         XCTAssertEqual(MacSearchResultsLayout.overviewSongLimit, 5)
         XCTAssertEqual(MacSearchResultsLayout.compactArtistCoverSize, 44)
+        XCTAssertEqual(MacSearchResultsLayout.overviewArtistGap, 24)
         XCTAssertEqual(MacSearchResultsLayout.columnGap, 48)
         XCTAssertEqual(MacSearchHeaderPolicy.emptyGenreTopSpacing, 28)
 
@@ -71,6 +72,16 @@ final class SearchSpecAlignmentTests: XCTestCase {
         let tint = MacSearchSelectionPolicy.selectionBackgroundColor
         XCTAssertNotEqual(tint, NSColor.clear)
         XCTAssertEqual(tint.alphaComponent, 1, accuracy: 0.000_001)
+    }
+
+    func testSongSelectionRetainsQueryFieldFocusAndCaret() {
+        let songID = UUID()
+
+        XCTAssertTrue(MacSearchSelectionPolicy.queryFieldIsActive(isFieldFocused: true, selectedSongID: nil))
+        XCTAssertTrue(MacSearchSelectionPolicy.queryFieldIsActive(isFieldFocused: false, selectedSongID: songID))
+        XCTAssertFalse(MacSearchSelectionPolicy.queryFieldIsActive(isFieldFocused: false, selectedSongID: nil))
+        XCTAssertEqual(MacSearchSelectionPolicy.queryUnderlineHeight(isFieldFocused: false, selectedSongID: songID), 2)
+        XCTAssertEqual(MacSearchSelectionPolicy.queryUnderlineHeight(isFieldFocused: false, selectedSongID: nil), 1)
     }
 
     func testGenreTileUsesLowercaseTitleAndVisibleHoverSurface() {
