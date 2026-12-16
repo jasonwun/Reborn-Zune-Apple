@@ -189,7 +189,7 @@ def pivotbar(active: str, compact: bool = False, hover: str | None = None) -> st
             f'<div class="tools"><span class="ibtn s">{ic("gear", 16)}</span></div></div>')
 
 
-def mini(compact: bool = False, playing: bool = True, progress: float = 0.38, tease: bool = False,
+def mini(compact: bool = False, playing: bool = True, progress: float = 0.38, tease: bool = True,
          scrub_hover: bool = False, empty: bool = False) -> str:
     if empty:
         return ('<div class="mini" style="grid-template-columns:1fr auto 1fr">'
@@ -283,7 +283,7 @@ def media_card(i: int, title: str, sub: str, state: str = "", w: int | None = No
 def page_head(meta: str, right: str = "", g: int = 56) -> str:
     """One quiet row under the pivots. The page name is never repeated."""
     return (f'<div style="padding:16px {g}px 0;display:flex;align-items:center;justify-content:space-between;gap:32px;flex:none;min-height:52px">'
-            f'<div class="t2 i2 ell">{meta}</div><div style="display:flex;gap:12px;align-items:center;flex:none">{right}</div></div>')
+            f'<div class="ls i2 ell">{meta}</div><div style="display:flex;gap:12px;align-items:center;flex:none">{right}</div></div>')
 
 
 
@@ -826,7 +826,7 @@ def albums_window(bare: bool = False) -> str:
     cards = "".join(media_card(x[3], x[0], f"{x[1].upper()} · {x[2]}", "is-hover" if i == 2 else "", cjk=not x[0].isascii())
                     for i, x in enumerate(ALBUMS[:11])) + media_card(4, LONG[0], "MARISOL VEGA &amp; THE NIGHT SHIFT ORCHESTRA") + "".join(media_card(c, t, a, cjk=not t.isascii()) for c, t, a in MORE_ALBUMS)
     right = '<div class="chips"><span class="lab">SORT</span><span class="chip sel">A → Z</span><span class="chip">Artist</span><span class="chip">Year</span><span class="chip">Added</span></div>'
-    body = (pivotbar("albums") + page_head("248 albums, 3,112 tracks", right)
+    body = (pivotbar("albums") + page_head("COLLECTION · 248 ALBUMS · A → Z", right)
             + f'<div style="flex:1;overflow:hidden;padding:24px 56px 0"><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:40px 24px">{cards}</div></div>'
             + mini())
     return (window if bare else win)(1440, 900, body)
@@ -867,7 +867,7 @@ def playlists_window() -> str:
         return f'<div class="card {"is-hover" if hov else ""}"><div class="cv-wrap">{art}{play_disc if cvs else ""}</div><div class="meta"><span class="ttl ell{cj}">{n}</span><span class="sub">{s}</span></div></div>'
     tiles = "".join(tile(n, s, c, i == 0) for i, (n, s, c) in enumerate(pls))
     right = btn("New playlist", "secondary", "", "", "+")
-    body = (pivotbar("playlists") + page_head("6 playlists, 127 tracks", right)
+    body = (pivotbar("playlists") + page_head("YOUR LISTS · 6 TOTAL", right)
             + f'<div style="flex:1;overflow:hidden;padding:24px 56px 0"><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:40px 24px">{tiles}</div></div>'
             + mini())
     return win(1440, 900, body)
@@ -889,7 +889,7 @@ def artists_window() -> str:
     rows = "".join(arow(i, *a) for i, a in enumerate(arts))
     right = '<div class="chips"><span class="lab">SORT</span><span class="chip sel">A → Z</span><span class="chip">Most albums</span></div>'
     letters = "".join(f'<span class="ls {"i1" if c in "ACIKLM" else "i3"}" style="letter-spacing:0">{c}</span>' for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ#")
-    body = (pivotbar("artists") + page_head("142 artists", right)
+    body = (pivotbar("artists") + page_head("COLLECTION · 142 ARTISTS", right)
             + f'<div style="flex:1;overflow:hidden;padding:12px 56px 0;display:grid;grid-template-columns:1fr 20px;gap:24px"><div class="rows">{rows}</div>'
               f'<div style="display:flex;flex-direction:column;gap:5px;align-items:center;padding-top:8px">{letters}</div></div>'
             + mini())
@@ -942,7 +942,7 @@ def genre_window(compact: bool = False) -> str:
              ("Fernweh", "OTTO BRANDT QUARTET · FERNWEH", 5, "5:48"), ("Northern Glass", "AURELIA MOSS · NORTHERN GLASS", 8, "4:20"),
              ("Paper Moons", "IDA KESSLER · PAPER MOONS", 3, "3:51")][: 2 if compact else 5]
     rows = "".join(search_row(t, s, cv, d) for t, s, cv, d in songs)
-    head = (back_row(g, '<span class="t2 i2">64 tracks, 6 albums</span>')
+    head = (back_row(g, '<span class="ls i2">GENRE · 64 TRACKS · 6 ALBUMS</span>')
             + f'<div style="padding:0 {g}px;flex:none">'
             f'<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-top:12px">'
             f'<div class="{"d3" if compact else "d1"} ell">jazz</div><div style="padding-bottom:6px;flex:none">{btn("play genre","primary","hero")}</div></div></div>')
@@ -1046,8 +1046,17 @@ def home_browse() -> str:
 def np_window(w: int, h: int, mode: str, bare: bool = False) -> str:
     """mode: 'rail' (wide, Up Next rail open) | 'drawer' (compact, drawer open) | 'clean'"""
     compact = w < 1000
-    art_bg = ('<div style="position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-auto-rows:1fr;gap:0;transform:rotate(-6deg) scale(1.25);opacity:.9">'
-              + "".join(cover(((i * 5) % 12) + 1, None, None, "box-shadow:none;aspect-ratio:auto") for i in range(56)) + '</div>'
+    # Lit dark wall, as the app draws it: mixed 1x1 / 2x2 tiles, unrotated, darkened, with two
+    # zuneLighting pools (warm upper-left, cool right). Corner scrims only, no full-wall dim.
+    big = {0, 9, 14, 27, 33, 46}
+    tiles = "".join(
+        f'<div style="{"grid-column:span 2;grid-row:span 2;" if i in big else ""}filter:brightness(.22) saturate(.5)">'
+        + cover(((i * 7) % 12) + 1, None, None, "box-shadow:none;aspect-ratio:auto;width:100%;height:100%") + '</div>'
+        for i in range(84))
+    art_bg = (f'<div style="position:absolute;inset:-2px;display:grid;grid-template-columns:repeat({8 if compact else 12},1fr);grid-auto-rows:{w // (8 if compact else 12)}px;grid-auto-flow:dense;gap:2px;background:#000">{tiles}</div>'
+              '<div style="position:absolute;inset:0;mix-blend-mode:screen;background:'
+              'radial-gradient(38% 46% at 30% 30%, rgba(214,196,120,.5), rgba(214,196,120,0) 70%),'
+              'radial-gradient(30% 40% at 82% 34%, rgba(150,96,220,.5), rgba(150,96,220,0) 70%)"></div>'
               '<div style="position:absolute;inset:0;background:var(--rz-scrim-art-top)"></div>'
               '<div style="position:absolute;inset:0;background:var(--rz-scrim-art-bottom)"></div>')
     g = 32 if compact else 56
@@ -1057,19 +1066,19 @@ def np_window(w: int, h: int, mode: str, bare: bool = False) -> str:
     meta_w = 520 if not compact else 460
     meta = (f'<div style="position:absolute;left:{g}px;bottom:{128 if not compact else 120}px;display:flex;gap:24px;align-items:flex-end;width:{meta_w}px;z-index:4">'
             f'{cover(1, 160 if not compact else 112, "lo")}<div style="min-width:0;flex:1"><div class="ls" style="color:var(--rz-on-art-72)">FROM LOW TIDE ATLAS · 2021</div>'
-            f'<div class="{"d4" if not compact else "d5"}" style="margin-top:10px;color:var(--rz-on-art-100);text-transform:none">Undertow</div>'
+            f'<div class="{"d3" if not compact else "d4"}" style="margin-top:10px;color:var(--rz-on-art-100);text-transform:lowercase">undertow</div>'
             f'<div class="t1" style="margin-top:8px;color:var(--rz-on-art-72)">Marisol Vega</div></div></div>')
     scrub = (f'<div style="position:absolute;left:{g}px;right:{(320 + 56 + 32) if mode == "rail" else g}px;bottom:84px;z-index:4">'
              f'<div class="scrub is-hover"><div class="track"></div><div class="fill" style="width:38%"></div><div class="knob" style="left:38%"></div>'
              + ('<span class="tip" style="left:52%">2:11</span>' if mode == "rail" else "")
              + f'</div><div style="display:flex;justify-content:space-between;margin-top:6px"><span class="num" style="color:var(--rz-on-art-55)">1:36</span><span class="num" style="color:var(--rz-on-art-55)">−2:36</span></div></div>')
     oa = 'style="color:var(--rz-on-art-72)"'
-    transport = (f'<div style="position:absolute;left:{g}px;right:{(320 + 56 + 32) if mode == "rail" else g}px;bottom:22px;display:flex;align-items:center;gap:8px;z-index:4">'
-                 f'<span class="ibtn on">{ic("shuffle")}</span><span class="ibtn" {oa}>{ic("prev",22)}</span>'
-                 f'<span class="disc" style="width:56px;height:56px;margin:0 6px">{ic("pause",22)}</span><span class="ibtn" {oa}>{ic("next",22)}</span>'
-                 f'<span class="ibtn" {oa}>{ic("repeat")}</span><span style="flex:1"></span>'
-                 f'<span class="vol"><span class="ibtn s" {oa}>{ic("vol",16)}</span><span class="bar" style="background:var(--rz-on-art-24)"><b style="width:64%;background:var(--rz-on-art-72)"></b></span></span>'
-                 f'<span class="ibtn {"on" if mode != "clean" else ""}" {"" if mode != "clean" else oa}>{ic("queue")}</span></div>')
+    transport = (f'<div style="position:absolute;left:{g}px;right:{(320 + 56 + 32) if mode == "rail" else g}px;bottom:22px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;z-index:4">'
+                 f'<div style="display:flex;gap:8px"><span class="ibtn on">{ic("shuffle")}</span><span class="ibtn" {oa}>{ic("repeat")}</span></div>'
+                 f'<div style="display:flex;align-items:center;gap:8px"><span class="ibtn" {oa}>{ic("prev",22)}</span>'
+                 f'<span class="disc" style="width:56px;height:56px;margin:0 6px">{ic("pause",22)}</span><span class="ibtn" {oa}>{ic("next",22)}</span></div>'
+                 f'<div style="display:flex;gap:8px;align-items:center;justify-content:flex-end"><span class="ibtn {"on" if mode != "clean" else ""}" {"" if mode != "clean" else oa}>{ic("queue")}</span>'
+                 f'<span class="vol"><span class="ibtn s" {oa}>{ic("vol",16)}</span><span class="bar" style="background:var(--rz-on-art-24)"><b style="width:64%;background:var(--rz-on-art-72)"></b></span></span></div></div>')
     rows = (upnext_row("Signal &amp; Static", "The Harbor Lines", 2, "3:12", "is-hover") + upnext_row("Paper Moons", "Ida Kessler", 3, "4:40")
             + upnext_row("夜行列车", "林夕岚", 7, "3:55") + upnext_row("Fernweh", "Otto Brandt Quartet", 5, "6:02")
             + upnext_row("Northern Glass", "Aurelia Moss", 8, "4:20") + upnext_row(LONG[0], LONG[1], 4, "5:48")

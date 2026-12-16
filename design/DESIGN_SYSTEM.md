@@ -249,7 +249,8 @@ Home 与专辑详情的标题另用 §3.14 的四档，不走这张表。
 
 ### 3.4 FilterChip（筛选条）
 
-- label-m 大写；默认 ink2 + 1pt ink4 描边；选中 ink 字 + 2pt accent 底边；hover 描边 ink2。
+- label-m 大写；默认 ink2 + 1pt ink4 描边；选中 ink 字 + 2pt accent 底边（不填底色）；hover 描边 ink2。
+- 列表页表头（Albums / Playlists / Artists / 流派）：一行 label-s ink2 大写，`·` 分隔，如 `COLLECTION · 248 ALBUMS · A → Z`、`YOUR LISTS · 6 TOTAL`、`COLLECTION · 142 ARTISTS`、`GENRE · 64 TRACKS · 6 ALBUMS`；排序筛选条在同一行右侧。
 - 键盘：Tab 进入后 ← / → 移动，Space 选择。
 
 ### 3.5 Track Row（6 → 5 个统一变体）
@@ -314,11 +315,11 @@ Home 与专辑详情的标题另用 §3.14 的四档，不走这张表。
 
 ### 3.12 NowPlaying Console
 
-- 背景：封面墙（旋转 -6°）+ 左上角局部 scrim.artTop + scrim.artBottom；所有前景色使用 onArt 梯度。封面墙本身已是 zuneLighting 照亮的暗场表面，因此移除全墙 scrim.artDim：统一压暗会压垮光池，削弱峰值亮度与层次。
+- 背景：封面墙（不旋转，1×1 与 2×2 混排的暗场瓷贴，由 zuneLighting 光池照亮）+ 左上角局部 scrim.artTop + scrim.artBottom；所有前景色使用 onArt 梯度。封面墙本身已是 zuneLighting 照亮的暗场表面，因此移除全墙 scrim.artDim：统一压暗会压垮光池，削弱峰值亮度与层次。
 - 返回：36pt 方形 IconButton，位于 x=96（避开红绿灯），旁附 `NOW PLAYING` + `ESC` 提示。**取消 168pt 返回圆环**。
-- 曲名 display-3（wide 可 display-2），艺人 title-1 onArt.72，来源 eyebrow label-s。
+- 曲名 display-3（wide 可 display-2），小写显示；艺人 title-1 onArt.72，来源 eyebrow label-s（`FROM 专辑 · 年份`）。
 - Scrubber：轨道 4pt（onArt.24），hover 6pt + 圆形把手 12 + 时间提示；点击区高 24pt；时间码 numeric onArt.55。
-- 控制：Shuffle / Prev / Play Disc 56 / Next / Repeat；右侧音量 / Up Next（Like 无持久数据，已移除）。
+- 控制：三组排布——左 Shuffle / Repeat；中 Prev / Play Disc 56 / Next（居中于播放条宽度）；右 Up Next / 音量（Like 无持久数据，已移除）。
 - Up Next：宽 ≥1200 为常驻 rail（320，scrim.panel）；<1200 为 drawer（360，模态遮罩，Esc 关闭）；两者**同一头部、同一行组件、同一动作**，只换容器。
 
 ### 3.13 状态组件
