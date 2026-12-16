@@ -104,6 +104,40 @@ final class Wave2ShortcutTests: XCTestCase {
         XCTAssertEqual(drawer.handleEscape(at: 900), .exitNowPlaying)
     }
 
+    func testAlbumMenuDismissalDefersEscapeUntilNextRunLoop() async {
+        let state = AlbumMenuPresentationState.shared
+        state.isOpen = true
+        defer { state.isOpen = false }
+
+        state.closeAfterDismissal()
+
+        XCTAssertFalse(ResonantDetailEscapePolicy.allowsEscape(
+            route: .album("album"),
+            isPresentingSheet: false,
+            isPresentingMenu: state.isOpen
+        ))
+        await Task.yield()
+        XCTAssertFalse(state.isOpen)
+        XCTAssertTrue(ResonantDetailEscapePolicy.allowsEscape(
+            route: .album("album"),
+            isPresentingSheet: false,
+            isPresentingMenu: state.isOpen
+        ))
+    }
+
+    func testDismissedAlbumMenuSuppressesEscapeWithinDismissalWindow() async {
+        let state = AlbumMenuPresentationState.shared
+        state.isOpen = true
+        defer { state.isOpen = false }
+
+        state.closeAfterDismissal(at: 42)
+        await Task.yield()
+
+        XCTAssertFalse(state.isOpen)
+        XCTAssertTrue(state.shouldSuppressEscape(eventTimestamp: 42))
+        XCTAssertFalse(state.shouldSuppressEscape(eventTimestamp: 43))
+    }
+
     func testFocusRingUsesOuterInkTokenWithLayoutClearance() {
         XCTAssertEqual(ResonantFocusTokens.ringWidth, 2)
         XCTAssertEqual(ResonantFocusTokens.ringOffset, 2)

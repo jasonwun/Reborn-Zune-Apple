@@ -110,7 +110,7 @@ public struct PlaylistsScreen: View {
                 .frame(maxWidth: PlaylistEmptyStateLayout.copyMaxWidth, alignment: .leading)
                 HStack(spacing: ResonantSpaceTokens.space3) {
                     ResonantButton("+ new playlist", variant: .secondary, size: .m, action: onCreateTapped)
-                    ResonantText("⌘N", style: .labelS, color: ResonantColors.ink3)
+                    ResonantKeycap("⌘N")
                 }
             }
             Spacer(minLength: ResonantSpaceTokens.space0)

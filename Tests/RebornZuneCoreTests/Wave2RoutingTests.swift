@@ -200,6 +200,70 @@ final class Wave2RoutingTests: XCTestCase {
             libraryStatus: .failed(message: "failed"), needsLibraryFolder: false))
     }
 
+    func testOpeningAlbumFromSearchRestoresAllTracksFromLibrary() {
+        let (library, candidate) = makeSearchOrGenreAlbumCandidate()
+
+        let opened = ResonantDetailRouteResolver.completeAlbum(
+            candidate, resolved: [:], library: library)
+
+        XCTAssertEqual(opened.id, candidate.id)
+        XCTAssertEqual(opened.tracks.count, 11)
+    }
+
+    func testOpeningAlbumFromGenreRestoresAllTracksFromLibrary() {
+        let (library, candidate) = makeSearchOrGenreAlbumCandidate()
+
+        let opened = ResonantDetailRouteResolver.completeAlbum(
+            candidate, resolved: [:], library: library)
+
+        XCTAssertEqual(opened.title, "Long Island City")
+        XCTAssertEqual(opened.tracks.count, 11)
+    }
+
+    func testNotFoundSuppressesOnlyItsDuplicateSharedBackRow() {
+        XCTAssertFalse(ResonantChromePolicy.showsSharedBackRow(
+            route: .album("missing"),
+            hasSelfContainedChrome: false,
+            isNotFound: true
+        ))
+        XCTAssertTrue(ResonantChromePolicy.showsSharedBackRow(
+            route: .artist("Artist"),
+            hasSelfContainedChrome: false,
+            isNotFound: false
+        ))
+    }
+
+    private func makeSearchOrGenreAlbumCandidate() -> (ResonantLibrary, Album) {
+        let tracks = (1...11).map { index in
+            Music(
+                id: "track-\(index)",
+                url: URL(fileURLWithPath: "/tmp/track-\(index).m4a"),
+                title: "Track \(index)",
+                artist: "Wayne Holloway",
+                albumArtist: "Wayne Holloway",
+                albumTitle: "Long Island City",
+                year: 2024,
+                duration: 60,
+                artworkData: nil
+            )
+        }
+        let full = Album(
+            id: "long-island-city",
+            title: "Long Island City",
+            albumArtist: "Wayne Holloway",
+            year: 2024,
+            tracks: tracks
+        )
+        let candidate = Album(
+            id: full.id,
+            title: full.title,
+            albumArtist: full.albumArtist,
+            year: full.year,
+            tracks: []
+        )
+        return (ResonantLibrary(albums: [full], artists: []), candidate)
+    }
+
     func testDetailNavigationRequestIsDiscardedAfterRouteChange() {
         let router = ResonantRouter(initial: .albums)
         let request = router.beginDetailNavigation()

@@ -36,12 +36,28 @@ struct AlbumMenuEntry {
 final class AlbumMenuPresentationState {
     static let shared = AlbumMenuPresentationState()
     var isOpen = false
+    private var dismissalTimestamp: TimeInterval?
+
+    func closeAfterDismissal(at timestamp: TimeInterval? = nil) {
+        dismissalTimestamp = timestamp ?? ProcessInfo.processInfo.systemUptime
+        DispatchQueue.main.async {
+            self.isOpen = false
+        }
+    }
+
+    func shouldSuppressEscape(eventTimestamp: TimeInterval? = nil) -> Bool {
+        if isOpen { return true }
+        let timestamp = eventTimestamp ?? NSApp?.currentEvent?.timestamp ?? ProcessInfo.processInfo.systemUptime
+        defer { dismissalTimestamp = nil }
+        guard let dismissalTimestamp else { return false }
+        return timestamp >= dismissalTimestamp && timestamp - dismissalTimestamp <= 0.5
+    }
 }
 
 private final class AlbumMenuCloseDelegate: NSObject, NSMenuDelegate {
     func menuDidClose(_ menu: NSMenu) {
         MainActor.assumeIsolated {
-            AlbumMenuPresentationState.shared.isOpen = false
+            AlbumMenuPresentationState.shared.closeAfterDismissal()
         }
     }
 }

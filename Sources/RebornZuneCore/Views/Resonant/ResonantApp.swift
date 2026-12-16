@@ -13,6 +13,16 @@ enum ResonantChromePolicy {
         if case .album = route { return hasResolvedDetailAlbum }
         return false
     }
+
+    static func showsSharedBackRow(
+        route: ResonantRouter.Route,
+        hasSelfContainedChrome: Bool,
+        isNotFound: Bool
+    ) -> Bool {
+        guard !hasSelfContainedChrome, !isNotFound else { return false }
+        if case .genre = route { return false }
+        return ResonantDetailEscapePolicy.fallbackRoute(for: route) != nil
+    }
 }
 
 @MainActor
@@ -120,9 +130,11 @@ public struct ResonantApp: View {
         let request = router.beginDetailNavigation()
         Task {
             let resolved = await resolveAlbum(album) ?? album
+            let complete = ResonantDetailRouteResolver.completeAlbum(
+                resolved, resolved: resolvedAlbums, library: library)
             guard router.isCurrentDetailNavigation(request) else { return }
-            resolvedAlbums[resolved.id] = resolved
-            router.go(.album(resolved.id))
+            resolvedAlbums[complete.id] = complete
+            router.go(.album(complete.id))
         }
     }
 
@@ -268,10 +280,29 @@ public struct ResonantApp: View {
             needsLibraryFolder: needsLibraryFolder)
     }
 
+    private var isNotFoundRoute: Bool {
+        guard libraryStatus == nil, !needsLibraryFolder else { return false }
+        switch router.route {
+        case .album:
+            return currentDetailAlbum == nil
+        case .artist(let name):
+            return ResonantDetailRouteResolver.artist(
+                name: name, resolved: resolvedArtists, library: library) == nil
+        case .playlist(let id):
+            return !playlists.contains { $0.id.uuidString == id }
+        case .genre:
+            return searchClient == nil
+        default:
+            return false
+        }
+    }
+
     private var showsSharedBackRow: Bool {
-        guard !hasSelfContainedChrome else { return false }
-        if case .genre = router.route { return false }
-        return ResonantDetailEscapePolicy.fallbackRoute(for: router.route) != nil
+        ResonantChromePolicy.showsSharedBackRow(
+            route: router.route,
+            hasSelfContainedChrome: hasSelfContainedChrome,
+            isNotFound: isNotFoundRoute
+        )
     }
 
     @ViewBuilder
@@ -338,14 +369,15 @@ public struct ResonantApp: View {
             isActive: ResonantDetailEscapePolicy.allowsEscape(
                 route: router.route,
                 isPresentingSheet: playlistInteraction.isPresentingSheet),
-            isSuppressed: { AlbumMenuPresentationState.shared.isOpen },
+            isSuppressed: { AlbumMenuPresentationState.shared.shouldSuppressEscape() },
             onEscape: handleDetailEscape))
     }
 
     private func handleDetailEscape() {
         guard ResonantDetailEscapePolicy.allowsEscape(
             route: router.route,
-            isPresentingSheet: playlistInteraction.isPresentingSheet),
+            isPresentingSheet: playlistInteraction.isPresentingSheet,
+            isPresentingMenu: AlbumMenuPresentationState.shared.isOpen),
             let fallback = ResonantDetailEscapePolicy.fallbackRoute(for: router.route)
         else { return }
         goBack(to: fallback)
@@ -756,9 +788,10 @@ enum ResonantDetailEscapePolicy {
 
     static func allowsEscape(
         route: ResonantRouter.Route,
-        isPresentingSheet: Bool
+        isPresentingSheet: Bool,
+        isPresentingMenu: Bool = false
     ) -> Bool {
-        !isPresentingSheet && fallbackRoute(for: route) != nil
+        !isPresentingSheet && !isPresentingMenu && fallbackRoute(for: route) != nil
     }
 }
 
