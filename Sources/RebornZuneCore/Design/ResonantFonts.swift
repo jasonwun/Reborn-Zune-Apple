@@ -187,6 +187,36 @@ public enum ResonantTextStyle: String, CaseIterable, Sendable {
             return .system(size: size, weight: resolvedWeight)
         }
     }
+
+    func appKitFont(size: CGFloat, text: String) -> NSFont {
+        ResonantFontRegistrar.ensureRegistered()
+        let resolvedWeight = resolvedWeight(for: text)
+        guard !containsCJK(text), family == .display else {
+            return .systemFont(ofSize: size, weight: nsFontWeight(resolvedWeight))
+        }
+        let postscriptName: String
+        switch resolvedWeight {
+        case .ultraLight, .thin: postscriptName = "BarlowCondensed-ExtraLight"
+        case .light: postscriptName = "BarlowCondensed-Light"
+        case .regular: postscriptName = "BarlowCondensed-Regular"
+        case .medium: postscriptName = "BarlowCondensed-Medium"
+        default: postscriptName = "BarlowCondensed-SemiBold"
+        }
+        return NSFont(name: postscriptName, size: size)
+            ?? .systemFont(ofSize: size, weight: nsFontWeight(resolvedWeight))
+    }
+
+    private func nsFontWeight(_ weight: Font.Weight) -> NSFont.Weight {
+        switch weight {
+        case .ultraLight: .ultraLight
+        case .thin: .thin
+        case .light: .light
+        case .medium: .medium
+        case .semibold: .semibold
+        case .bold: .bold
+        default: .regular
+        }
+    }
 }
 
 public struct ResonantText: View {

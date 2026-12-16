@@ -4,6 +4,8 @@ import UniformTypeIdentifiers
 
 public enum NowPlayingLayout {
     public static let backHeaderTopInset: CGFloat = 10
+    public static let backButtonBorderWidth: CGFloat = 1
+    public static let escapeKeycapBorderWidth: CGFloat = 1
 
     public static func sourceEyebrow(albumTitle: String?, year: Int?) -> String? {
         guard let albumTitle else { return nil }
@@ -232,10 +234,17 @@ public struct NowPlayingScreen: View {
                 palette: .onArt,
                 action: onBack
             )
+            .overlay {
+                Rectangle().strokeBorder(
+                    ResonantColors.OnArt.v24,
+                    lineWidth: NowPlayingLayout.backButtonBorderWidth
+                )
+            }
             .accessibilityIdentifier("now-playing-back")
             HStack(spacing: 8) {
                 ResonantText("NOW PLAYING", style: .labelS, color: ResonantColors.OnArt.v72)
-                ResonantText("ESC", style: .labelS, color: ResonantColors.OnArt.v40)
+                ResonantKeycap("ESC", onArt: true, borderWidth: NowPlayingLayout.escapeKeycapBorderWidth)
+                    .accessibilityIdentifier("now-playing-escape-keycap")
             }
             Spacer()
         }

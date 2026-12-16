@@ -270,6 +270,7 @@ public struct ResonantApp: View {
 
     private var showsSharedBackRow: Bool {
         guard !hasSelfContainedChrome else { return false }
+        if case .genre = router.route { return false }
         return ResonantDetailEscapePolicy.fallbackRoute(for: router.route) != nil
     }
 

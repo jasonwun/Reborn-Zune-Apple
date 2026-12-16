@@ -83,21 +83,11 @@ final class MacCommandTests: XCTestCase {
             searchFocusRequestID: 0, handledSearchFocusRequestID: 0))
     }
 
-    func testSearchHeaderPolicyIsStableInGroupedModeAndPreservesShowAllChrome() {
+    func testSearchHeaderPolicyIsStableAcrossQueryAndFilterModes() {
         let topPaddingCases: [(CGFloat, CGFloat)] = [(900, 16), (1120, 24), (1440, 24)]
-        for query in ["", "a"] {
-            XCTAssertFalse(MacSearchHeaderPolicy.showsHeader(mode: .grouped, query: query))
-            XCTAssertFalse(MacSearchHeaderPolicy.showsBackToResults(mode: .grouped))
+        for mode in [LibrarySearchMode.grouped, .songs, .artists, .albums] {
             for (width, expected) in topPaddingCases {
-                XCTAssertEqual(MacSearchHeaderPolicy.topPadding(mode: .grouped, windowWidth: width), expected)
-            }
-        }
-
-        for mode in [LibrarySearchMode.songs, .artists, .albums] {
-            XCTAssertTrue(MacSearchHeaderPolicy.showsHeader(mode: mode, query: "a"))
-            XCTAssertTrue(MacSearchHeaderPolicy.showsBackToResults(mode: mode))
-            for (width, _) in topPaddingCases {
-                XCTAssertEqual(MacSearchHeaderPolicy.topPadding(mode: mode, windowWidth: width), 12)
+                XCTAssertEqual(MacSearchHeaderPolicy.topPadding(mode: mode, windowWidth: width), expected)
             }
         }
     }

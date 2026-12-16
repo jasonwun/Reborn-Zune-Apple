@@ -120,6 +120,31 @@ final class LibrarySearchStoreTests: XCTestCase {
         XCTAssertEqual(genres.prefix(3).map(\.count), [3, 2, 1])
     }
 
+    func testGenreDiscoveryIncludesAlbumCountsAndRepresentativeArtwork() async throws {
+        let context = ModelContext(container)
+        let artworkID = UUID()
+        context.insert(StoredTrack(
+            id: artworkID, path: "/fake/art.mp3", sourcePath: "/fake",
+            modificationDate: Date(timeIntervalSince1970: 1), fileSize: 1,
+            volumeID: nil, fileID: nil, title: "Art", artist: "Artist",
+            albumArtist: "Artist", albumTitle: "First", year: 2024,
+            genre: "Jazz", duration: 60, hasArtwork: true,
+            metadataVersion: currentMetadataVersion
+        ))
+        insertTrack(context, title: "Second", artist: "Artist", albumArtist: "Artist", albumTitle: "Second", genre: "Jazz")
+        insertTrack(context, title: "Plain", artist: nil, albumArtist: nil, albumTitle: nil, genre: "Ambient")
+        try context.save()
+        let search = LibrarySearchStore(modelContainer: container)
+
+        let genres = try await search.genres()
+
+        XCTAssertEqual(genres.first?.name, "Jazz")
+        XCTAssertEqual(genres.first?.albumCount, 2)
+        XCTAssertEqual(genres.first?.artworkTrackID, artworkID)
+        XCTAssertEqual(genres.last?.name, "Ambient")
+        XCTAssertNil(genres.last?.artworkTrackID)
+    }
+
     func testGenreResultsMatchOnlyExactNormalizedGenreAndIncludeOwnedAlbums() async throws {
         let context = ModelContext(container)
         insertTrack(context, title: "Exact", artist: "Artist", albumArtist: "Album Artist", albumTitle: "Shared", genre: "Post-Rock")

@@ -161,13 +161,18 @@ public final class LibrarySearchController {
         selection = nil
     }
 
+    public func clearQuery() {
+        mode = .grouped
+        scrollAnchorID = nil
+        start(text: "", debounceNanoseconds: 0, preserveSelection: false)
+    }
+
     public func escape() {
         if mode != .grouped {
             backToResults()
             return
         }
-        scrollAnchorID = nil
-        start(text: "", debounceNanoseconds: 0, preserveSelection: false)
+        clearQuery()
     }
 
     private func runCurrent(debounceNanoseconds: UInt64, preserveSelection: Bool) async {

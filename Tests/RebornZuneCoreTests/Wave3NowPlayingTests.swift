@@ -5,6 +5,8 @@ final class Wave3NowPlayingTests: XCTestCase {
     func testBackControlUsesTrafficLightSafeGeometry() {
         XCTAssertEqual(ResonantWindowTokens.trafficLightClearX, 96)
         XCTAssertEqual(ResonantWindowTokens.nowPlayingBackButtonSize, 36)
+        XCTAssertEqual(NowPlayingLayout.backButtonBorderWidth, 1)
+        XCTAssertEqual(NowPlayingLayout.escapeKeycapBorderWidth, 1)
         XCTAssertEqual(ResonantButtonStyle.focusRingWidth, 2)
         XCTAssertEqual(ResonantButtonStyle.focusRingOffset, 2)
     }
