@@ -2,6 +2,15 @@ import SwiftUI
 import AppKit
 
 public enum NowPlayingLayout {
+    public static let backHeaderTopInset: CGFloat = 0
+
+    public static func sourceEyebrow(albumTitle: String?, year: Int?) -> String? {
+        guard let albumTitle else { return nil }
+        let album = albumTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !album.isEmpty else { return nil }
+        return year.map { "FROM \(album) · \($0)" } ?? "FROM \(album)"
+    }
+
     public static func contentTrailingInset(showsRail: Bool) -> CGFloat {
         showsRail ? ResonantWindowTokens.upNextRailWidth + ResonantWindowTokens.upNextRailContentGap : 0
     }
@@ -138,6 +147,13 @@ public struct NowPlayingScreen: View {
                             )
                             .resonantArtShadow()
                         VStack(alignment: .leading, spacing: 6) {
+                            if let source = NowPlayingLayout.sourceEyebrow(
+                                albumTitle: track.albumTitle,
+                                year: track.year
+                            ) {
+                                ResonantText(source, style: .labelS, color: ResonantColors.OnArt.v55)
+                                    .lineLimit(1)
+                            }
                             ResonantText(track.title, style: .display3, color: ResonantColors.OnArt.v100)
                                 .lineLimit(2)
                                 .frame(maxWidth: 520, alignment: .leading)
@@ -145,7 +161,6 @@ public struct NowPlayingScreen: View {
                                 .help(track.title)
                             ResonantText(track.albumArtist ?? track.artist ?? "Unknown Artist", style: .title1, color: ResonantColors.OnArt.v72)
                                 .lineLimit(1)
-                            ResonantText(ResonantSynth.runtime(seconds: track.duration), style: .numeric, color: ResonantColors.OnArt.v55)
                         }
                         .padding(.bottom, 6)
                     }
@@ -229,14 +244,14 @@ public struct NowPlayingScreen: View {
                 action: onBack
             )
             .accessibilityIdentifier("now-playing-back")
-            VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 8) {
                 ResonantText("NOW PLAYING", style: .labelS, color: ResonantColors.OnArt.v72)
                 ResonantText("ESC", style: .labelS, color: ResonantColors.OnArt.v40)
             }
             Spacer()
         }
         .padding(.leading, ResonantWindowTokens.trafficLightClearX)
-        .padding(.top, 40)
+        .padding(.top, NowPlayingLayout.backHeaderTopInset)
     }
 
     private var upNextEditor: some View {

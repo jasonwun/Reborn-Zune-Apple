@@ -52,6 +52,36 @@ final class PlayerSpecAlignmentTests: XCTestCase {
         XCTAssertEqual(frame.maxX, 900)
     }
 
+    func testMiniPlayerArtistSubtitleUsesOriginalCaseWithoutAlbum() {
+        let track = Music(
+            id: "subtitle",
+            url: URL(fileURLWithPath: "/tmp/subtitle.m4a"),
+            title: "Track",
+            artist: "Wayne Holloway",
+            albumArtist: nil,
+            albumTitle: "Long Island City",
+            year: 2024,
+            duration: 60,
+            artworkData: nil
+        )
+        XCTAssertEqual(MiniPlayerLayout.artistSubtitle(for: track), "Wayne Holloway")
+        XCTAssertEqual(MiniPlayerLayout.artistSubtitleSize, 16)
+        XCTAssertEqual(MiniPlayerLayout.artistSubtitleLineHeight, 20)
+    }
+
+    func testNowPlayingSourceEyebrowAndHeaderGeometry() {
+        XCTAssertEqual(
+            NowPlayingLayout.sourceEyebrow(albumTitle: "Long Island City", year: 2024),
+            "FROM Long Island City · 2024"
+        )
+        XCTAssertEqual(
+            NowPlayingLayout.sourceEyebrow(albumTitle: "Long Island City", year: nil),
+            "FROM Long Island City"
+        )
+        XCTAssertNil(NowPlayingLayout.sourceEyebrow(albumTitle: nil, year: 2024))
+        XCTAssertEqual(NowPlayingLayout.backHeaderTopInset, 0)
+    }
+
     func testUpNextMetadataUsesLiveCountAndWholeRemainingMinutes() {
         let boardDurations = [192, 280, 235, 362, 260, 348, 213] as [TimeInterval]
         XCTAssertEqual(UpNextPresentation.headerMeta(durations: boardDurations), "7 · 31 MIN")

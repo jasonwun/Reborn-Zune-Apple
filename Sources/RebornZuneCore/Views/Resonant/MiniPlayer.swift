@@ -29,6 +29,12 @@ public enum MiniPlayerLayout {
     public static let restingScrubberHeight: CGFloat = 3
     public static let columnSpacing: CGFloat = 24
     public static let transportSpacing: CGFloat = 8
+    public static let artistSubtitleSize: CGFloat = 16
+    public static let artistSubtitleLineHeight: CGFloat = 20
+
+    public static func artistSubtitle(for track: Music) -> String {
+        track.artist ?? track.albumArtist ?? "Unknown Artist"
+    }
 
     public static func transportWidth(scale: CGFloat) -> CGFloat {
         (4 * 28 + playDiscSize + 4 * transportSpacing) * scale
@@ -169,7 +175,10 @@ public struct MiniPlayer: View {
                 if engine.state == .playing {
                     ResonantPlayingIndicator()
                 }
-                ResonantText(metaLine(for: engine.currentItem), style: .labelS, color: ResonantColors.ink2)
+                ResonantText(metaLine(for: engine.currentItem), style: .title3, color: ResonantColors.ink2)
+                    .font(ResonantFont.display(MiniPlayerLayout.artistSubtitleSize * elastic, weight: .regular))
+                    .tracking(0)
+                    .lineSpacing((MiniPlayerLayout.artistSubtitleLineHeight - MiniPlayerLayout.artistSubtitleSize) * elastic)
                     .lineLimit(1)
             }
         }
@@ -197,9 +206,7 @@ public struct MiniPlayer: View {
 
     private func metaLine(for track: Music?) -> String {
         guard let track else { return "" }
-        let artist = track.artist ?? track.albumArtist ?? "Unknown Artist"
-        let album = track.albumTitle ?? ""
-        return album.isEmpty ? artist : "\(artist) — \(album)"
+        return MiniPlayerLayout.artistSubtitle(for: track)
     }
 
     private var scrubber: some View {
