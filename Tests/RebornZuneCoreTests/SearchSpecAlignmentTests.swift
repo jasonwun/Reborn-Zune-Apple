@@ -1,0 +1,73 @@
+import XCTest
+@testable import RebornZuneCore
+
+final class SearchSpecAlignmentTests: XCTestCase {
+    func testWideSearchResultsUseThreeColumnsAndCompactResultsStack() {
+        XCTAssertEqual(
+            MacSearchResultsLayout.columnModes(windowWidth: 1440),
+            [.albums, .songs, .artists]
+        )
+        XCTAssertEqual(MacSearchResultsLayout.columnCount(windowWidth: 1280), 3)
+        XCTAssertEqual(MacSearchResultsLayout.columnCount(windowWidth: 1279), 1)
+        XCTAssertEqual(
+            MacSearchResultsLayout.columnModes(windowWidth: 900),
+            [.songs, .albums, .artists]
+        )
+        XCTAssertEqual(MacSearchResultsLayout.columnGap, 32)
+
+        let columns = MacSearchResultsLayout.columnWidths(windowWidth: 1440)
+        XCTAssertEqual(columns.count, 3)
+        XCTAssertEqual(columns.reduce(0, +) + 64, 1328, accuracy: 0.000_001)
+        XCTAssertTrue(columns.allSatisfy { $0 > 0 })
+    }
+
+    func testSearchFilterTitlesAndResultCountUseCompleteResults() {
+        let results = LibrarySearchResults(
+            songs: (0..<14).map { Self.snapshot(title: "Song \($0)") },
+            artists: (0..<4).map {
+                LibrarySearchArtist(id: "artist-\($0)", name: "Artist \($0)", albumCount: 1, genre: nil)
+            },
+            albums: (0..<5).map {
+                LibrarySearchAlbum(id: "album-\($0)", title: "Album \($0)", albumArtist: "Artist", year: 2024, genre: nil)
+            }
+        )
+
+        XCTAssertEqual(MacSearchPresentation.resultCount(results), 23)
+        XCTAssertEqual(MacSearchPresentation.resultCountTitle(results), "23 RESULTS")
+        XCTAssertEqual(MacSearchPresentation.filterTitle(for: .grouped, results: results), "All")
+        XCTAssertEqual(MacSearchPresentation.filterTitle(for: .songs, results: results), "Songs · 14")
+        XCTAssertEqual(MacSearchPresentation.filterTitle(for: .albums, results: results), "Albums · 5")
+        XCTAssertEqual(MacSearchPresentation.filterTitle(for: .artists, results: results), "Artists · 4")
+        XCTAssertEqual(MacSearchPresentation.clearHint, "ESC CLEAR")
+    }
+
+    func testGenreTileCarriesStripeCoverAndAlbumMetadata() {
+        let artworkID = UUID()
+        let genre = LibrarySearchGenre(name: "Jazz", count: 64, albumCount: 6, artworkTrackID: artworkID)
+
+        XCTAssertEqual(GenreTilePresentation.stripeWidth, 3)
+        XCTAssertEqual(GenreTilePresentation.coverSize, 64)
+        XCTAssertEqual(GenreTilePresentation.countTitle(genre), "64 TRACKS · 6 ALBUMS")
+        XCTAssertEqual(genre.artworkTrackID, artworkID)
+        XCTAssertNotNil(GenreTilePresentation.stripeColor(genre: genre, artwork: nil))
+    }
+
+    func testCompactGenreGridUsesFourColumnsAndReadableBottomInset() {
+        XCTAssertEqual(MacGenreResultsLayout.columnCount(windowWidth: 900), 4)
+        XCTAssertEqual(MacGenreResultsLayout.cardWidth(windowWidth: 900), 191, accuracy: 0.000_001)
+        XCTAssertEqual(MacGenreResultsLayout.gutter(windowWidth: 900), 32)
+        XCTAssertEqual(MacGenreResultsLayout.scrollBottomInset, 24)
+        XCTAssertGreaterThanOrEqual(MacGenreResultsLayout.cardWidth(windowWidth: 900), 180)
+        XCTAssertLessThanOrEqual(MacGenreResultsLayout.cardWidth(windowWidth: 900), 240)
+    }
+
+    private static func snapshot(title: String) -> TrackSnapshot {
+        TrackSnapshot(
+            id: UUID(), path: "/fake/\(title)", sourcePath: "/fake",
+            modificationDate: Date(timeIntervalSince1970: 1), fileSize: 1,
+            volumeID: nil, fileID: nil, title: title, artist: "Artist",
+            albumArtist: "Artist", albumTitle: "Album", year: 2024,
+            duration: 60, hasArtwork: false, metadataVersion: currentMetadataVersion
+        )
+    }
+}

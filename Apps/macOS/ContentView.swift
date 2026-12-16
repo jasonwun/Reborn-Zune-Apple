@@ -114,8 +114,20 @@ private func demoSearchClient(library: ResonantLibrary) -> LibrarySearchClient {
             })
         },
         genres: {
-            let counts = tracks.compactMap(\.genre).reduce(into: [String: Int]()) { $0[$1, default: 0] += 1 }
-            return counts.keys.sorted().map { LibrarySearchGenre(name: $0, count: counts[$0] ?? 0) }
+            let names = Set(tracks.compactMap(\.genre))
+            return names.sorted().map { name in
+                let matching = tracks.filter { $0.genre == name }
+                let artworkTrack = matching.first { $0.artworkData != nil }
+                let artworkID = artworkTrack.flatMap { track in
+                    tracks.firstIndex(of: track).map { ids[$0] }
+                }
+                return LibrarySearchGenre(
+                    name: name,
+                    count: matching.count,
+                    albumCount: LibraryGrouping.albums(from: matching).count,
+                    artworkTrackID: artworkID
+                )
+            }
         },
         genreResults: { genre in
             let normalized = LibrarySearchNormalizer.normalize(genre)

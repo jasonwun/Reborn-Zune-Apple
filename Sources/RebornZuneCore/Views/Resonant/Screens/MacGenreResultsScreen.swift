@@ -1,7 +1,29 @@
 import SwiftUI
 
-private enum MacGenreResultsLayout {
-    static let headerBottom: CGFloat = 28
+public enum MacGenreResultsLayout {
+    public static let headerBottom: CGFloat = 16
+    public static let scrollBottomInset: CGFloat = 24
+
+    public static func gutter(windowWidth: CGFloat) -> CGFloat {
+        ResonantWindowTokens.gutter(windowWidth: windowWidth)
+    }
+
+    public static func columnCount(windowWidth: CGFloat) -> Int {
+        windowWidth < 1000 ? 4 : AlbumGridLayout.columnCount(windowWidth: windowWidth)
+    }
+
+    public static func cardWidth(windowWidth: CGFloat) -> CGFloat {
+        let count = columnCount(windowWidth: windowWidth)
+        return (AlbumGridLayout.gridWidth(windowWidth: windowWidth)
+            - CGFloat(count - 1) * AlbumGridLayout.columnGap) / CGFloat(count)
+    }
+
+    public static func cardColumns(windowWidth: CGFloat) -> [GridItem] {
+        Array(
+            repeating: GridItem(.flexible(), spacing: AlbumGridLayout.columnGap, alignment: .top),
+            count: columnCount(windowWidth: windowWidth)
+        )
+    }
 }
 
 struct MacGenreResultsScreen: View {
@@ -50,15 +72,11 @@ struct MacGenreResultsScreen: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             } else if let results {
                 ScrollView {
-                    LazyVStack(alignment: .leading, spacing: ResonantSpaceTokens.space6) {
+                    LazyVStack(alignment: .leading, spacing: windowSize.width < 1000 ? 20 : ResonantSpaceTokens.space6) {
                         if !results.albums.isEmpty {
                             ResonantText("ALBUMS", style: .labelM, color: ResonantColors.ink2)
                             LazyVGrid(
-                                columns: AlbumGridLayout.cardColumns(
-                                    minimum: MacSearchGridLayout.minimumCardWidth,
-                                    maximum: MacSearchGridLayout.maximumCardWidth,
-                                    spacing: MacSearchGridLayout.columnGap
-                                ),
+                                columns: MacGenreResultsLayout.cardColumns(windowWidth: windowSize.width),
                                 spacing: MacSearchGridLayout.rowGap
                             ) {
                                 ForEach(results.albums) { album in
@@ -99,7 +117,7 @@ struct MacGenreResultsScreen: View {
                         }
                     }
                     .padding(.horizontal, ResonantFocusTokens.layoutClearance)
-                    .padding(.bottom, ResonantWindowTokens.miniPlayerHeight - ResonantSpaceTokens.space1)
+                    .padding(.bottom, MacGenreResultsLayout.scrollBottomInset)
                 }
             } else {
                 ProgressView()
@@ -108,7 +126,7 @@ struct MacGenreResultsScreen: View {
             }
         }
         .padding(.top, ResonantSpaceTokens.space2)
-        .padding(.horizontal, spacing.padX)
+        .padding(.horizontal, MacGenreResultsLayout.gutter(windowWidth: windowSize.width))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .task(id: "\(genre)-\(committedRevision)") { await load() }
         .accessibilityIdentifier("genre-results-screen")

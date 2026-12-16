@@ -87,11 +87,15 @@ public struct LibrarySearchAlbum: Identifiable, Sendable, Equatable {
 public struct LibrarySearchGenre: Identifiable, Sendable, Equatable {
     public let name: String
     public let count: Int
+    public let albumCount: Int
+    public let artworkTrackID: UUID?
     public var id: String { name }
 
-    public init(name: String, count: Int) {
+    public init(name: String, count: Int, albumCount: Int = 0, artworkTrackID: UUID? = nil) {
         self.name = name
         self.count = count
+        self.albumCount = albumCount
+        self.artworkTrackID = artworkTrackID
     }
 }
 
@@ -169,15 +173,38 @@ public actor LibrarySearchStore {
     public func genres() throws -> [LibrarySearchGenre] {
         try ensureCurrentSearchKeys()
         let index = try currentMemoryIndex()
-        var counts: [String: Int] = [:]
-        for song in index.songs {
-            if let genre = song.snapshot.genre { counts[genre, default: 0] += 1 }
+        struct Aggregate {
+            var count = 0
+            var albumIDs: Set<String> = []
+            var artworkTrackID: UUID?
         }
-        return counts.sorted { lhs, rhs in
-            if lhs.value != rhs.value { return lhs.value > rhs.value }
+        var aggregates: [String: Aggregate] = [:]
+        for song in index.songs {
+            guard let genre = song.snapshot.genre else { continue }
+            var aggregate = aggregates[genre] ?? Aggregate()
+            aggregate.count += 1
+            aggregate.albumIDs.insert(Album.makeID(
+                title: song.snapshot.albumTitle ?? "Unknown Album",
+                albumArtist: LibraryGrouping.privilegedArtist(
+                    albumArtist: song.snapshot.albumArtist, artist: song.snapshot.artist)
+            ))
+            if aggregate.artworkTrackID == nil, song.snapshot.hasArtwork {
+                aggregate.artworkTrackID = song.snapshot.id
+            }
+            aggregates[genre] = aggregate
+        }
+        return aggregates.sorted { lhs, rhs in
+            if lhs.value.count != rhs.value.count { return lhs.value.count > rhs.value.count }
             let order = lhs.key.localizedCaseInsensitiveCompare(rhs.key)
             return order == .orderedSame ? lhs.key < rhs.key : order == .orderedAscending
-        }.prefix(15).map { LibrarySearchGenre(name: $0.key, count: $0.value) }
+        }.prefix(15).map {
+            LibrarySearchGenre(
+                name: $0.key,
+                count: $0.value.count,
+                albumCount: $0.value.albumIDs.count,
+                artworkTrackID: $0.value.artworkTrackID
+            )
+        }
     }
 
     public func results(inGenre genre: String) throws -> LibrarySearchResults {

@@ -21,8 +21,10 @@ public struct FilterChipRow<Value: Hashable>: View {
 
     public var body: some View {
         HStack(spacing: 18) {
-            ResonantText(label, style: .labelM, color: ResonantColors.ink3)
-                .frame(width: 74, alignment: .leading)
+            if !label.isEmpty {
+                ResonantText(label, style: .labelM, color: ResonantColors.ink3)
+                    .frame(width: 74, alignment: .leading)
+            }
 
             FlowLayout(spacing: 8, lineSpacing: 8) {
                 ForEach(Array(options.enumerated()), id: \.offset) { index, pair in

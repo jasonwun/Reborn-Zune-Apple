@@ -1,5 +1,46 @@
 import AppKit
+import CoreImage
 import SwiftUI
+
+public enum MacSearchPresentation {
+    public static let clearHint = "ESC CLEAR"
+
+    public static func resultCount(_ results: LibrarySearchResults) -> Int {
+        results.songs.count + results.albums.count + results.artists.count
+    }
+
+    public static func resultCountTitle(_ results: LibrarySearchResults) -> String {
+        "\(resultCount(results)) RESULTS"
+    }
+
+    public static func filterTitle(for mode: LibrarySearchMode, results: LibrarySearchResults) -> String {
+        switch mode {
+        case .grouped: "All"
+        case .songs: "Songs · \(results.songs.count)"
+        case .albums: "Albums · \(results.albums.count)"
+        case .artists: "Artists · \(results.artists.count)"
+        }
+    }
+}
+
+public enum MacSearchResultsLayout {
+    public static let columnGap: CGFloat = 32
+
+    public static func columnCount(windowWidth: CGFloat) -> Int {
+        windowWidth >= 1280 ? 3 : 1
+    }
+
+    public static func columnModes(windowWidth: CGFloat) -> [LibrarySearchMode] {
+        windowWidth >= 1280 ? [.albums, .songs, .artists] : [.songs, .albums, .artists]
+    }
+
+    public static func columnWidths(windowWidth: CGFloat) -> [CGFloat] {
+        let count = columnCount(windowWidth: windowWidth)
+        let availableWidth = MacSearchGridLayout.gridWidth(windowWidth: windowWidth)
+        let width = (availableWidth - CGFloat(count - 1) * columnGap) / CGFloat(count)
+        return Array(repeating: width, count: count)
+    }
+}
 
 public enum MacSearchGridLayout {
     public static let minimumCardWidth = AlbumGridLayout.minimumCardWidth
@@ -42,17 +83,8 @@ enum MacSearchFocusPolicy {
 }
 
 enum MacSearchHeaderPolicy {
-    static func showsHeader(mode: LibrarySearchMode, query: String) -> Bool {
-        mode != .grouped
-    }
-
-    static func showsBackToResults(mode: LibrarySearchMode) -> Bool {
-        mode != .grouped
-    }
-
     static func topPadding(mode: LibrarySearchMode, windowWidth: CGFloat) -> CGFloat {
-        guard mode == .grouped else { return 12 }
-        return windowWidth < 1000 ? 16 : 24
+        windowWidth < 1000 ? 16 : 24
     }
 }
 
@@ -92,8 +124,22 @@ struct MacSearchScreen: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if MacSearchHeaderPolicy.showsHeader(mode: controller.mode, query: controller.query) { header }
             searchField
+            if !LibrarySearchNormalizer.tokens(for: controller.query).isEmpty {
+                FilterChipRow(
+                    label: "",
+                    value: controller.mode,
+                    options: [LibrarySearchMode.grouped, .songs, .albums, .artists].map {
+                        ($0, MacSearchPresentation.filterTitle(for: $0, results: controller.results))
+                    },
+                    onChange: { mode in
+                        if mode == .grouped { controller.backToResults() }
+                        else { controller.showAll(mode) }
+                    }
+                )
+                .padding(.top, 10)
+                .accessibilityIdentifier("search-filter-row")
+            }
             content
         }
         .padding(.top, MacSearchHeaderPolicy.topPadding(mode: controller.mode, windowWidth: windowSize.width))
@@ -174,36 +220,53 @@ struct MacSearchScreen: View {
         .simultaneousGesture(TapGesture().onEnded { keyboardFocusVisible = false })
     }
 
-    private var header: some View {
-        HStack(alignment: .firstTextBaseline) {
-            ResonantText("SHOW ALL · \(modeTitle)", style: .labelS, color: ResonantColors.ink2)
-            Spacer()
-            if controller.showsLoadingIndicator {
-                ProgressView()
-                    .controlSize(.small)
-                    .accessibilityLabel("Searching")
-            }
-            if MacSearchHeaderPolicy.showsBackToResults(mode: controller.mode) {
-                ResonantButton("Back to Results", variant: .ghost, size: .s) {
-                    controller.backToResults()
+    private var searchField: some View {
+        HStack(spacing: 16) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: windowSize.width < 1000 ? 24 : 30, weight: .light))
+                .foregroundColor(focus == .field ? ResonantColors.ink2 : ResonantColors.ink3)
+                .accessibilityHidden(true)
+            TextField("songs, albums, artists", text: Binding(
+                get: { controller.query },
+                set: { controller.updateQuery($0) }
+            ))
+            .textFieldStyle(.plain)
+            .resonantText(.display3, text: controller.query)
+            .focused($focus, equals: .field)
+            .accessibilityIdentifier("global-search-field")
+            .background(MacSearchTextSelectionCleaner(
+                isActive: focus == .field,
+                textLength: controller.query.utf16.count
+            ))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if controller.query.isEmpty {
+                ResonantKeycap("⌘F")
+            } else {
+                ResonantText(MacSearchPresentation.resultCountTitle(controller.results), style: .labelS, color: ResonantColors.ink2)
+                    .fixedSize()
+                    .accessibilityIdentifier("search-result-count")
+                Button {
+                    controller.escape()
+                    focus = .field
+                } label: {
+                    ResonantKeycap(MacSearchPresentation.clearHint)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Clear Search")
+                .accessibilityIdentifier("search-clear-button")
+                .resonantKeyboardActivation {
+                    controller.escape()
                     focus = .field
                 }
-                .padding(.horizontal, -(ResonantButtonStyle.focusRingOffset + ResonantButtonStyle.focusRingWidth))
             }
         }
-        .padding(.bottom, 14)
-    }
-
-    private var searchField: some View {
-        TextField("Search your library", text: Binding(
-            get: { controller.query },
-            set: { controller.updateQuery($0) }
-        ))
-        .textFieldStyle(.plain)
-        .resonantText(.display3, text: controller.query)
-        .focused($focus, equals: .field)
-        .accessibilityIdentifier("global-search-field")
-        .padding(.bottom, 14)
+        .padding(.bottom, 10)
+        .overlay(alignment: .bottom) {
+            Rectangle()
+                .fill(focus == .field ? ResonantColors.accent : ResonantColors.ink4)
+                .frame(height: focus == .field ? 2 : 1)
+        }
+        .padding(.bottom, 4)
     }
 
     @ViewBuilder
@@ -235,9 +298,15 @@ struct MacSearchScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 ResonantText("BROWSE BY GENRE", style: .labelS, color: ResonantColors.ink2)
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: 12)], spacing: 12) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 220, maximum: 320), spacing: 12)], spacing: 12) {
                     ForEach(controller.genres) { genre in
-                        MacGenreTile(genre: genre) { router.go(.genre(genre.name)) }
+                        MacGenreTile(
+                            genre: genre,
+                            artwork: genre.artworkTrackID.flatMap { artwork[$0] }
+                        ) { router.go(.genre(genre.name)) }
+                        .task(id: genre.artworkTrackID) {
+                            if let id = genre.artworkTrackID { await loadArtwork(id) }
+                        }
                     }
                 }
                 .padding(.top, 16)
@@ -251,27 +320,43 @@ struct MacSearchScreen: View {
     private var resultsView: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 28) {
+                Group {
                     if controller.mode == .grouped {
-                        songGroup(Array(controller.results.songs.prefix(10)))
-                        artistGroup(Array(controller.results.artists.prefix(5)))
-                        albumGroup(Array(controller.results.albums.prefix(5)))
+                        if MacSearchResultsLayout.columnCount(windowWidth: windowSize.width) == 3 {
+                            HStack(alignment: .top, spacing: MacSearchResultsLayout.columnGap) {
+                                let widths = MacSearchResultsLayout.columnWidths(windowWidth: windowSize.width)
+                                albumGroup(Array(controller.results.albums.prefix(5)), overview: true)
+                                    .frame(width: widths[0], alignment: .topLeading)
+                                songGroup(Array(controller.results.songs.prefix(10)))
+                                    .frame(width: widths[1], alignment: .topLeading)
+                                artistGroup(Array(controller.results.artists.prefix(5)), overview: true)
+                                    .frame(width: widths[2], alignment: .topLeading)
+                            }
+                        } else {
+                            LazyVStack(alignment: .leading, spacing: 28) {
+                                songGroup(Array(controller.results.songs.prefix(10)))
+                                albumGroup(Array(controller.results.albums.prefix(5)))
+                                artistGroup(Array(controller.results.artists.prefix(5)))
+                            }
+                        }
                     } else {
-                        switch controller.mode {
-                        case .songs:
-                            songGroup(controller.results.songs, showHeader: false)
-                        case .artists:
-                            artistGroup(controller.results.artists, showHeader: false)
-                        case .albums:
-                            albumGroup(controller.results.albums, showHeader: false)
-                        case .grouped:
-                            EmptyView()
+                        LazyVStack(alignment: .leading, spacing: 28) {
+                            switch controller.mode {
+                            case .songs:
+                                songGroup(controller.results.songs, showHeader: false)
+                            case .artists:
+                                artistGroup(controller.results.artists, showHeader: false)
+                            case .albums:
+                                albumGroup(controller.results.albums, showHeader: false)
+                            case .grouped:
+                                EmptyView()
+                            }
                         }
                     }
                 }
-                .padding(.top, ResonantFocusTokens.layoutClearance)
+                .padding(.top, 24)
                 .padding(.horizontal, MacSearchGridLayout.horizontalContentPadding)
-                .padding(.bottom, 68 * layout.windowScale)
+                .padding(.bottom, 24)
             }
             .padding(.horizontal, -MacSearchGridLayout.horizontalContentPadding)
             .onAppear {
@@ -319,13 +404,18 @@ struct MacSearchScreen: View {
     }
 
     @ViewBuilder
-    private func artistGroup(_ artists: [LibrarySearchArtist], showHeader: Bool = true) -> some View {
+    private func artistGroup(_ artists: [LibrarySearchArtist], showHeader: Bool = true, overview: Bool = false) -> some View {
         if !artists.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 if showHeader {
                     groupHeader(title: "Artists", count: controller.results.artists.count, mode: .artists)
                 }
-                LazyVGrid(columns: MacSearchGridLayout.cardColumns, spacing: MacSearchGridLayout.rowGap) {
+                LazyVGrid(
+                    columns: overview
+                        ? Array(repeating: GridItem(.flexible(), spacing: 16, alignment: .top), count: 2)
+                        : MacSearchGridLayout.cardColumns,
+                    spacing: overview ? 24 : MacSearchGridLayout.rowGap
+                ) {
                     ForEach(artists) { artist in
                         let id = resultID(artist: artist)
                         SearchArtistCard(
@@ -345,13 +435,18 @@ struct MacSearchScreen: View {
     }
 
     @ViewBuilder
-    private func albumGroup(_ albums: [LibrarySearchAlbum], showHeader: Bool = true) -> some View {
+    private func albumGroup(_ albums: [LibrarySearchAlbum], showHeader: Bool = true, overview: Bool = false) -> some View {
         if !albums.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
                 if showHeader {
                     groupHeader(title: "Albums", count: controller.results.albums.count, mode: .albums)
                 }
-                LazyVGrid(columns: MacSearchGridLayout.cardColumns, spacing: MacSearchGridLayout.rowGap) {
+                LazyVGrid(
+                    columns: overview
+                        ? Array(repeating: GridItem(.flexible(), spacing: 16, alignment: .top), count: 2)
+                        : MacSearchGridLayout.cardColumns,
+                    spacing: overview ? 24 : MacSearchGridLayout.rowGap
+                ) {
                     ForEach(albums) { album in
                         let id = resultID(album: album)
                         SearchAlbumCard(
@@ -380,7 +475,7 @@ struct MacSearchScreen: View {
         HStack {
             ResonantText("\(title) · \(count)", style: .labelM, color: ResonantColors.ink2)
             Spacer()
-            ResonantButton("Show All", variant: .ghost, size: .s) { controller.showAll(mode) }
+            ResonantButton("Show all \(count)", variant: .ghost, size: .s) { controller.showAll(mode) }
                 .padding(.horizontal, -(ResonantButtonStyle.focusRingOffset + ResonantButtonStyle.focusRingWidth))
         }
         .padding(.bottom, 10)
@@ -412,27 +507,31 @@ struct MacSearchScreen: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    private var modeTitle: String {
-        switch controller.mode {
-        case .grouped: return "RESULTS"
-        case .songs: return "SONGS · \(controller.results.songs.count)"
-        case .artists: return "ARTISTS · \(controller.results.artists.count)"
-        case .albums: return "ALBUMS · \(controller.results.albums.count)"
-        }
-    }
-
     private var navigationItems: [LibrarySearchNavigationItem] {
         switch controller.mode {
         case .grouped:
-            return controller.results.songs.prefix(10).enumerated().map {
-                LibrarySearchNavigationItem(id: resultID(song: $0.element), group: .songs,
-                                            index: $0.offset, columns: 1)
-            } + controller.results.artists.prefix(5).enumerated().map {
-                LibrarySearchNavigationItem(id: resultID(artist: $0.element), group: .artists,
-                                            index: $0.offset, columns: cardColumnCount)
-            } + controller.results.albums.prefix(5).enumerated().map {
-                LibrarySearchNavigationItem(id: resultID(album: $0.element), group: .albums,
-                                            index: $0.offset, columns: cardColumnCount)
+            let overviewCardColumns = MacSearchResultsLayout.columnCount(windowWidth: windowSize.width) == 3
+                ? 2 : cardColumnCount
+            return MacSearchResultsLayout.columnModes(windowWidth: windowSize.width).flatMap { mode in
+                switch mode {
+                case .songs:
+                    return controller.results.songs.prefix(10).enumerated().map {
+                        LibrarySearchNavigationItem(id: resultID(song: $0.element), group: .songs,
+                                                    index: $0.offset, columns: 1)
+                    }
+                case .artists:
+                    return controller.results.artists.prefix(5).enumerated().map {
+                        LibrarySearchNavigationItem(id: resultID(artist: $0.element), group: .artists,
+                                                    index: $0.offset, columns: overviewCardColumns)
+                    }
+                case .albums:
+                    return controller.results.albums.prefix(5).enumerated().map {
+                        LibrarySearchNavigationItem(id: resultID(album: $0.element), group: .albums,
+                                                    index: $0.offset, columns: overviewCardColumns)
+                    }
+                case .grouped:
+                    return []
+                }
             }
         case .songs:
             return controller.results.songs.enumerated().map {
@@ -621,6 +720,26 @@ struct SearchArtwork: View {
     }
 }
 
+private struct MacSearchTextSelectionCleaner: NSViewRepresentable {
+    let isActive: Bool
+    let textLength: Int
+
+    func makeNSView(context: Context) -> NSView { NSView() }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        guard isActive else { return }
+        DispatchQueue.main.async {
+            guard let editor = nsView.window?.firstResponder as? NSTextView else { return }
+            editor.insertionPointColor = ResonantColorTokens.accent.nsColor
+            editor.selectedTextAttributes = [
+                .backgroundColor: NSColor.clear,
+                .foregroundColor: ResonantColorTokens.ink.nsColor,
+            ]
+            editor.selectedRange = NSRange(location: textLength, length: 0)
+        }
+    }
+}
+
 private final class MacSearchScrollContext {
     var proxy: ScrollViewProxy?
 }
@@ -630,25 +749,120 @@ private final class MacSearchKeyHandler {
     var isFieldFocused = false
 }
 
+struct ResonantKeycap: View {
+    let text: String
+    let onArt: Bool
+    let borderWidth: CGFloat
+
+    init(_ text: String, onArt: Bool = false, borderWidth: CGFloat = 1) {
+        self.text = text
+        self.onArt = onArt
+        self.borderWidth = borderWidth
+    }
+
+    var body: some View {
+        ResonantText(
+            text,
+            style: .labelS,
+            color: onArt ? ResonantColors.OnArt.v55 : ResonantColors.ink2
+        )
+        .padding(.horizontal, 6)
+        .padding(.vertical, 3)
+        .overlay {
+            Rectangle().strokeBorder(
+                onArt ? ResonantColors.OnArt.v24 : ResonantColors.ink4,
+                lineWidth: borderWidth
+            )
+        }
+        .fixedSize()
+    }
+}
+
+public enum GenreTilePresentation {
+    public static let stripeWidth: CGFloat = 3
+    public static let coverSize: CGFloat = 64
+
+    public static func countTitle(_ genre: LibrarySearchGenre) -> String {
+        let tracks = genre.count == 1 ? "TRACK" : "TRACKS"
+        let albums = genre.albumCount == 1 ? "ALBUM" : "ALBUMS"
+        return "\(genre.count) \(tracks) · \(genre.albumCount) \(albums)"
+    }
+
+    public static func stripeColor(genre: LibrarySearchGenre, artwork: Data?) -> Color {
+        guard let artwork,
+              let image = NSImage(data: artwork),
+              let cgImage = image.cgImage(forProposedRect: nil, context: nil, hints: nil),
+              let filter = CIFilter(name: "CIAreaAverage", parameters: [
+                kCIInputImageKey: CIImage(cgImage: cgImage),
+                kCIInputExtentKey: CIVector(cgRect: CGRect(x: 0, y: 0, width: cgImage.width, height: cgImage.height)),
+              ]),
+              let output = filter.outputImage
+        else {
+            return ResonantSynth.palette(for: genre.name).first ?? ResonantColors.ink2
+        }
+        var pixel: [UInt8] = [0, 0, 0, 255]
+        CIContext().render(
+            output,
+            toBitmap: &pixel,
+            rowBytes: 4,
+            bounds: CGRect(x: 0, y: 0, width: 1, height: 1),
+            format: .RGBA8,
+            colorSpace: CGColorSpaceCreateDeviceRGB()
+        )
+        return Color(
+            red: Double(pixel[0]) / 255,
+            green: Double(pixel[1]) / 255,
+            blue: Double(pixel[2]) / 255
+        )
+    }
+}
+
 private struct MacGenreTile: View {
     let genre: LibrarySearchGenre
+    let artwork: Data?
     let onTap: () -> Void
+    @State private var hovering = false
 
     var body: some View {
         Button(action: onTap) {
-            VStack(alignment: .leading, spacing: 8) {
-                Spacer()
-                ResonantText(genre.name, style: .display5, color: ResonantColors.OnArt.v100)
-                    .lineLimit(2)
-                ResonantText("GENRE · \(genre.count) \(genre.count == 1 ? "TRACK" : "TRACKS")", style: .labelS, color: ResonantColors.OnArt.v72)
+            ZStack(alignment: .topTrailing) {
+                ResonantColors.surfaceElevated
+                CoverArt(
+                    seed: genre.artworkTrackID?.uuidString ?? genre.name,
+                    palette: ResonantSynth.palette(for: genre.name),
+                    monogram: String(genre.name.prefix(2)),
+                    artworkData: artwork,
+                    castsShadow: false
+                )
+                .frame(width: GenreTilePresentation.coverSize, height: GenreTilePresentation.coverSize)
+                .rotationEffect(.degrees(8))
+                .offset(x: 8, y: -8)
+                .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 8) {
+                    Spacer(minLength: 24)
+                    ResonantText(genre.name, style: .display5, color: ResonantColors.ink)
+                        .lineLimit(1)
+                        .help(genre.name)
+                    ResonantText(GenreTilePresentation.countTitle(genre), style: .labelS, color: ResonantColors.ink2)
+                        .lineLimit(1)
+                }
+                .padding(.leading, 16)
+                .padding(.trailing, 64)
+                .padding(.vertical, 12)
+                .frame(maxWidth: .infinity, minHeight: 104, alignment: .bottomLeading)
             }
-            .foregroundColor(ResonantColors.OnArt.v100)
-            .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 130, alignment: .leading)
-            .background(Color(rgb: 0x15140F))
+            .clipped()
+            .overlay(alignment: .leading) {
+                Rectangle()
+                    .fill(GenreTilePresentation.stripeColor(genre: genre, artwork: artwork))
+                    .frame(width: GenreTilePresentation.stripeWidth)
+            }
+            .background(hovering ? ResonantColors.surfaceHover.opacity(0.35) : .clear)
         }
         .buttonStyle(.plain)
+        .onHover { hovering = $0 }
         .resonantFocusable()
         .resonantKeyboardActivation(action: onTap)
+        .accessibilityLabel("\(genre.name), \(GenreTilePresentation.countTitle(genre))")
     }
 }
