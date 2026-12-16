@@ -159,7 +159,7 @@ body { margin: 0; background: #070706; color: var(--rz-ink); font: var(--rz-body
 .chips { display: flex; align-items: center; gap: 8px; }
 .chips .lab { font: var(--rz-label-s); letter-spacing: var(--rz-label-s-tracking); text-transform: uppercase; color: var(--rz-ink-2); margin-right: 8px; }
 .chip { height: 28px; padding: 0 12px; display: inline-flex; align-items: center; font: var(--rz-label-m); letter-spacing: var(--rz-label-m-tracking); text-transform: uppercase; color: var(--rz-ink-2); border: 1px solid var(--rz-ink-4); white-space: nowrap; }
-.chip.sel { background: var(--rz-ink); color: var(--rz-paper); border-color: var(--rz-ink); }
+.chip.sel { color: var(--rz-ink); box-shadow: inset 0 -2px 0 var(--rz-accent); }
 .chip.is-hover { color: var(--rz-ink); border-color: var(--rz-ink-2); }
 
 /* ---------- cover art (generative stand-ins) ---------- */
