@@ -1,9 +1,43 @@
 import SwiftUI
 import AppKit
+import UniformTypeIdentifiers
 
 public enum NowPlayingLayout {
+    public static let backHeaderTopInset: CGFloat = 10
+
+    public static func sourceEyebrow(albumTitle: String?, year: Int?) -> String? {
+        guard let albumTitle else { return nil }
+        let album = albumTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !album.isEmpty else { return nil }
+        return year.map { "FROM \(album) · \($0)" } ?? "FROM \(album)"
+    }
+
     public static func contentTrailingInset(showsRail: Bool) -> CGFloat {
         showsRail ? ResonantWindowTokens.upNextRailWidth + ResonantWindowTokens.upNextRailContentGap : 0
+    }
+
+    public static func contentWidth(windowWidth: CGFloat, showsRail: Bool) -> CGFloat {
+        max(0, windowWidth - 2 * ResonantWindowTokens.gutter(windowWidth: windowWidth)
+            - contentTrailingInset(showsRail: showsRail))
+    }
+
+    public static func contentTrailingEdge(windowWidth: CGFloat, showsRail: Bool) -> CGFloat {
+        ResonantWindowTokens.gutter(windowWidth: windowWidth)
+            + contentWidth(windowWidth: windowWidth, showsRail: showsRail)
+    }
+
+    public static func dropDestination(source: Int, destination: Int) -> Int {
+        destination > source ? destination + 1 : destination
+    }
+
+    public static func drawerFrame(windowSize: CGSize) -> CGRect {
+        let width = ResonantWindowTokens.upNextDrawerWidth
+        return CGRect(
+            x: windowSize.width - width,
+            y: 0,
+            width: width,
+            height: windowSize.height
+        )
     }
 
     public static func coverArtSize(windowWidth: CGFloat) -> CGFloat {
@@ -18,12 +52,15 @@ public struct NowPlayingScreen: View {
     let upNext: [Music]
     let spacing: ResonantSpacing
     let onBack: () -> Void
+    let onSaveUpNext: () -> Void
     let isEscapeActive: Bool
 
-    @State private var upNextInteraction = UpNextInteractionState()
+    @Binding var upNextInteraction: UpNextInteractionState
     @State private var draggedTime: TimeInterval?
     @FocusState private var playFocused: Bool
     @State private var playFocusVisible = false
+    @State private var upNextKeyboardNavigation = false
+    @State private var selectedUpNextTrackID: String?
     @Environment(\.resonantWindowSize) private var windowSize
     @Environment(\.resonantScreenSize) private var screenSize
 
@@ -32,23 +69,31 @@ public struct NowPlayingScreen: View {
                 engine: PlaybackEngine,
                 upNext: [Music],
                 spacing: ResonantSpacing,
+                upNextInteraction: Binding<UpNextInteractionState>,
                 onBack: @escaping () -> Void,
+                onSaveUpNext: @escaping () -> Void = {},
                 isEscapeActive: Bool = true) {
         self.tiles = tiles
         self.lightingAnimator = lightingAnimator
         self.engine = engine
         self.upNext = upNext
         self.spacing = spacing
+        self._upNextInteraction = upNextInteraction
         self.onBack = onBack
+        self.onSaveUpNext = onSaveUpNext
         self.isEscapeActive = isEscapeActive
     }
 
     private var showUpNext: Bool { upNextInteraction.isOpen }
     private var upNextSurface: UpNextSurface { upNextInteraction.surface(for: windowSize.width) }
     private var showsRail: Bool { upNextSurface == .rail && showUpNext }
-    private var contentTrailingInset: CGFloat { NowPlayingLayout.contentTrailingInset(showsRail: showsRail) }
+    private var contentWidth: CGFloat {
+        NowPlayingLayout.contentWidth(windowWidth: windowSize.width, showsRail: showsRail)
+    }
+    private var gutter: CGFloat { ResonantWindowTokens.gutter(windowWidth: windowSize.width) }
 
     private var displayedTime: TimeInterval { draggedTime ?? engine.currentTime }
+    private var drawerFrame: CGRect { NowPlayingLayout.drawerFrame(windowSize: windowSize) }
 
     public var body: some View {
         ZStack {
@@ -91,6 +136,13 @@ public struct NowPlayingScreen: View {
                             )
                             .resonantArtShadow()
                         VStack(alignment: .leading, spacing: 6) {
+                            if let source = NowPlayingLayout.sourceEyebrow(
+                                albumTitle: track.albumTitle,
+                                year: track.year
+                            ) {
+                                ResonantText(source, style: .labelS, color: ResonantColors.OnArt.v55)
+                                    .lineLimit(1)
+                            }
                             ResonantText(track.title, style: .display3, color: ResonantColors.OnArt.v100)
                                 .lineLimit(2)
                                 .frame(maxWidth: 520, alignment: .leading)
@@ -98,16 +150,16 @@ public struct NowPlayingScreen: View {
                                 .help(track.title)
                             ResonantText(track.albumArtist ?? track.artist ?? "Unknown Artist", style: .title1, color: ResonantColors.OnArt.v72)
                                 .lineLimit(1)
-                            ResonantText(ResonantSynth.runtime(seconds: track.duration), style: .numeric, color: ResonantColors.OnArt.v55)
                         }
                         .padding(.bottom, 6)
                     }
                     Spacer()
                 }
-                .padding(.leading, spacing.padX)
-                .padding(.trailing, spacing.padX + contentTrailingInset)
+                .frame(width: contentWidth)
+                .padding(.leading, gutter)
                 .padding(.bottom, 140)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             if showsRail {
                 HStack {
@@ -125,38 +177,40 @@ public struct NowPlayingScreen: View {
             VStack {
                 Spacer()
                 scrubberRow
-                    .padding(.leading, spacing.padX)
-                    .padding(.trailing, spacing.padX + contentTrailingInset)
+                    .frame(width: contentWidth)
+                    .padding(.leading, gutter)
                     .padding(.bottom, 88)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             VStack {
                 Spacer()
                 transportRow
-                    .padding(.leading, spacing.padX)
-                    .padding(.trailing, spacing.padX + contentTrailingInset)
+                    .frame(width: contentWidth)
+                    .padding(.leading, gutter)
                     .padding(.bottom, 28)
             }
-
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .background(ResonantColors.paper)
+        .overlay {
             if upNextSurface == .overlay, showUpNext {
-                Button(action: dismissUpNext) {
-                    ResonantColors.scrimModal.ignoresSafeArea()
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Dismiss Up Next")
-                .transition(.opacity)
-                HStack {
-                    Spacer()
+                ZStack(alignment: .trailing) {
+                    Button(action: dismissUpNext) {
+                        ResonantColors.scrimModal.ignoresSafeArea()
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Dismiss Up Next")
+                    .transition(.opacity)
                     upNextEditor
-                        .frame(width: ResonantWindowTokens.upNextDrawerWidth)
-                        .frame(maxHeight: .infinity)
+                        .frame(width: drawerFrame.width, height: drawerFrame.height)
                         .resonantElevatedShadow()
                         .transition(.move(edge: .trailing).combined(with: .opacity))
+                        .position(x: drawerFrame.midX, y: drawerFrame.midY)
                 }
                 .ignoresSafeArea()
             }
         }
-        .background(ResonantColors.paper)
         .animation(.easeInOut(duration: 0.36), value: showUpNext)
         .background(ResonantEscapeKeyMonitor(isActive: isEscapeActive, onEscape: handleEscape))
         .onAppear {
@@ -179,14 +233,14 @@ public struct NowPlayingScreen: View {
                 action: onBack
             )
             .accessibilityIdentifier("now-playing-back")
-            VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 8) {
                 ResonantText("NOW PLAYING", style: .labelS, color: ResonantColors.OnArt.v72)
                 ResonantText("ESC", style: .labelS, color: ResonantColors.OnArt.v40)
             }
             Spacer()
         }
         .padding(.leading, ResonantWindowTokens.trafficLightClearX)
-        .padding(.top, 40)
+        .padding(.top, NowPlayingLayout.backHeaderTopInset)
     }
 
     private var upNextEditor: some View {
@@ -194,55 +248,98 @@ public struct NowPlayingScreen: View {
             HStack(alignment: .bottom) {
                 ResonantText("up next", style: .display5, color: ResonantColors.OnArt.v100)
                 Spacer()
-                Button(action: engine.clearUpNext) {
-                    ResonantText("Clear", style: .labelS, color: engine.upNext.isEmpty ? ResonantColors.OnArt.v40 : ResonantColors.accent)
-                }
-                .buttonStyle(.plain)
-                .disabled(engine.upNext.isEmpty)
-                .accessibilityLabel("Clear Up Next")
+                ResonantText(
+                    UpNextPresentation.headerMeta(durations: engine.upNext.map(\.duration)),
+                    style: .labelS,
+                    color: ResonantColors.OnArt.v72
+                )
+                .fixedSize()
+                .accessibilityIdentifier("up-next-meta")
             }
             .padding(.top, 20)
             .padding(.horizontal, 12)
             .padding(.bottom, 12)
+
+            HStack(spacing: 8) {
+                ResonantButton("Clear", variant: .ghost, size: .s, action: engine.clearUpNext)
+                    .disabled(engine.upNext.isEmpty)
+                    .accessibilityLabel("Clear Up Next")
+                ResonantButton("Save as playlist", variant: .ghost, size: .s, action: onSaveUpNext)
+                    .disabled(engine.upNext.isEmpty)
+                    .accessibilityIdentifier("save-up-next-as-playlist")
+                Spacer(minLength: 0)
+                if upNextSurface == .overlay {
+                    ResonantIconButton(
+                        systemName: "xmark",
+                        label: "Close Up Next",
+                        size: 28,
+                        palette: .onArt,
+                        action: dismissUpNext
+                    )
+                    .accessibilityIdentifier("close-up-next-drawer")
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.bottom, 12)
+            .overlay(alignment: .bottom) {
+                Rectangle().fill(ResonantColors.OnArt.v12).frame(height: 1)
+            }
 
             if engine.upNext.isEmpty {
                 ResonantText("No upcoming tracks", style: .body, color: ResonantColors.OnArt.v55)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .padding(16)
             } else {
-                List {
-                    ForEach(Array(engine.upNext.enumerated()), id: \.offset) { index, track in
-                        ResonantTrackRow(
-                            variant: .upNext,
-                            palette: .onArt,
-                            number: index + 1,
-                            track: track,
-                            playing: engine.currentItem?.id == track.id,
-                            onRemove: { engine.removeUpNext(at: index) }
-                        )
-                        .listRowInsets(EdgeInsets(top: 0, leading: 12, bottom: 0, trailing: 12))
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
+                ScrollView {
+                    LazyVStack(spacing: 0) {
+                        ForEach(Array(engine.upNext.enumerated()), id: \.offset) { index, track in
+                            ResonantTrackRow(
+                                variant: .upNext,
+                                palette: .onArt,
+                                number: index + 1,
+                                track: track,
+                                playing: engine.currentItem?.id == track.id,
+                                selected: selectedUpNextTrackID == track.id,
+                                onSelect: { selectedUpNextTrackID = track.id },
+                                onRemove: { engine.removeUpNext(at: index) },
+                                revealsActions: upNextKeyboardNavigation
+                            )
+                            .padding(.horizontal, 12)
+                            .onDrag { NSItemProvider(object: String(index) as NSString) }
+                            .onDrop(of: [UTType.plainText.identifier], isTargeted: nil) { providers in
+                                dropUpNext(providers, at: index)
+                            }
+                        }
                     }
-                    .onMove { source, destination in
-                        engine.moveUpNext(fromOffsets: source, toOffset: destination)
-                    }
+                    .focusSection()
                 }
-                .listStyle(.plain)
-                .scrollContentBackground(.hidden)
                 .background(Color.clear)
             }
+
+            ResonantText(
+                UpNextPresentation.footerHint(for: upNextSurface),
+                style: .labelS,
+                color: ResonantColors.OnArt.v40
+            )
+            .fixedSize()
+            .padding(12)
+            .accessibilityIdentifier("up-next-footer-hint")
         }
         .foregroundColor(ResonantColors.OnArt.v100)
         .background(ResonantColors.scrimPanel)
         .overlay(Rectangle().stroke(ResonantColors.OnArt.v12, lineWidth: 1))
-        .accessibilityLabel("Up Next")
+        .onKeyPress { _ in
+            upNextKeyboardNavigation = true
+            return .ignored
+        }
+        .simultaneousGesture(TapGesture().onEnded { upNextKeyboardNavigation = false })
         .accessibilityIdentifier("up-next-editor")
     }
 
     private var scrubberRow: some View {
         HStack(spacing: 18) {
             ResonantText(ResonantScrubber.formatTime(displayedTime), style: .numeric, color: ResonantColors.OnArt.v55)
+                .fixedSize()
             ResonantScrubber(
                 currentTime: engine.currentTime,
                 duration: engine.duration,
@@ -251,6 +348,8 @@ public struct NowPlayingScreen: View {
                 onSeek: engine.seek
             )
             ResonantText("-\(ResonantScrubber.formatTime(max(0, engine.duration - displayedTime)))", style: .numeric, color: ResonantColors.OnArt.v55)
+                .fixedSize()
+                .accessibilityIdentifier("now-playing-remaining-time")
         }
     }
 
@@ -335,6 +434,20 @@ public struct NowPlayingScreen: View {
             active: active,
             action: action
         )
+    }
+
+    private func dropUpNext(_ providers: [NSItemProvider], at destination: Int) -> Bool {
+        guard let provider = providers.first else { return false }
+        provider.loadObject(ofClass: NSString.self) { value, _ in
+            guard let value = value as? NSString, let source = Int(value as String) else { return }
+            DispatchQueue.main.async {
+                engine.moveUpNext(
+                    fromOffsets: IndexSet(integer: source),
+                    toOffset: NowPlayingLayout.dropDestination(source: source, destination: destination)
+                )
+            }
+        }
+        return true
     }
 
     private func toggleUpNext() {

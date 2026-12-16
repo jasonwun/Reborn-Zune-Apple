@@ -27,6 +27,23 @@ public enum MiniPlayerLayout {
     public static let artworkSize: CGFloat = 48
     public static let playDiscSize: CGFloat = 40
     public static let restingScrubberHeight: CGFloat = 3
+    public static let columnSpacing: CGFloat = 24
+    public static let transportSpacing: CGFloat = 8
+    public static let artistSubtitleSize: CGFloat = 16
+    public static let artistSubtitleLineHeight: CGFloat = 20
+
+    public static func artistSubtitle(for track: Music) -> String {
+        track.artist ?? track.albumArtist ?? "Unknown Artist"
+    }
+
+    public static func transportWidth(scale: CGFloat) -> CGFloat {
+        (4 * 28 + playDiscSize + 4 * transportSpacing) * scale
+    }
+
+    public static func sideColumnWidth(windowWidth: CGFloat, scale: CGFloat) -> CGFloat {
+        max(0, (windowWidth - 2 * horizontalPadding(windowWidth: windowWidth)
+            - transportWidth(scale: scale) - 2 * columnSpacing) / 2)
+    }
 
     public static func showsNextPreview(windowWidth: CGFloat, hasNextTrack: Bool) -> Bool {
         hasNextTrack && windowWidth >= nextPreviewMinimumWindowWidth
@@ -36,6 +53,29 @@ public enum MiniPlayerLayout {
         if windowWidth < 1000 { return ResonantWindowTokens.compactGutter }
         if windowWidth < 1280 { return ResonantWindowTokens.regularGutter }
         return ResonantWindowTokens.wideGutter
+    }
+}
+
+struct MiniPlayerArtistText: View {
+    let text: String
+    let scale: CGFloat
+
+    static func font(for text: String, scale: CGFloat) -> NSFont {
+        ResonantFontRegistrar.ensureRegistered()
+        let size = MiniPlayerLayout.artistSubtitleSize * scale
+        guard !ResonantTextStyle.title3.containsCJK(text) else {
+            return NSFont.systemFont(ofSize: size, weight: .regular)
+        }
+        return NSFont(name: "BarlowCondensed-Regular", size: size)
+            ?? NSFont.systemFont(ofSize: size, weight: .regular)
+    }
+
+    var body: some View {
+        Text(text)
+            .font(Font(Self.font(for: text, scale: scale)))
+            .foregroundColor(ResonantColors.ink2)
+            .lineSpacing((MiniPlayerLayout.artistSubtitleLineHeight - MiniPlayerLayout.artistSubtitleSize) * scale)
+            .lineLimit(1)
     }
 }
 
@@ -58,6 +98,7 @@ public struct MiniPlayer: View {
     @Bindable var engine: PlaybackEngine
     let spacing: ResonantSpacing
     let onOpenNowPlaying: () -> Void
+    let onOpenUpNext: () -> Void
     let upNext: Music?
 
     @Environment(\.resonantLayout) private var layout
@@ -67,16 +108,21 @@ public struct MiniPlayer: View {
     public init(engine: PlaybackEngine,
                 spacing: ResonantSpacing,
                 upNext: Music? = nil,
-                onOpenNowPlaying: @escaping () -> Void) {
+                onOpenNowPlaying: @escaping () -> Void,
+                onOpenUpNext: @escaping () -> Void = {}) {
         self._engine = Bindable(wrappedValue: engine)
         self.spacing = spacing
         self.upNext = upNext
         self.onOpenNowPlaying = onOpenNowPlaying
+        self.onOpenUpNext = onOpenUpNext
     }
 
     private var elastic: CGFloat { layout.windowScale }
     private var artSize: CGFloat { MiniPlayerLayout.artworkSize * elastic }
-    private var metaWidth: CGFloat { 280 * elastic }
+    private var metaWidth: CGFloat { (showsNextPreview ? 180 : 280) * elastic }
+    private var sideColumnWidth: CGFloat {
+        MiniPlayerLayout.sideColumnWidth(windowWidth: windowSize.width, scale: elastic)
+    }
     private var metaHeight: CGFloat { MiniPlayerLayout.artworkSize * elastic }
     private var playSize: CGFloat { MiniPlayerLayout.playDiscSize * elastic }
     private var ctrlSize: CGFloat { 28 * elastic }
@@ -88,7 +134,7 @@ public struct MiniPlayer: View {
     }
 
     public var body: some View {
-        HStack(spacing: 24 * elastic) {
+        HStack(spacing: MiniPlayerLayout.columnSpacing) {
             HStack(spacing: 16 * elastic) {
                 Button(action: onOpenNowPlaying) {
                     if let current = engine.currentItem {
@@ -108,15 +154,20 @@ public struct MiniPlayer: View {
                         .frame(maxWidth: metaWidth, minHeight: metaHeight, alignment: .leading)
                 }
                 .buttonStyle(.plain)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
 
-            if showsNextPreview, let upNext {
-                nextPreview(for: upNext)
-                    .accessibilityIdentifier("mini-player-next-preview")
+                if showsNextPreview, let upNext {
+                    nextPreview(for: upNext)
+                        .accessibilityIdentifier("mini-player-next-preview")
+                }
             }
+            .frame(width: sideColumnWidth, alignment: .leading)
 
             transport
+                .frame(width: MiniPlayerLayout.transportWidth(scale: elastic))
+                .accessibilityIdentifier("mini-player-transport")
+
+            trailingControls
+                .frame(width: sideColumnWidth, alignment: .trailing)
         }
         .padding(.horizontal, MiniPlayerLayout.horizontalPadding(windowWidth: windowSize.width))
         .padding(.vertical, rowVPad)
@@ -147,8 +198,7 @@ public struct MiniPlayer: View {
                 if engine.state == .playing {
                     ResonantPlayingIndicator()
                 }
-                ResonantText(metaLine(for: engine.currentItem), style: .labelS, color: ResonantColors.ink2)
-                    .lineLimit(1)
+                MiniPlayerArtistText(text: metaLine(for: engine.currentItem), scale: elastic)
             }
         }
     }
@@ -175,9 +225,7 @@ public struct MiniPlayer: View {
 
     private func metaLine(for track: Music?) -> String {
         guard let track else { return "" }
-        let artist = track.artist ?? track.albumArtist ?? "Unknown Artist"
-        let album = track.albumTitle ?? ""
-        return album.isEmpty ? artist : "\(artist) — \(album)"
+        return MiniPlayerLayout.artistSubtitle(for: track)
     }
 
     private var scrubber: some View {
@@ -192,7 +240,7 @@ public struct MiniPlayer: View {
     }
 
     private var transport: some View {
-        HStack(spacing: 22 * elastic) {
+        HStack(spacing: MiniPlayerLayout.transportSpacing * elastic) {
             iconButton(symbol: "shuffle", active: engine.isShuffling) { engine.isShuffling.toggle() }
             iconButton(symbol: "backward.fill") { engine.previous() }
             playButton
@@ -200,6 +248,12 @@ public struct MiniPlayer: View {
             iconButton(symbol: engine.repeatMode == .one ? "repeat.1" : "repeat", active: engine.repeatMode != .off) {
                 engine.repeatMode = engine.repeatMode.next
             }
+        }
+        .foregroundColor(ResonantColors.ink)
+    }
+
+    private var trailingControls: some View {
+        HStack(spacing: 12) {
             ResonantText(
                 "\(ResonantScrubber.formatTime(displayedTime)) / \(ResonantScrubber.formatTime(engine.duration))",
                 style: .numeric,
@@ -211,8 +265,14 @@ public struct MiniPlayer: View {
                 foregroundColor: ResonantColors.ink2,
                 accentColor: ResonantColors.accent
             )
+            ResonantIconButton(
+                systemName: "list.bullet",
+                label: "Up Next",
+                size: 28,
+                action: onOpenUpNext
+            )
+            .accessibilityIdentifier("mini-player-up-next-open")
         }
-        .foregroundColor(ResonantColors.ink)
     }
 
     private var playButton: some View {

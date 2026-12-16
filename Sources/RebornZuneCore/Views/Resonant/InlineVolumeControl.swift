@@ -29,9 +29,6 @@ struct InlineVolumeControl: View {
                 .tint(accentColor)
                 .accessibilityLabel("Volume")
                 .accessibilityValue("\(percentage) percent")
-
-            ResonantText("\(percentage)", style: .numeric, color: foregroundColor)
-                .frame(width: 26, alignment: .trailing)
         }
     }
 

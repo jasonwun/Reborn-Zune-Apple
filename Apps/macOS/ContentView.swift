@@ -195,7 +195,7 @@ private struct ResonantHost: View {
         // M15.1: size tokens are fixed per screen (`.mac(screen:)`);
         // the live window size goes to `resonantWindowSize`, which views
         // use for discrete reflow decisions only (never as a multiplier).
-        let topExtension: Edge.Set = router.route == .nowPlaying ? [] : .top
+        let topExtension: Edge.Set = .top
         GeometryReader { proxy in
             ResonantApp(
                 engine: engine,
@@ -303,6 +303,7 @@ private struct ResonantHost: View {
                 }
             }
             #if DEBUG
+            seedDebugQueueIfNeeded()
             showDebugUndoToastIfNeeded()
             #endif
             if !didChangeQueueDuringScan, let snapshot = savedSnapshot {
@@ -342,6 +343,14 @@ private struct ResonantHost: View {
     }
 
     #if DEBUG
+    private func seedDebugQueueIfNeeded() {
+        guard Self.usesDemoLibrary,
+              ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_QUEUE"] == "1" else { return }
+        let tracks = Array(resonantLibrary.albums.flatMap(\.tracks).prefix(8))
+        engine.setQueue(tracks)
+        engine.seek(to: max(0, engine.duration - 230))
+    }
+
     private func showDebugUndoToastIfNeeded() {
         guard ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_TOAST"] == "undo" else { return }
         let store = PlaylistStore(modelContext: modelContext)
@@ -365,12 +374,9 @@ private struct ResonantHost: View {
     }
 
     /// DEBUG-only harness hook: `REBORN_ZUNE_DEBUG_WINDOW_SIZE=WxH`
-    /// forces the window's content size so the resize sweep can run
-    /// without Accessibility permissions — even over a restored frame
-    /// (a user's saved window always wins in production, where this
-    /// returns nil and `WindowSizeAccessor` does nothing). The forced
-    /// size still respects the 900 × 600 content minimum, so the hook
-    /// doubles as a window-floor probe.
+    /// forces the whole window frame so the resize sweep can run without
+    /// Accessibility permissions, even over a restored frame. Production
+    /// retains the user's saved window.
     private static var initialWindowTarget: CGSize? {
         #if DEBUG
         if let raw = ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_WINDOW_SIZE"] {
@@ -410,6 +416,7 @@ private struct WindowChromeConfigurator: NSViewRepresentable {
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.styleMask.insert(.fullSizeContentView)
+        window.minSize = ResonantWindowGeometry.minimumFrameSize
         // M17.2: no background dragging — it forced the legacy AppKit
         // drag path (main thread per mouse event, ~20 effective fps)
         // and drag-anywhere was the wrong UX anyway. The invisible
@@ -429,8 +436,8 @@ private struct WindowChromeConfigurator: NSViewRepresentable {
 }
 
 /// Bridges to the NSWindow once the view is installed, then applies the
-/// DEBUG target content size. The second, delayed pass corrects any
-/// later SwiftUI sizing that would otherwise override the first.
+/// DEBUG target frame size. The second, delayed pass corrects any later
+/// SwiftUI sizing that would otherwise override the first.
 private struct WindowSizeAccessor: NSViewRepresentable {
     let targetSize: CGSize?
 
@@ -447,10 +454,14 @@ private struct WindowSizeAccessor: NSViewRepresentable {
         for delay in delays {
             DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
                 guard let window = view.window else { return }
-                // Respect the content minimum (window floor 900 × 600).
-                let clamped = NSSize(width: max(targetSize.width, window.contentMinSize.width),
-                                     height: max(targetSize.height, window.contentMinSize.height))
-                window.setContentSize(clamped)
+                let clamped = ResonantWindowGeometry.clampedFrameSize(targetSize)
+                let frame = NSRect(
+                    x: window.frame.minX,
+                    y: window.frame.maxY - clamped.height,
+                    width: clamped.width,
+                    height: clamped.height
+                )
+                window.setFrame(frame, display: true)
             }
         }
     }

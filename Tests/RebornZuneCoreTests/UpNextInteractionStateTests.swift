@@ -22,6 +22,15 @@ final class UpNextInteractionStateTests: XCTestCase {
         XCTAssertFalse(state.isOpen)
     }
 
+    func testMiniPlayerCanReopenAnAlreadyOpenQueueWhenEnteringNowPlaying() {
+        var state = UpNextInteractionState()
+        state.toggle()
+
+        state.open()
+
+        XCTAssertTrue(state.isOpen)
+    }
+
     func testEscapeClosesDrawerBeforeExitingNowPlaying() {
         var state = UpNextInteractionState()
         XCTAssertEqual(state.handleEscape(at: 1080), .exitNowPlaying)

@@ -98,6 +98,27 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         XCTAssertEqual(activationCount, 1)
     }
 
+    func testUpNextRemoveButtonActivatesOnceOnSpaceAndReturn() {
+        var removalCount = 0
+        let track = Music(
+            id: "up-next-remove", url: URL(fileURLWithPath: "/tmp/up-next-remove.m4a"),
+            title: "Up Next Remove", artist: "Artist", albumArtist: "Artist",
+            albumTitle: "Album", year: nil, duration: 60, artworkData: nil
+        )
+        host(ResonantTrackRow(
+            variant: .upNext,
+            track: track,
+            onRemove: { removalCount += 1 },
+            revealsActions: true
+        ))
+
+        focusButton()
+        sendKey(keyCode: 49, characters: " ")
+        XCTAssertEqual(removalCount, 1)
+        sendKey(keyCode: 36, characters: "\r")
+        XCTAssertEqual(removalCount, 2)
+    }
+
     func testFocusedArtistButtonActivatesOnceOnSpaceAndReturn() {
         var activationCount = 0
         host(

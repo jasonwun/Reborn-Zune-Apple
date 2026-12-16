@@ -47,6 +47,7 @@ public struct ResonantApp: View {
     let playlistInteraction: PlaylistInteractionState
     @State private var resolvedAlbums: [String: Album] = [:]
     @State private var resolvedArtists: [String: Artist] = [:]
+    @State private var upNextInteraction = UpNextInteractionState()
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \StoredPlaylist.createdAt, order: .reverse) private var playlists: [StoredPlaylist]
 
@@ -450,7 +451,11 @@ public struct ResonantApp: View {
         MiniPlayer(engine: engine,
                    spacing: spacing,
                    upNext: upNext.first,
-                   onOpenNowPlaying: { router.go(.nowPlaying) })
+                   onOpenNowPlaying: { router.go(.nowPlaying) },
+                   onOpenUpNext: {
+                       router.go(.nowPlaying)
+                       upNextInteraction.open()
+                   })
     }
 
     @ViewBuilder
@@ -461,7 +466,9 @@ public struct ResonantApp: View {
                              engine: engine,
                              upNext: upNext,
                              spacing: spacing,
+                             upNextInteraction: $upNextInteraction,
                              onBack: { router.back() },
+                             onSaveUpNext: { playlistInteraction.requestSaveUpNext(engine.upNext) },
                              isEscapeActive: !playlistInteraction.isPresentingSheet)
         } else if router.route == .search {
             searchRoute

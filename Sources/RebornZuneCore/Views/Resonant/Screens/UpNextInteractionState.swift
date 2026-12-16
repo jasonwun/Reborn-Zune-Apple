@@ -5,6 +5,22 @@ public enum UpNextSurface: Equatable, Sendable {
     case overlay
 }
 
+public enum UpNextPresentation {
+    public static func headerMeta(durations: [TimeInterval]) -> String {
+        let total = durations.reduce(0) { partial, duration in
+            partial + (duration.isFinite ? max(0, duration) : 0)
+        }
+        return "\(durations.count) · \(Int(total) / 60) MIN"
+    }
+
+    public static func footerHint(for surface: UpNextSurface) -> String {
+        switch surface {
+        case .rail: "DRAG TO REORDER · ⌫ REMOVE · ⌘Z UNDO"
+        case .overlay: "ESC CLOSE · DRAG TO REORDER"
+        }
+    }
+}
+
 public enum NowPlayingEscapeAction: Equatable, Sendable {
     case dismissUpNext
     case exitNowPlaying
@@ -24,6 +40,10 @@ public struct UpNextInteractionState: Equatable, Sendable {
 
     public mutating func toggle() {
         isOpen.toggle()
+    }
+
+    public mutating func open() {
+        isOpen = true
     }
 
     public mutating func dismissOverlay(at width: Double) {
