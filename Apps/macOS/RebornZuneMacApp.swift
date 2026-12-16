@@ -41,9 +41,6 @@ struct RebornZuneMacApp: App {
         }
         _engine = State(initialValue: engine)
         #if DEBUG
-        if ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_BACKGROUND"] == "1" {
-            NSApplication.shared.setActivationPolicy(.accessory)
-        }
         seedDebugPlaylistFixtureIfNeeded()
         #endif
     }

@@ -226,27 +226,36 @@ struct MacSearchScreen: View {
                 .font(.system(size: windowSize.width < 1000 ? 24 : 30, weight: .light))
                 .foregroundColor(focus == .field ? ResonantColors.ink2 : ResonantColors.ink3)
                 .accessibilityHidden(true)
-            TextField("songs, albums, artists", text: Binding(
-                get: { controller.query },
-                set: { controller.updateQuery($0) }
-            ))
-            .textFieldStyle(.plain)
-            .resonantText(.display3, text: controller.query)
-            .focused($focus, equals: .field)
-            .accessibilityIdentifier("global-search-field")
-            .background(MacSearchTextSelectionCleaner(
+            MacSearchNativeTextField(
+                text: Binding(
+                    get: { controller.query },
+                    set: { controller.updateQuery($0) }
+                ),
+                placeholder: "songs, albums, artists",
                 isActive: focus == .field,
-                textLength: controller.query.utf16.count
-            ))
-            .frame(maxWidth: .infinity, alignment: .leading)
+                onFocusChange: { active in
+                    if active { focus = .field }
+                    else if focus == .field { focus = nil }
+                }
+            )
+            .frame(maxWidth: .infinity, minHeight: 86, maxHeight: 86, alignment: .leading)
+            .focusable()
+            .focused($focus, equals: .field)
+            .focusEffectDisabled()
             if controller.query.isEmpty {
                 ResonantKeycap("⌘F")
             } else {
+                if controller.showsLoadingIndicator {
+                    ProgressView()
+                        .controlSize(.small)
+                        .accessibilityLabel("Searching")
+                        .accessibilityIdentifier("search-loading-indicator")
+                }
                 ResonantText(MacSearchPresentation.resultCountTitle(controller.results), style: .labelS, color: ResonantColors.ink2)
                     .fixedSize()
                     .accessibilityIdentifier("search-result-count")
                 Button {
-                    controller.escape()
+                    controller.clearQuery()
                     focus = .field
                 } label: {
                     ResonantKeycap(MacSearchPresentation.clearHint)
@@ -254,8 +263,9 @@ struct MacSearchScreen: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Clear Search")
                 .accessibilityIdentifier("search-clear-button")
+                .resonantFocusable()
                 .resonantKeyboardActivation {
-                    controller.escape()
+                    controller.clearQuery()
                     focus = .field
                 }
             }
@@ -720,22 +730,143 @@ struct SearchArtwork: View {
     }
 }
 
-private struct MacSearchTextSelectionCleaner: NSViewRepresentable {
-    let isActive: Bool
-    let textLength: Int
+enum MacSearchSelectionPolicy {
+    static func shouldCollapseAutomaticSelection(from previousActive: Bool, to active: Bool) -> Bool {
+        !previousActive && active
+    }
 
-    func makeNSView(context: Context) -> NSView { NSView() }
+    static var selectionBackgroundColor: NSColor {
+        ResonantColorTokens.accent.nsColor.blended(
+            withFraction: 0.28,
+            of: ResonantColorTokens.paper.nsColor
+        ) ?? ResonantColorTokens.surfaceHover.nsColor
+    }
+}
 
-    func updateNSView(_ nsView: NSView, context: Context) {
-        guard isActive else { return }
-        DispatchQueue.main.async {
-            guard let editor = nsView.window?.firstResponder as? NSTextView else { return }
-            editor.insertionPointColor = ResonantColorTokens.accent.nsColor
-            editor.selectedTextAttributes = [
-                .backgroundColor: NSColor.clear,
+private final class ResonantSearchTextView: NSTextView {
+    var placeholder = ""
+
+    override func draw(_ dirtyRect: NSRect) {
+        super.draw(dirtyRect)
+        if selectedRange.length > 0, let textContainer, let layoutManager {
+            let glyphRange = layoutManager.glyphRange(
+                forCharacterRange: selectedRange,
+                actualCharacterRange: nil
+            )
+            ResonantColorTokens.accent.nsColor.withAlphaComponent(0.28).setFill()
+            layoutManager.enumerateEnclosingRects(
+                forGlyphRange: glyphRange,
+                withinSelectedGlyphRange: glyphRange,
+                in: textContainer
+            ) { rect, _ in
+                rect.fill()
+            }
+        }
+        guard string.isEmpty, !placeholder.isEmpty else { return }
+        placeholder.draw(in: bounds, withAttributes: [
+            .font: ResonantTextStyle.display3.appKitFont(
+                size: ResonantTextStyle.display3.size,
+                text: placeholder
+            ),
+            .foregroundColor: ResonantColorTokens.ink3.nsColor,
+            .kern: ResonantTextStyle.display3.trackingPoints(for: placeholder),
+        ])
+    }
+
+    override var selectedTextAttributes: [NSAttributedString.Key: Any] {
+        get {
+            [
+                .backgroundColor: MacSearchSelectionPolicy.selectionBackgroundColor,
                 .foregroundColor: ResonantColorTokens.ink.nsColor,
             ]
-            editor.selectedRange = NSRange(location: textLength, length: 0)
+        }
+        set {
+            super.selectedTextAttributes = newValue
+        }
+    }
+}
+
+private struct MacSearchNativeTextField: NSViewRepresentable {
+    @Binding var text: String
+    let placeholder: String
+    let isActive: Bool
+    let onFocusChange: (Bool) -> Void
+
+    @MainActor final class Coordinator: NSObject, NSTextViewDelegate {
+        var wasActive = false
+        var text: Binding<String>?
+        var onFocusChange: ((Bool) -> Void)?
+
+        func textDidBeginEditing(_ notification: Notification) {
+            onFocusChange?(true)
+        }
+
+        func textDidChange(_ notification: Notification) {
+            guard let field = notification.object as? NSTextView else { return }
+            text?.wrappedValue = field.string
+        }
+
+        func style(_ editor: NSTextView, text: String) {
+            editor.insertionPointColor = ResonantColorTokens.accent.nsColor
+            editor.typingAttributes[.font] = ResonantTextStyle.display3.appKitFont(
+                size: ResonantTextStyle.display3.size,
+                text: text
+            )
+            editor.typingAttributes[.kern] = ResonantTextStyle.display3.trackingPoints(for: text)
+        }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeNSView(context: Context) -> ResonantSearchTextView {
+        let field = ResonantSearchTextView()
+        field.delegate = context.coordinator
+        field.drawsBackground = false
+        field.focusRingType = .none
+        field.textColor = ResonantColorTokens.ink.nsColor
+        field.isRichText = false
+        field.isFieldEditor = true
+        field.textContainer?.maximumNumberOfLines = 1
+        field.textContainer?.lineBreakMode = .byClipping
+        field.textContainer?.widthTracksTextView = true
+        field.textContainerInset = .zero
+        field.isAutomaticSpellingCorrectionEnabled = false
+        field.isAutomaticDashSubstitutionEnabled = false
+        field.isAutomaticQuoteSubstitutionEnabled = false
+        field.setAccessibilityIdentifier("global-search-field")
+        context.coordinator.text = $text
+        context.coordinator.onFocusChange = onFocusChange
+        return field
+    }
+
+    func updateNSView(_ nsView: ResonantSearchTextView, context: Context) {
+        if nsView.string != text {
+            nsView.string = text
+        }
+        nsView.font = ResonantTextStyle.display3.appKitFont(
+            size: ResonantTextStyle.display3.size,
+            text: text
+        )
+        nsView.placeholder = placeholder
+        nsView.needsDisplay = true
+        let wasActive = context.coordinator.wasActive
+        let shouldCollapse = MacSearchSelectionPolicy.shouldCollapseAutomaticSelection(
+            from: wasActive,
+            to: isActive
+        )
+        context.coordinator.wasActive = isActive
+        DispatchQueue.main.async {
+            if isActive {
+                if nsView.window?.firstResponder !== nsView {
+                    nsView.window?.makeFirstResponder(nsView)
+                }
+                context.coordinator.style(nsView, text: text)
+                if shouldCollapse {
+                    nsView.selectedRange = NSRange(location: text.utf16.count, length: 0)
+                }
+            } else if wasActive, nsView.window?.firstResponder === nsView {
+                nsView.window?.makeFirstResponder(nil)
+            }
         }
     }
 }
@@ -749,38 +880,17 @@ private final class MacSearchKeyHandler {
     var isFieldFocused = false
 }
 
-struct ResonantKeycap: View {
-    let text: String
-    let onArt: Bool
-    let borderWidth: CGFloat
-
-    init(_ text: String, onArt: Bool = false, borderWidth: CGFloat = 1) {
-        self.text = text
-        self.onArt = onArt
-        self.borderWidth = borderWidth
-    }
-
-    var body: some View {
-        ResonantText(
-            text,
-            style: .labelS,
-            color: onArt ? ResonantColors.OnArt.v55 : ResonantColors.ink2
-        )
-        .padding(.horizontal, 6)
-        .padding(.vertical, 3)
-        .overlay {
-            Rectangle().strokeBorder(
-                onArt ? ResonantColors.OnArt.v24 : ResonantColors.ink4,
-                lineWidth: borderWidth
-            )
-        }
-        .fixedSize()
-    }
-}
-
 public enum GenreTilePresentation {
     public static let stripeWidth: CGFloat = 3
     public static let coverSize: CGFloat = 64
+
+    public static func title(_ genre: LibrarySearchGenre) -> String {
+        genre.name.lowercased()
+    }
+
+    public static func background(hovering: Bool) -> ResonantColorValue {
+        hovering ? .surfaceHover : .surfaceElevated
+    }
 
     public static func countTitle(_ genre: LibrarySearchGenre) -> String {
         let tracks = genre.count == 1 ? "TRACK" : "TRACKS"
@@ -826,7 +936,7 @@ private struct MacGenreTile: View {
     var body: some View {
         Button(action: onTap) {
             ZStack(alignment: .topTrailing) {
-                ResonantColors.surfaceElevated
+                GenreTilePresentation.background(hovering: hovering).color
                 CoverArt(
                     seed: genre.artworkTrackID?.uuidString ?? genre.name,
                     palette: ResonantSynth.palette(for: genre.name),
@@ -840,7 +950,7 @@ private struct MacGenreTile: View {
                 .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 8) {
                     Spacer(minLength: 24)
-                    ResonantText(genre.name, style: .display5, color: ResonantColors.ink)
+                    ResonantText(GenreTilePresentation.title(genre), style: .display5, color: ResonantColors.ink)
                         .lineLimit(1)
                         .help(genre.name)
                     ResonantText(GenreTilePresentation.countTitle(genre), style: .labelS, color: ResonantColors.ink2)
@@ -857,7 +967,6 @@ private struct MacGenreTile: View {
                     .fill(GenreTilePresentation.stripeColor(genre: genre, artwork: artwork))
                     .frame(width: GenreTilePresentation.stripeWidth)
             }
-            .background(hovering ? ResonantColors.surfaceHover.opacity(0.35) : .clear)
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }

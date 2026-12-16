@@ -6,7 +6,6 @@ public enum NowPlayingLayout {
     public static let backHeaderTopInset: CGFloat = 10
     public static let backButtonBorderWidth: CGFloat = 1
     public static let escapeKeycapBorderWidth: CGFloat = 1
-    public static let escapeKeycapCornerRadius: CGFloat = 0
 
     public static func sourceEyebrow(albumTitle: String?, year: Int?) -> String? {
         guard let albumTitle else { return nil }

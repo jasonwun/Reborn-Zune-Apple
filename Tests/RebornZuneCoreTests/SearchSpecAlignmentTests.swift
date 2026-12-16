@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 @testable import RebornZuneCore
 
@@ -59,6 +60,46 @@ final class SearchSpecAlignmentTests: XCTestCase {
         XCTAssertEqual(MacGenreResultsLayout.scrollBottomInset, 24)
         XCTAssertGreaterThanOrEqual(MacGenreResultsLayout.cardWidth(windowWidth: 900), 180)
         XCTAssertLessThanOrEqual(MacGenreResultsLayout.cardWidth(windowWidth: 900), 240)
+    }
+
+    func testSearchSelectionCollapsesOnlyOnFocusTransitionAndKeepsVisibleTint() {
+        XCTAssertTrue(MacSearchSelectionPolicy.shouldCollapseAutomaticSelection(from: false, to: true))
+        XCTAssertFalse(MacSearchSelectionPolicy.shouldCollapseAutomaticSelection(from: true, to: true))
+        XCTAssertFalse(MacSearchSelectionPolicy.shouldCollapseAutomaticSelection(from: false, to: false))
+        XCTAssertFalse(MacSearchSelectionPolicy.shouldCollapseAutomaticSelection(from: true, to: false))
+
+        let tint = MacSearchSelectionPolicy.selectionBackgroundColor
+        XCTAssertNotEqual(tint, NSColor.clear)
+        XCTAssertEqual(tint.alphaComponent, 1, accuracy: 0.000_001)
+    }
+
+    func testGenreTileUsesLowercaseTitleAndVisibleHoverSurface() {
+        let genre = LibrarySearchGenre(name: "Jazz 世界", count: 1)
+
+        XCTAssertEqual(GenreTilePresentation.title(genre), "jazz 世界")
+        XCTAssertEqual(GenreTilePresentation.background(hovering: false), .surfaceElevated)
+        XCTAssertEqual(GenreTilePresentation.background(hovering: true), .surfaceHover)
+    }
+
+    @MainActor
+    func testExplicitClearAlwaysResetsQueryAndModeWhileEscapeKeepsPrecedence() {
+        let controller = LibrarySearchController(search: { _ in LibrarySearchResults() })
+        controller.updateQuery("needle")
+        controller.showAll(.albums)
+
+        controller.clearQuery()
+
+        XCTAssertEqual(controller.query, "")
+        XCTAssertEqual(controller.mode, .grouped)
+        XCTAssertNil(controller.selectedResultID)
+
+        controller.updateQuery("needle")
+        controller.showAll(.songs)
+        controller.escape()
+        XCTAssertEqual(controller.mode, .grouped)
+        XCTAssertEqual(controller.query, "needle")
+        controller.escape()
+        XCTAssertEqual(controller.query, "")
     }
 
     private static func snapshot(title: String) -> TrackSnapshot {
