@@ -32,6 +32,7 @@ struct ResonantBackRow: View {
     let destination: String
     let action: () -> Void
     var accessibilityIdentifier: String = "detail-back-button"
+    var trailingText: String? = nil
     @Environment(\.resonantWindowSize) private var windowSize
 
     var body: some View {
@@ -43,6 +44,9 @@ struct ResonantBackRow: View {
                 destination: destination, action: action,
                 accessibilityIdentifier: accessibilityIdentifier)
             Spacer()
+            if let trailingText {
+                ResonantText(trailingText, style: .labelS, color: ResonantColors.ink2)
+            }
         }
         .padding(.horizontal, gutter)
         .padding(.top, windowSize.width < 1000 ? 12 : 16)

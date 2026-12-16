@@ -45,10 +45,13 @@ struct MacGenreResultsScreen: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Spacer()
-                ResonantText("GENRE · \(results?.songs.count ?? 0) TRACKS · \(results?.albums.count ?? 0) ALBUMS", style: .labelS, color: ResonantColors.ink2)
-            }
+            ResonantBackRow(
+                destination: "search",
+                action: onBack,
+                accessibilityIdentifier: "genre-back-button",
+                trailingText: "GENRE · \(results?.songs.count ?? 0) TRACKS · \(results?.albums.count ?? 0) ALBUMS"
+            )
+            .padding(.horizontal, -MacGenreResultsLayout.gutter(windowWidth: windowSize.width))
             HStack(alignment: .bottom) {
                 ResonantText(genre, style: .pageTitle(for: windowSize))
                     .lineLimit(1)
@@ -209,6 +212,8 @@ private struct GenreAlbumCard: View {
         SearchAlbumCard(
             album: album,
             artwork: artwork,
+            titleStyle: .title1,
+            compactMetadata: false,
             isSelected: false,
             isFocusVisible: focusVisible,
             onPlay: onPlay,

@@ -3,22 +3,22 @@ import XCTest
 @testable import RebornZuneCore
 
 final class SearchSpecAlignmentTests: XCTestCase {
-    func testWideSearchResultsUseThreeColumnsAndCompactResultsStack() {
-        XCTAssertEqual(
-            MacSearchResultsLayout.columnModes(windowWidth: 1440),
-            [.albums, .songs, .artists]
-        )
-        XCTAssertEqual(MacSearchResultsLayout.columnCount(windowWidth: 1280), 3)
+    func testWideSearchResultsUseTwoColumnsAndCompactResultsStack() {
+        XCTAssertEqual(MacSearchResultsLayout.columnCount(windowWidth: 1280), 2)
         XCTAssertEqual(MacSearchResultsLayout.columnCount(windowWidth: 1279), 1)
         XCTAssertEqual(
-            MacSearchResultsLayout.columnModes(windowWidth: 900),
+            MacSearchResultsLayout.keyboardGroupOrder,
             [.songs, .albums, .artists]
         )
-        XCTAssertEqual(MacSearchResultsLayout.columnGap, 32)
+        XCTAssertEqual(MacSearchResultsLayout.overviewAlbumColumnCount, 3)
+        XCTAssertEqual(MacSearchResultsLayout.overviewSongLimit, 5)
+        XCTAssertEqual(MacSearchResultsLayout.compactArtistCoverSize, 44)
+        XCTAssertEqual(MacSearchResultsLayout.columnGap, 48)
+        XCTAssertEqual(MacSearchHeaderPolicy.emptyGenreTopSpacing, 28)
 
         let columns = MacSearchResultsLayout.columnWidths(windowWidth: 1440)
-        XCTAssertEqual(columns.count, 3)
-        XCTAssertEqual(columns.reduce(0, +) + 64, 1328, accuracy: 0.000_001)
+        XCTAssertEqual(columns.count, 2)
+        XCTAssertEqual(columns.reduce(0, +) + 48, 1328, accuracy: 0.000_001)
         XCTAssertTrue(columns.allSatisfy { $0 > 0 })
     }
 

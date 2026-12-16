@@ -24,14 +24,14 @@ public enum MacSearchPresentation {
 }
 
 public enum MacSearchResultsLayout {
-    public static let columnGap: CGFloat = 32
+    public static let columnGap: CGFloat = 48
+    public static let overviewAlbumColumnCount = 3
+    public static let overviewSongLimit = 5
+    public static let compactArtistCoverSize: CGFloat = 44
+    public static let keyboardGroupOrder: [LibrarySearchMode] = [.songs, .albums, .artists]
 
     public static func columnCount(windowWidth: CGFloat) -> Int {
-        windowWidth >= 1280 ? 3 : 1
-    }
-
-    public static func columnModes(windowWidth: CGFloat) -> [LibrarySearchMode] {
-        windowWidth >= 1280 ? [.albums, .songs, .artists] : [.songs, .albums, .artists]
+        windowWidth >= 1280 ? 2 : 1
     }
 
     public static func columnWidths(windowWidth: CGFloat) -> [CGFloat] {
@@ -83,6 +83,8 @@ enum MacSearchFocusPolicy {
 }
 
 enum MacSearchHeaderPolicy {
+    static let emptyGenreTopSpacing: CGFloat = 28
+
     static func topPadding(mode: LibrarySearchMode, windowWidth: CGFloat) -> CGFloat {
         windowWidth < 1000 ? 16 : 24
     }
@@ -168,6 +170,12 @@ struct MacSearchScreen: View {
                         DispatchQueue.main.async { keyHandler.move(.left) }
                     case 124 where controller.selectedResultID != nil && !keyHandler.isFieldFocused:
                         DispatchQueue.main.async { keyHandler.move(.right) }
+                    case 36 where controller.selectedSongID != nil:
+                        if event.modifierFlags.contains(.command) {
+                            DispatchQueue.main.async { openSelectedSongAlbum() }
+                        } else {
+                            DispatchQueue.main.async { playSelectedSong() }
+                        }
                     default:
                         return event
                     }
@@ -325,6 +333,7 @@ struct MacSearchScreen: View {
             .padding(.bottom, 68 * layout.windowScale)
         }
         .padding(.horizontal, -ResonantFocusTokens.layoutClearance)
+        .padding(.top, MacSearchHeaderPolicy.emptyGenreTopSpacing)
     }
 
     private var resultsView: some View {
@@ -332,15 +341,16 @@ struct MacSearchScreen: View {
             ScrollView {
                 Group {
                     if controller.mode == .grouped {
-                        if MacSearchResultsLayout.columnCount(windowWidth: windowSize.width) == 3 {
+                        if MacSearchResultsLayout.columnCount(windowWidth: windowSize.width) == 2 {
                             HStack(alignment: .top, spacing: MacSearchResultsLayout.columnGap) {
                                 let widths = MacSearchResultsLayout.columnWidths(windowWidth: windowSize.width)
-                                albumGroup(Array(controller.results.albums.prefix(5)), overview: true)
-                                    .frame(width: widths[0], alignment: .topLeading)
-                                songGroup(Array(controller.results.songs.prefix(10)))
+                                VStack(alignment: .leading, spacing: 36) {
+                                    albumGroup(Array(controller.results.albums.prefix(3)), overview: true)
+                                    artistGroup(Array(controller.results.artists.prefix(2)), overview: true)
+                                }
+                                .frame(width: widths[0], alignment: .topLeading)
+                                songGroup(Array(controller.results.songs.prefix(MacSearchResultsLayout.overviewSongLimit)), showKeyboardHint: true)
                                     .frame(width: widths[1], alignment: .topLeading)
-                                artistGroup(Array(controller.results.artists.prefix(5)), overview: true)
-                                    .frame(width: widths[2], alignment: .topLeading)
                             }
                         } else {
                             LazyVStack(alignment: .leading, spacing: 28) {
@@ -369,6 +379,7 @@ struct MacSearchScreen: View {
                 .padding(.bottom, 24)
             }
             .padding(.horizontal, -MacSearchGridLayout.horizontalContentPadding)
+            .id(controller.mode)
             .onAppear {
                 scrollContext.proxy = proxy
                 restoreScroll(proxy: proxy)
@@ -382,7 +393,7 @@ struct MacSearchScreen: View {
     }
 
     @ViewBuilder
-    private func songGroup(_ songs: [TrackSnapshot], showHeader: Bool = true) -> some View {
+    private func songGroup(_ songs: [TrackSnapshot], showHeader: Bool = true, showKeyboardHint: Bool = false) -> some View {
         if !songs.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
                 if showHeader {
@@ -409,6 +420,11 @@ struct MacSearchScreen: View {
                         Divider().overlay(ResonantColors.ink4)
                     }
                 }
+                if showKeyboardHint {
+                    ResonantText("↑ ↓ MOVE · ↵ PLAY · ⌘↵ OPEN ALBUM", style: .labelS, color: ResonantColors.ink3)
+                        .padding(.top, 14)
+                        .accessibilityIdentifier("search-song-keyboard-hint")
+                }
             }
         }
     }
@@ -428,11 +444,22 @@ struct MacSearchScreen: View {
                 ) {
                     ForEach(artists) { artist in
                         let id = resultID(artist: artist)
-                        SearchArtistCard(
-                            artist: artist,
-                            isSelected: controller.selectedResultID == id,
-                            isFocusVisible: keyboardFocusVisible && focus == .result(id),
-                            onOpen: { open(artist: artist) })
+                        Group {
+                            if overview {
+                                SearchArtistCompactRow(
+                                    artist: artist,
+                                    isSelected: controller.selectedResultID == id,
+                                    isFocusVisible: keyboardFocusVisible && focus == .result(id),
+                                    onOpen: { open(artist: artist) }
+                                )
+                            } else {
+                                SearchArtistCard(
+                                    artist: artist,
+                                    isSelected: controller.selectedResultID == id,
+                                    isFocusVisible: keyboardFocusVisible && focus == .result(id),
+                                    onOpen: { open(artist: artist) })
+                            }
+                        }
                         .id(id)
                         .focusable()
                         .focused($focus, equals: .result(id))
@@ -453,15 +480,17 @@ struct MacSearchScreen: View {
                 }
                 LazyVGrid(
                     columns: overview
-                        ? Array(repeating: GridItem(.flexible(), spacing: 16, alignment: .top), count: 2)
+                        ? Array(repeating: GridItem(.flexible(), spacing: 24, alignment: .top), count: MacSearchResultsLayout.overviewAlbumColumnCount)
                         : MacSearchGridLayout.cardColumns,
-                    spacing: overview ? 24 : MacSearchGridLayout.rowGap
+                    spacing: overview ? 28 : MacSearchGridLayout.rowGap
                 ) {
                     ForEach(albums) { album in
                         let id = resultID(album: album)
                         SearchAlbumCard(
                             album: album,
                             artwork: album.artworkTrackID.flatMap { artwork[$0] },
+                            titleStyle: overview ? .title2 : .title1,
+                            compactMetadata: overview,
                             isSelected: controller.selectedResultID == id,
                             isFocusVisible: keyboardFocusVisible && focus == .result(id),
                             onPlay: { play(album: album) },
@@ -520,12 +549,14 @@ struct MacSearchScreen: View {
     private var navigationItems: [LibrarySearchNavigationItem] {
         switch controller.mode {
         case .grouped:
-            let overviewCardColumns = MacSearchResultsLayout.columnCount(windowWidth: windowSize.width) == 3
-                ? 2 : cardColumnCount
-            return MacSearchResultsLayout.columnModes(windowWidth: windowSize.width).flatMap { mode in
+            let overviewCardColumns = MacSearchResultsLayout.columnCount(windowWidth: windowSize.width) == 2
+                ? MacSearchResultsLayout.overviewAlbumColumnCount : cardColumnCount
+            let songLimit = MacSearchResultsLayout.columnCount(windowWidth: windowSize.width) == 2
+                ? MacSearchResultsLayout.overviewSongLimit : 10
+            return MacSearchResultsLayout.keyboardGroupOrder.flatMap { mode in
                 switch mode {
                 case .songs:
-                    return controller.results.songs.prefix(10).enumerated().map {
+                    return controller.results.songs.prefix(songLimit).enumerated().map {
                         LibrarySearchNavigationItem(id: resultID(song: $0.element), group: .songs,
                                                     index: $0.offset, columns: 1)
                     }
@@ -596,6 +627,34 @@ struct MacSearchScreen: View {
         controller.select(songID: song.id)
         keyboardFocusVisible = false
         keyHandler.isFieldFocused = false
+    }
+
+    private func playSelectedSong() {
+        guard let selectedSongID = controller.selectedSongID,
+              let song = controller.results.songs.first(where: { $0.id == selectedSongID })
+        else { return }
+        play(song: song)
+    }
+
+    private func openSelectedSongAlbum() {
+        guard let selectedSongID = controller.selectedSongID,
+              let song = controller.results.songs.first(where: { $0.id == selectedSongID })
+        else { return }
+        let title = song.albumTitle ?? "Unknown Album"
+        let artist = song.albumArtist ?? song.artist ?? "Unknown Artist"
+        if let result = controller.results.albums.first(where: {
+            $0.title == title && $0.albumArtist == artist
+        }) {
+            open(album: result)
+            return
+        }
+        onOpenAlbum(Album(
+            id: Album.makeID(title: title, albumArtist: artist),
+            title: title,
+            albumArtist: artist,
+            year: song.year,
+            tracks: []
+        ))
     }
 
     private func play(song: TrackSnapshot) {
@@ -674,9 +733,42 @@ private struct SearchArtistCard: View {
     }
 }
 
+private struct SearchArtistCompactRow: View {
+    let artist: LibrarySearchArtist
+    let isSelected: Bool
+    let isFocusVisible: Bool
+    let onOpen: () -> Void
+
+    var body: some View {
+        Button(action: onOpen) {
+            HStack(spacing: 12) {
+                ArtistMonogram(entry: ArtistMonogram.Entry(
+                    seed: artist.id,
+                    palette: [ResonantColors.ink, ResonantColors.surfaceElevated, ResonantColors.accent],
+                    monogram: String(artist.name.prefix(2)),
+                    catalogTag: nil
+                ))
+                .frame(
+                    width: MacSearchResultsLayout.compactArtistCoverSize,
+                    height: MacSearchResultsLayout.compactArtistCoverSize
+                )
+                .resonantFocusRing(visible: isFocusVisible)
+                ResonantText(artist.name, style: .title2)
+                    .lineLimit(1)
+                    .help(artist.name)
+            }
+            .background(isSelected ? ResonantColors.surfaceElevated : .clear)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
 struct SearchAlbumCard: View {
     let album: LibrarySearchAlbum
     let artwork: Data?
+    let titleStyle: ResonantTextStyle
+    let compactMetadata: Bool
     let isSelected: Bool
     let isFocusVisible: Bool
     let onPlay: () -> Void
@@ -694,11 +786,13 @@ struct SearchAlbumCard: View {
                     }
                 }
                 .resonantFocusRing(visible: isFocusVisible)
-                ResonantText(album.title, style: .title1)
-                    .lineLimit(2)
+                ResonantText(album.title, style: titleStyle)
+                    .lineLimit(compactMetadata ? 1 : 2)
                     .help(album.title)
-                ResonantText([album.albumArtist, album.year.map(String.init), album.genre]
-                    .compactMap { $0 }.joined(separator: " · "),
+                ResonantText(compactMetadata
+                    ? "ALBUM · \(album.albumArtist)"
+                    : [album.albumArtist, album.year.map(String.init), album.genre]
+                        .compactMap { $0 }.joined(separator: " · "),
                     style: .labelS,
                     color: ResonantColors.ink2)
                     .lineLimit(1)
