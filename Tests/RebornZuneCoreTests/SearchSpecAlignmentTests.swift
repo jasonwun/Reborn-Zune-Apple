@@ -13,6 +13,7 @@ final class SearchSpecAlignmentTests: XCTestCase {
         XCTAssertEqual(MacSearchResultsLayout.overviewAlbumColumnCount, 3)
         XCTAssertEqual(MacSearchResultsLayout.overviewSongLimit, 5)
         XCTAssertEqual(MacSearchResultsLayout.compactArtistCoverSize, 44)
+        XCTAssertEqual(MacSearchResultsLayout.overviewArtistGap, 24)
         XCTAssertEqual(MacSearchResultsLayout.columnGap, 48)
         XCTAssertEqual(MacSearchHeaderPolicy.emptyGenreTopSpacing, 28)
 
@@ -71,6 +72,52 @@ final class SearchSpecAlignmentTests: XCTestCase {
         let tint = MacSearchSelectionPolicy.selectionBackgroundColor
         XCTAssertNotEqual(tint, NSColor.clear)
         XCTAssertEqual(tint.alphaComponent, 1, accuracy: 0.000_001)
+    }
+
+    func testSongSelectionDoesNotKeepQueryActiveAfterFocusLeaves() {
+        let songID = UUID()
+
+        XCTAssertTrue(MacSearchSelectionPolicy.queryFieldIsActive(isFieldFocused: true, selectedSongID: nil))
+        XCTAssertTrue(MacSearchSelectionPolicy.queryFieldIsActive(isFieldFocused: true, selectedSongID: songID))
+        XCTAssertFalse(MacSearchSelectionPolicy.queryFieldIsActive(isFieldFocused: false, selectedSongID: songID))
+        XCTAssertFalse(MacSearchSelectionPolicy.queryFieldIsActive(isFieldFocused: false, selectedSongID: nil))
+        XCTAssertEqual(MacSearchSelectionPolicy.queryUnderlineHeight(isFieldFocused: true, selectedSongID: songID), 2)
+        XCTAssertEqual(MacSearchSelectionPolicy.queryUnderlineHeight(isFieldFocused: false, selectedSongID: songID), 1)
+    }
+
+    @MainActor
+    func testMovingFocusAwayWithSelectedSongDoesNotRestoreFirstResponder() {
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 600, height: 100),
+            styleMask: [.titled],
+            backing: .buffered,
+            defer: false
+        )
+        defer { window.orderOut(nil) }
+        let container = NSView(frame: window.contentView?.bounds ?? .zero)
+        let textView = ResonantSearchTextView()
+        let otherControl = NSView()
+        container.addSubview(textView)
+        container.addSubview(otherControl)
+        window.contentView = container
+        window.orderFrontRegardless()
+        window.makeKey()
+        window.makeFirstResponder(textView)
+        window.makeFirstResponder(otherControl)
+        XCTAssertTrue(window.firstResponder === otherControl)
+
+        MacSearchNativeTextField.synchronizeFirstResponder(
+            of: textView,
+            text: "tide",
+            isActive: MacSearchSelectionPolicy.queryFieldIsActive(
+                isFieldFocused: false,
+                selectedSongID: UUID()
+            ),
+            wasActive: true,
+            shouldCollapseSelection: false
+        )
+
+        XCTAssertTrue(window.firstResponder === otherControl)
     }
 
     func testGenreTileUsesLowercaseTitleAndVisibleHoverSurface() {

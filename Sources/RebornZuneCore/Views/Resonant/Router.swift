@@ -13,6 +13,15 @@ public enum ResonantDetailRouteResolver {
         return matches.count == 1 ? matches[0] : nil
     }
 
+    public static func completeAlbum(
+        _ candidate: Album,
+        resolved: [String: Album],
+        library: ResonantLibrary
+    ) -> Album {
+        guard candidate.tracks.isEmpty else { return candidate }
+        return album(id: candidate.id, resolved: resolved, library: library) ?? candidate
+    }
+
     public static func artist(
         name: String,
         resolved: [String: Artist],

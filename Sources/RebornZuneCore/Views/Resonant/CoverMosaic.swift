@@ -4,6 +4,8 @@ public enum CoverMosaicLayout {
     public static let maximumCoverCount = 4
     public static let emptyIconMinimumSize: CGFloat = ResonantSpaceTokens.space4
     public static let emptyIconScale: CGFloat = 0.12
+    public static let emptyBorderDash: [CGFloat] = [6, 4]
+    public static let emptyBorderColor = ResonantColorTokens.ink3
 
     public static func frames(count: Int, size: CGSize) -> [CGRect] {
         let side = min(size.width, size.height)
@@ -49,9 +51,11 @@ public enum PlaylistArtwork {
 /// Up to four covers belonging to the Playlist, with no unrelated backfill.
 public struct CoverMosaic: View {
     public let entries: [CoverArt.Entry]
+    public let isDashedPlaceholder: Bool
 
-    public init(entries: [CoverArt.Entry]) {
+    public init(entries: [CoverArt.Entry], isDashedPlaceholder: Bool = false) {
         self.entries = entries
+        self.isDashedPlaceholder = isDashedPlaceholder
     }
 
     public var body: some View {
@@ -62,9 +66,19 @@ public struct CoverMosaic: View {
             ZStack(alignment: .topLeading) {
                 if entries.isEmpty {
                     Rectangle()
-                        .fill(ResonantColors.surfaceElevated)
+                        .fill(isDashedPlaceholder ? .clear : ResonantColors.surfaceElevated)
                         .overlay {
-                            Rectangle().strokeBorder(ResonantColors.ink4, lineWidth: ResonantStrokeTokens.hairline)
+                            if isDashedPlaceholder {
+                                Rectangle().strokeBorder(
+                                    CoverMosaicLayout.emptyBorderColor.color,
+                                    style: StrokeStyle(
+                                        lineWidth: ResonantStrokeTokens.hairline,
+                                        dash: CoverMosaicLayout.emptyBorderDash
+                                    )
+                                )
+                            } else {
+                                Rectangle().strokeBorder(ResonantColors.ink4, lineWidth: ResonantStrokeTokens.hairline)
+                            }
                         }
                         .overlay {
                             Image(systemName: "plus")
