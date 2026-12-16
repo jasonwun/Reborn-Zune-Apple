@@ -5,6 +5,17 @@ import SwiftUI
 /// Published as an `@Environment` value by the macOS app root as a
 /// screen-fixed layout (`mac(screen:)`). Views rendered without that
 /// injection (previews, tests) see `unwiredDefault`.
+public enum ResonantWindowGeometry {
+    public static let minimumFrameSize = CGSize(width: 900, height: 600)
+
+    public static func clampedFrameSize(_ requested: CGSize) -> CGSize {
+        CGSize(
+            width: max(requested.width, minimumFrameSize.width),
+            height: max(requested.height, minimumFrameSize.height)
+        )
+    }
+}
+
 public enum ResonantWindowTokens {
     public static let titlebarDragHeight: CGFloat = 28
     public static let trafficLightClearX: CGFloat = 96

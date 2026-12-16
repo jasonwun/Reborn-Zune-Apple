@@ -27,6 +27,17 @@ public enum MiniPlayerLayout {
     public static let artworkSize: CGFloat = 48
     public static let playDiscSize: CGFloat = 40
     public static let restingScrubberHeight: CGFloat = 3
+    public static let columnSpacing: CGFloat = 24
+    public static let transportSpacing: CGFloat = 8
+
+    public static func transportWidth(scale: CGFloat) -> CGFloat {
+        (4 * 28 + playDiscSize + 4 * transportSpacing) * scale
+    }
+
+    public static func sideColumnWidth(windowWidth: CGFloat, scale: CGFloat) -> CGFloat {
+        max(0, (windowWidth - 2 * horizontalPadding(windowWidth: windowWidth)
+            - transportWidth(scale: scale) - 2 * columnSpacing) / 2)
+    }
 
     public static func showsNextPreview(windowWidth: CGFloat, hasNextTrack: Bool) -> Bool {
         hasNextTrack && windowWidth >= nextPreviewMinimumWindowWidth
@@ -58,6 +69,7 @@ public struct MiniPlayer: View {
     @Bindable var engine: PlaybackEngine
     let spacing: ResonantSpacing
     let onOpenNowPlaying: () -> Void
+    let onToggleUpNext: () -> Void
     let upNext: Music?
 
     @Environment(\.resonantLayout) private var layout
@@ -67,16 +79,21 @@ public struct MiniPlayer: View {
     public init(engine: PlaybackEngine,
                 spacing: ResonantSpacing,
                 upNext: Music? = nil,
-                onOpenNowPlaying: @escaping () -> Void) {
+                onOpenNowPlaying: @escaping () -> Void,
+                onToggleUpNext: @escaping () -> Void = {}) {
         self._engine = Bindable(wrappedValue: engine)
         self.spacing = spacing
         self.upNext = upNext
         self.onOpenNowPlaying = onOpenNowPlaying
+        self.onToggleUpNext = onToggleUpNext
     }
 
     private var elastic: CGFloat { layout.windowScale }
     private var artSize: CGFloat { MiniPlayerLayout.artworkSize * elastic }
-    private var metaWidth: CGFloat { 280 * elastic }
+    private var metaWidth: CGFloat { (showsNextPreview ? 180 : 280) * elastic }
+    private var sideColumnWidth: CGFloat {
+        MiniPlayerLayout.sideColumnWidth(windowWidth: windowSize.width, scale: elastic)
+    }
     private var metaHeight: CGFloat { MiniPlayerLayout.artworkSize * elastic }
     private var playSize: CGFloat { MiniPlayerLayout.playDiscSize * elastic }
     private var ctrlSize: CGFloat { 28 * elastic }
@@ -88,7 +105,7 @@ public struct MiniPlayer: View {
     }
 
     public var body: some View {
-        HStack(spacing: 24 * elastic) {
+        HStack(spacing: MiniPlayerLayout.columnSpacing) {
             HStack(spacing: 16 * elastic) {
                 Button(action: onOpenNowPlaying) {
                     if let current = engine.currentItem {
@@ -108,15 +125,20 @@ public struct MiniPlayer: View {
                         .frame(maxWidth: metaWidth, minHeight: metaHeight, alignment: .leading)
                 }
                 .buttonStyle(.plain)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
 
-            if showsNextPreview, let upNext {
-                nextPreview(for: upNext)
-                    .accessibilityIdentifier("mini-player-next-preview")
+                if showsNextPreview, let upNext {
+                    nextPreview(for: upNext)
+                        .accessibilityIdentifier("mini-player-next-preview")
+                }
             }
+            .frame(width: sideColumnWidth, alignment: .leading)
 
             transport
+                .frame(width: MiniPlayerLayout.transportWidth(scale: elastic))
+                .accessibilityIdentifier("mini-player-transport")
+
+            trailingControls
+                .frame(width: sideColumnWidth, alignment: .trailing)
         }
         .padding(.horizontal, MiniPlayerLayout.horizontalPadding(windowWidth: windowSize.width))
         .padding(.vertical, rowVPad)
@@ -192,7 +214,7 @@ public struct MiniPlayer: View {
     }
 
     private var transport: some View {
-        HStack(spacing: 22 * elastic) {
+        HStack(spacing: MiniPlayerLayout.transportSpacing * elastic) {
             iconButton(symbol: "shuffle", active: engine.isShuffling) { engine.isShuffling.toggle() }
             iconButton(symbol: "backward.fill") { engine.previous() }
             playButton
@@ -200,10 +222,16 @@ public struct MiniPlayer: View {
             iconButton(symbol: engine.repeatMode == .one ? "repeat.1" : "repeat", active: engine.repeatMode != .off) {
                 engine.repeatMode = engine.repeatMode.next
             }
+        }
+        .foregroundColor(ResonantColors.ink)
+    }
+
+    private var trailingControls: some View {
+        HStack(spacing: 12) {
             ResonantText(
                 "\(ResonantScrubber.formatTime(displayedTime)) / \(ResonantScrubber.formatTime(engine.duration))",
                 style: .numeric,
-                color: ResonantColors.ink3
+                color: ResonantColors.ink2
             )
             .fixedSize()
             InlineVolumeControl(
@@ -211,8 +239,14 @@ public struct MiniPlayer: View {
                 foregroundColor: ResonantColors.ink2,
                 accentColor: ResonantColors.accent
             )
+            ResonantIconButton(
+                systemName: "list.bullet",
+                label: "Up Next",
+                size: 28,
+                action: onToggleUpNext
+            )
+            .accessibilityIdentifier("mini-player-up-next-toggle")
         }
-        .foregroundColor(ResonantColors.ink)
     }
 
     private var playButton: some View {

@@ -60,6 +60,10 @@ public final class PlaylistInteractionState {
             trackIDs: trackIDs, opensAfterCreation: opensAfterCreation)
     }
 
+    public func requestSaveUpNext(_ tracks: [Music]) {
+        requestCreate(trackIDs: tracks.map(\.id), opensAfterCreation: false)
+    }
+
     public func completeCreation(with playlistID: UUID, router: ResonantRouter) {
         let shouldOpen = createRequest?.opensAfterCreation == true
         createRequest = nil

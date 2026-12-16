@@ -110,9 +110,11 @@ public struct ResonantTrackRow: View {
     let onPlayNext: () -> Void
     let onPlayLater: () -> Void
     let onRemove: (() -> Void)?
+    let revealsActions: Bool
 
     @State private var hovering = false
     @FocusState private var focused: Bool
+    @FocusState private var removeFocused: Bool
     @Environment(\.resonantWindowSize) private var windowSize
 
     private var resolvedRowHeight: CGFloat {
@@ -133,7 +135,8 @@ public struct ResonantTrackRow: View {
         onSelect: (() -> Void)? = nil,
         onPlayNext: @escaping () -> Void = {},
         onPlayLater: @escaping () -> Void = {},
-        onRemove: (() -> Void)? = nil
+        onRemove: (() -> Void)? = nil,
+        revealsActions: Bool = false
     ) {
         self.variant = variant
         self.palette = palette
@@ -149,12 +152,13 @@ public struct ResonantTrackRow: View {
         self.onPlayNext = onPlayNext
         self.onPlayLater = onPlayLater
         self.onRemove = onRemove
+        self.revealsActions = revealsActions
     }
 
     public static func horizontalInset(hovering: Bool) -> CGFloat { 0 }
     public static let contentLeadingInset: CGFloat = 8
 
-    private var showsActions: Bool { hovering || selected || focused }
+    private var showsActions: Bool { hovering || selected || focused || removeFocused || revealsActions }
     private var titleColor: Color {
         palette.title(playing: playing, disabled: disabled).color
     }
@@ -187,6 +191,7 @@ public struct ResonantTrackRow: View {
                 ResonantText("MISSING", style: .labelS, color: palette.disabledColor.color)
             }
             ResonantText(ResonantSynth.runtime(seconds: track.duration), style: .numeric, color: palette.duration(disabled: disabled).color)
+                .fixedSize()
             actions
         }
         .padding(.horizontal, Self.horizontalInset(hovering: hovering))
@@ -205,10 +210,10 @@ public struct ResonantTrackRow: View {
         .disabled(disabled)
         .modifier(ResonantTrackRowTapBehavior(onPlay: onPlay, onSelect: onSelect))
         .onHover { hovering = $0 }
-        .resonantFocusable(focused: $focused)
+        .modifier(ResonantTrackRowFocus(enabled: variant != .upNext, focused: $focused))
         .resonantKeyboardActivation(keys: [.return], action: onPlay)
         .contextMenu { menuItems }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: variant == .upNext && onRemove != nil ? .contain : .combine)
         .accessibilityLabel("\(track.title), \(artistLine), \(ResonantSynth.runtime(seconds: track.duration))")
         .accessibilityAddTraits(selected ? .isSelected : [])
         .help("\(track.title) — \(artistLine)")
@@ -262,9 +267,12 @@ public struct ResonantTrackRow: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .resonantFocusable(focused: $removeFocused)
+            .resonantKeyboardActivation(action: onRemove)
             .opacity(showsActions ? 1 : 0)
             .allowsHitTesting(showsActions)
             .accessibilityLabel("Remove \(track.title) from Up Next")
+            .accessibilityIdentifier("up-next-remove-\(track.id)")
         } else if variant == .playlist {
             Menu { menuItems } label: {
                 Text("⋯")
@@ -312,6 +320,20 @@ public struct ResonantTrackRow: View {
             [track.artist, track.albumTitle].compactMap { $0 }.joined(separator: " · ")
         default:
             track.albumArtist ?? track.artist ?? "Unknown Artist"
+        }
+    }
+}
+
+private struct ResonantTrackRowFocus: ViewModifier {
+    let enabled: Bool
+    let focused: FocusState<Bool>.Binding
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if enabled {
+            content.resonantFocusable(focused: focused)
+        } else {
+            content
         }
     }
 }

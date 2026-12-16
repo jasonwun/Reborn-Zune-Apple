@@ -83,7 +83,7 @@ struct RebornZuneMacApp: App {
         }
     }()
 
-    /// Initial window content size. 1440 × 900 (the Resonant design
+    /// Initial window target size. 1440 × 900 (the Resonant design
     /// canvas, scale 1.0) by default. DEBUG builds honor
     /// `REBORN_ZUNE_DEBUG_WINDOW_SIZE=WxH` so the screenshot harness
     /// can drive the resize sweep without Accessibility permissions.
@@ -106,12 +106,9 @@ struct RebornZuneMacApp: App {
             ContentView(library: library, engine: engine, history: history,
                         router: router, playlistInteraction: playlistInteraction,
                         appDelegate: appDelegate, queueStore: queueStore)
-                // The Resonant window floor keeps Home, detail headers,
-                // lists, and the MiniPlayer usable at the compact breakpoint.
-                .frame(minWidth: 900, maxWidth: .infinity,
-                       minHeight: 600, maxHeight: .infinity)
+                .frame(idealWidth: Self.initialWindowSize.width,
+                       idealHeight: Self.initialWindowSize.height)
         }
-        .windowResizability(.contentMinSize)
         // First-launch window size (later launches restore the user's
         // frame). `idealWidth/idealHeight` on the content frame is NOT
         // honored by WindowGroup initial sizing — the window falls back
