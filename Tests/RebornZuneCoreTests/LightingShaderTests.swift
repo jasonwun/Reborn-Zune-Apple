@@ -2,16 +2,12 @@ import XCTest
 import simd
 @testable import RebornZuneCore
 
-/// M5.6 surface-level checks for `LightingParameters`. The shader itself
-/// (Lambertian dot-product falloff) is verified visually against the UWP
-/// recording by the milestone's screenshot step — we cannot run the Metal
-/// shader in a unit test without a renderer harness. These tests pin the
-/// public API so a regression in defaults or the removed `attenuationScale`
-/// field would be caught immediately.
+/// Surface-level checks for `LightingParameters` and the selected shader
+/// falloff. Native Metal screenshots verify the rendered lighting.
 final class LightingShaderTests: XCTestCase {
     private let panel = CGSize(width: 1920, height: 1080)
 
-    func testParametersDefaultsMatchM58Spec() {
+    func testParametersDefaultsMatchSelectedLighting() {
         let params = LightingParameters(
             panelSize: panel,
             light1Position: SIMD3<Float>(200, 700, 200),
@@ -20,20 +16,24 @@ final class LightingShaderTests: XCTestCase {
             light2Color: SIMD3<Float>(0.506, 0.149, 0.545)
         )
 
-        // M16.6: intensities default to 0.9 — calibrated against the
-        // user's Zune client recording (broad wash, not tight pools).
-        // M16.8: doubled to 1.8 at the user's request (0.9 read too dim).
-        // M17.3: user settled on 1.5 (from 1.8 via 1.4); ambient 0.06 →
-        // 0.02 for a direct-spotlight look.
-        XCTAssertEqual(params.light1Intensity, 1.5, accuracy: 1e-6)
-        XCTAssertEqual(params.light2Intensity, 1.5, accuracy: 1e-6)
-
-        // M17.3: ambient (0.02, 0.02, 0.02) — near-dark surround so the
-        // pools read as direct spotlights; M5.8's near-zero (0.01) blacked
-        // out non-pool regions entirely.
+        XCTAssertEqual(params.light1Intensity, 2.0, accuracy: 1e-6)
+        XCTAssertEqual(params.light2Intensity, 2.0, accuracy: 1e-6)
         XCTAssertEqual(params.ambientColor.x, 0.02, accuracy: 1e-3)
         XCTAssertEqual(params.ambientColor.y, 0.02, accuracy: 1e-3)
         XCTAssertEqual(params.ambientColor.z, 0.02, accuracy: 1e-3)
+    }
+
+    func testShaderUsesSelectedFalloff() throws {
+        let repositoryRoot = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let sourceURL = repositoryRoot.appending(path: "Sources/RebornZuneCore/Views/LightingShader.metal")
+        let source = try String(contentsOf: sourceURL, encoding: .utf8)
+
+        XCTAssertTrue(source.contains("pow(max(0.0, dot(normal, light1Dir)), 1.5)"))
+        XCTAssertTrue(source.contains("pow(max(0.0, dot(normal, light2Dir)), 1.5)"))
+        XCTAssertFalse(source.contains("falloffExponent"))
     }
 
     func testParametersStoredFieldCount() {

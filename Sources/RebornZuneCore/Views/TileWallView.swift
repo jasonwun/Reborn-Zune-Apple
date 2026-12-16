@@ -58,7 +58,7 @@ public struct TileWallView: View {
     /// Stable across the view's lifetime, fresh per launch — drives the
     /// expansion span/image sampling so the wall varies session-to-session
     /// but does not reshuffle on window resize.
-    @State private var expansionSeed: UInt64 = .random(in: 0..<UInt64.max)
+    @State private var expansionSeed: UInt64 = TileWallView.initialExpansionSeed
 
     /// M16: memoizes the expanded tile array. Without it, every body
     /// re-evaluation (flip pulses every 5 s, per-point resize drags)
@@ -78,6 +78,16 @@ public struct TileWallView: View {
 
     /// Hardware screen size, injected at the macOS app root (M16.1).
     @Environment(\.resonantScreenSize) private var screenSize
+
+    static var initialExpansionSeed: UInt64 {
+        #if DEBUG
+        if let raw = ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_EXPANSION_SEED"],
+           let seed = UInt64(raw) {
+            return seed
+        }
+        #endif
+        return .random(in: 0..<UInt64.max)
+    }
 
     /// M16.1: the area the frozen arrangement must cover — the larger of
     /// the entry window size and the hardware screen plus one LARGE tile

@@ -46,8 +46,8 @@ public enum ResonantColorTokens {
 
     public enum Scrim {
         public static let modal = ResonantColorValue(rgb: 0x000000, opacity: 0.56)
-        public static let artDim = ResonantColorValue(rgb: 0x0E0D0A, opacity: 0.62)
         public static let artTop = ResonantColorValue(rgb: 0x0E0D0A, opacity: 0.72)
+        public static let artTopRadii = CGSize(width: 480, height: 200)
         public static let artBottom = ResonantColorValue(rgb: 0x0E0D0A, opacity: 0.86)
         public static let panel = ResonantColorValue(rgb: 0x161512, opacity: 0.96)
     }
@@ -82,7 +82,6 @@ public enum ResonantColors {
     public static let focusRing = ResonantColorTokens.focusRing.color
     public static let danger = ResonantColorTokens.danger.color
     public static let scrimModal = ResonantColorTokens.Scrim.modal.color
-    public static let scrimArtDim = ResonantColorTokens.Scrim.artDim.color
     public static let scrimPanel = ResonantColorTokens.Scrim.panel.color
 
     @available(*, deprecated, renamed: "accent")
@@ -98,15 +97,20 @@ public enum ResonantColors {
         public static let v05 = ResonantColorTokens.OnArt.v05.color
     }
 
-    public static var scrimArtTop: LinearGradient {
-        LinearGradient(
+    public static var scrimArtTop: some View {
+        let radii = ResonantColorTokens.Scrim.artTopRadii
+        return RadialGradient(
             stops: [
                 .init(color: ResonantColorTokens.Scrim.artTop.color, location: 0),
-                .init(color: ResonantColorTokens.paper.color.opacity(0), location: 0.22),
+                .init(color: ResonantColorTokens.paper.color.opacity(0), location: 1),
             ],
-            startPoint: .top,
-            endPoint: .bottom
+            center: .topLeading,
+            startRadius: 0,
+            endRadius: radii.width
         )
+        .frame(width: radii.width * 2, height: radii.width * 2)
+        .scaleEffect(x: 1, y: radii.height / radii.width, anchor: .topLeading)
+        .frame(width: radii.width * 2, height: radii.height * 2, alignment: .topLeading)
     }
 
     public static var scrimArtBottom: LinearGradient {

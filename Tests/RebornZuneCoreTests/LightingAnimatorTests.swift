@@ -145,15 +145,8 @@ final class LightingAnimatorTests: XCTestCase {
     func testDefaultIntensityAndAmbient() {
         let animator = LightingAnimator()
         let params = animator.parameters(at: 0, panelSize: panel)
-        // M16.6: intensity 0.9 / ambient 0.06 — calibrated against the
-        // user's recording of the real Zune client (broad wall-wide wash,
-        // quadrant ratio 1.5–2.7x, all tiles readable).
-        // M16.8: intensity doubled to 1.8 at the user's request — the
-        // calibrated 0.9 read too dim on their display.
-        // M17.3: user settled on 1.5 (from 1.8 via 1.4) with ambient 0.02
-        // and Z=80, calibrated against real Zune screenshots.
-        XCTAssertEqual(params.light1Intensity, 1.5, accuracy: 1e-6)
-        XCTAssertEqual(params.light2Intensity, 1.5, accuracy: 1e-6)
+        XCTAssertEqual(params.light1Intensity, 2.0, accuracy: 1e-6)
+        XCTAssertEqual(params.light2Intensity, 2.0, accuracy: 1e-6)
         XCTAssertEqual(params.ambientColor.x, 0.02, accuracy: 1e-3)
         XCTAssertEqual(params.ambientColor.y, 0.02, accuracy: 1e-3)
         XCTAssertEqual(params.ambientColor.z, 0.02, accuracy: 1e-3)

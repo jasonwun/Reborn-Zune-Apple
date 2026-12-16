@@ -29,6 +29,7 @@ final class ResonantDesignTokensTests: XCTestCase {
         XCTAssertEqual(ResonantColorTokens.Scrim.modal, ResonantColorValue(rgb: 0x000000, opacity: 0.56))
         XCTAssertEqual(ResonantColorTokens.Scrim.panel, ResonantColorValue(rgb: 0x161512, opacity: 0.96))
         XCTAssertEqual(ResonantColorTokens.Scrim.artTop, ResonantColorValue(rgb: 0x0E0D0A, opacity: 0.72))
+        XCTAssertEqual(ResonantColorTokens.Scrim.artTopRadii, CGSize(width: 480, height: 200))
         XCTAssertEqual(ResonantColorTokens.Scrim.artBottom, ResonantColorValue(rgb: 0x0E0D0A, opacity: 0.86))
     }
 }

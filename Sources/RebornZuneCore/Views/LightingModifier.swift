@@ -50,7 +50,7 @@ public struct LightingModifier: ViewModifier {
         if let fieldSize {
             TimelineView(.animation(minimumInterval: Self.frameInterval, paused: suspended)) { _ in
                 let parameters = animator.parameters(
-                    at: WallTime.now,
+                    at: Self.currentTime,
                     panelSize: fieldSize
                 )
                 LightingModifier.applyShader(to: content, parameters: parameters)
@@ -59,13 +59,23 @@ public struct LightingModifier: ViewModifier {
             GeometryReader { geo in
                 TimelineView(.animation(minimumInterval: Self.frameInterval, paused: suspended)) { _ in
                     let parameters = animator.parameters(
-                        at: WallTime.now,
+                        at: Self.currentTime,
                         panelSize: geo.size
                     )
                     LightingModifier.applyShader(to: content, parameters: parameters)
                 }
             }
         }
+    }
+
+    static var currentTime: TimeInterval {
+        #if DEBUG
+        if let raw = ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_LIGHTING_TIME"],
+           let time = TimeInterval(raw) {
+            return time
+        }
+        #endif
+        return WallTime.now
     }
 
     /// Apply the lighting shader to a content view using the given
