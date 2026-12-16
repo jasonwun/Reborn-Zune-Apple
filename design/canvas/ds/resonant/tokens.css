@@ -36,7 +36,7 @@
   /* scrims */
   --rz-scrim-modal: rgba(0, 0, 0, 0.56);
   --rz-scrim-art-bottom: linear-gradient(180deg, rgba(14, 13, 10, 0) 40%, rgba(14, 13, 10, 0.86) 100%);
-  --rz-scrim-art-top: linear-gradient(180deg, rgba(14, 13, 10, 0.72) 0%, rgba(14, 13, 10, 0) 22%);
+  --rz-scrim-art-top: radial-gradient(ellipse 480px 200px at 0px 0px, rgba(14, 13, 10, 0.72) 0%, rgba(14, 13, 10, 0) 100%);
   --rz-scrim-panel: rgba(22, 21, 18, 0.96);
 }
 

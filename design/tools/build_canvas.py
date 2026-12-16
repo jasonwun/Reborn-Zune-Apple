@@ -343,7 +343,7 @@ def foundations() -> str:
                 f'<div style="position:absolute;inset:0;background:linear-gradient(135deg,#C4502F,#3D2C5E 55%,#0E1A2B)"></div>'
                 f'<div style="position:absolute;inset:0;background:var(--rz-scrim-art-bottom)"></div>'
                 f'<div style="position:absolute;inset:0;background:var(--rz-scrim-art-top)"></div>'
-                f'<div style="position:absolute;left:28px;top:24px" class="ls" ><span style="color:var(--rz-on-art-72)">SCRIM · ART TOP</span></div>'
+                f'<div style="position:absolute;left:28px;top:24px" class="ls" ><span style="color:var(--rz-on-art-72)">SCRIM · ART TOP · CORNER 480 × 200</span></div>'
                 f'<div style="position:absolute;left:28px;right:28px;bottom:28px;display:flex;flex-direction:column;gap:10px">'
                 + "".join(f'<div style="display:flex;align-items:center;gap:16px"><span style="width:56px;height:20px;background:rgba(244,241,236,{o/100})"></span>'
                           f'<span class="lm" style="color:rgba(244,241,236,{max(o,55)/100})">onArt.{o:02d}</span><span class="bd" style="color:var(--rz-on-art-72)">{u}</span></div>'
@@ -1048,7 +1048,6 @@ def np_window(w: int, h: int, mode: str, bare: bool = False) -> str:
     compact = w < 1000
     art_bg = ('<div style="position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-auto-rows:1fr;gap:0;transform:rotate(-6deg) scale(1.25);opacity:.9">'
               + "".join(cover(((i * 5) % 12) + 1, None, None, "box-shadow:none;aspect-ratio:auto") for i in range(56)) + '</div>'
-              '<div style="position:absolute;inset:0;background:rgba(14,13,10,0.62)"></div>'
               '<div style="position:absolute;inset:0;background:var(--rz-scrim-art-top)"></div>'
               '<div style="position:absolute;inset:0;background:var(--rz-scrim-art-bottom)"></div>')
     g = 32 if compact else 56
@@ -1126,7 +1125,7 @@ def player() -> str:
               f'<div><div class="lm acc">header actions</div><div class="bd i2" style="margin-top:6px">Clear (shipped). Save as playlist and undoable Clear are targets, not built yet. Count + remaining time in label-s.</div></div>'
               f'<div><div class="lm acc">back</div><div class="bd i2" style="margin-top:6px">36pt outline button at x 96 (after traffic lights), plus Esc and ⌘[ — replaces the 168pt ring hanging off-canvas under the lights.</div></div>'
               f'<div><div class="lm acc">no love button</div><div class="bd i2" style="margin-top:6px">There is no persisted rating, so NowPlaying has no heart. Add one only together with a library-backed rating — no local-only fake state.</div></div>'
-              f'<div><div class="lm acc">colour</div><div class="bd i2" style="margin-top:6px">All text/icons on art use onArt tiers over scrim.artTop / artBottom. Panel uses scrim.panel.</div></div>'
+              f'<div><div class="lm acc">colour</div><div class="bd i2" style="margin-top:6px">All text/icons on art use onArt tiers over corner scrim.artTop / artBottom. Panel uses scrim.panel.</div></div>'
               f'<div><div class="lm acc">motion</div><div class="bd i2" style="margin-top:6px">Enter: art wall fades 360ms, meta rises 12pt with emphasized ease. Reduce Motion: cross-fade only, shader frozen.</div></div>'
               f'</div></div></div></div>'
             + f'<div style="display:grid;grid-template-columns:1728px 1728px;gap:80px;margin-top:40px">'
