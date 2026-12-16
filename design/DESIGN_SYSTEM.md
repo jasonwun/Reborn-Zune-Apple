@@ -73,7 +73,7 @@ NowPlaying 全部硬编码 `Color.white.opacity(x)` / `Color.black.opacity(x)` �
 | `onArt.12` | 0.12 | 分隔线、面板描边 |
 | `onArt.05` | 0.05 | hover 洗色 |
 | `scrim.modal` | `rgba(14,13,10,0.56)` | 模态 Sheet 背后 |
-| `scrim.artTop` | 0.72 → 0（0–22%） | NowPlaying 顶部，保证返回键/红绿灯可读 |
+| `scrim.artTop` | 左上角椭圆径向渐变：中心 `(0,0)`，rx `480pt`，ry `200pt`；`#0E0D0A` alpha 0.72 → 0（归一化半径 0–100%） | NowPlaying 左上角，只衬在红绿灯、返回键与 `NOW PLAYING / ESC` 后；半径外透明 |
 | `scrim.artBottom` | 0 → 0.86（40–100%） | NowPlaying 底部控制台 |
 | `scrim.panel` | `rgba(22,21,18,0.96)` | Up Next rail / drawer（近乎不透明，**不是毛玻璃**，不加 blur） |
 
@@ -314,7 +314,7 @@ Home 与专辑详情的标题另用 §3.14 的四档，不走这张表。
 
 ### 3.12 NowPlaying Console
 
-- 背景：封面墙（旋转 -6°）+ 压暗层 0.62 + scrim.artTop + scrim.artBottom；所有前景色使用 onArt 梯度。
+- 背景：封面墙（旋转 -6°）+ 左上角局部 scrim.artTop + scrim.artBottom；所有前景色使用 onArt 梯度。封面墙本身已是 zuneLighting 照亮的暗场表面，因此移除全墙 scrim.artDim：统一压暗会压垮光池，削弱峰值亮度与层次。
 - 返回：36pt 方形 IconButton，位于 x=96（避开红绿灯），旁附 `NOW PLAYING` + `ESC` 提示。**取消 168pt 返回圆环**。
 - 曲名 display-3（wide 可 display-2），艺人 title-1 onArt.72，来源 eyebrow label-s。
 - Scrubber：轨道 4pt（onArt.24），hover 6pt + 圆形把手 12 + 时间提示；点击区高 24pt；时间码 numeric onArt.55。
@@ -418,6 +418,7 @@ Home 与专辑详情的标题另用 §3.14 的四档，不走这张表。
 
 本规范的迁移已分四批上线（#71 Wave 1 基础 token 与组件 · #72 Wave 2 浏览与输入 · #73 Wave 3 播放器与 NowPlaying · #74 Wave 4 歌单、搜索与设置）。Home 分层切换、Pivot 新位置、长名字规则（§3.3、§3.11、§3.14）随 #80 上线。已上线部分不再单列；以下是规范要求但尚未实现的部分：
 
+- **NowPlaying scrim 调整**（§3.12）：移除全墙 scrim.artDim，并将 scrim.artTop 改为左上角局部遮罩，待工程实现。
 - **Playlist Picker sheet**（§3.9）：从专辑 / 曲目把歌曲加入某个歌单的模态选择器，替代当前的 `AddToPlaylistMenu` 上下文菜单。
 - **Up Next 增强**：⌥⌘U 开关；头部 `SAVE AS PLAYLIST`；Clear 与移出曲目支持 Undo Toast + ⌘Z；选中行 ⌫ 移除；列表内 ⌘A。
 - **Increase Contrast** 映射与设置中的“文字大小”三档（§4.3）。
