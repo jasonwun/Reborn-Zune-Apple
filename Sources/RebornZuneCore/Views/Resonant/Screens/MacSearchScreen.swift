@@ -126,10 +126,7 @@ struct MacSearchScreen: View {
     }
 
     private var queryFieldActive: Bool {
-        MacSearchSelectionPolicy.queryFieldIsActive(
-            isFieldFocused: focus == .field,
-            selectedSongID: controller.selectedSongID
-        )
+        focus == .field
     }
 
     var body: some View {
@@ -248,7 +245,7 @@ struct MacSearchScreen: View {
                     set: { controller.updateQuery($0) }
                 ),
                 placeholder: "songs, albums, artists",
-                isActive: queryFieldActive,
+                isActive: focus == .field,
                 onFocusChange: { active in
                     if active { focus = .field }
                     else if focus == .field { focus = nil }
@@ -617,10 +614,11 @@ struct MacSearchScreen: View {
             focus = .field
             return
         }
+        let keepsQueryFocus = focus == .field && destination.hasPrefix("song:")
         select(id: destination)
-        focus = .result(destination)
-        keyboardFocusVisible = true
-        keyHandler.isFieldFocused = false
+        focus = keepsQueryFocus ? .field : .result(destination)
+        keyboardFocusVisible = !keepsQueryFocus
+        keyHandler.isFieldFocused = keepsQueryFocus
         let visibleProxy = proxy ?? scrollContext.proxy
         visibleProxy?.scrollTo(destination, anchor: .center)
     }
@@ -836,8 +834,8 @@ struct SearchArtwork: View {
 }
 
 enum MacSearchSelectionPolicy {
-    static func queryFieldIsActive(isFieldFocused: Bool, selectedSongID: UUID?) -> Bool {
-        isFieldFocused || selectedSongID != nil
+    static func queryFieldIsActive(isFieldFocused: Bool, selectedSongID _: UUID?) -> Bool {
+        isFieldFocused
     }
 
     static func queryUnderlineHeight(isFieldFocused: Bool, selectedSongID: UUID?) -> CGFloat {
@@ -856,7 +854,7 @@ enum MacSearchSelectionPolicy {
     }
 }
 
-private final class ResonantSearchTextView: NSTextView {
+final class ResonantSearchTextView: NSTextView {
     var placeholder = ""
 
     override func draw(_ dirtyRect: NSRect) {
@@ -899,7 +897,7 @@ private final class ResonantSearchTextView: NSTextView {
     }
 }
 
-private struct MacSearchNativeTextField: NSViewRepresentable {
+struct MacSearchNativeTextField: NSViewRepresentable {
     @Binding var text: String
     let placeholder: String
     let isActive: Bool
@@ -930,6 +928,25 @@ private struct MacSearchNativeTextField: NSViewRepresentable {
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
+
+    static func synchronizeFirstResponder(
+        of textView: NSTextView,
+        text: String,
+        isActive: Bool,
+        wasActive: Bool,
+        shouldCollapseSelection: Bool
+    ) {
+        if isActive {
+            if textView.window?.firstResponder !== textView {
+                textView.window?.makeFirstResponder(textView)
+            }
+            if shouldCollapseSelection {
+                textView.selectedRange = NSRange(location: text.utf16.count, length: 0)
+            }
+        } else if wasActive, textView.window?.firstResponder === textView {
+            textView.window?.makeFirstResponder(nil)
+        }
+    }
 
     func makeNSView(context: Context) -> ResonantSearchTextView {
         let field = ResonantSearchTextView()
@@ -969,17 +986,14 @@ private struct MacSearchNativeTextField: NSViewRepresentable {
         )
         context.coordinator.wasActive = isActive
         DispatchQueue.main.async {
-            if isActive {
-                if nsView.window?.firstResponder !== nsView {
-                    nsView.window?.makeFirstResponder(nsView)
-                }
-                context.coordinator.style(nsView, text: text)
-                if shouldCollapse {
-                    nsView.selectedRange = NSRange(location: text.utf16.count, length: 0)
-                }
-            } else if wasActive, nsView.window?.firstResponder === nsView {
-                nsView.window?.makeFirstResponder(nil)
-            }
+            if isActive { context.coordinator.style(nsView, text: text) }
+            Self.synchronizeFirstResponder(
+                of: nsView,
+                text: text,
+                isActive: isActive,
+                wasActive: wasActive,
+                shouldCollapseSelection: shouldCollapse
+            )
         }
     }
 }

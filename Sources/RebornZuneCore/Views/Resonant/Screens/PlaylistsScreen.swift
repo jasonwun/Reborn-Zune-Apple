@@ -96,7 +96,7 @@ public struct PlaylistsScreen: View {
 
     private var emptyState: some View {
         HStack(alignment: .center, spacing: PlaylistEmptyStateLayout.contentGap) {
-            CoverMosaic(entries: [])
+            CoverMosaic(entries: [], isDashedPlaceholder: true)
                 .frame(width: PlaylistEmptyStateLayout.mosaicSide, height: PlaylistEmptyStateLayout.mosaicSide)
             VStack(alignment: .leading, spacing: ResonantSpaceTokens.space4) {
                 ResonantText("PLAYLISTS · EMPTY", style: .labelS, color: ResonantColors.ink2)

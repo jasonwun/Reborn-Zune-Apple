@@ -51,9 +51,11 @@ public enum PlaylistArtwork {
 /// Up to four covers belonging to the Playlist, with no unrelated backfill.
 public struct CoverMosaic: View {
     public let entries: [CoverArt.Entry]
+    public let isDashedPlaceholder: Bool
 
-    public init(entries: [CoverArt.Entry]) {
+    public init(entries: [CoverArt.Entry], isDashedPlaceholder: Bool = false) {
         self.entries = entries
+        self.isDashedPlaceholder = isDashedPlaceholder
     }
 
     public var body: some View {
@@ -64,15 +66,19 @@ public struct CoverMosaic: View {
             ZStack(alignment: .topLeading) {
                 if entries.isEmpty {
                     Rectangle()
-                        .fill(.clear)
+                        .fill(isDashedPlaceholder ? .clear : ResonantColors.surfaceElevated)
                         .overlay {
-                            Rectangle().strokeBorder(
-                                CoverMosaicLayout.emptyBorderColor.color,
-                                style: StrokeStyle(
-                                    lineWidth: ResonantStrokeTokens.hairline,
-                                    dash: CoverMosaicLayout.emptyBorderDash
+                            if isDashedPlaceholder {
+                                Rectangle().strokeBorder(
+                                    CoverMosaicLayout.emptyBorderColor.color,
+                                    style: StrokeStyle(
+                                        lineWidth: ResonantStrokeTokens.hairline,
+                                        dash: CoverMosaicLayout.emptyBorderDash
+                                    )
                                 )
-                            )
+                            } else {
+                                Rectangle().strokeBorder(ResonantColors.ink4, lineWidth: ResonantStrokeTokens.hairline)
+                            }
                         }
                         .overlay {
                             Image(systemName: "plus")

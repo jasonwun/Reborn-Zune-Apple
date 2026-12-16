@@ -49,6 +49,8 @@ final class BrowseDetailSpecAlignmentTests: XCTestCase {
         XCTAssertTrue(PlaylistEmptyStateLayout.showsHeader(playlistCount: 1))
         XCTAssertEqual(CoverMosaicLayout.emptyBorderDash, [6, 4])
         XCTAssertEqual(CoverMosaicLayout.emptyBorderColor, .ink3)
+        XCTAssertFalse(CoverMosaic(entries: []).isDashedPlaceholder)
+        XCTAssertTrue(CoverMosaic(entries: [], isDashedPlaceholder: true).isDashedPlaceholder)
     }
 
     func testArtistRowsUseSharedLowercaseInitialsAndUpToFourRealCovers() {
