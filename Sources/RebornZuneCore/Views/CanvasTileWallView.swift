@@ -62,7 +62,7 @@ public struct CanvasTileWallView: View {
 
     /// Stable across the view's lifetime, fresh per launch (same as
     /// `TileWallView`).
-    @State private var expansionSeed: UInt64 = .random(in: 0..<UInt64.max)
+    @State private var expansionSeed: UInt64 = TileWallView.initialExpansionSeed
 
     /// Same expansion memoizer the view-tree wall uses — also provides the
     /// offline `placements` grid the Canvas draws from.
@@ -257,7 +257,7 @@ public struct CanvasTileWallView: View {
                 paused: suspended
             )) { _ in
                 let parameters = animator.parameters(
-                    at: WallTime.now,
+                    at: LightingModifier.currentTime,
                     panelSize: screenSize ?? panel
                 )
                 LightingModifier.applyShader(to: layers, parameters: parameters)

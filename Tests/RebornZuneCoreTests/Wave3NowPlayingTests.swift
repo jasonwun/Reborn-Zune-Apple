@@ -21,6 +21,29 @@ final class Wave3NowPlayingTests: XCTestCase {
         XCTAssertEqual(NowPlayingLayout.coverArtSize(windowWidth: 1080), 112)
     }
 
+    func testNowPlayingUsesFinalScrims() throws {
+        let repositoryRoot = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let screenSource = try String(
+            contentsOf: repositoryRoot.appending(path: "Sources/RebornZuneCore/Views/Resonant/Screens/NowPlayingScreen.swift"),
+            encoding: .utf8
+        )
+        let colorsSource = try String(
+            contentsOf: repositoryRoot.appending(path: "Sources/RebornZuneCore/Design/ResonantColors.swift"),
+            encoding: .utf8
+        )
+
+        XCTAssertFalse(screenSource.contains("scrimArtDim"))
+        XCTAssertFalse(colorsSource.contains("artDim"))
+        XCTAssertTrue(screenSource.contains("ResonantColors.scrimArtTop"))
+        XCTAssertTrue(screenSource.contains("ResonantColors.scrimArtBottom"))
+        XCTAssertTrue(colorsSource.contains("RadialGradient("))
+        XCTAssertTrue(colorsSource.contains("center: .topLeading"))
+        XCTAssertTrue(colorsSource.contains("endRadius: radii.width"))
+    }
+
     func testNowPlayingContainsNoFakeFavoriteStateOrHeartControl() throws {
         let testFile = URL(fileURLWithPath: #filePath)
         let repositoryRoot = testFile

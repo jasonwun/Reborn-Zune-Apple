@@ -68,8 +68,10 @@ public struct NowPlayingScreen: View {
             }
             .ignoresSafeArea()
 
-            ResonantColors.scrimArtDim.ignoresSafeArea().allowsHitTesting(false)
-            ResonantColors.scrimArtTop.ignoresSafeArea().allowsHitTesting(false)
+            ResonantColors.scrimArtTop
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
             ResonantColors.scrimArtBottom.ignoresSafeArea().allowsHitTesting(false)
 
             VStack {
