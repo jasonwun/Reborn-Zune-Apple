@@ -82,28 +82,46 @@ final class HomeHeroRenderingTests: XCTestCase {
 
     func testPreviewHitRegionCoversExposedTitleAndCoverWithoutNavigationPagerOrPlayer() {
         let compact = HomeHeroMetrics(windowSize: CGSize(width: 900, height: 600))
-        let compactRegion = HomePreviewHitRegion.frame(metrics: compact)
-        XCTAssertEqual(compactRegion.minY, 104)
-        XCTAssertEqual(compactRegion.maxY, 484)
-        XCTAssertTrue(compactRegion.contains(CGPoint(x: 850, y: 104)))
-        XCTAssertTrue(compactRegion.contains(CGPoint(x: 850, y: 462)))
-        XCTAssertTrue(compactRegion.contains(CGPoint(x: 850, y: 425)))
-        XCTAssertTrue(compactRegion.contains(CGPoint(x: 850, y: 483)))
-        XCTAssertFalse(compactRegion.contains(CGPoint(x: 850, y: 484)))
-        XCTAssertFalse(compactRegion.contains(CGPoint(x: 850, y: 40)))
-        XCTAssertFalse(compactRegion.contains(CGPoint(x: 850, y: 510)))
-        XCTAssertFalse(compactRegion.contains(CGPoint(x: 850, y: 560)))
+        let compactRegion = { HomePreviewHitRegion.contains($0, metrics: compact) }
+        XCTAssertTrue(compactRegion(CGPoint(x: 850, y: 104)))
+        XCTAssertTrue(compactRegion(CGPoint(x: 850, y: 462)))
+        XCTAssertTrue(compactRegion(CGPoint(x: 850, y: 425)))
+        XCTAssertTrue(compactRegion(CGPoint(x: 850, y: 483)))
+        XCTAssertFalse(compactRegion(CGPoint(x: 850, y: 484)))
+        XCTAssertFalse(compactRegion(CGPoint(x: 850, y: 40)))
+        XCTAssertFalse(compactRegion(CGPoint(x: 850, y: 510)))
+        XCTAssertFalse(compactRegion(CGPoint(x: 850, y: 560)))
 
         let wide = HomeHeroMetrics(windowSize: CGSize(width: 1440, height: 900))
-        let wideRegion = HomePreviewHitRegion.frame(metrics: wide)
-        XCTAssertTrue(wideRegion.contains(CGPoint(x: 1370, y: 156)))
-        XCTAssertTrue(wideRegion.contains(CGPoint(x: 1370, y: 754)))
-        XCTAssertTrue(wideRegion.contains(CGPoint(x: 1370, y: 710)))
-        XCTAssertTrue(wideRegion.contains(CGPoint(x: 1370, y: 771)))
-        XCTAssertFalse(wideRegion.contains(CGPoint(x: 1370, y: 772)))
-        XCTAssertFalse(wideRegion.contains(CGPoint(x: 1370, y: 60)))
-        XCTAssertFalse(wideRegion.contains(CGPoint(x: 1370, y: 800)))
-        XCTAssertFalse(wideRegion.contains(CGPoint(x: 1370, y: 860)))
+        let wideRegion = { HomePreviewHitRegion.contains($0, metrics: wide) }
+        XCTAssertTrue(wideRegion(CGPoint(x: 1370, y: 156)))
+        XCTAssertTrue(wideRegion(CGPoint(x: 1370, y: 754)))
+        XCTAssertTrue(wideRegion(CGPoint(x: 1370, y: 710)))
+        XCTAssertTrue(wideRegion(CGPoint(x: 1370, y: 771)))
+        XCTAssertFalse(wideRegion(CGPoint(x: 1370, y: 772)))
+        XCTAssertFalse(wideRegion(CGPoint(x: 1370, y: 60)))
+        XCTAssertFalse(wideRegion(CGPoint(x: 1370, y: 800)))
+        XCTAssertFalse(wideRegion(CGPoint(x: 1370, y: 860)))
+    }
+
+    func testPreviewHitRegionUsesStrictExposedContentBoundaryAtAllLayouts() {
+        let cases: [(size: CGSize, left: CGFloat, start: CGFloat, top: CGFloat, bottom: CGFloat)] = [
+            (size: CGSize(width: 900, height: 600), left: 796, start: 828, top: 104, bottom: 484),
+            (size: CGSize(width: 1120, height: 700), left: 1016, start: 1056, top: 124, bottom: 584),
+            (size: CGSize(width: 1440, height: 900), left: 1267, start: 1323, top: 156, bottom: 772)
+        ]
+        for item in cases {
+            let metrics = HomeHeroMetrics(windowSize: item.size)
+            let region = { HomePreviewHitRegion.contains($0, metrics: metrics) }
+            XCTAssertFalse(region(CGPoint(x: item.left, y: item.top)))
+            XCTAssertFalse(region(CGPoint(x: item.start - 1, y: item.top)))
+            XCTAssertFalse(region(CGPoint(x: item.start, y: item.top)))
+            XCTAssertTrue(region(CGPoint(x: item.start + 1, y: item.top)))
+            XCTAssertTrue(region(CGPoint(x: item.start + 1, y: (item.top + item.bottom) / 2)))
+            XCTAssertTrue(region(CGPoint(x: item.start + 1, y: item.bottom - 1)))
+            XCTAssertFalse(region(CGPoint(x: item.start + 1, y: item.bottom)))
+            XCTAssertFalse(region(CGPoint(x: item.size.width, y: item.top)))
+        }
     }
 
     func testBottomControlExclusionUsesActualScrubberFrameAtItsTrueUpperEdge() {

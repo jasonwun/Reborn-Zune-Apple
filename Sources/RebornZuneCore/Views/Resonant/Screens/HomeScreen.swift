@@ -87,12 +87,6 @@ public struct HomeScreen: View {
                 PivotNav(router: router, spacing: spacing)
                 pager(metrics: metrics, total: albums.count)
 
-                let previewHitRegion = HomePreviewHitRegion.frame(metrics: metrics)
-                Color.clear
-                    .frame(width: previewHitRegion.width, height: previewHitRegion.height)
-                    .contentShape(Rectangle())
-                    .offset(x: previewHitRegion.minX, y: previewHitRegion.minY)
-                    .onTapGesture { move(.forward) }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .clipped()
@@ -229,10 +223,11 @@ public struct HomeScreen: View {
     }
 
     private func panoramaDrag(panelWidth: CGFloat) -> some Gesture {
-        DragGesture(minimumDistance: 8)
+        DragGesture(minimumDistance: 0)
             .onChanged { value in
                 guard library.albums.count > 1, !isControlPoint(value.startLocation),
-                      abs(value.translation.width) > abs(value.translation.height) else { return }
+                      abs(value.translation.width) > abs(value.translation.height),
+                      abs(value.translation.width) >= 8 else { return }
                 if !mouseState.isActive { mouseState.begin() }
                 guard !mouseState.isCancelled else { return }
                 let now = CACurrentMediaTime()
@@ -243,7 +238,15 @@ public struct HomeScreen: View {
             }
             .onEnded { value in
                 defer { mouseState.end() }
-                guard motion.isInteracting else { return }
+                if !motion.isInteracting {
+                    let metrics = HomeHeroMetrics(windowSize: windowSize)
+                    guard abs(value.translation.width) < 8, abs(value.translation.height) < 8,
+                          !isInteractionBlocked, !mouseState.isCancelled,
+                          HomePreviewHitRegion.contains(value.location, metrics: metrics),
+                          !isControlPoint(value.location) else { return }
+                    move(.forward)
+                    return
+                }
                 let now = CACurrentMediaTime()
                 motion.updateGesture(
                     offset: -value.translation.width / panelWidth,
@@ -445,10 +448,11 @@ enum HomePagerLayout {
 }
 
 enum HomePreviewHitRegion {
-    static func frame(metrics: HomeHeroMetrics) -> CGRect {
-        CGRect(
-            x: metrics.panelWidth, y: metrics.titleTop,
-            width: metrics.peek, height: metrics.coverTop + metrics.coverSize - metrics.titleTop)
+    static func contains(_ point: CGPoint, metrics: HomeHeroMetrics) -> Bool {
+        point.x > metrics.panelWidth + metrics.gutter &&
+        point.x < metrics.windowSize.width &&
+        point.y >= metrics.titleTop &&
+        point.y < metrics.coverTop + metrics.coverSize
     }
 }
 
