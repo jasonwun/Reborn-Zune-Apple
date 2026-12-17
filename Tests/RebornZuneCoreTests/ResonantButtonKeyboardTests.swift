@@ -526,6 +526,14 @@ final class ResonantButtonKeyboardTests: XCTestCase {
     }
 
     private func focusedScrubberDescription() -> String? {
+        if let element = window?.accessibilityFocusedUIElement as? NSAccessibilityProtocol {
+            if element.accessibilityIdentifier() == "playback-scrubber" {
+                return "playback-scrubber"
+            }
+            if let label = element.accessibilityLabel(), label.hasPrefix("Playback position") {
+                return label
+            }
+        }
         let application = AXUIElementCreateApplication(NSRunningApplication.current.processIdentifier)
         var focused: CFTypeRef?
         guard AXUIElementCopyAttributeValue(
@@ -548,19 +556,21 @@ final class ResonantButtonKeyboardTests: XCTestCase {
     }
 
     private func focusedElementDiagnostics() -> String {
+        let local = window?.accessibilityFocusedUIElement as? NSAccessibilityProtocol
+        let localDescription = "local id=\(local?.accessibilityIdentifier() ?? "nil"), label=\(local?.accessibilityLabel() ?? "nil")"
         let application = AXUIElementCreateApplication(NSRunningApplication.current.processIdentifier)
         var focused: CFTypeRef?
         let status = AXUIElementCopyAttributeValue(
             application, kAXFocusedUIElementAttribute as CFString, &focused)
         guard status == .success, let focused else {
-            return "AXFocusedUIElement status=\(status.rawValue)"
+            return "\(localDescription); AXFocusedUIElement status=\(status.rawValue)"
         }
         let element = focused as! AXUIElement
         var identifier: CFTypeRef?
         var description: CFTypeRef?
         AXUIElementCopyAttributeValue(element, kAXIdentifierAttribute as CFString, &identifier)
         AXUIElementCopyAttributeValue(element, kAXDescriptionAttribute as CFString, &description)
-        return "focused id=\(identifier as? String ?? "nil"), description=\(description as? String ?? "nil")"
+        return "\(localDescription); AX id=\(identifier as? String ?? "nil"), description=\(description as? String ?? "nil")"
     }
 
     private func findScrubberInput(in view: NSView) -> NSView? {
