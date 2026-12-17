@@ -95,7 +95,8 @@ public struct HomeScreen: View {
             .background(PanoramaScrollWheel(
                 shouldExclude: isControlPoint,
                 onBegan: beginScroll, onChanged: updateScroll,
-                onEnded: endScroll, onCancelled: cancelScroll))
+                onEnded: endScroll, onCancelled: cancelScroll,
+                onPreviewClick: previewClick))
             .background(HomePanoramaDisplayLink(
                 isRunning: motion.isAnimating, onFrame: advanceMotion))
             .background(HomeArrowKeyMonitor(
@@ -141,6 +142,13 @@ public struct HomeScreen: View {
     private func move(_ direction: ResonantPanoramaState.Direction) {
         guard !motion.isInteracting else { return }
         router.homePanorama.move(direction)
+    }
+
+    private func previewClick(at point: CGPoint) {
+        let metrics = HomeHeroMetrics(windowSize: windowSize)
+        guard !isInteractionBlocked, !motion.isInteracting,
+              HomePreviewHitRegion.contains(point, metrics: metrics) else { return }
+        move(.forward)
     }
 
     private func advanceMotion(to time: TimeInterval) {
@@ -223,11 +231,10 @@ public struct HomeScreen: View {
     }
 
     private func panoramaDrag(panelWidth: CGFloat) -> some Gesture {
-        DragGesture(minimumDistance: 0)
+        DragGesture(minimumDistance: 8)
             .onChanged { value in
                 guard library.albums.count > 1, !isControlPoint(value.startLocation),
-                      abs(value.translation.width) > abs(value.translation.height),
-                      abs(value.translation.width) >= 8 else { return }
+                      abs(value.translation.width) > abs(value.translation.height) else { return }
                 if !mouseState.isActive { mouseState.begin() }
                 guard !mouseState.isCancelled else { return }
                 let now = CACurrentMediaTime()
@@ -238,15 +245,7 @@ public struct HomeScreen: View {
             }
             .onEnded { value in
                 defer { mouseState.end() }
-                if !motion.isInteracting {
-                    let metrics = HomeHeroMetrics(windowSize: windowSize)
-                    guard abs(value.translation.width) < 8, abs(value.translation.height) < 8,
-                          !isInteractionBlocked, !mouseState.isCancelled,
-                          HomePreviewHitRegion.contains(value.location, metrics: metrics),
-                          !isControlPoint(value.location) else { return }
-                    move(.forward)
-                    return
-                }
+                guard motion.isInteracting else { return }
                 let now = CACurrentMediaTime()
                 motion.updateGesture(
                     offset: -value.translation.width / panelWidth,
@@ -456,6 +455,18 @@ enum HomePreviewHitRegion {
     }
 }
 
+enum HomePreviewClickPolicy {
+    static func shouldAdvance(
+        start: CGPoint,
+        end: CGPoint,
+        isControlStart: Bool,
+        isControlEnd: Bool
+    ) -> Bool {
+        !isControlStart && !isControlEnd &&
+        abs(end.x - start.x) < 8 && abs(end.y - start.y) < 8
+    }
+}
+
 @MainActor
 enum HomeControlLayout {
     static func bottomControlStart(scrubberFrame: CGRect) -> CGFloat {
@@ -628,6 +639,7 @@ private struct PanoramaScrollWheel: NSViewRepresentable {
     let onChanged: (CGFloat) -> Void
     let onEnded: () -> Void
     let onCancelled: () -> Void
+    let onPreviewClick: (CGPoint) -> Void
 
     final class Coordinator {
         var monitor: Any?
@@ -637,8 +649,11 @@ private struct PanoramaScrollWheel: NSViewRepresentable {
         var onChanged: ((CGFloat) -> Void)?
         var onEnded: (() -> Void)?
         var onCancelled: (() -> Void)?
+        var onPreviewClick: ((CGPoint) -> Void)?
         var scrollState = HomePanoramaScrollState()
         var wheelEndTask: Task<Void, Never>?
+        var clickMonitor: Any?
+        var clickStart: CGPoint?
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -648,6 +663,26 @@ private struct PanoramaScrollWheel: NSViewRepresentable {
         updateCallbacks(context.coordinator)
         context.coordinator.view = view
         installMonitor(context.coordinator)
+        let coordinator = context.coordinator
+        coordinator.clickMonitor = NSEvent.addLocalMonitorForEvents(
+            matching: [.leftMouseDown, .leftMouseUp]) { event in
+            guard let window = view.window, event.window == window else { return event }
+            let height = window.contentView?.bounds.height ?? window.frame.height
+            let point = CGPoint(x: event.locationInWindow.x, y: height - event.locationInWindow.y)
+            if event.type == .leftMouseDown {
+                coordinator.clickStart = point
+                return event
+            }
+            let start = coordinator.clickStart
+            coordinator.clickStart = nil
+            guard let start, HomePreviewClickPolicy.shouldAdvance(
+                start: start, end: point,
+                isControlStart: coordinator.shouldExclude?(start) == true,
+                isControlEnd: coordinator.shouldExclude?(point) == true) else { return event }
+            let onPreviewClick = coordinator.onPreviewClick
+            Task { @MainActor in onPreviewClick?(point) }
+            return event
+        }
         return view
     }
 
@@ -662,6 +697,7 @@ private struct PanoramaScrollWheel: NSViewRepresentable {
         coordinator.onChanged = onChanged
         coordinator.onEnded = onEnded
         coordinator.onCancelled = onCancelled
+        coordinator.onPreviewClick = onPreviewClick
     }
 
     private func installMonitor(_ coordinator: Coordinator) {
@@ -782,6 +818,9 @@ private struct PanoramaScrollWheel: NSViewRepresentable {
     static func dismantleNSView(_ view: NSView, coordinator: Coordinator) {
         if let monitor = coordinator.monitor { NSEvent.removeMonitor(monitor) }
         coordinator.monitor = nil
+        if let monitor = coordinator.clickMonitor { NSEvent.removeMonitor(monitor) }
+        coordinator.clickMonitor = nil
+        coordinator.clickStart = nil
         coordinator.wheelEndTask?.cancel()
     }
 }

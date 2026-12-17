@@ -124,6 +124,22 @@ final class HomeHeroRenderingTests: XCTestCase {
         }
     }
 
+    func testPreviewClickPolicyHandlesSamePointAndCrossBoundaryWithoutControlsOrDrags() {
+        let samePoint = CGPoint(x: 850, y: 120)
+        XCTAssertTrue(HomePreviewClickPolicy.shouldAdvance(
+            start: samePoint, end: samePoint, isControlStart: false, isControlEnd: false))
+        XCTAssertTrue(HomePreviewClickPolicy.shouldAdvance(
+            start: CGPoint(x: 826, y: 120), end: CGPoint(x: 829, y: 120),
+            isControlStart: false, isControlEnd: false))
+        XCTAssertFalse(HomePreviewClickPolicy.shouldAdvance(
+            start: samePoint, end: CGPoint(x: 858, y: 120),
+            isControlStart: false, isControlEnd: false))
+        XCTAssertFalse(HomePreviewClickPolicy.shouldAdvance(
+            start: samePoint, end: samePoint, isControlStart: true, isControlEnd: false))
+        XCTAssertFalse(HomePreviewClickPolicy.shouldAdvance(
+            start: samePoint, end: samePoint, isControlStart: false, isControlEnd: true))
+    }
+
     func testBottomControlExclusionUsesActualScrubberFrameAtItsTrueUpperEdge() {
         let compact = CGRect(x: 0, y: 514, width: 900, height: 24)
         XCTAssertEqual(HomeControlLayout.bottomControlStart(scrubberFrame: compact), 514)
