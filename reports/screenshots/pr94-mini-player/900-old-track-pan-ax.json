@@ -1,0 +1,73 @@
+{
+  "id": "2a8c3bf4-816a-48e1-abb5-d99ead9b3e4b",
+  "ok": true,
+  "result": {
+    "snapshot": {
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 50080)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n0 standard window Reborn Zune\n\t1 button home\n\t2 button albums\n\t3 button playlists\n\t4 button artists\n\t5 button search\n\t6 button Settings\n\t7 text (disabled) Late Light\n\t11 text (disabled) Long Island City\n\t8 image (disabled) Late Light cover\n\t9 image (disabled) Long Island City cover\n\t10 image Slow Year cover\n\t55 image (disabled) Time & Space cover\n\t22 text Slow Year\n\t12 text (disabled) Long Island City\n\t24 text Slow Year\n\t13 text (disabled) Wayne Holloway\n\t14 text (disabled) After Hours\n\t15 text (disabled) Drift\n\t16 text (disabled) 9 more\n\t20 text (disabled)\n\t21 text (disabled) view tracks\n\t56 text (disabled) Time & Space\n\t57 text (disabled) Time & Space\n\t58 button Open artist Nori Aoki\n\t59 text Holiday\n\t60 text Mandala\n\t61 text 7 more\n\t62 button play album\n\t63 button view tracks\n\t25 button Go to album 1\n\t26 button Go to album 2\n\t27 button Go to album 3\n\t28 button Go to album 4\n\t29 button Go to album 5\n\t30 button Go to album 6\n\t31 button Go to album 7\n\t32 button Go to album 8\n\t33 button Go to album 9\n\t34 button Go to album 10\n\t35 button Go to album 11\n\t36 button Go to album 12\n\t37 button Go to album 13\n\t38 container Playback position 30:30 / 1:01:01, Secondary Actions: increment, decrement\n\t39 button Open Now Playing\n\t40 button An Exceptionally Long Mini Player Track Title That Must Truncate at the Tail, A Very Long Artist Name for Mini Player Verification\n\t41 text 30:30\n\t42 text 1:01:01\n\t43 button Shuffle\n\t44 button Back\n\t45 button Play\n\t46 button Forward\n\t47 button Repeat 1\n\t48 image Volume High\n\t49 slider (settable) Volume, Value: 100, Secondary Actions: increment, decrement\n\t\t50 value indicator\n\t51 button Up Next\n\t52 close button\n\t53 full screen button, Secondary Actions: zoom the window\n\t54 minimize button\n\nNo UI element is currently focused.",
+      "elementCount": 60,
+      "focusedElementId": null,
+      "app": {
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "pid": 50080,
+        "name": "Reborn Zune"
+      },
+      "truncation": {
+        "maxDepthReached": false,
+        "maxDepth": 64,
+        "maxNodes": 1200,
+        "truncated": false
+      },
+      "disabledElementIndexes": [
+        7,
+        8,
+        9,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        20,
+        21,
+        55,
+        56,
+        57
+      ],
+      "window": {
+        "id": 59816,
+        "x": 0,
+        "y": 33,
+        "screenIndex": 0,
+        "isMinimized": false,
+        "platform": {
+          "layer": 0
+        },
+        "width": 900,
+        "title": "Reborn Zune",
+        "height": 600,
+        "isOffscreen": false
+      },
+      "coordinateSpace": "window",
+      "id": "C0671BD2-DF3B-4CC9-B468-D68D01B7DF95"
+    },
+    "screenshot": null,
+    "screenshotStatus": {
+      "reason": "no_screenshot_flag",
+      "state": "skipped"
+    },
+    "action": {
+      "targetWindowId": 59816,
+      "path": "synthetic",
+      "delivery": "foreground",
+      "fallbackReason": null,
+      "actionName": null,
+      "verification": {
+        "state": "unverified",
+        "reason": "synthetic_input"
+      }
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

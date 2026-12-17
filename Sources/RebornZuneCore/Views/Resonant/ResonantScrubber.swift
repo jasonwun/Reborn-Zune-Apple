@@ -212,16 +212,26 @@ public struct ResonantScrubber: View {
                     .allowsHitTesting(false)
             }
             .contentShape(Rectangle())
-            .onContinuousHover(coordinateSpace: .local) { phase in
-                switch phase {
-                case .active(let location):
-                    hoverLocation = location
-                    hovering = true
-                case .ended:
-                    guard !screenshotHoverRequested else { return }
-                    hoverLocation = nil
-                    hovering = false
-                }
+            .overlay {
+                ResonantScrubberDragInput(
+                    isEnabled: seekingEnabled,
+                    onHover: { location in
+                        if let location {
+                            hoverLocation = location
+                            hovering = true
+                        } else if !screenshotHoverRequested {
+                            hoverLocation = nil
+                            hovering = false
+                        }
+                    },
+                    onChange: { location in
+                        updateDrag(at: location, width: width)
+                    },
+                    onEnd: { location in
+                        endDrag(at: location, width: width)
+                    },
+                    onCancel: { _ = cancelDrag() }
+                )
             }
             .onAppear {
                 ResonantFocusInputMonitor.shared.install()
@@ -229,33 +239,6 @@ public struct ResonantScrubber: View {
                 hoverLocation = CGPoint(x: width * 0.52, y: Self.hitTargetHeight / 2)
                 hovering = true
             }
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { value in
-                        focusVisibility.pointerPressed()
-                        focusBinding.wrappedValue = true
-                        hoverLocation = value.location
-                        guard !dragSession.isCancelled else {
-                            draggedTime = nil
-                            return
-                        }
-                        let time = Self.time(at: value.location.x, width: width, duration: duration)
-                        if draggedTime == nil {
-                            dragSession.begin(currentTime: currentTime, at: time)
-                        } else {
-                            dragSession.update(to: time)
-                        }
-                        draggedTime = time
-                    }
-                    .onEnded { value in
-                        let time = Self.time(at: value.location.x, width: width, duration: duration)
-                        dragSession.update(to: time)
-                        if let committedTime = dragSession.end() {
-                            onSeek(committedTime)
-                        }
-                        draggedTime = nil
-                    }
-            )
             .focusable(seekingEnabled)
             .focused(focusBinding)
             .focusEffectDisabled()
@@ -266,10 +249,7 @@ public struct ResonantScrubber: View {
                 )
             }
             .onKeyPress(.escape) {
-                guard draggedTime != nil else { return .ignored }
-                _ = dragSession.cancel()
-                draggedTime = nil
-                hoverLocation = nil
+                guard cancelDrag() else { return .ignored }
                 return .handled
             }
             .onKeyPress(.leftArrow) {
@@ -286,7 +266,8 @@ public struct ResonantScrubber: View {
                 focusVisibility.keyPressed(focused: focusBinding.wrappedValue)
                 return .ignored
             }
-            .accessibilityLabel("Playback position")
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Playback position \(Self.accessibilityValue(currentTime: displayedTime, duration: duration))")
             .accessibilityValue(Self.accessibilityValue(currentTime: displayedTime, duration: duration))
             .accessibilityAdjustableAction { direction in
                 switch direction {
@@ -302,8 +283,142 @@ public struct ResonantScrubber: View {
         .disabled(!seekingEnabled)
     }
 
+    private func updateDrag(at location: CGPoint, width: CGFloat) {
+        focusVisibility.pointerPressed()
+        focusBinding.wrappedValue = true
+        hoverLocation = location
+        guard !dragSession.isCancelled else {
+            draggedTime = nil
+            return
+        }
+        let time = Self.time(at: location.x, width: width, duration: duration)
+        if draggedTime == nil {
+            dragSession.begin(currentTime: currentTime, at: time)
+        } else {
+            dragSession.update(to: time)
+        }
+        draggedTime = time
+    }
+
+    private func endDrag(at location: CGPoint, width: CGFloat) {
+        let time = Self.time(at: location.x, width: width, duration: duration)
+        dragSession.update(to: time)
+        if let committedTime = dragSession.end() {
+            onSeek(committedTime)
+        }
+        draggedTime = nil
+    }
+
+    private func cancelDrag() -> Bool {
+        guard draggedTime != nil else { return false }
+        _ = dragSession.cancel()
+        draggedTime = nil
+        hoverLocation = nil
+        return true
+    }
+
     private func seek(by delta: TimeInterval) {
         let target = min(max(displayedTime + delta, 0), max(duration, 0))
         onSeek(target)
+    }
+}
+
+
+private struct ResonantScrubberDragInput: NSViewRepresentable {
+    let isEnabled: Bool
+    let onHover: (CGPoint?) -> Void
+    let onChange: (CGPoint) -> Void
+    let onEnd: (CGPoint) -> Void
+    let onCancel: () -> Void
+
+    final class InputView: NSView {
+        var isEnabled = true
+        var onHover: (CGPoint?) -> Void = { _ in }
+        var onChange: (CGPoint) -> Void = { _ in }
+        var onEnd: (CGPoint) -> Void = { _ in }
+        var onCancel: () -> Void = {}
+        private var trackingArea: NSTrackingArea?
+
+        override var acceptsFirstResponder: Bool { true }
+
+        override func updateTrackingAreas() {
+            super.updateTrackingAreas()
+            if let trackingArea { removeTrackingArea(trackingArea) }
+            let area = NSTrackingArea(
+                rect: .zero,
+                options: [.mouseEnteredAndExited, .mouseMoved, .activeAlways, .inVisibleRect],
+                owner: self,
+                userInfo: nil)
+            addTrackingArea(area)
+            trackingArea = area
+        }
+
+        override func hitTest(_ point: NSPoint) -> NSView? {
+            isEnabled ? super.hitTest(point) : nil
+        }
+
+        override func mouseEntered(with event: NSEvent) {
+            onHover(location(for: event))
+        }
+
+        override func mouseMoved(with event: NSEvent) {
+            onHover(location(for: event))
+        }
+
+        override func mouseExited(with event: NSEvent) {
+            onHover(nil)
+        }
+
+        override func mouseDown(with event: NSEvent) {
+            guard isEnabled, event.buttonNumber == 0, let window else { return }
+            window.makeFirstResponder(self)
+            onChange(location(for: event))
+            var cancelled = false
+            while true {
+                guard let next = window.nextEvent(
+                    matching: [.leftMouseDragged, .leftMouseUp, .keyDown],
+                    until: .distantFuture, inMode: .eventTracking, dequeue: true) else {
+                    onCancel()
+                    return
+                }
+                switch next.type {
+                case .keyDown where next.keyCode == 53:
+                    if !cancelled {
+                        cancelled = true
+                        onCancel()
+                    }
+                case .leftMouseDragged:
+                    onChange(location(for: next))
+                case .leftMouseUp:
+                    onEnd(location(for: next))
+                    return
+                default:
+                    break
+                }
+            }
+        }
+
+        private func location(for event: NSEvent) -> CGPoint {
+            convert(event.locationInWindow, from: nil)
+        }
+    }
+
+    func makeNSView(context: Context) -> InputView {
+        let view = InputView()
+        view.setAccessibilityElement(false)
+        update(view)
+        return view
+    }
+
+    func updateNSView(_ view: InputView, context: Context) {
+        update(view)
+    }
+
+    private func update(_ view: InputView) {
+        view.isEnabled = isEnabled
+        view.onHover = onHover
+        view.onChange = onChange
+        view.onEnd = onEnd
+        view.onCancel = onCancel
     }
 }

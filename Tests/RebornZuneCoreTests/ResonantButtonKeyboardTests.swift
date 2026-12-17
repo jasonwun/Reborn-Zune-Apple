@@ -236,15 +236,16 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         XCTAssertEqual(requestCount, 1)
     }
 
-    func testScrubberTabPassesThroughOutsidePlaylistDetail() {
+    func testScrubberTabPassesThroughOutsidePlaylistDetail() async {
         let routes: [ResonantRouter.Route] = [.albums, .artists, .search, .playlists]
 
         for route in routes {
             var requestCount = 0
             var forwardedTabCount = 0
+            let engine = makeSeekableEngine()
             host(
                 MiniPlayer(
-                    engine: PlaybackEngine(),
+                    engine: engine,
                     spacing: ResonantSpacing.for(.cozy),
                     onOpenNowPlaying: {}
                 )
@@ -253,6 +254,7 @@ final class ResonantButtonKeyboardTests: XCTestCase {
                     MiniPlayerTabPolicy.action(for: route) { requestCount += 1 }
                 )
             )
+            await focusScrubber(engine: engine)
             let monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
                 if event.keyCode == 48 { forwardedTabCount += 1 }
                 return event
@@ -266,11 +268,12 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         }
     }
 
-    func testScrubberTabUsesPlaylistFocusAction() {
+    func testScrubberTabUsesPlaylistFocusAction() async {
         var requestCount = 0
+        let engine = makeSeekableEngine()
         host(
             MiniPlayer(
-                engine: PlaybackEngine(),
+                engine: engine,
                 spacing: ResonantSpacing.for(.cozy),
                 onOpenNowPlaying: {}
             )
@@ -279,10 +282,46 @@ final class ResonantButtonKeyboardTests: XCTestCase {
                 MiniPlayerTabPolicy.action(for: .playlist("playlist")) { requestCount += 1 }
             )
         )
+        await focusScrubber(engine: engine)
+        XCTAssertEqual(requestCount, 0, "Focus setup must not hand off before the final Tab")
 
         sendKey(keyCode: 48, characters: "\t")
 
         XCTAssertEqual(requestCount, 1)
+    }
+
+    func testDisabledScrubberCannotSeekOrInterceptTab() {
+        let emptyEngine = PlaybackEngine()
+        let unknownDurationEngine = PlaybackEngine()
+        unknownDurationEngine.setQueue([Music(
+            id: "unknown-duration", url: URL(fileURLWithPath: "/tmp/unknown-duration.m4a"),
+            title: "Unknown Duration", artist: "Artist", albumArtist: "Artist",
+            albumTitle: "Album", year: nil, duration: 0, artworkData: nil
+        )])
+
+        for engine in [emptyEngine, unknownDurationEngine] {
+            var requestCount = 0
+            var forwardedTabCount = 0
+            host(
+                MiniPlayer(engine: engine, spacing: ResonantSpacing.for(.cozy), onOpenNowPlaying: {})
+                    .environment(
+                        \.resonantScrubberTabAction,
+                        MiniPlayerTabPolicy.action(for: .playlist("playlist")) { requestCount += 1 }
+                    )
+            )
+            let monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+                if event.keyCode == 48 { forwardedTabCount += 1 }
+                return event
+            }
+
+            sendKey(keyCode: 124, characters: "\u{2192}")
+            XCTAssertEqual(engine.currentTime, 0)
+            sendKey(keyCode: 48, characters: "\t")
+            if let monitor { NSEvent.removeMonitor(monitor) }
+
+            XCTAssertEqual(requestCount, 0)
+            XCTAssertEqual(forwardedTabCount, 1)
+        }
     }
 
     func testEnteringPlaylistDoesNotAutoFocusPlayList() async throws {
@@ -382,6 +421,28 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         controller.view.layoutSubtreeIfNeeded()
         RunLoop.current.run(until: Date())
         self.window = window
+    }
+
+    private func makeSeekableEngine() -> PlaybackEngine {
+        let engine = PlaybackEngine()
+        engine.setQueue([Music(
+            id: "seekable", url: URL(fileURLWithPath: "/tmp/seekable.m4a"),
+            title: "Seekable", artist: "Artist", albumArtist: "Artist",
+            albumTitle: "Album", year: nil, duration: 252, artworkData: nil
+        )])
+        XCTAssertEqual(engine.duration, 252)
+        return engine
+    }
+
+    private func focusScrubber(engine: PlaybackEngine) async {
+        for _ in 0..<12 {
+            sendKey(keyCode: 124, characters: "\u{2192}")
+            if engine.currentTime == 5 { return }
+            sendKey(keyCode: 48, characters: "\t")
+            await Task.yield()
+            await Task.yield()
+        }
+        XCTFail("Could not focus playback scrubber and seek by five seconds")
     }
 
     private func focusButton() {

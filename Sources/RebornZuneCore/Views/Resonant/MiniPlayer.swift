@@ -233,9 +233,11 @@ public struct MiniPlayer: View {
                     .frame(height: 1),
                     alignment: .top)
         )
-        .background(MiniPlayerTabMonitor(
+        .background(MiniPlayerKeyMonitor(
             isScrubberFocused: scrubberFocused,
-            action: scrubberTabAction
+            isSeekingEnabled: ResonantScrubber.isSeekingEnabled(duration: engine.duration),
+            action: scrubberTabAction,
+            onArrow: { delta in engine.seek(to: engine.currentTime + delta) }
         ))
     }
 
@@ -383,15 +385,19 @@ public struct MiniPlayer: View {
     private func decodeImage(_ data: Data) -> NSImage? { NSImage(data: data) }
 }
 
-struct MiniPlayerTabMonitor: NSViewRepresentable {
+struct MiniPlayerKeyMonitor: NSViewRepresentable {
     let isScrubberFocused: Bool
+    let isSeekingEnabled: Bool
     let action: (() -> Void)?
+    let onArrow: (TimeInterval) -> Void
 
     final class Coordinator {
         var monitor: Any?
         weak var view: NSView?
         var isScrubberFocused = false
+        var isSeekingEnabled = false
         var action: (() -> Void)?
+        var onArrow: ((TimeInterval) -> Void)?
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -400,7 +406,9 @@ struct MiniPlayerTabMonitor: NSViewRepresentable {
         let view = NSView()
         context.coordinator.view = view
         context.coordinator.isScrubberFocused = isScrubberFocused
+        context.coordinator.isSeekingEnabled = isSeekingEnabled
         context.coordinator.action = action
+        context.coordinator.onArrow = onArrow
         installMonitor(context.coordinator)
         return view
     }
@@ -408,19 +416,34 @@ struct MiniPlayerTabMonitor: NSViewRepresentable {
     func updateNSView(_ view: NSView, context: Context) {
         context.coordinator.view = view
         context.coordinator.isScrubberFocused = isScrubberFocused
+        context.coordinator.isSeekingEnabled = isSeekingEnabled
         context.coordinator.action = action
+        context.coordinator.onArrow = onArrow
     }
 
     private func installMonitor(_ coordinator: Coordinator) {
         guard coordinator.monitor == nil else { return }
         coordinator.monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
             guard coordinator.isScrubberFocused,
-                  coordinator.action != nil,
                   let window = coordinator.view?.window, event.window == window,
-                  event.keyCode == 48, !event.modifierFlags.contains(.shift),
-                  event.modifierFlags.intersection([.command, .option, .control]) == [] else { return event }
-            MainActor.assumeIsolated { coordinator.action?() }
-            return nil
+                  event.modifierFlags.intersection([.command, .option, .control, .shift]) == [] else {
+                return event
+            }
+            if event.keyCode == 48, let action = coordinator.action {
+                MainActor.assumeIsolated { action() }
+                return nil
+            }
+            if coordinator.isSeekingEnabled, let onArrow = coordinator.onArrow {
+                let delta: TimeInterval
+                switch event.keyCode {
+                case 123: delta = -5
+                case 124: delta = 5
+                default: return event
+                }
+                MainActor.assumeIsolated { onArrow(delta) }
+                return nil
+            }
+            return event
         }
     }
 
