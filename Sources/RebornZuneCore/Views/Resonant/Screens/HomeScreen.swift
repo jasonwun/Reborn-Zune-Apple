@@ -456,14 +456,41 @@ enum HomePreviewHitRegion {
 }
 
 enum HomePreviewClickPolicy {
+    struct Session {
+        private(set) var start: CGPoint?
+        private var isCancelled = false
+
+        mutating func begin(at point: CGPoint) {
+            start = point
+            isCancelled = false
+        }
+
+        mutating func sample(at point: CGPoint) {
+            guard let start else { return }
+            if hypot(point.x - start.x, point.y - start.y) >= 8 { isCancelled = true }
+        }
+
+        mutating func end(
+            at point: CGPoint,
+            isControlStart: Bool,
+            isControlEnd: Bool
+        ) -> Bool {
+            guard start != nil else { return false }
+            sample(at: point)
+            defer { start = nil }
+            return !isCancelled && !isControlStart && !isControlEnd
+        }
+    }
+
     static func shouldAdvance(
         start: CGPoint,
         end: CGPoint,
         isControlStart: Bool,
         isControlEnd: Bool
     ) -> Bool {
-        !isControlStart && !isControlEnd &&
-        abs(end.x - start.x) < 8 && abs(end.y - start.y) < 8
+        var session = Session()
+        session.begin(at: start)
+        return session.end(at: end, isControlStart: isControlStart, isControlEnd: isControlEnd)
     }
 }
 
@@ -653,7 +680,7 @@ private struct PanoramaScrollWheel: NSViewRepresentable {
         var scrollState = HomePanoramaScrollState()
         var wheelEndTask: Task<Void, Never>?
         var clickMonitor: Any?
-        var clickStart: CGPoint?
+        var clickSession = HomePreviewClickPolicy.Session()
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -665,19 +692,23 @@ private struct PanoramaScrollWheel: NSViewRepresentable {
         installMonitor(context.coordinator)
         let coordinator = context.coordinator
         coordinator.clickMonitor = NSEvent.addLocalMonitorForEvents(
-            matching: [.leftMouseDown, .leftMouseUp]) { event in
+            matching: [.leftMouseDown, .leftMouseDragged, .leftMouseUp]) { event in
             guard let window = view.window, event.window == window else { return event }
             let height = window.contentView?.bounds.height ?? window.frame.height
             let point = CGPoint(x: event.locationInWindow.x, y: height - event.locationInWindow.y)
             if event.type == .leftMouseDown {
-                coordinator.clickStart = point
+                coordinator.clickSession.begin(at: point)
                 return event
             }
-            let start = coordinator.clickStart
-            coordinator.clickStart = nil
-            guard let start, HomePreviewClickPolicy.shouldAdvance(
-                start: start, end: point,
-                isControlStart: coordinator.shouldExclude?(start) == true,
+            if event.type == .leftMouseDragged {
+                coordinator.clickSession.sample(at: point)
+                return event
+            }
+            let isControlStart = coordinator.clickSession.start.map {
+                coordinator.shouldExclude?($0) == true
+            } ?? false
+            guard coordinator.clickSession.end(
+                at: point, isControlStart: isControlStart,
                 isControlEnd: coordinator.shouldExclude?(point) == true) else { return event }
             let onPreviewClick = coordinator.onPreviewClick
             Task { @MainActor in onPreviewClick?(point) }
@@ -820,7 +851,7 @@ private struct PanoramaScrollWheel: NSViewRepresentable {
         coordinator.monitor = nil
         if let monitor = coordinator.clickMonitor { NSEvent.removeMonitor(monitor) }
         coordinator.clickMonitor = nil
-        coordinator.clickStart = nil
+        coordinator.clickSession = HomePreviewClickPolicy.Session()
         coordinator.wheelEndTask?.cancel()
     }
 }

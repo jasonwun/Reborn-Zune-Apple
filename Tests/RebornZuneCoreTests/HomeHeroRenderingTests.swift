@@ -140,6 +140,46 @@ final class HomeHeroRenderingTests: XCTestCase {
             start: samePoint, end: samePoint, isControlStart: false, isControlEnd: true))
     }
 
+    func testPreviewClickSessionCancelsPermanentlyAtEuclideanDragThreshold() {
+        let origin = CGPoint(x: 850, y: 270)
+        let beyondThreshold: [CGPoint] = [
+            CGPoint(x: 7, y: 6), CGPoint(x: 7, y: -6),
+            CGPoint(x: -7, y: 6), CGPoint(x: -7, y: -6),
+            CGPoint(x: 6, y: 7), CGPoint(x: 6, y: -7),
+            CGPoint(x: -6, y: 7), CGPoint(x: -6, y: -7),
+            CGPoint(x: 8, y: 0), CGPoint(x: -8, y: 0),
+            CGPoint(x: 0, y: 8), CGPoint(x: 0, y: -8)
+        ]
+        for delta in beyondThreshold {
+            var session = HomePreviewClickPolicy.Session()
+            session.begin(at: origin)
+            session.sample(at: CGPoint(x: origin.x + delta.x, y: origin.y + delta.y))
+            XCTAssertFalse(session.end(
+                at: origin, isControlStart: false, isControlEnd: false), "delta=\(delta)")
+        }
+
+        var withinThreshold = HomePreviewClickPolicy.Session()
+        withinThreshold.begin(at: origin)
+        withinThreshold.sample(at: CGPoint(x: origin.x + 5, y: origin.y + 5))
+        XCTAssertTrue(withinThreshold.end(
+            at: CGPoint(x: origin.x + 5, y: origin.y + 5),
+            isControlStart: false, isControlEnd: false))
+
+        var returning = HomePreviewClickPolicy.Session()
+        returning.begin(at: origin)
+        returning.sample(at: CGPoint(x: origin.x + 7, y: origin.y + 6))
+        XCTAssertFalse(returning.end(
+            at: origin, isControlStart: false, isControlEnd: false))
+        returning.begin(at: origin)
+        XCTAssertTrue(returning.end(
+            at: origin, isControlStart: false, isControlEnd: false))
+
+        var control = HomePreviewClickPolicy.Session()
+        control.begin(at: origin)
+        XCTAssertFalse(control.end(
+            at: origin, isControlStart: false, isControlEnd: true))
+    }
+
     func testBottomControlExclusionUsesActualScrubberFrameAtItsTrueUpperEdge() {
         let compact = CGRect(x: 0, y: 514, width: 900, height: 24)
         XCTAssertEqual(HomeControlLayout.bottomControlStart(scrubberFrame: compact), 514)
