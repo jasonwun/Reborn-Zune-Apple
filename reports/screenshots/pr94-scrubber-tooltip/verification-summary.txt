@@ -1,6 +1,8 @@
 PR 94 scrubber tooltip verification
 
-Commit: e209bb599870988e8603ff7ea6ee71e251a70fe3
+Initial product commit: e209bb599870988e8603ff7ea6ee71e251a70fe3
+Final width-tag product commit: a00f6be064cb1a3bb535e9d37ed51a48ed0d6d2e
+Final tested product package: 41e94563c79410fc1589f11a1b52fc2330bb8272
 
 Automated verification
 
@@ -25,9 +27,16 @@ Native same-frame screenshot and AX evidence
 - now-resize-3040.png: after resizing 900x600 to 1440x900 without pointer movement, Right read 30:40 in AX. The visible tooltip and thumb are both at the current 30:40 position near window x=720; the stale 18:01 preview is absent.
 - now-pointer-recovery.png: a session CGEvent mouseMoved without down/up restored pointer preview at 42:22 near x=950. The thumb and AX playback value remain 30:40 near x=720.
 
+Final product-package revalidation
+
+- final-mini-resize-3040.png: the final width-tag implementation again reads and displays 30:40 after 1440x900 to 900x600 resizing without pointer movement.
+- final-mini-pointer-recovery.png: after a foreground same-point click read 30:30, session mouseMoved without down/up restored 46:04 pointer preview. AX and the thumb remain 30:30.
+- final-now-resize-3040.png: the final NowPlaying implementation again reads and displays 30:40 after 900x600 to 1440x900 resizing without pointer movement.
+- final-now-pointer-recovery.png: session mouseMoved without down/up restored 42:22 pointer preview while AX and the thumb remain 30:40.
+
 Evidence discipline and limits
 
-- Every PNG was visually inspected and all nine SHA-256 hashes are unique.
+- Every PNG was visually inspected and all thirteen SHA-256 hashes are unique.
 - Each AX text file is the accessibility read-back paired with the same action/frame as its PNG.
 - GUI input was synthetic Orca/CGEvent input. The foreground click and session-level pointer movement do not establish human physical trackpad behavior.
 - Raw build and test logs are retained locally outside the repository; this tracked summary intentionally omits machine-specific paths.
