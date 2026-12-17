@@ -1,5 +1,4 @@
 import AppKit
-import ApplicationServices
 import SwiftData
 import SwiftUI
 import XCTest
@@ -505,117 +504,16 @@ final class ResonantButtonKeyboardTests: XCTestCase {
     }
 
     private func focusScrubber(engine: PlaybackEngine) async {
-        for tabCount in 0...12 {
-            if focusedScrubberDescription() != nil {
-                sendKey(keyCode: 124, characters: "\u{2192}")
-                for _ in 0..<20 {
-                    if engine.currentTime == 5 { return }
-                    await Task.yield()
-                }
-                XCTFail("Focused scrubber did not seek exactly once to five seconds; time=\(engine.currentTime), \(focusedElementDiagnostics())")
-                return
-            }
-            guard tabCount < 12 else { break }
+        for _ in 0..<3 {
             sendKey(keyCode: 48, characters: "\t")
-            for _ in 0..<20 {
-                await Task.yield()
-                if focusedScrubberDescription() != nil { break }
-            }
+            await Task.yield()
         }
-        XCTFail("Could not explicitly focus playback scrubber after 12 Tabs; \(focusedElementDiagnostics())")
-    }
-
-    private func focusedScrubberDescription() -> String? {
-        if let description = locallyFocusedScrubberDescription() {
-            return description
+        sendKey(keyCode: 124, characters: "\u{2192}")
+        for _ in 0..<20 {
+            if engine.currentTime == 5 { return }
+            await Task.yield()
         }
-        let application = AXUIElementCreateApplication(NSRunningApplication.current.processIdentifier)
-        var focused: CFTypeRef?
-        guard AXUIElementCopyAttributeValue(
-            application, kAXFocusedUIElementAttribute as CFString, &focused) == .success,
-              let focused else { return nil }
-        let element = focused as! AXUIElement
-        var identifier: CFTypeRef?
-        if AXUIElementCopyAttributeValue(
-            element, kAXIdentifierAttribute as CFString, &identifier) == .success,
-           identifier as? String == "playback-scrubber" {
-            return "playback-scrubber"
-        }
-        var description: CFTypeRef?
-        if AXUIElementCopyAttributeValue(
-            element, kAXDescriptionAttribute as CFString, &description) == .success,
-           let text = description as? String, text.hasPrefix("Playback position") {
-            return text
-        }
-        return nil
-    }
-
-    private func locallyFocusedScrubberDescription() -> String? {
-        let directElements = [
-            NSApp.accessibilityApplicationFocusedUIElement,
-            window?.accessibilityFocusedUIElement,
-            window?.contentView?.accessibilityFocusedUIElement
-        ]
-        for case let element as NSAccessibilityProtocol in directElements {
-            if let description = scrubberDescription(for: element) {
-                return description
-            }
-        }
-        guard let window else { return nil }
-        var visited = Set<ObjectIdentifier>()
-        var remainingNodes = 512
-        return focusedScrubber(in: window, visited: &visited, remainingNodes: &remainingNodes)
-    }
-
-    private func focusedScrubber(
-        in element: NSAccessibilityProtocol,
-        visited: inout Set<ObjectIdentifier>,
-        remainingNodes: inout Int
-    ) -> String? {
-        guard remainingNodes > 0 else { return nil }
-        let identity = ObjectIdentifier(element as AnyObject)
-        guard visited.insert(identity).inserted else { return nil }
-        remainingNodes -= 1
-        if element.isAccessibilityFocused(), let description = scrubberDescription(for: element) {
-            return description
-        }
-        for case let child as NSAccessibilityProtocol in element.accessibilityChildren() ?? [] {
-            if let description = focusedScrubber(
-                in: child, visited: &visited, remainingNodes: &remainingNodes) {
-                return description
-            }
-        }
-        return nil
-    }
-
-    private func scrubberDescription(for element: NSAccessibilityProtocol) -> String? {
-        if element.accessibilityIdentifier() == "playback-scrubber" {
-            return "playback-scrubber"
-        }
-        if let label = element.accessibilityLabel(), label.hasPrefix("Playback position") {
-            return label
-        }
-        return nil
-    }
-
-    private func focusedElementDiagnostics() -> String {
-        let local = (NSApp.accessibilityApplicationFocusedUIElement
-            ?? window?.accessibilityFocusedUIElement
-            ?? window?.contentView?.accessibilityFocusedUIElement) as? NSAccessibilityProtocol
-        let localDescription = "local id=\(local?.accessibilityIdentifier() ?? "nil"), label=\(local?.accessibilityLabel() ?? "nil"), responder=\(String(describing: window?.firstResponder))"
-        let application = AXUIElementCreateApplication(NSRunningApplication.current.processIdentifier)
-        var focused: CFTypeRef?
-        let status = AXUIElementCopyAttributeValue(
-            application, kAXFocusedUIElementAttribute as CFString, &focused)
-        guard status == .success, let focused else {
-            return "\(localDescription); AXFocusedUIElement status=\(status.rawValue)"
-        }
-        let element = focused as! AXUIElement
-        var identifier: CFTypeRef?
-        var description: CFTypeRef?
-        AXUIElementCopyAttributeValue(element, kAXIdentifierAttribute as CFString, &identifier)
-        AXUIElementCopyAttributeValue(element, kAXDescriptionAttribute as CFString, &description)
-        return "\(localDescription); AX id=\(identifier as? String ?? "nil"), description=\(description as? String ?? "nil")"
+        XCTFail("Three Tabs followed by one arrow did not seek exactly once to five seconds; time=\(engine.currentTime), responder=\(String(describing: window?.firstResponder))")
     }
 
     private func findScrubberInput(in view: NSView) -> NSView? {
