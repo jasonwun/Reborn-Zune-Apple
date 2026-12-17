@@ -87,6 +87,7 @@ public struct ResonantScrubber: View {
 
     @State private var hovering = false
     @State private var hoverLocation: CGPoint?
+    @State private var hoverLocationWidth: CGFloat?
     @FocusState private var focused: Bool
     @State private var focusVisibility = ResonantFocusVisibility()
     @State private var dragSession = ResonantScrubberDragSession()
@@ -236,10 +237,11 @@ public struct ResonantScrubber: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .overlay(alignment: .topLeading) {
                 if emphasized {
-                    let pointerTime = hoverLocation.map {
+                    let pointerLocation = hoverLocationWidth == width ? hoverLocation : nil
+                    let pointerTime = pointerLocation.map {
                         Self.time(at: $0.x, width: width, duration: duration)
                     }
-                    let tooltipX = hoverLocation?.x ?? width * displayedProgress
+                    let tooltipX = pointerLocation?.x ?? width * displayedProgress
                     let x = min(max(tooltipX, 28), max(28, width - 28))
                     ResonantText(
                         Self.formatTime(pointerTime ?? displayedTime),
@@ -270,9 +272,11 @@ public struct ResonantScrubber: View {
                     onHover: { location in
                         if let location {
                             hoverLocation = location
+                            hoverLocationWidth = width
                             hovering = true
                         } else if !screenshotHoverRequested {
                             hoverLocation = nil
+                            hoverLocationWidth = nil
                             hovering = false
                         }
                     },
@@ -289,10 +293,8 @@ public struct ResonantScrubber: View {
                 ResonantFocusInputMonitor.shared.install()
                 guard screenshotHoverRequested else { return }
                 hoverLocation = CGPoint(x: width * 0.52, y: Self.hitTargetHeight / 2)
+                hoverLocationWidth = width
                 hovering = true
-            }
-            .onChange(of: width) { _, _ in
-                hoverLocation = nil
             }
             .focusable(seekingEnabled)
             .focused(focusBinding)
@@ -382,6 +384,7 @@ public struct ResonantScrubber: View {
 
     private func keyboardSeek(by delta: TimeInterval) {
         hoverLocation = nil
+        hoverLocationWidth = nil
         focusVisibility.keyPressed(focused: focusBinding.wrappedValue)
         seek(by: delta)
     }
