@@ -387,8 +387,15 @@ final class ResonantButtonKeyboardTests: XCTestCase {
             .frame(height: ResonantScrubber.hitTargetHeight),
             size: CGSize(width: 200, height: 120)
         )
+        let resting = try XCTUnwrap(scrubberTooltipBitmap())
         try moveScrubberPointer(to: 0)
-        let before = try XCTUnwrap(scrubberTooltipBitmap())
+        var before = resting
+        for _ in 0..<20 {
+            before = try XCTUnwrap(scrubberTooltipBitmap())
+            if before != resting { break }
+            await Task.yield()
+        }
+        XCTAssertNotEqual(resting, before, "Pointer entry must produce a visible hover preview")
 
         try await resizeScrubber(to: 100)
         var afterResize = before
