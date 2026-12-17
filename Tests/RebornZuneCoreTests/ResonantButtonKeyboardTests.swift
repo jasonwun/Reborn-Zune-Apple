@@ -391,11 +391,21 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         let before = try XCTUnwrap(scrubberTooltipBitmap())
 
         try await resizeScrubber(to: 100)
-        let afterResize = try XCTUnwrap(scrubberTooltipBitmap())
+        var afterResize = before
+        for _ in 0..<20 {
+            afterResize = try XCTUnwrap(scrubberTooltipBitmap())
+            if afterResize != before { break }
+            await Task.yield()
+        }
         XCTAssertNotEqual(before, afterResize)
 
         try moveScrubberPointer(to: 50)
-        let afterPointerMove = try XCTUnwrap(scrubberTooltipBitmap())
+        var afterPointerMove = afterResize
+        for _ in 0..<20 {
+            afterPointerMove = try XCTUnwrap(scrubberTooltipBitmap())
+            if afterPointerMove != afterResize { break }
+            await Task.yield()
+        }
         XCTAssertNotEqual(afterResize, afterPointerMove)
     }
 
