@@ -181,7 +181,7 @@ public struct ResonantScrubber: View {
                     .offset(x: width * displayedProgress - thumbSize / 2)
                     .opacity(emphasized ? 1 : 0)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .overlay(alignment: .topLeading) {
                 if emphasized {
                     let pointerTime = hoverLocation.map {
@@ -207,6 +207,7 @@ public struct ResonantScrubber: View {
             .overlay {
                 Rectangle()
                     .strokeBorder(ResonantColors.focusRing, lineWidth: ResonantButtonStyle.focusRingWidth)
+                    .frame(height: trackHeight)
                     .padding(-(ResonantButtonStyle.focusRingOffset + ResonantButtonStyle.focusRingWidth / 2))
                     .opacity(focusVisibility.isVisible && focusBinding.wrappedValue ? 1 : 0)
                     .allowsHitTesting(false)
@@ -406,6 +407,7 @@ private struct ResonantScrubberDragInput: NSViewRepresentable {
     func makeNSView(context: Context) -> InputView {
         let view = InputView()
         view.setAccessibilityElement(false)
+        view.setAccessibilityIdentifier("playback-scrubber-input")
         update(view)
         return view
     }

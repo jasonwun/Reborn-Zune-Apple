@@ -1,0 +1,47 @@
+{
+  "id": "08c475c1-b0e6-4f00-9e12-befe933b94e9",
+  "ok": true,
+  "result": {
+    "snapshot": {
+      "disabledElementIndexes": [],
+      "id": "B470BC94-B93E-472A-8229-73A1D87E1F08",
+      "app": {
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "pid": 68517,
+        "name": "Reborn Zune"
+      },
+      "coordinateSpace": "window",
+      "truncation": {
+        "maxNodes": 1200,
+        "truncated": false,
+        "maxDepth": 64,
+        "maxDepthReached": false
+      },
+      "window": {
+        "width": 900,
+        "platform": {
+          "layer": 0
+        },
+        "y": 33,
+        "id": 60071,
+        "x": 0,
+        "height": 600,
+        "isMinimized": false,
+        "isOffscreen": false,
+        "screenIndex": 0,
+        "title": "Reborn Zune"
+      },
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 68517)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n0 standard window Reborn Zune\n\t52 button Back\n\t53 text NOW PLAYING\n\t54 text ESC\n\t55 text FROM LONG ISLAND CITY · 2024\n\t56 image\n\t57 text an exceptionally long mini player track title that must truncate at the tail\n\t58 text Wayne Holloway\n\t59 text 30:30\n\t60 container Playback position 30:30 / 1:01:01, Secondary Actions: increment, decrement\n\t61 text -30:30\n\t62 button Shuffle\n\t63 button Repeat\n\t64 button Previous Track\n\t65 button Play\n\t66 button Next Track\n\t67 button Up Next\n\t68 image Volume High\n\t69 slider (settable) Volume, Value: 100, Secondary Actions: increment, decrement\n\t\t70 value indicator\n\t49 close button\n\t50 full screen button, Secondary Actions: zoom the window\n\t51 minimize button\n\nThe focused UI element is 0 standard window Reborn Zune.",
+      "elementCount": 23,
+      "focusedElementId": 0
+    },
+    "screenshot": null,
+    "screenshotStatus": {
+      "state": "skipped",
+      "reason": "no_screenshot_flag"
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

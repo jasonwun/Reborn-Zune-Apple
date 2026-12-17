@@ -1,0 +1,64 @@
+{
+  "id": "58406f5d-3847-4e1c-827b-a11491f86e64",
+  "ok": true,
+  "result": {
+    "snapshot": {
+      "elementCount": 23,
+      "truncation": {
+        "maxNodes": 1200,
+        "truncated": false,
+        "maxDepth": 64,
+        "maxDepthReached": false
+      },
+      "disabledElementIndexes": [],
+      "focusedElementId": 0,
+      "window": {
+        "screenIndex": 0,
+        "x": 0,
+        "id": 60071,
+        "y": 33,
+        "width": 900,
+        "height": 600,
+        "isMinimized": false,
+        "platform": {
+          "layer": 0
+        },
+        "isOffscreen": false,
+        "title": "Reborn Zune"
+      },
+      "id": "F4150238-602D-4157-A883-5ECB465D1F06",
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 68517)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\nChanges since the previous snapshot (~ changed, - removed). Unchanged elements are omitted and keep their indexes.\n~ \t59 text 30:35\n~ \t60 container Playback position 30:35 / 1:01:01, Secondary Actions: increment, decrement\n~ \t61 text -30:25\n\nThe focused UI element is 0 standard window Reborn Zune.",
+      "app": {
+        "pid": 68517,
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "name": "Reborn Zune"
+      },
+      "coordinateSpace": "window",
+      "treeDiff": {
+        "baseSnapshotId": "B470BC94-B93E-472A-8229-73A1D87E1F08",
+        "changed": 3,
+        "added": 0,
+        "removed": 0
+      }
+    },
+    "screenshot": null,
+    "action": {
+      "path": "accessibility",
+      "delivery": "background",
+      "fallbackReason": null,
+      "actionName": "AXIncrement",
+      "targetWindowId": 60071,
+      "verification": {
+        "state": "unverified",
+        "reason": "accessibility_action_unasserted"
+      }
+    },
+    "screenshotStatus": {
+      "state": "skipped",
+      "reason": "no_screenshot_flag"
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

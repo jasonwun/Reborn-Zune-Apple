@@ -1,0 +1,67 @@
+{
+  "id": "5d9e8e86-e867-4db6-ad8d-e93a51464112",
+  "ok": true,
+  "result": {
+    "action": {
+      "path": "synthetic",
+      "delivery": "foreground",
+      "targetWindowId": 60050,
+      "fallbackReason": null,
+      "actionName": null,
+      "verification": {
+        "state": "unverified",
+        "reason": "synthetic_input"
+      }
+    },
+    "snapshot": {
+      "app": {
+        "name": "Reborn Zune",
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "pid": 66151
+      },
+      "elementCount": 54,
+      "coordinateSpace": "window",
+      "id": "9E3CBB35-EBB7-4797-A348-3BBDEFA37A1F",
+      "window": {
+        "platform": {
+          "layer": 0
+        },
+        "x": 0,
+        "title": "Reborn Zune",
+        "id": 60050,
+        "isMinimized": false,
+        "screenIndex": 0,
+        "y": 33,
+        "width": 900,
+        "height": 600,
+        "isOffscreen": false
+      },
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 66151)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n0 standard window Reborn Zune\n\t1 button home\n\t2 button albums\n\t3 button playlists\n\t4 button artists\n\t5 button search\n\t6 button Settings\n\t7 text (disabled) Late Light\n\t11 text (disabled) Long Island City\n\t8 image (disabled) Late Light cover\n\t9 image (disabled) Long Island City cover\n\t10 image Slow Year cover\n\t55 image (disabled) Time & Space cover\n\t22 text Slow Year\n\t12 text (disabled) Long Island City\n\t24 text Slow Year\n\t56 button Open artist Nori Aoki\n\t57 text Anchor\n\t58 text Borrowed Window\n\t59 text 7 more\n\t60 button play album\n\t61 button view tracks\n\t62 text (disabled) Time & Space\n\t63 text (disabled) Time & Space\n\t25 button Go to album 1\n\t26 button Go to album 2\n\t27 button Go to album 3\n\t28 button Go to album 4\n\t29 button Go to album 5\n\t30 button Go to album 6\n\t31 button Go to album 7\n\t32 button Go to album 8\n\t33 button Go to album 9\n\t34 button Go to album 10\n\t35 button Go to album 11\n\t36 button Go to album 12\n\t37 button Go to album 13\n\t38 button Open Now Playing\n\t39 button An Exceptionally Long Mini Player Track Title That Must Truncate at the Tail, A Very Long Artist Name for Mini Player Verification\n\t40 text 0:00\n\t41 container Playback position 0:00 / 1:01:01, Secondary Actions: increment, decrement\n\t42 text 1:01:01\n\t43 button Shuffle\n\t44 button Back\n\t45 button Play\n\t46 button Forward\n\t47 button Repeat 1\n\t48 image Volume High\n\t49 slider (settable) Volume, Value: 100, Secondary Actions: increment, decrement\n\t\t50 value indicator\n\t51 button Up Next\n\t52 close button\n\t53 full screen button, Secondary Actions: zoom the window\n\t54 minimize button\n\nNo UI element is currently focused.",
+      "focusedElementId": null,
+      "disabledElementIndexes": [
+        7,
+        8,
+        9,
+        11,
+        12,
+        55,
+        62,
+        63
+      ],
+      "truncation": {
+        "maxDepth": 64,
+        "truncated": false,
+        "maxDepthReached": false,
+        "maxNodes": 1200
+      }
+    },
+    "screenshot": null,
+    "screenshotStatus": {
+      "state": "skipped",
+      "reason": "no_screenshot_flag"
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

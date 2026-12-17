@@ -134,7 +134,6 @@ public struct MiniPlayer: View {
     let scrubberGeometry: MiniPlayerScrubberGeometry
     let upNext: Music?
 
-    @Environment(\.resonantLayout) private var layout
     @Environment(\.resonantWindowSize) private var windowSize
     @Environment(\.resonantScrubberTabAction) private var scrubberTabAction
 
@@ -152,20 +151,19 @@ public struct MiniPlayer: View {
         self.scrubberGeometry = scrubberGeometry
     }
 
-    private var elastic: CGFloat { layout.windowScale }
-    private var artSize: CGFloat { MiniPlayerLayout.artworkSize * elastic }
-    private var metaWidth: CGFloat { (showsNextPreview ? 150 : 280) * elastic }
+    private var artSize: CGFloat { MiniPlayerLayout.artworkSize }
+    private var metaWidth: CGFloat { showsNextPreview ? 150 : 280 }
     private var centerWidth: CGFloat {
         MiniPlayerLayout.centerColumnWidth(windowWidth: windowSize.width, duration: engine.duration)
     }
     private var timeWidth: CGFloat { MiniPlayerLayout.timeColumnWidth(duration: engine.duration) }
     private var sideColumnWidth: CGFloat {
-        MiniPlayerLayout.sideColumnWidth(windowWidth: windowSize.width, duration: engine.duration, scale: elastic)
+        MiniPlayerLayout.sideColumnWidth(windowWidth: windowSize.width, duration: engine.duration, scale: 1)
     }
-    private var metaHeight: CGFloat { MiniPlayerLayout.artworkSize * elastic }
-    private var playSize: CGFloat { MiniPlayerLayout.playDiscSize * elastic }
-    private var ctrlSize: CGFloat { 28 * elastic }
-    private var ctrlGlyph: CGFloat { 14 * elastic }
+    private var metaHeight: CGFloat { MiniPlayerLayout.artworkSize }
+    private var playSize: CGFloat { MiniPlayerLayout.playDiscSize }
+    private var ctrlSize: CGFloat { 28 }
+    private var ctrlGlyph: CGFloat { 14 }
 
     private var showsNextPreview: Bool {
         MiniPlayerLayout.showsNextPreview(
@@ -173,8 +171,8 @@ public struct MiniPlayer: View {
     }
 
     public var body: some View {
-        HStack(spacing: MiniPlayerLayout.columnSpacing) {
-            HStack(spacing: 12 * elastic) {
+        HStack(alignment: .top, spacing: MiniPlayerLayout.columnSpacing) {
+            HStack(spacing: 12) {
                 Button(action: onOpenNowPlaying) {
                     if let current = engine.currentItem {
                         artwork(for: current)
@@ -216,7 +214,7 @@ public struct MiniPlayer: View {
                 }
                 .frame(height: MiniPlayerLayout.scrubberHitTargetHeight)
                 transport
-                    .frame(width: MiniPlayerLayout.transportWidth(scale: elastic), height: playSize)
+                    .frame(width: MiniPlayerLayout.transportWidth(scale: 1), height: playSize)
                     .accessibilityIdentifier("mini-player-transport")
             }
             .frame(width: centerWidth, height: MiniPlayerLayout.scrubberHitTargetHeight + playSize, alignment: .top)
@@ -266,7 +264,7 @@ public struct MiniPlayer: View {
                 if engine.state == .playing {
                     ResonantPlayingIndicator()
                 }
-                MiniPlayerArtistText(text: metaLine(for: engine.currentItem), scale: elastic)
+                MiniPlayerArtistText(text: metaLine(for: engine.currentItem), scale: 1)
             }
         }
     }
@@ -312,7 +310,7 @@ public struct MiniPlayer: View {
     }
 
     private var transport: some View {
-        HStack(spacing: MiniPlayerLayout.transportSpacing * elastic) {
+        HStack(spacing: MiniPlayerLayout.transportSpacing) {
             iconButton(symbol: "shuffle", active: engine.isShuffling) { engine.isShuffling.toggle() }
             iconButton(symbol: "backward.fill") { engine.previous() }
             playButton
@@ -347,7 +345,7 @@ public struct MiniPlayer: View {
             engine.togglePlayPause()
         } label: {
             Image(systemName: engine.state == .playing ? "pause.fill" : "play.fill")
-                .font(.system(size: 13 * elastic, weight: .medium))
+                .font(.system(size: 13, weight: .medium))
                 .foregroundColor(ResonantColors.onAccent)
                 .frame(width: playSize, height: playSize)
                 .background(Circle().fill(ResonantColors.accent))

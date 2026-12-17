@@ -1,0 +1,5 @@
+track: top=12.5 bottom=15.5 center=14.0
+play-disc: top=28.0 bottom=64.0 center=46.0
+elapsed-ink: top=8.5 bottom=18.5 center=13.5
+artwork: top=12.0 bottom=60.0 center=36.0
+image width=2200 height=144 scale=2.0 trackX=388.0

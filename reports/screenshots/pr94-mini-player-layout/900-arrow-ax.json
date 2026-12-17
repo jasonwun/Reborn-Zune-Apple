@@ -1,0 +1,72 @@
+{
+  "id": "280b8c08-ad58-46a1-85cc-e1d898217180",
+  "ok": true,
+  "result": {
+    "snapshot": {
+      "app": {
+        "name": "Reborn Zune",
+        "pid": 66151,
+        "bundleId": "dev.yjd.rebornzune.macos"
+      },
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 66151)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\nChanges since the previous snapshot (~ changed, - removed). Unchanged elements are omitted and keep their indexes.\n~ \t40 text 0:05\n~ \t41 container Playback position 0:05 / 1:01:01, Secondary Actions: increment, decrement\n\nThe focused UI element is 41 container Playback position 0:05 / 1:01:01, Secondary Actions: increment, decrement.",
+      "id": "0FDF5E14-5374-4B53-8FF6-67F4B571B8A1",
+      "focusedElementId": 41,
+      "window": {
+        "width": 900,
+        "platform": {
+          "layer": 0
+        },
+        "y": 33,
+        "isOffscreen": false,
+        "title": "Reborn Zune",
+        "x": 0,
+        "id": 60050,
+        "height": 600,
+        "isMinimized": false,
+        "screenIndex": 0
+      },
+      "elementCount": 52,
+      "coordinateSpace": "window",
+      "disabledElementIndexes": [
+        9,
+        11,
+        12,
+        55,
+        62,
+        63
+      ],
+      "truncation": {
+        "maxDepthReached": false,
+        "maxDepth": 64,
+        "truncated": false,
+        "maxNodes": 1200
+      },
+      "treeDiff": {
+        "baseSnapshotId": "C3AFC215-129E-4D17-9DDB-2E88AC2A86BE",
+        "changed": 2,
+        "added": 0,
+        "removed": 0
+      }
+    },
+    "screenshotStatus": {
+      "state": "skipped",
+      "reason": "no_screenshot_flag"
+    },
+    "screenshot": null,
+    "action": {
+      "path": "synthetic",
+      "fallbackReason": null,
+      "delivery": "foreground",
+      "verification": {
+        "actualPreview": null,
+        "state": "unverified",
+        "reason": "synthetic_input"
+      },
+      "targetWindowId": 60050,
+      "actionName": "pressKey"
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

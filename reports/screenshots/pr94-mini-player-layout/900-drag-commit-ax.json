@@ -1,0 +1,71 @@
+{
+  "id": "0c56713f-5c26-4a1d-bf2a-ab4eb3861f7c",
+  "ok": true,
+  "result": {
+    "action": {
+      "targetWindowId": 60071,
+      "actionName": null,
+      "path": "synthetic",
+      "delivery": "foreground",
+      "fallbackReason": null,
+      "verification": {
+        "state": "unverified",
+        "reason": "synthetic_input"
+      }
+    },
+    "screenshot": null,
+    "snapshot": {
+      "disabledElementIndexes": [
+        7,
+        8,
+        10,
+        19,
+        20,
+        21
+      ],
+      "id": "ED5BAF76-05FB-4E8D-AFC2-760984B4277A",
+      "app": {
+        "pid": 68517,
+        "name": "Reborn Zune",
+        "bundleId": "dev.yjd.rebornzune.macos"
+      },
+      "coordinateSpace": "window",
+      "truncation": {
+        "maxNodes": 1200,
+        "maxDepthReached": false,
+        "maxDepth": 64,
+        "truncated": false
+      },
+      "window": {
+        "width": 900,
+        "platform": {
+          "layer": 0
+        },
+        "y": 33,
+        "id": 60071,
+        "x": 0,
+        "height": 600,
+        "isMinimized": false,
+        "isOffscreen": false,
+        "screenIndex": 0,
+        "title": "Reborn Zune"
+      },
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 68517)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\nChanges since the previous snapshot (~ changed, - removed). Unchanged elements are omitted and keep their indexes.\n~ \t37 text 45:45\n~ \t38 container Playback position 45:45 / 1:01:01, Secondary Actions: increment, decrement\n\nThe focused UI element is 38 container Playback position 45:45 / 1:01:01, Secondary Actions: increment, decrement.",
+      "elementCount": 52,
+      "focusedElementId": 38,
+      "treeDiff": {
+        "baseSnapshotId": "A38269D6-5F53-4F0A-BC73-A49C2294EFAE",
+        "changed": 2,
+        "added": 0,
+        "removed": 0
+      }
+    },
+    "screenshotStatus": {
+      "state": "skipped",
+      "reason": "no_screenshot_flag"
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}
