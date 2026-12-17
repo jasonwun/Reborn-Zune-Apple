@@ -3,10 +3,7 @@ import XCTest
 @testable import RebornZuneCore
 
 final class HomeHeroMotionTests: XCTestCase {
-    func testReduceMotionUsesOnlyAnEightyMillisecondCrossFade() {
-        XCTAssertEqual(HomeHeroMotion.duration(reduceMotion: true), 0.08)
-        XCTAssertEqual(HomeHeroMotion.duration(reduceMotion: false), 0.9)
-
+    func testReduceMotionRemovesLayerOffsets() {
         for layer in [HomeHeroMotion.Layer.background, .title, .cover, .details] {
             XCTAssertEqual(HomeHeroMotion.offset(
                 layer: layer, relativePosition: 0.5, panelWidth: 1267,

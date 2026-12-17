@@ -8,10 +8,6 @@ public enum HomeHeroMotion {
         case details
     }
 
-    public static func duration(reduceMotion: Bool) -> Double {
-        reduceMotion ? 0.08 : 0.9
-    }
-
     public static func offset(
         layer: Layer,
         relativePosition: CGFloat,

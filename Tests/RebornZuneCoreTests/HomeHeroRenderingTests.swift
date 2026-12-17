@@ -80,6 +80,131 @@ final class HomeHeroRenderingTests: XCTestCase {
         XCTAssertEqual(CGFloat(image.height), size.height)
     }
 
+    func testPreviewHitRegionCoversExposedTitleAndCoverWithoutNavigationPagerOrPlayer() {
+        let compact = HomeHeroMetrics(windowSize: CGSize(width: 900, height: 600))
+        let compactRegion = { HomePreviewHitRegion.contains($0, metrics: compact) }
+        XCTAssertTrue(compactRegion(CGPoint(x: 850, y: 104)))
+        XCTAssertTrue(compactRegion(CGPoint(x: 850, y: 462)))
+        XCTAssertTrue(compactRegion(CGPoint(x: 850, y: 425)))
+        XCTAssertTrue(compactRegion(CGPoint(x: 850, y: 483)))
+        XCTAssertFalse(compactRegion(CGPoint(x: 850, y: 484)))
+        XCTAssertFalse(compactRegion(CGPoint(x: 850, y: 40)))
+        XCTAssertFalse(compactRegion(CGPoint(x: 850, y: 510)))
+        XCTAssertFalse(compactRegion(CGPoint(x: 850, y: 560)))
+
+        let wide = HomeHeroMetrics(windowSize: CGSize(width: 1440, height: 900))
+        let wideRegion = { HomePreviewHitRegion.contains($0, metrics: wide) }
+        XCTAssertTrue(wideRegion(CGPoint(x: 1370, y: 156)))
+        XCTAssertTrue(wideRegion(CGPoint(x: 1370, y: 754)))
+        XCTAssertTrue(wideRegion(CGPoint(x: 1370, y: 710)))
+        XCTAssertTrue(wideRegion(CGPoint(x: 1370, y: 771)))
+        XCTAssertFalse(wideRegion(CGPoint(x: 1370, y: 772)))
+        XCTAssertFalse(wideRegion(CGPoint(x: 1370, y: 60)))
+        XCTAssertFalse(wideRegion(CGPoint(x: 1370, y: 800)))
+        XCTAssertFalse(wideRegion(CGPoint(x: 1370, y: 860)))
+    }
+
+    func testPreviewHitRegionUsesStrictExposedContentBoundaryAtAllLayouts() {
+        let cases: [(size: CGSize, left: CGFloat, start: CGFloat, top: CGFloat, bottom: CGFloat)] = [
+            (size: CGSize(width: 900, height: 600), left: 796, start: 828, top: 104, bottom: 484),
+            (size: CGSize(width: 1120, height: 700), left: 1016, start: 1056, top: 124, bottom: 584),
+            (size: CGSize(width: 1440, height: 900), left: 1267, start: 1323, top: 156, bottom: 772)
+        ]
+        for item in cases {
+            let metrics = HomeHeroMetrics(windowSize: item.size)
+            let region = { HomePreviewHitRegion.contains($0, metrics: metrics) }
+            XCTAssertFalse(region(CGPoint(x: item.left, y: item.top)))
+            XCTAssertFalse(region(CGPoint(x: item.start - 1, y: item.top)))
+            XCTAssertFalse(region(CGPoint(x: item.start, y: item.top)))
+            XCTAssertTrue(region(CGPoint(x: item.start + 1, y: item.top)))
+            XCTAssertTrue(region(CGPoint(x: item.start + 1, y: (item.top + item.bottom) / 2)))
+            XCTAssertTrue(region(CGPoint(x: item.start + 1, y: item.bottom - 1)))
+            XCTAssertFalse(region(CGPoint(x: item.start + 1, y: item.bottom)))
+            XCTAssertFalse(region(CGPoint(x: item.size.width, y: item.top)))
+        }
+    }
+
+    func testPreviewClickPolicyHandlesSamePointAndCrossBoundaryWithoutControlsOrDrags() {
+        let samePoint = CGPoint(x: 850, y: 120)
+        XCTAssertTrue(HomePreviewClickPolicy.shouldAdvance(
+            start: samePoint, end: samePoint, isControlStart: false, isControlEnd: false))
+        XCTAssertTrue(HomePreviewClickPolicy.shouldAdvance(
+            start: CGPoint(x: 826, y: 120), end: CGPoint(x: 829, y: 120),
+            isControlStart: false, isControlEnd: false))
+        XCTAssertFalse(HomePreviewClickPolicy.shouldAdvance(
+            start: samePoint, end: CGPoint(x: 858, y: 120),
+            isControlStart: false, isControlEnd: false))
+        XCTAssertFalse(HomePreviewClickPolicy.shouldAdvance(
+            start: samePoint, end: samePoint, isControlStart: true, isControlEnd: false))
+        XCTAssertFalse(HomePreviewClickPolicy.shouldAdvance(
+            start: samePoint, end: samePoint, isControlStart: false, isControlEnd: true))
+    }
+
+    func testPreviewClickSessionCancelsPermanentlyAtEuclideanDragThreshold() {
+        let origin = CGPoint(x: 850, y: 270)
+        let beyondThreshold: [CGPoint] = [
+            CGPoint(x: 7, y: 6), CGPoint(x: 7, y: -6),
+            CGPoint(x: -7, y: 6), CGPoint(x: -7, y: -6),
+            CGPoint(x: 6, y: 7), CGPoint(x: 6, y: -7),
+            CGPoint(x: -6, y: 7), CGPoint(x: -6, y: -7),
+            CGPoint(x: 8, y: 0), CGPoint(x: -8, y: 0),
+            CGPoint(x: 0, y: 8), CGPoint(x: 0, y: -8)
+        ]
+        for delta in beyondThreshold {
+            var session = HomePreviewClickPolicy.Session()
+            session.begin(at: origin)
+            session.sample(at: CGPoint(x: origin.x + delta.x, y: origin.y + delta.y))
+            XCTAssertFalse(session.end(
+                at: origin, isControlStart: false, isControlEnd: false), "delta=\(delta)")
+        }
+
+        var withinThreshold = HomePreviewClickPolicy.Session()
+        withinThreshold.begin(at: origin)
+        withinThreshold.sample(at: CGPoint(x: origin.x + 5, y: origin.y + 5))
+        XCTAssertTrue(withinThreshold.end(
+            at: CGPoint(x: origin.x + 5, y: origin.y + 5),
+            isControlStart: false, isControlEnd: false))
+
+        var returning = HomePreviewClickPolicy.Session()
+        returning.begin(at: origin)
+        returning.sample(at: CGPoint(x: origin.x + 7, y: origin.y + 6))
+        XCTAssertFalse(returning.end(
+            at: origin, isControlStart: false, isControlEnd: false))
+        returning.begin(at: origin)
+        XCTAssertTrue(returning.end(
+            at: origin, isControlStart: false, isControlEnd: false))
+
+        var control = HomePreviewClickPolicy.Session()
+        control.begin(at: origin)
+        XCTAssertFalse(control.end(
+            at: origin, isControlStart: false, isControlEnd: true))
+    }
+
+    func testBottomControlExclusionUsesActualScrubberFrameAtItsTrueUpperEdge() {
+        let compact = CGRect(x: 0, y: 514, width: 900, height: 24)
+        XCTAssertEqual(HomeControlLayout.bottomControlStart(scrubberFrame: compact), 514)
+        XCTAssertTrue(HomeControlLayout.isBottomControl(pointY: 514, scrubberFrame: compact))
+        XCTAssertTrue(HomeControlLayout.isBottomControl(pointY: 515, scrubberFrame: compact))
+        XCTAssertFalse(HomeControlLayout.isBottomControl(pointY: 513, scrubberFrame: compact))
+
+        let wide = CGRect(x: 0, y: 814, width: 1440, height: 24)
+        XCTAssertEqual(HomeControlLayout.bottomControlStart(scrubberFrame: wide), 814)
+        XCTAssertTrue(HomeControlLayout.isBottomControl(pointY: 814, scrubberFrame: wide))
+        XCTAssertTrue(HomeControlLayout.isBottomControl(pointY: 815, scrubberFrame: wide))
+        XCTAssertFalse(HomeControlLayout.isBottomControl(pointY: 813, scrubberFrame: wide))
+    }
+
+    func testPagerHitRegionUsesActualWidthAndSharedOffset() {
+        let metrics = HomeHeroMetrics(windowSize: CGSize(width: 900, height: 600))
+        let frame = HomePagerLayout.frame(metrics: metrics, total: 13, selectedIndex: 0)
+
+        XCTAssertEqual(frame.minX, 32)
+        XCTAssertEqual(frame.minY, 496)
+        XCTAssertEqual(frame.height, ResonantPanoramaState.pagerHitHeight)
+        XCTAssertTrue(frame.contains(CGPoint(x: 34, y: 498)))
+        XCTAssertFalse(frame.contains(CGPoint(x: 500, y: 510)))
+    }
+
     private func render(
         title: HomeHeroTitle,
         originY: CGFloat,

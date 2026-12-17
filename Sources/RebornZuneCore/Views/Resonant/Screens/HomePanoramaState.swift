@@ -7,13 +7,15 @@ public struct ResonantPanoramaState: Equatable, Sendable {
     }
 
     public static let pagerHitHeight: CGFloat = 28
-    public static let scrollPageThreshold: CGFloat = 150
 
     public private(set) var position: Int
     public private(set) var panelCount: Int
-    private var accumulatedScroll: CGFloat = 0
 
     public var index: Int {
+        Self.wrappedIndex(position, panelCount: panelCount)
+    }
+
+    public static func wrappedIndex(_ position: Int, panelCount: Int) -> Int {
         guard panelCount > 0 else { return 0 }
         return ((position % panelCount) + panelCount) % panelCount
     }
@@ -37,19 +39,20 @@ public struct ResonantPanoramaState: Equatable, Sendable {
         let current = index
         panelCount = max(0, count)
         position = panelCount == 0 ? 0 : min(current, panelCount - 1)
-        accumulatedScroll = 0
+    }
+
+    public mutating func normalizePosition() {
+        position = index
     }
 
     public mutating func move(_ direction: Direction) {
-        guard panelCount > 0 else { return }
+        guard panelCount > 1 else { return }
         position += direction == .forward ? 1 : -1
-        accumulatedScroll = 0
     }
 
     public mutating func selectPanel(_ panel: Int) {
         guard panelCount > 0 else {
             position = 0
-            accumulatedScroll = 0
             return
         }
         let target = ((panel % panelCount) + panelCount) % panelCount
@@ -57,12 +60,5 @@ public struct ResonantPanoramaState: Equatable, Sendable {
         if delta > panelCount / 2 { delta -= panelCount }
         if delta < -panelCount / 2 { delta += panelCount }
         position += delta
-        accumulatedScroll = 0
-    }
-
-    public mutating func scroll(horizontalDelta: CGFloat) {
-        accumulatedScroll += horizontalDelta
-        guard abs(accumulatedScroll) >= Self.scrollPageThreshold else { return }
-        move(accumulatedScroll > 0 ? .forward : .backward)
     }
 }

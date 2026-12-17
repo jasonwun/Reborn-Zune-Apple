@@ -34,17 +34,21 @@ final class Wave2PanoramaTests: XCTestCase {
         XCTAssertEqual(panorama.position, 3)
     }
 
-    func testHorizontalScrollAccumulatesWithoutDoublePaging() {
-        var panorama = ResonantPanoramaState(panelCount: 4)
+    func testIndependentArrowsUseTheExistingTargetAndSingleAlbumDoesNotPage() {
+        var panorama = ResonantPanoramaState(index: 1, panelCount: 4)
 
-        panorama.scroll(horizontalDelta: 80)
-        XCTAssertEqual(panorama.index, 0)
-        panorama.scroll(horizontalDelta: 80)
-        XCTAssertEqual(panorama.index, 1)
-        panorama.scroll(horizontalDelta: 1)
-        XCTAssertEqual(panorama.index, 1, "Leftover delta must reset after a page change")
-        panorama.scroll(horizontalDelta: -160)
-        XCTAssertEqual(panorama.index, 0)
+        panorama.move(.forward)
+        panorama.move(.forward)
+        XCTAssertEqual(panorama.position, 3)
+        panorama.move(.backward)
+        XCTAssertEqual(panorama.position, 2)
+
+        panorama.updatePanelCount(1)
+        let position = panorama.position
+        panorama.move(.forward)
+        XCTAssertEqual(panorama.position, position)
+        panorama.move(.backward)
+        XCTAssertEqual(panorama.position, position)
     }
 
     func testWindowArrowPagingLeavesTextEditingAndSheetsAlone() {
@@ -58,6 +62,10 @@ final class Wave2PanoramaTests: XCTestCase {
             direction: left, isTextEditing: true, isBlocked: false))
         XCTAssertFalse(HomeArrowKeyPolicy.shouldHandle(
             direction: right, isTextEditing: false, isBlocked: true))
+        XCTAssertFalse(HomeArrowKeyPolicy.shouldHandle(
+            direction: right, isTextEditing: false, isBlocked: false, isRepeat: true))
+        XCTAssertFalse(HomeArrowKeyPolicy.shouldHandle(
+            direction: right, isTextEditing: false, isBlocked: false, isControlFocused: true))
         XCTAssertNil(HomeArrowKeyPolicy.direction(forKeyCode: 125))
     }
 
@@ -72,11 +80,22 @@ final class Wave2PanoramaTests: XCTestCase {
             index: 0, position: 0.5, panelCount: 2), -0.5)
     }
 
-    func testAdjacentHomeSlidesAreExcludedFromKeyboardAndPointerInteraction() {
-        XCTAssertTrue(HomeSlideInteractionPolicy.isInteractive(relativePosition: 0))
-        XCTAssertFalse(HomeSlideInteractionPolicy.isInteractive(relativePosition: 1))
-        XCTAssertFalse(HomeSlideInteractionPolicy.isInteractive(relativePosition: -1))
-        XCTAssertFalse(HomeSlideInteractionPolicy.isInteractive(relativePosition: 0.01))
+    func testEscapeRequiresAnActiveCancellableGestureAndPassesThroughControls() {
+        XCTAssertTrue(HomeEscapeKeyPolicy.shouldHandle(
+            isGestureActive: true, isTextEditing: false,
+            isControlFocused: false, isBlocked: false))
+        XCTAssertFalse(HomeEscapeKeyPolicy.shouldHandle(
+            isGestureActive: false, isTextEditing: false,
+            isControlFocused: false, isBlocked: false))
+        XCTAssertFalse(HomeEscapeKeyPolicy.shouldHandle(
+            isGestureActive: true, isTextEditing: false,
+            isControlFocused: true, isBlocked: false))
+        XCTAssertFalse(HomeEscapeKeyPolicy.shouldHandle(
+            isGestureActive: true, isTextEditing: true,
+            isControlFocused: false, isBlocked: false))
+        XCTAssertFalse(HomeEscapeKeyPolicy.shouldHandle(
+            isGestureActive: true, isTextEditing: false,
+            isControlFocused: false, isBlocked: true))
     }
 
     func testPagerHitTargetMeetsMinimum() {

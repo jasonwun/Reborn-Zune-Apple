@@ -58,6 +58,7 @@ public struct ResonantApp: View {
     @State private var resolvedAlbums: [String: Album] = [:]
     @State private var resolvedArtists: [String: Artist] = [:]
     @State private var upNextInteraction = UpNextInteractionState()
+    @State private var scrubberGeometry = MiniPlayerScrubberGeometry()
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \StoredPlaylist.createdAt, order: .reverse) private var playlists: [StoredPlaylist]
 
@@ -489,7 +490,8 @@ public struct ResonantApp: View {
                    onOpenUpNext: {
                        router.go(.nowPlaying)
                        upNextInteraction.open()
-                   })
+                   },
+                   scrubberGeometry: scrubberGeometry)
     }
 
     @ViewBuilder
@@ -521,7 +523,8 @@ public struct ResonantApp: View {
                            onOpen: openAlbum,
                            onArtist: openArtist,
                            onPlayAlbum: playAlbum,
-                           isInteractionBlocked: playlistInteraction.isPresentingSheet)
+                           isInteractionBlocked: playlistInteraction.isPresentingSheet,
+                           scrubberGeometry: scrubberGeometry)
             case .albums:
                 AlbumsScreen(library: library, spacing: spacing,
                              router: router,
