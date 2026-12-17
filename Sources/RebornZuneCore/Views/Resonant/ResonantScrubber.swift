@@ -174,6 +174,15 @@ public struct ResonantScrubber: View {
         emphasized ? active : resting
     }
 
+    public static func focusRingSize(
+        trackWidth: CGFloat, activeTrackHeight: CGFloat, thumbDiameter: CGFloat
+    ) -> CGSize {
+        let expansion = 2 + ResonantButtonStyle.focusRingWidth
+        return CGSize(
+            width: trackWidth + thumbDiameter + 2 * expansion,
+            height: max(activeTrackHeight, thumbDiameter) + 2 * expansion)
+    }
+
     public static func isSeekingEnabled(duration: TimeInterval) -> Bool {
         duration.isFinite && duration > 0
     }
@@ -214,6 +223,8 @@ public struct ResonantScrubber: View {
         GeometryReader { geometry in
             let width = geometry.size.width
             let trackHeight = Self.trackHeight(resting: restHeight, active: activeHeight, emphasized: emphasized)
+            let focusRingSize = Self.focusRingSize(
+                trackWidth: width, activeTrackHeight: trackHeight, thumbDiameter: thumbSize)
             ZStack(alignment: .leading) {
                 Rectangle()
                     .fill(palette.trackColor)
@@ -253,8 +264,7 @@ public struct ResonantScrubber: View {
             .overlay {
                 Rectangle()
                     .strokeBorder(ResonantColors.focusRing, lineWidth: ResonantButtonStyle.focusRingWidth)
-                    .frame(height: trackHeight)
-                    .padding(-(ResonantButtonStyle.focusRingOffset + ResonantButtonStyle.focusRingWidth / 2))
+                    .frame(width: focusRingSize.width, height: focusRingSize.height)
                     .opacity(focusVisibility.isVisible && focusBinding.wrappedValue ? 1 : 0)
                     .allowsHitTesting(false)
             }
@@ -334,11 +344,12 @@ public struct ResonantScrubber: View {
     private func updateDrag(at location: CGPoint, width: CGFloat) {
         focusVisibility.pointerPressed()
         focusBinding.wrappedValue = true
-        hoverLocation = location
         guard !dragSession.isCancelled else {
             draggedTime = nil
+            hoverLocation = nil
             return
         }
+        hoverLocation = location
         let time = Self.time(at: location.x, width: width, duration: duration)
         if draggedTime == nil {
             dragSession.begin(currentTime: currentTime, itemID: currentItemID, at: time)
@@ -349,6 +360,7 @@ public struct ResonantScrubber: View {
     }
 
     private func endDrag(at location: CGPoint, width: CGFloat) {
+        let wasCancelled = dragSession.isCancelled
         let time = Self.time(at: location.x, width: width, duration: duration)
         dragSession.update(to: time)
         let itemID = dragSession.itemID
@@ -356,6 +368,10 @@ public struct ResonantScrubber: View {
             onSeek(committedTime, itemID)
         }
         draggedTime = nil
+        if wasCancelled {
+            hovering = false
+            hoverLocation = nil
+        }
     }
 
     private func cancelDrag() -> Bool {

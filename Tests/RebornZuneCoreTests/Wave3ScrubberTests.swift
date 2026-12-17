@@ -81,6 +81,19 @@ final class Wave3ScrubberTests: XCTestCase {
         XCTAssertEqual(ResonantScrubber.accessibilityValue(currentTime: 3_600, duration: 4_000), "1:00:00 / 1:06:40")
     }
 
+    func testFocusRingClearsThumbAndActiveTrackWithinHitTarget() {
+        let mini = ResonantScrubber.focusRingSize(
+            trackWidth: 196, activeTrackHeight: 5, thumbDiameter: 10)
+        XCTAssertEqual(mini, CGSize(width: 214, height: 18))
+        XCTAssertEqual((mini.height - 2 * ResonantButtonStyle.focusRingWidth - 10) / 2, 2)
+        XCTAssertLessThanOrEqual(mini.height, MiniPlayerLayout.scrubberHitTargetHeight)
+
+        let nowPlaying = ResonantScrubber.focusRingSize(
+            trackWidth: 500, activeTrackHeight: 6, thumbDiameter: 12)
+        XCTAssertEqual(nowPlaying, CGSize(width: 520, height: 20))
+        XCTAssertLessThanOrEqual(nowPlaying.height, ResonantScrubber.hitTargetHeight)
+    }
+
     func testScrubberGeometryMatchesDesignTokens() {
         XCTAssertEqual(ResonantScrubber.restingTrackHeight, 4)
         XCTAssertEqual(ResonantScrubber.trackHeight(hovering: false), 4)

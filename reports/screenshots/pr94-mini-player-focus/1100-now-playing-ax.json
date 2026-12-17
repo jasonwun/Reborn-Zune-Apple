@@ -1,0 +1,47 @@
+{
+  "id": "275aba55-b8cc-4a20-8db0-0869bb45afd8",
+  "ok": true,
+  "result": {
+    "screenshotStatus": {
+      "state": "skipped",
+      "reason": "no_screenshot_flag"
+    },
+    "screenshot": null,
+    "snapshot": {
+      "elementCount": 23,
+      "focusedElementId": null,
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 86820)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n0 standard window Reborn Zune\n\t35 button Back\n\t36 text NOW PLAYING\n\t37 text ESC\n\t38 text FROM ISOLATION ALBUM\n\t39 text IA\n\t40 text isolated playback cancellation track\n\t41 text Isolation Artist\n\t42 text 0:42\n\t43 container Playback position 0:42 / 1:59, Secondary Actions: increment, decrement\n\t44 text -1:17\n\t45 button Shuffle\n\t46 button Repeat\n\t47 button Previous Track\n\t48 button Play\n\t49 button Next Track\n\t50 button Up Next\n\t51 image Volume High\n\t52 slider (settable) Volume, Value: 100, Secondary Actions: increment, decrement\n\t\t53 value indicator\n\t30 close button\n\t31 full screen button, Secondary Actions: zoom the window\n\t32 minimize button\n\nNo UI element is currently focused.",
+      "disabledElementIndexes": [],
+      "truncation": {
+        "maxDepthReached": false,
+        "truncated": false,
+        "maxNodes": 1200,
+        "maxDepth": 64
+      },
+      "id": "8D3FAD95-7FB3-4EC4-8A9B-A8B95E26ED4A",
+      "window": {
+        "platform": {
+          "layer": 0
+        },
+        "y": 33,
+        "x": 0,
+        "width": 1100,
+        "isMinimized": false,
+        "isOffscreen": false,
+        "screenIndex": 0,
+        "id": 60255,
+        "height": 700,
+        "title": "Reborn Zune"
+      },
+      "app": {
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "pid": 86820,
+        "name": "Reborn Zune"
+      },
+      "coordinateSpace": "window"
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}
