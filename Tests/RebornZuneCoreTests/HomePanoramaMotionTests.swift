@@ -88,6 +88,37 @@ final class HomePanoramaMotionTests: XCTestCase {
         XCTAssertEqual(cancelled.position, 0)
     }
 
+    func testRepeatedReleaseSamplePreservesVelocityButStationaryTimeoutStillWins() {
+        var moving = HomePanoramaMotion()
+        moving.beginGesture(at: 0)
+        moving.updateGesture(offset: 0, at: 0)
+        moving.updateGesture(offset: 0.055, at: 0.040)
+        moving.updateGesture(offset: 0.09, at: 0.060)
+        moving.updateGesture(offset: 0.09, at: 0.066)
+        moving.endGesture(at: 0.066)
+        XCTAssertEqual(moving.target, 1)
+
+        var stopped = HomePanoramaMotion()
+        stopped.beginGesture(at: 0)
+        stopped.updateGesture(offset: 0, at: 0)
+        stopped.updateGesture(offset: 0.055, at: 0.040)
+        stopped.updateGesture(offset: 0.09, at: 0.060)
+        stopped.updateGesture(offset: 0.09, at: 0.210)
+        stopped.endGesture(at: 0.210)
+        XCTAssertEqual(stopped.target, 0)
+    }
+
+    func testTerminalMovementIsStillSampled() {
+        var motion = HomePanoramaMotion()
+        motion.beginGesture(at: 0)
+        motion.updateGesture(offset: 0, at: 0)
+        motion.updateGesture(offset: 0.055, at: 0.040)
+        motion.updateGesture(offset: 0.09, at: 0.066)
+        motion.endGesture(at: 0.066)
+
+        XCTAssertEqual(motion.target, 1)
+    }
+
     func testTrackpadScrollRequiresHorizontalDominanceAndUsesPointSixTwoPanelDistance() {
         XCTAssertTrue(HomePanoramaScrollPolicy.isHorizontal(horizontal: 121, vertical: 100))
         XCTAssertFalse(HomePanoramaScrollPolicy.isHorizontal(horizontal: 120, vertical: 100))

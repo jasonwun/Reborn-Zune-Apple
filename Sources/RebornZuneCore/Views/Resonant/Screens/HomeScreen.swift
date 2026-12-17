@@ -82,10 +82,11 @@ public struct HomeScreen: View {
                 PivotNav(router: router, spacing: spacing)
                 pager(metrics: metrics, total: albums.count)
 
+                let previewHitRegion = HomePreviewHitRegion.frame(metrics: metrics)
                 Color.clear
-                    .frame(width: metrics.peek, height: max(0, windowSize.height - 162))
+                    .frame(width: previewHitRegion.width, height: previewHitRegion.height)
                     .contentShape(Rectangle())
-                    .offset(x: metrics.panelWidth, y: 0)
+                    .offset(x: previewHitRegion.minX, y: previewHitRegion.minY)
                     .onTapGesture { move(.forward) }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -410,6 +411,14 @@ private struct HomeAlbumPanel: View {
             .truncationMode(.tail)
             .frame(maxWidth: .infinity, alignment: .leading)
             .help(row.title)
+    }
+}
+
+enum HomePreviewHitRegion {
+    static func frame(metrics: HomeHeroMetrics) -> CGRect {
+        CGRect(
+            x: metrics.panelWidth, y: metrics.coverTop,
+            width: metrics.peek, height: metrics.coverSize)
     }
 }
 

@@ -75,6 +75,7 @@ public struct HomePanoramaMotion: Equatable, Sendable {
     ) {
         guard var gesture else { return }
         let offset = min(max(offset, -1), 1)
+        guard offset != gesture.offset else { return }
         let elapsed = max(0.008, time - gesture.updatedAt)
         gesture.velocity = min(max((offset - gesture.offset) / CGFloat(elapsed), -5), 5)
         gesture.offset = offset
