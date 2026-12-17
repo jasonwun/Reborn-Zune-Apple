@@ -1,6 +1,6 @@
 # Resonant 设计系统 · Reborn Zune（macOS）
 
-> 版本 1.2（Home 分层切换、Pivot 新位置、长名字规则）· 仅 macOS · 仅深色主题（token 为语义化命名，未来可加浅色主题）
+> 版本 1.3（全景切换与迷你播放器）· 仅 macOS · 仅深色主题（token 为语义化命名，未来可加浅色主题）
 > 源文件：`design/system/tokens.json`（权威）、`design/system/tokens.css`（Web/画布实现）、`design/canvas/*.dc.html`（OpenDesign 画布）
 > 画布生成器：`python3 design/tools/build_canvas.py`
 
@@ -195,9 +195,10 @@ Home 与专辑详情的标题另用 §3.14 的四档，不走这张表。
 | 动效 Token | 值 | 用途 |
 |---|---|---|
 | `motion.ease.standard` | cubic-bezier(0.22,0.61,0.36,1) | 绝大多数 |
-| `motion.ease.emphasized` | cubic-bezier(0.16,1,0.3,1) | Home 换专辑、NowPlaying 进入 |
+| `motion.ease.emphasized` | cubic-bezier(0.16,1,0.3,1) | NowPlaying 进入 |
 | `motion.ease.exit` | cubic-bezier(0.4,0,1,1) | 退出 |
 | `motion.duration` | 80 / 140 / 220 / 360 / 600 / 900 ms | pressed / hover / 小转场 / 页面 / NowPlaying / Home 换专辑 |
+| motion.homeSpring | 临界阻尼，ω = 9.4 s⁻¹ | Home 换专辑与回弹，§3.14 |
 | reduced motion | 全部转场 → 0–80ms 交叉淡入 | 遵循 `accessibilityReduceMotion` |
 
 ---
@@ -230,7 +231,7 @@ Home 与专辑详情的标题另用 §3.14 的四档，不走这张表。
 ### 3.2 IconButton 与 Play Disc
 
 - IconButton：28/36 方形点击区，图标 16，ink2 → hover ink + onArt.05/surfaceHover 洗色 → pressed accent。必须带 `.help("Shuffle (⌘S)")` tooltip。
-- Play Disc：圆形是**唯一**允许的圆形 UI（播放符号的语义形状），accent 底 + onAccent 图标；尺寸 40 / 56 / 72。hover 时出现在卡片上的 disc 必须**可点**（当前为装饰）。
+- Play Disc：圆形是**唯一**允许的圆形 UI（播放符号的语义形状），accent 底 + onAccent 图标；尺寸 36（迷你播放器）/ 40 / 56 / 72。hover 时出现在卡片上的 disc 必须**可点**（当前为装饰）。
 
 ### 3.3 PivotNav
 
@@ -308,10 +309,10 @@ Home 与专辑详情的标题另用 §3.14 的四档，不走这张表。
 
 ### 3.11 MiniPlayer
 
-- 高 72，paper 底 + elevation.1；顶边 3pt 可拖动进度条（hover 变 6pt，显示时间提示）。
-- 网格：左右留白 = 页面边距（56 / 40 / 32），封面左缘与内容对齐；封面 48 · 曲名（title-2）/ 艺人（Barlow 16 / 20，ink2，原大小写）· 控制组（prev / Play Disc 40 / next）· 音量 · Up Next 按钮。
-- 无自动轮播；"下一首"预告默认不显示，需要时固定在曲名右侧，窗口宽 <1100 时隐藏。
-- 点击封面/曲名 → NowPlaying（⌘L 亦可）。
+- 高 72，paper 底。封面 48 与页面边距（56 / 40 / 32）对齐，曲名 title-2、艺人 Barlow 16 / 20 各一行，超长尾部省略，悬停显示全名。点击封面或曲名打开 NowPlaying（⌘L）。右侧保留音量与 Up Next。取消顶边通栏进度和右侧重复时间。
+- **中轴固定在窗口中心**。上排 y = 0–28，已播时间、短轨、总时长从左到右常显。短轨宽 324（窗口 ≥1100）或 196（<1100），两端间距各 12。时间用 JetBrains Mono 13、等宽数字，两端预留相同宽度（至少 34，按总时长扩至能容纳 h:mm:ss），靠轨道对齐。下排中心 y = 46，随机、上一首、播放 / 暂停圆钮 36、下一首、循环。两排命中区不重叠。左右内容距中区至少 24。下一首预告静止，宽 <1100 或空间不足优先隐藏。
+- **定位**。整条轨道命中高 28，静止 3，已播 accent、余轨 ink3。悬停、键盘焦点或拖动时加粗至 5，显示 10 的圆形把手和时间提示，不挤动下排。悬停只预览。点击直接跳转，拖动时已播时间和填充跟手，松手提交，越界钳至首尾，取消恢复原值，保持原播放状态。零进度显示 0:00，轨道保留。无曲目时显示空状态并禁用播放组，时长未知时禁用定位。
+- **键盘**。Tab 聚焦可调节滑块，显示 2pt 焦点环，← / → 每次 ±5 秒，事件不传给全景页。⇧⌘← / → 仍为全局 ±15 秒。VoiceOver 可读已播和总时长并增减。
 
 ### 3.12 NowPlaying Console
 
@@ -349,7 +350,10 @@ Home 与专辑详情的标题另用 §3.14 的四档，不走这张表。
 - **对齐**：标题、艺人、封面、Pivot 的左缘都按字形墨迹对齐页面边距，需补偿首字母的左侧空隙。标题第二行起用 onArt.55。
 - **长名字**：从最大档往下试，前三档最多 2 行，最小档 3 行；英文在空格处断，中文按词断，不留单字成行。标题右缘距窗口右缘至少留 119 + 173（compact 54 + 104），不碰下一张专辑。括号内的版本信息移到副行。最小档仍放不下才省略，省略号前不留半个词，hover 显示全名。
 - **背景**：专辑自己的封面，宽 = 窗口宽 + 448，去色，再乘上一个封面取色（oklch L 0.56，C ≤ 0.12），上面压暗。取色不进入任何控件。
-- **切换**（900ms，emphasized）：背景漂移 200 并溶解；标题速度约为封面的 0.45，落后到位；封面 1:1；艺人、曲目、按钮逐行错开 38。静止位置各层一致。Reduce Motion：只做交叉淡入。
+- **四层共用连续页坐标**。一页宽 W 为相邻封面左缘距离（1440 窗口为 1267，900 窗口为 796）。背景漂移 200 并溶解，标题近落点速度约为封面的 0.45（长标题按需提速避免碰撞），封面 1:1，艺人、曲目、按钮逐行错开 38。拖动、松手、方向键及点下一张都走同一路径。静止时各层对齐，导航和底栏固定。
+- **柔和减速**。从当前页坐标 x₀、当前速度 v₀（页/秒）到目标 q，取 d = x₀ − q，t 为秒，x(t) = q + [d + (v₀ + 9.4d)t] exp(−9.4t)。静止出发 150 / 300 / 600ms 约走 41% / 77% / 98%，最长 900ms 后落定。连续独立按键按既有目标 ±1，忽略系统自动重复，反向也保留瞬时位置和速度。越过首尾只循环取内容，落定再归一化坐标。单张专辑不翻页。
+- **抓取与释放**。避开导航、按钮、进度条和输入控件。鼠标横拖 1:1，触控板横向主导（`|Δx| > 1.2|Δy|`）即跟手，累计位移 0.62W 对应一页。保留纵向滚动。接管在途动画时从当前画面开始，以最近页为基准。释放时偏移超过 18%，或超过 4% 且同向速度超过 1 页/秒，翻一页，否则回弹。停住超过 145ms 再松手视为零速度。取消回到基准页。原生以手势结束为准，忽略惯性尾段，单次手势最多翻一页。
+- **减少动态效果**。保留手势判定，取消跟手平移、视差和弹簧，确认后直接到位或仅做 ≤80ms 淡入。
 - **专辑详情**：同一背景，压得更暗；首行 `‹ back`（§3.3），封面 288（144）在左，标题在右（单行 132，两行 80）。曲目列表照旧。
   - compact 标题：单行或两行 64，两行放不下用 48（中日韩 56 → 40）；有版本副行时两行用 48（40）。
   - 标题墨迹下沿到按钮行至少 12。
@@ -373,7 +377,8 @@ Home 与专辑详情的标题另用 §3.14 的四档，不走这张表。
 | MediaCard | 上浮 + Play Disc | 0.98 | 2pt ink 外环（围封面） | — | — | 角标 EQ |
 | GenreTile | surfaceHover | 0.99 | 2pt ink 外环 | — | — | — |
 | UnderlineInput | 底线 ink2 | — | 2pt accent 底线 | — | ink3 | — |
-| Scrubber | 6pt + 把手 + 时间提示 | 拖动中 | 2pt ink 外环 + ←/→ 5s | — | onArt.24 | — |
+| MiniPlayer 进度 | 5pt + 把手 + 时间提示 | 跟手预览 | 2pt ink 外环 + ←/→ 5s | — | ink3 | — |
+| NowPlaying Scrubber | 6pt + 把手 + 时间提示 | 拖动中 | 2pt ink 外环 + ←/→ 5s | — | onArt.24 | — |
 
 **焦点规则**：
 1. Focus-visible 只在键盘导航时出现（`@FocusState` + `.focusEffectDisabled()` 后自绘环；不在鼠标点击后出现）。
@@ -395,7 +400,8 @@ Home 与专辑详情的标题另用 §3.14 的四档，不走这张表。
 | 新建歌单 | ⌘N | 已实现 |
 | 播放/暂停 | Space（非文本输入焦点时） | 已实现 |
 | 上一首 / 下一首 | ⌘← / ⌘→ | 已实现 |
-| 快退 / 快进 15s | ⇧⌘← / ⇧⌘→；Scrubber 焦点时 ← / → | 已实现 |
+| 快退 / 快进 15s | ⇧⌘← / ⇧⌘→ | 已实现 |
+| 滑块微调 5s | 进度条聚焦时 ← / → | §3.11、§4 |
 | 音量 | ⌘↑ / ⌘↓ | 已实现 |
 | NowPlaying | ⌘L | 已实现 |
 | 撤销 / 重做 | ⌘Z / ⇧⌘Z（删除歌单、移出歌单） | 已实现；移出 Up Next 的撤销为待办 |
@@ -439,7 +445,7 @@ Home 与专辑详情的标题另用 §3.14 的四档，不走这张表。
 | `02-Components.dc.html` | 2200 × 6780 | 按钮矩阵 + new-playlist 决策、IconButton/Play Disc、Pivot/Chip/Back、5 种 Track Row 与状态矩阵（焦点单独一行）、MediaCard、GenreTile、UnderlineInput、4 个 Sheet（Name、Delete、Track Picker、Playlist Picker 目标）、Toast、空/未找到/错误/加载 |
 | `03-Home-Browse.dc.html` | 3696 × 12120 | 透明标题栏说明、Home（默认、切换中、短名、长名、三张 900×600、文字规格）、Albums、Album 详情（含长名）、Playlists、Artists（索引条）、Search 结果、Album 900×600、Search 空（流派）、Playlists 空、Not Found、Loading、本地错误 Toast、Genre 结果（wide + 900×600） |
 | `04-Player-NowPlaying.dc.html` | 3696 × 3632 | MiniPlayer 状态与解剖、Up Next 规则、NowPlaying wide+rail（scrubber hover）、rail 关闭、compact、compact drawer |
-| `Home-Prototype.html` | 可交互 | Home 的切换、长名字、900×600；滚轮 / 拖动 / ← →，按键 1 / 2 / 3。模板在 `tools/home_prototype.tpl.html` |
+| `Home-Prototype.html` | 可交互 | Home 的切换、长名字、900×600；双指横滑 / 拖动 / ← →，底栏可定位，按键 1 / 2 / 3。模板在 `tools/home_prototype.tpl.html` |
 | `canvas.json` | — | 画板坐标、页面、启动视图 |
 | `ds/resonant/tokens.css` · `components.css` | — | 画布共享样式（tokens.css 由生成器从 `design/system/tokens.css` 生成，网络字体换成本地 `fonts.css`） |
 | `ds/resonant/fonts.css` · `fonts/` | — | 本地字体：Barlow Condensed 200–600、JetBrains Mono 可变字重（与 app 打包的字体文件相同） |

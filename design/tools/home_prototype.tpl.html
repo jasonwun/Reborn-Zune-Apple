@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>Reborn Zune · Home prototype</title><style>
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Reborn Zune · Home prototype</title><link rel="stylesheet" href="ds/resonant/tokens.css"><link rel="stylesheet" href="ds/resonant/components.css"><style>
 %FONTS%
 *{box-sizing:border-box;margin:0}html,body{height:100%;background:#2b2a28;overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
@@ -16,21 +16,19 @@ nav{position:absolute;left:54px;top:48px;display:flex;gap:40px;font-weight:300;f
 .tr{font-weight:400;font-size:20px;line-height:28px;letter-spacing:.005em;color:#F4F1ECCC}.tr.zh{font-size:18px}.tr.now{color:#FF0080}.tr.more{color:#F4F1EC8C}
 .bt{display:flex;gap:10px}.bt button{height:44px;padding:0 20px;font-weight:500;font-size:18px;letter-spacing:.01em;background:#FF0080;color:#0E0D0A}.bt button+button{background:none;color:#F4F1EC;border:1px solid #F4F1EC80}
 #hud{position:absolute;left:56px;right:56px;bottom:100px;display:flex;align-items:center;gap:6px;z-index:3}#hud i{height:2px;width:8px;background:#F4F1EC59}#hud i.on{width:28px;background:#FF0080}
-#mp{position:absolute;left:0;right:0;bottom:0;height:72px;background:#0E0D0A;z-index:5}#mp .pr{position:absolute;top:0;left:0;height:3px;width:39%;background:#FF0080}.a{position:absolute;white-space:nowrap}#bn,#bn+.s{max-width:520px;overflow:hidden;text-overflow:ellipsis}.s{font-weight:400;font-size:16px;line-height:20px;letter-spacing:.01em;color:#A39C92}.zz{font-size:17px!important}.s.zz{font-size:14px!important}#win.k nav{left:31px;top:36px;font-size:32px;line-height:40px;gap:28px}#win.k .ar{font-size:28px;line-height:28px}#win.k .ar.zh{font-size:24px}#win.k .ar,#win.k .tr{max-width:440px}#win.k .tr{font-size:18px;line-height:26px}#win.k .tr.zh{font-size:15px}#win.k .no{font-size:20px;line-height:24px;padding-top:8px}#win.k .bt button{height:36px;padding:0 16px;font-size:17px}#win.k #hud{left:32px;right:32px;bottom:90px}#win.k #mp .lf{margin-left:-24px}#win.k #bn,#win.k #bn+.s{max-width:260px}
+#mp{position:absolute;left:0;right:0;bottom:0;z-index:5}
+#win.k nav{left:31px;top:36px;font-size:32px;line-height:40px;gap:28px}#win.k .ar{font-size:28px;line-height:28px}#win.k .ar.zh{font-size:24px}#win.k .ar,#win.k .tr{max-width:440px}#win.k .tr{font-size:18px;line-height:26px}#win.k .tr.zh{font-size:15px}#win.k .no{font-size:20px;line-height:24px;padding-top:8px}#win.k .bt button{height:36px;padding:0 16px;font-size:17px}#win.k #hud{left:32px;right:32px;bottom:90px}
 #sw{position:absolute;left:0;right:0;bottom:0;height:44px;display:flex;gap:28px;justify-content:center;align-items:center;font:400 14px "PingFang SC",sans-serif;color:#F4F1EC99}#sw button.on{color:#fff;box-shadow:0 2px 0 #FF0080}
 </style><div id="win"><div id="B"></div><div id="sh"></div><div id="P"></div>
 <div class="d"><i style="left:12px;background:#ff5f57"></i><i style="left:34px;background:#febc2e"></i><i style="left:56px;background:#28c840"></i></div>
 <nav><b>home</b><span>albums</span><span>playlists</span><span>artists</span><span>search</span></nav><div id="hud"></div>
-<div id="mp"><div class="pr"></div><img class="a lf" style="left:56px;top:12px;width:48px;height:48px" src="%NOW%" alt=""><div class="a lf" style="left:120px;top:13px;font-size:20px;line-height:24px" id="bn">Undertow</div><div class="a s lf" style="left:120px;top:39px">Marisol Vega</div>
-<svg class="a" style="left:50%;margin-left:-70px;top:13px" width="140" height="46" fill="#F4F1EC"><circle cx="70" cy="23" r="20" fill="#FF0080"/><path fill="#0E0D0A" d="M65 16h3.5v14H65zM71.5 16H75v14h-3.5z"/><path d="M20 17v12l-9-6zM9 17h2v12H9zM120 17v12l9-6zM129 17h2v12h-2z"/></svg><div class="a s" style="right:var(--g);top:26px;font-variant-numeric:tabular-nums">1:36 / 4:12</div></div></div>
+%MINI%</div>
 <div id="sw"><button data-m="0" class="on">1 &nbsp;library</button><button data-m="1">2 &nbsp;long names</button><button id="kb">3 &nbsp;900 × 600</button></div>
 <script>
 const C=%COVERS%,LIB=%ALBUMS%,$=s=>document.querySelector(s),BIG={w:1440,h:900,L:56,c:288,g:32,t0:156,peek:173,air:119,cb:56,n:6,st:[[168,2],[132,2],[104,2],[80,3]],ah:36,ag:12,rh:28,bh:44},SMALL={w:900,h:600,L:32,c:184,g:24,t0:104,peek:104,air:54,cb:44,n:3,st:[[104,2],[84,2],[64,2],[48,3]],ah:28,ag:8,rh:26,bh:36};let D=BIG,L=56,W=1339;
 const mod=(a,n)=>(a%n+n)%n,still=matchMedia('(prefers-reduced-motion:reduce)').matches,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const TEST=%LONG%;
 let AL=LIB,N=0,mode=1,pos=0,an=null,sc=1,X=[];
-function bez(x1,y1,x2,y2){const f=(a,b,t)=>3*a*t*(1-t)**2+3*b*t*t*(1-t)+t**3;return x=>{let a=0,b=1;for(let i=0;i<24;i++){const m=(a+b)/2;f(x1,x2,m)<x?a=m:b=m}return f(y1,y2,(a+b)/2)}}
-const E0=bez(.22,.61,.36,1),E1=bez(.16,1,.3,1);
 function hsl(r,g,b){const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m;let h=0;if(d)h=M==r?((g-b)/d)%6:M==g?(b-r)/d+2:(r-g)/d+4;return[h*60,M?d/M:0]}
 // Title fitter: largest step that fits the column; breaks fall on spaces, then word segments; nothing may reach the next panel.
 let STEPS=BIG.st,ROOM=0,zs=1;const ms=$('#win').appendChild(document.createElement('div')),seg=new Intl.Segmenter(undefined,{granularity:'word'});
@@ -75,21 +73,129 @@ function draw(){const n=mod(Math.round(pos),N);$('#B').style.display=mode?'':'no
   else{put(o.T,r*W);put(o.im2,r*W);o.R.forEach(e=>put(e,r*W))}
   o.T.style.opacity=dim;o.im2.style.opacity=dim;o.R.forEach(e=>e.style.opacity=mode?Math.max(0,1-a*1.4):dim)});
  [...$('#hud').children].forEach((e,i)=>e.className=i==n?'on':'')}
-function go(v){v=Math.round(v);if(still){pos=v;return draw()}an={f:pos,t:v,s:performance.now(),d:mode?900:700,e:mode?E1:E0}}
-(function f(t){if(an){const q=clamp((t-an.s)/an.d,0,1);pos=an.f+(an.t-an.f)*an.e(q);if(q==1){pos=mod(an.t,N);an=null}if(X.length==N)draw()}requestAnimationFrame(f)})(0);
-const aim=()=>an?an.t:Math.round(pos);
-let wh=0,base=0,idle,lock=0,lastD=0;addEventListener('wheel',e=>{e.preventDefault();const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY,now=performance.now();
- clearTimeout(idle);if(now<lock&&Math.abs(d)<=Math.abs(lastD)+4){lastD=d;return}lastD=d;
- if(!wh){base=aim();an=null}wh+=d;const q=clamp(wh/900,-1,1);
- if(Math.abs(wh)>150){go(base+Math.sign(wh));wh=0;lock=now+650;return}
- pos=base+q;draw();idle=setTimeout(()=>{wh=0;go(base)},140)},{passive:false});
-let dr=null;addEventListener('pointerdown',e=>{if(e.target.closest('#sw'))return;dr=[e.clientX,an?an.t:pos,0,e.timeStamp]});
-addEventListener('pointermove',e=>{if(!dr)return;const d=(e.clientX-dr[0])/sc;if(Math.abs(d)>5||dr[2]){dr[2]=d;an=null;pos=dr[1]-d/W;draw()}});
-addEventListener('pointerup',e=>{if(!dr)return;const d=dr[2],b=dr[1];if(Math.abs(d)>80)go(b-Math.sign(d)*Math.max(1,Math.round(Math.abs(d)/W)));else if(d)go(b);else if(!e.target.closest('button,nav')&&(e.clientX-(innerWidth-D.w*sc)/2)/sc>W+L&&e.clientY/sc<D.h-90)go(aim()+1);dr=null});
-document.addEventListener('dragstart',e=>e.preventDefault());
-const setMode=async m=>{an=null;AL=m?TEST:LIB;const b=$('#bn');b.textContent=b.title=m?'The Unbearable Lightness of Being Awake at 4 A.M., Part Two (Live)':'Undertow';b.nextElementSibling.textContent='Marisol Vega';[b,b.nextElementSibling].forEach(e=>e.classList.toggle('zz',CJK.test(e.textContent)));await build();pos=0;document.querySelectorAll('#sw [data-m]').forEach(b=>b.className=+b.dataset.m==m?'on':'');draw()};
-document.querySelectorAll('#sw [data-m]').forEach(b=>b.onclick=()=>{setMode(+b.dataset.m);b.blur()});const small=async v=>{const p=aim();an=null;D=v?SMALL:BIG;L=D.L;W=D.w-D.peek;$('#kb').className=v?'on':'';size();await build();pos=mod(p,N);draw()};$('#kb').onclick=()=>{small(D==BIG);$('#kb').blur()};
-addEventListener('keydown',e=>{if(e.key=='ArrowRight')go(aim()+1);if(e.key=='ArrowLeft')go(aim()-1);if(e.key=='1')setMode(0);if(e.key=='2')setMode(1);if(e.key=='3')small(D==BIG)});
+const win=$('#win'),slider=$('.seek input'),seek=$('.seek');
+const stamp=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+function preview(t){
+ const tip=$('.seek output');
+ tip.textContent=stamp(t);
+ tip.style.left=t/252*100+'%';
+}
+function setTime(t){
+ slider.value=clamp(Math.round(t),0,252);
+ const value=+slider.value;
+ $('.time span').textContent=stamp(value);
+ $('.seek b').style.width=value/252*100+'%';
+ slider.setAttribute('aria-valuetext',stamp(value)+' / 4:12');
+ preview(value);
+}
+let restore=null;
+document.addEventListener("keydown",()=>seek.classList.add("keyboard"),true);
+document.addEventListener("pointerdown",()=>seek.classList.remove("keyboard"),true);
+function point(e){
+ const box=seek.getBoundingClientRect();
+ return Math.round(252*clamp((e.clientX-box.left)/box.width,0,1));
+}
+slider.oninput=()=>setTime(+slider.value);
+slider.onpointerdown=e=>{
+ if(e.button)return;
+ e.preventDefault();
+ slider.focus();slider.setPointerCapture(e.pointerId);
+ restore=+slider.value;seek.classList.add('drag');setTime(point(e));
+};
+slider.onpointermove=e=>restore===null?preview(point(e)):setTime(point(e));
+slider.onpointerleave=()=>preview(+slider.value);
+function release(cancel){
+ if(cancel&&restore!==null)setTime(restore);
+ restore=null;seek.classList.remove('drag');
+}
+slider.onpointerup=()=>release(false);
+slider.onpointercancel=()=>release(true);
+setTime(96);
+
+// Position is unwrapped until the spring settles. Retarget without restarting at rest.
+const omega=Number(getComputedStyle(win).getPropertyValue('--rz-home-omega')),aim=()=>an?an.t:Math.round(pos);
+let velocity=0,drag=null,wheel=null,idle,lastWheel=-Infinity;
+function reset(){
+ clearTimeout(idle);drag=wheel=an=null;velocity=0;
+}
+function go(target){
+ clearTimeout(idle);wheel=null;
+ if(still){reset();pos=mod(target,N);draw();return}
+ const d=pos-target;
+ an={t:target,start:performance.now(),d,b:velocity+omega*d};
+ requestAnimationFrame(tick);
+}
+function tick(now){
+ if(!an||an.frame===now)return;
+ an.frame=now;
+ const t=Math.max(0,now-an.start)/1000,a=Math.exp(-omega*t),x=an.d+an.b*t;
+ pos=an.t+x*a;
+ velocity=(an.b-omega*x)*a;
+ if(t>=.9 || (Math.abs(pos-an.t)<.00025 && Math.abs(velocity)<.01)){
+   pos=mod(an.t,N);an=null;velocity=0;
+ }
+ draw();
+ if(an)requestAnimationFrame(tick);
+}
+function begin(){
+ reset();
+ return {base:Math.round(pos),start:pos,t:performance.now(),d:0};
+}
+function move(g,delta){
+ const now=performance.now(),d=clamp(delta,-1,1);
+ velocity=clamp((d-g.d)*1000/Math.max(8,now-g.t),-5,5);
+ g.d=d;g.t=now;
+ if(!still){pos=g.start+d;draw()}
+}
+function finish(g){
+ if(performance.now()-g.t>145)velocity=0;
+ const diff=g.start+g.d-g.base;
+ const flip=Math.abs(diff)>.18 || (Math.abs(diff)>.04 && velocity*Math.sign(diff)>1);
+ go(g.base+(flip?Math.sign(diff):0));
+}
+const blocked=e=>e.target.closest('#mp,#hud,button,nav');
+win.onpointerdown=e=>{
+ if(!window.ready||e.button||blocked(e)||drag)return;
+ drag={...begin(),x:e.clientX};
+ win.setPointerCapture(e.pointerId);
+};
+win.onpointermove=e=>{if(drag)move(drag,(drag.x-e.clientX)/(sc*W))};
+win.onpointerup=e=>{
+ if(!drag)return;
+ const g=drag;drag=null;
+ if(!g.d&&(e.clientX-win.getBoundingClientRect().left)/sc>W+L)go(g.base+1);
+ else finish(g);
+};
+win.onpointercancel=()=>{if(drag)go(drag.base);drag=null};
+win.ondragstart=()=>false;
+// Browser wheel events lack native phase information. Approximate release after a quiet gap.
+win.addEventListener('wheel',e=>{
+ if(!window.ready||drag||e.ctrlKey||blocked(e)||Math.abs(e.deltaX)<=1.2*Math.abs(e.deltaY))return;
+ e.preventDefault();
+ const now=performance.now(),gap=now-lastWheel;lastWheel=now;
+ if(!wheel&&gap<165)return;
+ if(!wheel)wheel=begin();
+ move(wheel,wheel.d+e.deltaX*(e.deltaMode?16:1)/(sc*W*.62));
+ clearTimeout(idle);idle=setTimeout(()=>{if(wheel)finish(wheel)},90);
+},{passive:false});
+const setMode=async m=>{reset();AL=m?TEST:LIB;const b=$('#bn');b.textContent=b.title=m?'The Unbearable Lightness of Being Awake at 4 A.M., Part Two (Live)':'Undertow';b.nextElementSibling.textContent='Marisol Vega';[b,b.nextElementSibling].forEach(e=>e.classList.toggle('zz',CJK.test(e.textContent)));await build();pos=0;document.querySelectorAll('#sw [data-m]').forEach(b=>b.className=+b.dataset.m==m?'on':'');draw()};
+document.querySelectorAll('#sw [data-m]').forEach(b=>b.onclick=()=>{setMode(+b.dataset.m);b.blur()});const small=async v=>{const p=aim();reset();D=v?SMALL:BIG;L=D.L;W=D.w-D.peek;$('#kb').className=v?'on':'';size();await build();pos=mod(p,N);draw()};$('#kb').onclick=()=>{small(D==BIG);$('#kb').blur()};
+addEventListener('keydown',e=>{
+ if(!window.ready||drag)return;
+ if(e.key==='Escape'&&restore!==null){release(true);return}
+ const step=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;
+ if(step&&e.metaKey&&e.shiftKey){e.preventDefault();setTime(+slider.value+15*step);return}
+ if(e.metaKey||e.ctrlKey||e.altKey||e.shiftKey)return;
+ if(e.target===slider){
+   if(step){e.preventDefault();setTime(+slider.value+5*step)}
+   return;
+ }
+ if(e.repeat)return;
+ if(step){e.preventDefault();go(aim()+step)}
+ if(e.key==='1')setMode(0);
+ if(e.key==='2')setMode(1);
+ if(e.key==='3')small(D==BIG);
+});
 function size(){sc=Math.min(innerWidth/D.w,(innerHeight-44)/D.h,D==BIG?9:1);const w=$('#win');w.classList.toggle('k',D==SMALL);w.style.cssText=`--w:${D.w}px;--h:${D.h}px;--c:${D.c}px;--g:${D.L}px`;w.style.transform=`scale(${sc}) translateX(-50%)`}addEventListener('resize',size);size();
 Promise.all([document.fonts.load('200 100px BC'),document.fonts.load('300 20px BC'),document.fonts.load('400 20px BC'),document.fonts.load('500 20px BC')]).then(build).then(()=>{pos=0;draw();window.ready=1});
 </script></html>
