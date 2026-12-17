@@ -103,6 +103,7 @@ public struct HomeScreen: View {
                 isRunning: motion.isAnimating, onFrame: advanceMotion))
             .background(HomeArrowKeyMonitor(
                 isBlocked: isInteractionBlocked,
+                isCancellable: { mouseState.isActive || motion.isInteracting },
                 onMove: move, onCancelled: cancelActiveGesture))
             .resonantFocusable(focused: $homeFocused)
             .onChange(of: router.homeFocusRequestID) { _, _ in homeFocused = true }
@@ -168,13 +169,12 @@ public struct HomeScreen: View {
     private func isControlPoint(_ point: CGPoint) -> Bool {
         let metrics = HomeHeroMetrics(windowSize: windowSize)
         if point.y <= (metrics.compact ? 80 : 104) ||
-            point.y >= windowSize.height - ResonantWindowTokens.miniPlayerHeight {
+            point.y >= HomeControlLayout.bottomControlStart(windowHeight: windowSize.height) {
             return true
         }
-        let pagerY = windowSize.height - (metrics.compact ? 90 : 100) - 14
-        if (pagerY...pagerY + ResonantPanoramaState.pagerHitHeight).contains(point.y) {
-            return true
-        }
+        let pagerFrame = HomePagerLayout.frame(
+            metrics: metrics, total: library.albums.count, selectedIndex: router.homePanorama.index)
+        if pagerFrame.contains(point) { return true }
 
         for (index, album) in library.albums.enumerated() {
             let relative = ResonantPanoramaState.relativePosition(
@@ -228,7 +228,7 @@ public struct HomeScreen: View {
     private func panoramaDrag(panelWidth: CGFloat) -> some Gesture {
         DragGesture(minimumDistance: 8)
             .onChanged { value in
-                guard library.albums.count > 1,
+                guard library.albums.count > 1, !isControlPoint(value.startLocation),
                       abs(value.translation.width) > abs(value.translation.height) else { return }
                 if !mouseState.isActive { mouseState.begin() }
                 guard !mouseState.isCancelled else { return }
@@ -252,7 +252,9 @@ public struct HomeScreen: View {
     }
 
     private func pager(metrics: HomeHeroMetrics, total: Int) -> some View {
-        HStack(spacing: 6) {
+        let frame = HomePagerLayout.frame(
+            metrics: metrics, total: total, selectedIndex: router.homePanorama.index)
+        return HStack(spacing: HomePagerLayout.spacing) {
             ForEach(0..<total, id: \.self) { index in
                 Button {
                     router.homePanorama.selectPanel(index)
@@ -280,7 +282,7 @@ public struct HomeScreen: View {
                 .accessibilityIdentifier("home-pager-\(index)")
             }
         }
-        .offset(x: metrics.gutter, y: windowSize.height - (metrics.compact ? 90 : 100) - 14)
+        .offset(x: frame.minX, y: frame.minY)
     }
 }
 
@@ -424,6 +426,21 @@ private struct HomeAlbumPanel: View {
     }
 }
 
+enum HomePagerLayout {
+    static let spacing: CGFloat = 6
+
+    static func frame(metrics: HomeHeroMetrics, total: Int, selectedIndex: Int) -> CGRect {
+        let itemsWidth = (0..<total).reduce(CGFloat(0)) { result, index in
+            result + (index == selectedIndex ? 28 : 12)
+        }
+        return CGRect(
+            x: metrics.gutter,
+            y: metrics.windowSize.height - (metrics.compact ? 90 : 100) - 14,
+            width: itemsWidth + CGFloat(max(0, total - 1)) * spacing,
+            height: ResonantPanoramaState.pagerHitHeight)
+    }
+}
+
 enum HomePreviewHitRegion {
     static func frame(metrics: HomeHeroMetrics) -> CGRect {
         CGRect(
@@ -432,7 +449,12 @@ enum HomePreviewHitRegion {
     }
 }
 
+@MainActor
 enum HomeControlLayout {
+    static func bottomControlStart(windowHeight: CGFloat) -> CGFloat {
+        windowHeight - ResonantWindowTokens.miniPlayerHeight - ResonantScrubber.hitTargetHeight / 2
+    }
+
     static func artistFrame(
         metrics: HomeHeroMetrics,
         relativePosition: CGFloat,
@@ -483,6 +505,17 @@ enum HomeArrowKeyPolicy {
     }
 }
 
+enum HomeEscapeKeyPolicy {
+    static func shouldHandle(
+        isGestureActive: Bool,
+        isTextEditing: Bool,
+        isControlFocused: Bool,
+        isBlocked: Bool
+    ) -> Bool {
+        isGestureActive && !isTextEditing && !isControlFocused && !isBlocked
+    }
+}
+
 @MainActor
 enum HomeFocusedControlPolicy {
     static func isControlFocused(window: NSWindow) -> Bool {
@@ -508,6 +541,7 @@ enum HomeFocusedControlPolicy {
 
 private struct HomeArrowKeyMonitor: NSViewRepresentable {
     let isBlocked: Bool
+    let isCancellable: () -> Bool
     let onMove: (ResonantPanoramaState.Direction) -> Void
     let onCancelled: () -> Void
 
@@ -515,6 +549,7 @@ private struct HomeArrowKeyMonitor: NSViewRepresentable {
         var monitor: Any?
         weak var view: NSView?
         var isBlocked = false
+        var isCancellable: (() -> Bool)?
         var onMove: ((ResonantPanoramaState.Direction) -> Void)?
         var onCancelled: (() -> Void)?
     }
@@ -525,6 +560,7 @@ private struct HomeArrowKeyMonitor: NSViewRepresentable {
         let view = NSView()
         context.coordinator.view = view
         context.coordinator.isBlocked = isBlocked
+        context.coordinator.isCancellable = isCancellable
         context.coordinator.onMove = onMove
         context.coordinator.onCancelled = onCancelled
         installMonitor(context.coordinator)
@@ -534,6 +570,7 @@ private struct HomeArrowKeyMonitor: NSViewRepresentable {
     func updateNSView(_ view: NSView, context: Context) {
         context.coordinator.view = view
         context.coordinator.isBlocked = isBlocked
+        context.coordinator.isCancellable = isCancellable
         context.coordinator.onMove = onMove
         context.coordinator.onCancelled = onCancelled
     }
@@ -548,7 +585,12 @@ private struct HomeArrowKeyMonitor: NSViewRepresentable {
             let direction = HomeArrowKeyPolicy.direction(forKeyCode: event.keyCode)
             let responder = window.firstResponder
             let isTextEditing = responder is NSTextView || responder is NSTextField
-            if event.keyCode == 53 && !isTextEditing && !coordinator.isBlocked {
+            let isControlFocused = HomeFocusedControlPolicy.isControlFocused(window: window)
+            if event.keyCode == 53, HomeEscapeKeyPolicy.shouldHandle(
+                isGestureActive: coordinator.isCancellable?() ?? false,
+                isTextEditing: isTextEditing,
+                isControlFocused: isControlFocused,
+                isBlocked: coordinator.isBlocked) {
                 let onCancelled = coordinator.onCancelled
                 Task { @MainActor in onCancelled?() }
                 return nil
@@ -556,7 +598,7 @@ private struct HomeArrowKeyMonitor: NSViewRepresentable {
             guard HomeArrowKeyPolicy.shouldHandle(
                 direction: direction, isTextEditing: isTextEditing,
                 isBlocked: coordinator.isBlocked, isRepeat: event.isARepeat,
-                isControlFocused: HomeFocusedControlPolicy.isControlFocused(window: window)), let direction else { return event }
+                isControlFocused: isControlFocused), let direction else { return event }
             let onMove = coordinator.onMove
             Task { @MainActor in onMove?(direction) }
             return nil

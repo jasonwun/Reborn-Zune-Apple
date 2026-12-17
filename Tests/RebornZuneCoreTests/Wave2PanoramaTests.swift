@@ -80,6 +80,24 @@ final class Wave2PanoramaTests: XCTestCase {
             index: 0, position: 0.5, panelCount: 2), -0.5)
     }
 
+    func testEscapeRequiresAnActiveCancellableGestureAndPassesThroughControls() {
+        XCTAssertTrue(HomeEscapeKeyPolicy.shouldHandle(
+            isGestureActive: true, isTextEditing: false,
+            isControlFocused: false, isBlocked: false))
+        XCTAssertFalse(HomeEscapeKeyPolicy.shouldHandle(
+            isGestureActive: false, isTextEditing: false,
+            isControlFocused: false, isBlocked: false))
+        XCTAssertFalse(HomeEscapeKeyPolicy.shouldHandle(
+            isGestureActive: true, isTextEditing: false,
+            isControlFocused: true, isBlocked: false))
+        XCTAssertFalse(HomeEscapeKeyPolicy.shouldHandle(
+            isGestureActive: true, isTextEditing: true,
+            isControlFocused: false, isBlocked: false))
+        XCTAssertFalse(HomeEscapeKeyPolicy.shouldHandle(
+            isGestureActive: true, isTextEditing: false,
+            isControlFocused: false, isBlocked: true))
+    }
+
     func testPagerHitTargetMeetsMinimum() {
         XCTAssertEqual(ResonantPanoramaState.pagerHitHeight, 28)
     }

@@ -98,6 +98,22 @@ final class HomeHeroRenderingTests: XCTestCase {
         XCTAssertFalse(wideRegion.contains(CGPoint(x: 1370, y: 860)))
     }
 
+    func testBottomControlExclusionStartsAtSharedScrubberOverhang() {
+        XCTAssertEqual(HomeControlLayout.bottomControlStart(windowHeight: 600), 516)
+        XCTAssertEqual(HomeControlLayout.bottomControlStart(windowHeight: 900), 816)
+    }
+
+    func testPagerHitRegionUsesActualWidthAndSharedOffset() {
+        let metrics = HomeHeroMetrics(windowSize: CGSize(width: 900, height: 600))
+        let frame = HomePagerLayout.frame(metrics: metrics, total: 13, selectedIndex: 0)
+
+        XCTAssertEqual(frame.minX, 32)
+        XCTAssertEqual(frame.minY, 496)
+        XCTAssertEqual(frame.height, ResonantPanoramaState.pagerHitHeight)
+        XCTAssertTrue(frame.contains(CGPoint(x: 34, y: 498)))
+        XCTAssertFalse(frame.contains(CGPoint(x: 500, y: 510)))
+    }
+
     private func render(
         title: HomeHeroTitle,
         originY: CGFloat,
