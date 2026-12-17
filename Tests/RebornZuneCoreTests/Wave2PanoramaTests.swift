@@ -69,6 +69,41 @@ final class Wave2PanoramaTests: XCTestCase {
         XCTAssertNil(HomeArrowKeyPolicy.direction(forKeyCode: 125))
     }
 
+    func testFocusedMiniPlayerScrubberOwnsArrowKeysBeforePanorama() {
+        let left = HomeArrowKeyPolicy.direction(forKeyCode: 123)
+        let right = HomeArrowKeyPolicy.direction(forKeyCode: 124)
+
+        XCTAssertFalse(HomeArrowKeyPolicy.shouldHandle(
+            direction: left, isTextEditing: false, isBlocked: false, isControlFocused: true))
+        XCTAssertFalse(HomeArrowKeyPolicy.shouldHandle(
+            direction: right, isTextEditing: false, isBlocked: false, isControlFocused: true))
+        XCTAssertTrue(HomeArrowKeyPolicy.shouldHandle(
+            direction: left, isTextEditing: false, isBlocked: false, isControlFocused: false))
+        XCTAssertTrue(HomeArrowKeyPolicy.shouldHandle(
+            direction: right, isTextEditing: false, isBlocked: false, isControlFocused: false))
+    }
+
+    @MainActor
+    func testLegacyTopScrubberPositionCanPageButNewTrackEdgesCannot() {
+        let frame = CGRect(x: 352, y: 528, width: 196, height: 28)
+        let oldPosition = CGPoint(x: 450, y: 514)
+        XCTAssertFalse(HomeControlLayout.isBottomControl(pointY: oldPosition.y, scrubberFrame: frame))
+        XCTAssertTrue(HomePreviewClickPolicy.shouldAdvance(
+            start: oldPosition, end: oldPosition,
+            isControlStart: HomeControlLayout.isBottomControl(pointY: oldPosition.y, scrubberFrame: frame),
+            isControlEnd: HomeControlLayout.isBottomControl(pointY: oldPosition.y, scrubberFrame: frame)))
+
+        for y in [528.0, 529.0, 555.0, 556.0] as [CGFloat] {
+            let point = CGPoint(x: 450, y: y)
+            XCTAssertTrue(HomeControlLayout.isBottomControl(pointY: y, scrubberFrame: frame))
+            XCTAssertFalse(HomePreviewClickPolicy.shouldAdvance(
+                start: point, end: point,
+                isControlStart: HomeControlLayout.isBottomControl(pointY: y, scrubberFrame: frame),
+                isControlEnd: HomeControlLayout.isBottomControl(pointY: y, scrubberFrame: frame)))
+        }
+        XCTAssertFalse(HomeControlLayout.isBottomControl(pointY: 527, scrubberFrame: frame))
+    }
+
     func testTwoAlbumLibraryKeepsNextPanelOnTheRight() {
         XCTAssertEqual(ResonantPanoramaState.relativePosition(
             index: 1, position: 0, panelCount: 2), 1)

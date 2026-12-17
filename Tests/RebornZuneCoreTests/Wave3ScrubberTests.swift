@@ -25,6 +25,62 @@ final class Wave3ScrubberTests: XCTestCase {
         XCTAssertEqual(ResonantScrubber.formatTime(.nan), "0:00")
     }
 
+    func testKeyboardFocusEmphasizesTrackWithoutRequiringPointerHover() {
+        XCTAssertTrue(ResonantScrubber.isEmphasized(hovering: false, dragging: false, focused: true))
+        XCTAssertTrue(ResonantScrubber.isEmphasized(hovering: true, dragging: false, focused: false))
+        XCTAssertTrue(ResonantScrubber.isEmphasized(hovering: false, dragging: true, focused: false))
+        XCTAssertFalse(ResonantScrubber.isEmphasized(hovering: false, dragging: false, focused: false))
+        XCTAssertEqual(ResonantScrubber.trackHeight(resting: 3, active: 5, emphasized: true), 5)
+        XCTAssertEqual(ResonantScrubber.trackHeight(resting: 3, active: 5, emphasized: false), 3)
+    }
+
+    func testSeekingRequiresAKnownPositiveFiniteDuration() {
+        XCTAssertTrue(ResonantScrubber.isSeekingEnabled(duration: 252))
+        XCTAssertFalse(ResonantScrubber.isSeekingEnabled(duration: 0))
+        XCTAssertFalse(ResonantScrubber.isSeekingEnabled(duration: -1))
+        XCTAssertFalse(ResonantScrubber.isSeekingEnabled(duration: .infinity))
+        XCTAssertFalse(ResonantScrubber.isSeekingEnabled(duration: .nan))
+    }
+
+    func testDragCancellationRestoresOriginalTimeWithoutCommitting() {
+        var session = ResonantScrubberDragSession()
+        session.begin(currentTime: 30, at: 90)
+        session.update(to: 180)
+
+        XCTAssertEqual(session.displayedTime(fallback: 30), 180)
+        XCTAssertEqual(session.cancel(), 30)
+        XCTAssertTrue(session.isActive)
+        XCTAssertTrue(session.isCancelled)
+        session.update(to: 240)
+        XCTAssertEqual(session.displayedTime(fallback: 30), 30)
+        XCTAssertNil(session.end())
+        XCTAssertFalse(session.isActive)
+
+        session.begin(currentTime: 30, at: 60)
+        XCTAssertFalse(session.isCancelled)
+        XCTAssertEqual(session.displayedTime(fallback: 30), 60)
+    }
+
+    func testClickAndDragCommitOnlyOnReleaseAndClampThroughTimeMapping() {
+        var click = ResonantScrubberDragSession()
+        click.begin(currentTime: 30, at: ResonantScrubber.time(at: 150, width: 200, duration: 240))
+        XCTAssertEqual(click.displayedTime(fallback: 30), 180)
+        XCTAssertEqual(click.end(), 180)
+
+        var drag = ResonantScrubberDragSession()
+        drag.begin(currentTime: 30, at: ResonantScrubber.time(at: -20, width: 200, duration: 240))
+        drag.update(to: ResonantScrubber.time(at: 220, width: 200, duration: 240))
+        XCTAssertEqual(drag.displayedTime(fallback: 30), 240)
+        XCTAssertEqual(drag.end(), 240)
+        XCTAssertNil(drag.end())
+    }
+
+    func testHourDurationsAndVoiceOverValueIncludeHoursAndTotal() {
+        XCTAssertEqual(ResonantScrubber.formatTime(3_600), "1:00:00")
+        XCTAssertEqual(ResonantScrubber.accessibilityValue(currentTime: 60, duration: 252), "1:00 / 4:12")
+        XCTAssertEqual(ResonantScrubber.accessibilityValue(currentTime: 3_600, duration: 4_000), "1:00:00 / 1:06:40")
+    }
+
     func testScrubberGeometryMatchesDesignTokens() {
         XCTAssertEqual(ResonantScrubber.restingTrackHeight, 4)
         XCTAssertEqual(ResonantScrubber.trackHeight(hovering: false), 4)

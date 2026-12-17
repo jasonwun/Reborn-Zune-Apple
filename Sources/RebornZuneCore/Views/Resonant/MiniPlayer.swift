@@ -23,10 +23,21 @@ enum MiniPlayerTabPolicy {
 }
 
 public enum MiniPlayerLayout {
+    public static let height: CGFloat = 72
     public static let nextPreviewMinimumWindowWidth: CGFloat = 1100
     public static let artworkSize: CGFloat = 48
-    public static let playDiscSize: CGFloat = 40
+    public static let playDiscSize: CGFloat = 36
     public static let restingScrubberHeight: CGFloat = 3
+    public static let activeScrubberHeight: CGFloat = 5
+    public static let scrubberThumbDiameter: CGFloat = 10
+    public static let scrubberHitTargetHeight: CGFloat = 28
+    public static let timeFontSize: CGFloat = 13
+    public static let minimumTimeColumnWidth: CGFloat = 34
+    public static let timeSpacing: CGFloat = 12
+    public static let transportCenterY: CGFloat = 46
+    public static let transportFrame = CGRect(
+        x: 0, y: transportCenterY - playDiscSize / 2,
+        width: 4 * 28 + playDiscSize + 4 * transportSpacing, height: playDiscSize)
     public static let columnSpacing: CGFloat = 24
     public static let transportSpacing: CGFloat = 8
     public static let artistSubtitleSize: CGFloat = 16
@@ -40,13 +51,34 @@ public enum MiniPlayerLayout {
         (4 * 28 + playDiscSize + 4 * transportSpacing) * scale
     }
 
-    public static func sideColumnWidth(windowWidth: CGFloat, scale: CGFloat) -> CGFloat {
+    public static func sideColumnWidth(windowWidth: CGFloat, duration: TimeInterval, scale: CGFloat) -> CGFloat {
         max(0, (windowWidth - 2 * horizontalPadding(windowWidth: windowWidth)
-            - transportWidth(scale: scale) - 2 * columnSpacing) / 2)
+            - centerColumnWidth(windowWidth: windowWidth, duration: duration) - 2 * columnSpacing) / 2)
     }
 
-    public static func showsNextPreview(windowWidth: CGFloat, hasNextTrack: Bool) -> Bool {
-        hasNextTrack && windowWidth >= nextPreviewMinimumWindowWidth
+    public static func timeColumnWidth(duration: TimeInterval) -> CGFloat {
+        max(minimumTimeColumnWidth, CGFloat(ResonantScrubber.formatTime(duration).count) * 8)
+    }
+
+    public static func trackWidth(windowWidth: CGFloat) -> CGFloat {
+        windowWidth >= nextPreviewMinimumWindowWidth ? 324 : 196
+    }
+
+    public static func centerColumnWidth(windowWidth: CGFloat, duration: TimeInterval) -> CGFloat {
+        trackWidth(windowWidth: windowWidth) + 2 * timeSpacing + 2 * timeColumnWidth(duration: duration)
+    }
+
+    public static func centerColumnFrame(windowWidth: CGFloat, duration: TimeInterval) -> CGRect {
+        let width = centerColumnWidth(windowWidth: windowWidth, duration: duration)
+        return CGRect(
+            x: (windowWidth - width) / 2, y: 0,
+            width: width, height: scrubberHitTargetHeight + playDiscSize)
+    }
+
+    public static func showsNextPreview(windowWidth: CGFloat, duration: TimeInterval, hasNextTrack: Bool) -> Bool {
+        let requiredWidth = artworkSize + 150 + 210 + 2 * 12
+        return hasNextTrack && windowWidth >= nextPreviewMinimumWindowWidth &&
+            sideColumnWidth(windowWidth: windowWidth, duration: duration, scale: 1) >= requiredWidth
     }
 
     public static func horizontalPadding(windowWidth: CGFloat) -> CGFloat {
@@ -122,23 +154,27 @@ public struct MiniPlayer: View {
 
     private var elastic: CGFloat { layout.windowScale }
     private var artSize: CGFloat { MiniPlayerLayout.artworkSize * elastic }
-    private var metaWidth: CGFloat { (showsNextPreview ? 180 : 280) * elastic }
+    private var metaWidth: CGFloat { (showsNextPreview ? 150 : 280) * elastic }
+    private var centerWidth: CGFloat {
+        MiniPlayerLayout.centerColumnWidth(windowWidth: windowSize.width, duration: engine.duration)
+    }
+    private var timeWidth: CGFloat { MiniPlayerLayout.timeColumnWidth(duration: engine.duration) }
     private var sideColumnWidth: CGFloat {
-        MiniPlayerLayout.sideColumnWidth(windowWidth: windowSize.width, scale: elastic)
+        MiniPlayerLayout.sideColumnWidth(windowWidth: windowSize.width, duration: engine.duration, scale: elastic)
     }
     private var metaHeight: CGFloat { MiniPlayerLayout.artworkSize * elastic }
     private var playSize: CGFloat { MiniPlayerLayout.playDiscSize * elastic }
     private var ctrlSize: CGFloat { 28 * elastic }
     private var ctrlGlyph: CGFloat { 14 * elastic }
-    private var rowVPad: CGFloat { 12 * elastic }
 
     private var showsNextPreview: Bool {
-        MiniPlayerLayout.showsNextPreview(windowWidth: windowSize.width, hasNextTrack: upNext != nil)
+        MiniPlayerLayout.showsNextPreview(
+            windowWidth: windowSize.width, duration: engine.duration, hasNextTrack: upNext != nil)
     }
 
     public var body: some View {
         HStack(spacing: MiniPlayerLayout.columnSpacing) {
-            HStack(spacing: 16 * elastic) {
+            HStack(spacing: 12 * elastic) {
                 Button(action: onOpenNowPlaying) {
                     if let current = engine.currentItem {
                         artwork(for: current)
@@ -163,17 +199,33 @@ public struct MiniPlayer: View {
                         .accessibilityIdentifier("mini-player-next-preview")
                 }
             }
-            .frame(width: sideColumnWidth, alignment: .leading)
+            .frame(width: sideColumnWidth, height: MiniPlayerLayout.height, alignment: .leading)
 
-            transport
-                .frame(width: MiniPlayerLayout.transportWidth(scale: elastic))
-                .accessibilityIdentifier("mini-player-transport")
+            VStack(spacing: 0) {
+                HStack(spacing: MiniPlayerLayout.timeSpacing) {
+                    MiniPlayerTimeText(displayedTime)
+                        .frame(width: timeWidth, alignment: .trailing)
+                        .accessibilityIdentifier("mini-player-elapsed-time")
+                    scrubber
+                        .frame(width: MiniPlayerLayout.trackWidth(windowWidth: windowSize.width))
+                        .background(MiniPlayerScrubberFrameReporter(geometry: scrubberGeometry))
+                    MiniPlayerTimeText(engine.duration)
+                        .foregroundColor(ResonantColors.ink2)
+                        .frame(width: timeWidth, alignment: .leading)
+                        .accessibilityIdentifier("mini-player-duration")
+                }
+                .frame(height: MiniPlayerLayout.scrubberHitTargetHeight)
+                transport
+                    .frame(width: MiniPlayerLayout.transportWidth(scale: elastic), height: playSize)
+                    .accessibilityIdentifier("mini-player-transport")
+            }
+            .frame(width: centerWidth, height: MiniPlayerLayout.scrubberHitTargetHeight + playSize, alignment: .top)
 
             trailingControls
-                .frame(width: sideColumnWidth, alignment: .trailing)
+                .frame(width: sideColumnWidth, height: MiniPlayerLayout.height, alignment: .trailing)
         }
         .padding(.horizontal, MiniPlayerLayout.horizontalPadding(windowWidth: windowSize.width))
-        .padding(.vertical, rowVPad)
+        .frame(height: MiniPlayerLayout.height, alignment: .top)
         .background(
             ResonantColors.paper
                 .overlay(Rectangle()
@@ -181,16 +233,26 @@ public struct MiniPlayer: View {
                     .frame(height: 1),
                     alignment: .top)
         )
-        .overlay(alignment: .top) {
-            scrubber
-                .frame(maxWidth: .infinity)
-                .background(MiniPlayerScrubberFrameReporter(geometry: scrubberGeometry))
-                .offset(y: -ResonantScrubber.hitTargetHeight / 2)
-        }
         .background(MiniPlayerTabMonitor(
             isScrubberFocused: scrubberFocused,
             action: scrubberTabAction
         ))
+    }
+
+    private struct MiniPlayerTimeText: View {
+        let time: TimeInterval
+
+        init(_ time: TimeInterval) {
+            self.time = time
+        }
+
+        var body: some View {
+            Text(ResonantScrubber.formatTime(time))
+                .font(ResonantFont.mono(MiniPlayerLayout.timeFontSize, weight: .regular))
+                .monospacedDigit()
+                .lineLimit(1)
+                .fixedSize()
+        }
     }
 
     private var nowView: some View {
@@ -237,6 +299,10 @@ public struct MiniPlayer: View {
             currentTime: engine.currentTime,
             duration: engine.duration,
             restingTrackHeight: MiniPlayerLayout.restingScrubberHeight,
+            activeTrackHeight: MiniPlayerLayout.activeScrubberHeight,
+            thumbDiameter: MiniPlayerLayout.scrubberThumbDiameter,
+            hitTargetHeight: MiniPlayerLayout.scrubberHitTargetHeight,
+            thumbColor: ResonantColors.ink,
             draggedTime: $draggedTime,
             focused: $scrubberFocused,
             onSeek: engine.seek
@@ -254,16 +320,11 @@ public struct MiniPlayer: View {
             }
         }
         .foregroundColor(ResonantColors.ink)
+        .disabled(engine.currentItem == nil)
     }
 
     private var trailingControls: some View {
         HStack(spacing: 12) {
-            ResonantText(
-                "\(ResonantScrubber.formatTime(displayedTime)) / \(ResonantScrubber.formatTime(engine.duration))",
-                style: .numeric,
-                color: ResonantColors.ink3
-            )
-            .fixedSize()
             InlineVolumeControl(
                 engine: engine,
                 foregroundColor: ResonantColors.ink2,

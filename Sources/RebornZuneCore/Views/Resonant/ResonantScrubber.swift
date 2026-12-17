@@ -1,13 +1,52 @@
 import AppKit
 import SwiftUI
 
+public struct ResonantScrubberDragSession {
+    private var originalTime: TimeInterval?
+    private var previewTime: TimeInterval?
+    public private(set) var isCancelled = false
+    public var isActive: Bool { originalTime != nil }
+
+    public init() {}
+
+    public mutating func begin(currentTime: TimeInterval, at time: TimeInterval) {
+        originalTime = currentTime
+        previewTime = time
+        isCancelled = false
+    }
+
+    public mutating func update(to time: TimeInterval) {
+        guard isActive, !isCancelled else { return }
+        previewTime = time
+    }
+
+    public func displayedTime(fallback: TimeInterval) -> TimeInterval {
+        isCancelled ? fallback : previewTime ?? fallback
+    }
+
+    public mutating func end() -> TimeInterval? {
+        defer {
+            originalTime = nil
+            previewTime = nil
+            isCancelled = false
+        }
+        return isCancelled ? nil : previewTime
+    }
+
+    public mutating func cancel() -> TimeInterval? {
+        isCancelled = true
+        previewTime = nil
+        return originalTime
+    }
+}
+
 public struct ResonantScrubber: View {
     public enum Palette: Sendable {
         case standard
         case onArt
 
         var trackColor: Color {
-            self == .onArt ? ResonantColors.OnArt.v24 : ResonantColors.ink4
+            self == .onArt ? ResonantColors.OnArt.v24 : ResonantColors.ink3
         }
 
         var tooltipForeground: Color {
@@ -23,6 +62,10 @@ public struct ResonantScrubber: View {
     let duration: TimeInterval
     let palette: Palette
     let restHeight: CGFloat
+    let activeHeight: CGFloat
+    let thumbSize: CGFloat
+    let targetHeight: CGFloat
+    let thumbTint: Color
     @Binding var draggedTime: TimeInterval?
     let onSeek: (TimeInterval) -> Void
     let externalFocus: FocusState<Bool>.Binding?
@@ -31,6 +74,7 @@ public struct ResonantScrubber: View {
     @State private var hoverLocation: CGPoint?
     @FocusState private var focused: Bool
     @State private var focusVisibility = ResonantFocusVisibility()
+    @State private var dragSession = ResonantScrubberDragSession()
 
     private var focusBinding: FocusState<Bool>.Binding { externalFocus ?? $focused }
 
@@ -47,6 +91,10 @@ public struct ResonantScrubber: View {
         duration: TimeInterval,
         palette: Palette = .standard,
         restingTrackHeight: CGFloat = ResonantScrubber.restingTrackHeight,
+        activeTrackHeight: CGFloat = 6,
+        thumbDiameter: CGFloat = ResonantScrubber.thumbDiameter,
+        hitTargetHeight: CGFloat = ResonantScrubber.hitTargetHeight,
+        thumbColor: Color = ResonantColors.accent,
         draggedTime: Binding<TimeInterval?>,
         focused: FocusState<Bool>.Binding? = nil,
         onSeek: @escaping (TimeInterval) -> Void
@@ -55,6 +103,10 @@ public struct ResonantScrubber: View {
         self.duration = duration
         self.palette = palette
         self.restHeight = restingTrackHeight
+        self.activeHeight = activeTrackHeight
+        self.thumbSize = thumbDiameter
+        self.targetHeight = hitTargetHeight
+        self.thumbTint = thumbColor
         self._draggedTime = draggedTime
         self.externalFocus = focused
         self.onSeek = onSeek
@@ -68,6 +120,18 @@ public struct ResonantScrubber: View {
         hitTargetHeight
     }
 
+    public static func isEmphasized(hovering: Bool, dragging: Bool, focused: Bool) -> Bool {
+        hovering || dragging || focused
+    }
+
+    public static func trackHeight(resting: CGFloat, active: CGFloat, emphasized: Bool) -> CGFloat {
+        emphasized ? active : resting
+    }
+
+    public static func isSeekingEnabled(duration: TimeInterval) -> Bool {
+        duration.isFinite && duration > 0
+    }
+
     public static func time(at x: CGFloat, width: CGFloat, duration: TimeInterval) -> TimeInterval {
         guard x.isFinite, width.isFinite, width > 0,
               duration.isFinite, duration > 0 else { return 0 }
@@ -77,10 +141,24 @@ public struct ResonantScrubber: View {
     public static func formatTime(_ seconds: TimeInterval) -> String {
         guard seconds.isFinite, seconds >= 0 else { return "0:00" }
         let total = Int(seconds.rounded(.down))
+        let hours = total / 3_600
+        if hours > 0 {
+            return String(format: "%d:%02d:%02d", hours, (total / 60) % 60, total % 60)
+        }
         return String(format: "%d:%02d", total / 60, total % 60)
     }
 
+    public static func accessibilityValue(currentTime: TimeInterval, duration: TimeInterval) -> String {
+        "\(formatTime(currentTime)) / \(formatTime(duration))"
+    }
+
     private var displayedTime: TimeInterval { draggedTime ?? currentTime }
+    private var seekingEnabled: Bool { Self.isSeekingEnabled(duration: duration) }
+    private var emphasized: Bool {
+        Self.isEmphasized(
+            hovering: hovering, dragging: draggedTime != nil,
+            focused: focusBinding.wrappedValue)
+    }
     private var displayedProgress: CGFloat {
         guard duration > 0 else { return 0 }
         return CGFloat(min(max(displayedTime / duration, 0), 1))
@@ -89,7 +167,7 @@ public struct ResonantScrubber: View {
     public var body: some View {
         GeometryReader { geometry in
             let width = geometry.size.width
-            let trackHeight = hovering || draggedTime != nil ? 6 : restHeight
+            let trackHeight = Self.trackHeight(resting: restHeight, active: activeHeight, emphasized: emphasized)
             ZStack(alignment: .leading) {
                 Rectangle()
                     .fill(palette.trackColor)
@@ -98,17 +176,21 @@ public struct ResonantScrubber: View {
                     .fill(ResonantColors.accent)
                     .frame(width: width * displayedProgress, height: trackHeight)
                 Circle()
-                    .fill(ResonantColors.accent)
-                    .frame(width: Self.thumbDiameter, height: Self.thumbDiameter)
-                    .offset(x: width * displayedProgress - Self.thumbDiameter / 2)
-                    .opacity(hovering || draggedTime != nil ? 1 : 0)
+                    .fill(thumbTint)
+                    .frame(width: thumbSize, height: thumbSize)
+                    .offset(x: width * displayedProgress - thumbSize / 2)
+                    .opacity(emphasized ? 1 : 0)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .overlay(alignment: .topLeading) {
-                if let hoverLocation, hovering || draggedTime != nil {
-                    let x = min(max(hoverLocation.x, 28), max(28, width - 28))
+                if emphasized {
+                    let pointerTime = hoverLocation.map {
+                        Self.time(at: $0.x, width: width, duration: duration)
+                    }
+                    let tooltipX = hoverLocation?.x ?? width * displayedProgress
+                    let x = min(max(tooltipX, 28), max(28, width - 28))
                     ResonantText(
-                        Self.formatTime(Self.time(at: hoverLocation.x, width: width, duration: duration)),
+                        Self.formatTime(pointerTime ?? displayedTime),
                         style: .numeric,
                         color: palette.tooltipForeground
                     )
@@ -151,16 +233,30 @@ public struct ResonantScrubber: View {
                 DragGesture(minimumDistance: 0)
                     .onChanged { value in
                         focusVisibility.pointerPressed()
+                        focusBinding.wrappedValue = true
                         hoverLocation = value.location
-                        draggedTime = Self.time(at: value.location.x, width: width, duration: duration)
+                        guard !dragSession.isCancelled else {
+                            draggedTime = nil
+                            return
+                        }
+                        let time = Self.time(at: value.location.x, width: width, duration: duration)
+                        if draggedTime == nil {
+                            dragSession.begin(currentTime: currentTime, at: time)
+                        } else {
+                            dragSession.update(to: time)
+                        }
+                        draggedTime = time
                     }
                     .onEnded { value in
                         let time = Self.time(at: value.location.x, width: width, duration: duration)
+                        dragSession.update(to: time)
+                        if let committedTime = dragSession.end() {
+                            onSeek(committedTime)
+                        }
                         draggedTime = nil
-                        onSeek(time)
                     }
             )
-            .focusable()
+            .focusable(seekingEnabled)
             .focused(focusBinding)
             .focusEffectDisabled()
             .onChange(of: focusBinding.wrappedValue) { _, newValue in
@@ -168,6 +264,13 @@ public struct ResonantScrubber: View {
                     newValue,
                     source: ResonantFocusInputMonitor.shared.focusChangeSource
                 )
+            }
+            .onKeyPress(.escape) {
+                guard draggedTime != nil else { return .ignored }
+                _ = dragSession.cancel()
+                draggedTime = nil
+                hoverLocation = nil
+                return .handled
             }
             .onKeyPress(.leftArrow) {
                 focusVisibility.keyPressed(focused: focusBinding.wrappedValue)
@@ -184,11 +287,19 @@ public struct ResonantScrubber: View {
                 return .ignored
             }
             .accessibilityLabel("Playback position")
-            .accessibilityValue(Self.formatTime(displayedTime))
+            .accessibilityValue(Self.accessibilityValue(currentTime: displayedTime, duration: duration))
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: seek(by: 5)
+                case .decrement: seek(by: -5)
+                @unknown default: break
+                }
+            }
             .accessibilityIdentifier("playback-scrubber")
             .animation(.easeInOut(duration: 0.14), value: hovering)
         }
-        .frame(height: Self.hitTargetHeight(hovering: hovering))
+        .frame(height: targetHeight)
+        .disabled(!seekingEnabled)
     }
 
     private func seek(by delta: TimeInterval) {
