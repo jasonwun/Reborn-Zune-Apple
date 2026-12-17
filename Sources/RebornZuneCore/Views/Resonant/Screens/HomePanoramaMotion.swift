@@ -121,13 +121,129 @@ public struct HomePanoramaMotion: Equatable, Sendable {
     }
 }
 
+struct HomePanoramaMouseState {
+    private(set) var isActive = false
+    private(set) var isCancelled = false
+
+    mutating func begin() {
+        isActive = true
+        isCancelled = false
+    }
+
+    mutating func cancel() {
+        if isActive { isCancelled = true }
+    }
+
+    mutating func end() {
+        isActive = false
+        isCancelled = false
+    }
+}
+
 enum HomePanoramaScrollPolicy {
     static func isHorizontal(horizontal: CGFloat, vertical: CGFloat) -> Bool {
         abs(horizontal) > 1.2 * abs(vertical)
     }
 
-    static func pageOffset(horizontalDelta: CGFloat, panelWidth: CGFloat) -> CGFloat {
+    static func pageOffset(
+        horizontalDelta: CGFloat,
+        panelWidth: CGFloat,
+        hasPreciseScrollingDeltas: Bool = true,
+        lineHeight: CGFloat = 26
+    ) -> CGFloat {
         guard panelWidth > 0 else { return 0 }
-        return horizontalDelta / (panelWidth * 0.62)
+        let points = pointDelta(
+            horizontalDelta: horizontalDelta,
+            hasPreciseScrollingDeltas: hasPreciseScrollingDeltas,
+            lineHeight: lineHeight)
+        return points / (panelWidth * 0.62)
+    }
+
+    static func pointDelta(
+        horizontalDelta: CGFloat,
+        hasPreciseScrollingDeltas: Bool,
+        lineHeight: CGFloat
+    ) -> CGFloat {
+        hasPreciseScrollingDeltas ? horizontalDelta : horizontalDelta * lineHeight
+    }
+}
+
+enum HomePanoramaScrollPhase {
+    case began
+    case changed
+    case ended
+    case cancelled
+    case stationary
+}
+
+enum HomePanoramaScrollAction: Equatable {
+    case passThrough
+    case begin
+    case change
+    case end
+    case cancel
+    case cancelAndPass
+    case ignore
+}
+
+struct HomePanoramaScrollState {
+    private(set) var isTracking = false
+    private var ignoreMomentum = false
+    private var suppressUntilEnd = false
+
+    mutating func process(
+        horizontal: CGFloat,
+        vertical: CGFloat,
+        phase: HomePanoramaScrollPhase,
+        momentum: HomePanoramaScrollPhase? = nil
+    ) -> HomePanoramaScrollAction {
+        if let momentum {
+            if ignoreMomentum {
+                if momentum == .ended { ignoreMomentum = false }
+                return .ignore
+            }
+            return .passThrough
+        }
+        if phase == .began {
+            suppressUntilEnd = false
+            ignoreMomentum = false
+        }
+        if suppressUntilEnd {
+            if phase == .ended || phase == .cancelled { suppressUntilEnd = false }
+            return .passThrough
+        }
+        if phase == .cancelled {
+            guard isTracking else { return .passThrough }
+            isTracking = false
+            ignoreMomentum = true
+            return .cancel
+        }
+        if phase == .ended {
+            guard isTracking else { return .passThrough }
+            isTracking = false
+            ignoreMomentum = true
+            return .end
+        }
+        if phase == .stationary { return isTracking ? .change : .passThrough }
+        let isHorizontal = HomePanoramaScrollPolicy.isHorizontal(
+            horizontal: horizontal, vertical: vertical)
+        if isTracking && !isHorizontal {
+            isTracking = false
+            suppressUntilEnd = true
+            ignoreMomentum = true
+            return .cancelAndPass
+        }
+        if !isTracking {
+            guard isHorizontal else { return .passThrough }
+            isTracking = true
+            return .begin
+        }
+        return .change
+    }
+
+    mutating func endPhaseless() {
+        isTracking = false
+        ignoreMomentum = false
+        suppressUntilEnd = false
     }
 }

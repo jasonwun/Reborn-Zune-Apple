@@ -108,6 +108,19 @@ final class HomePanoramaMotionTests: XCTestCase {
         XCTAssertEqual(stopped.target, 0)
     }
 
+    func testCancelledMouseDragDoesNotRestartBeforeRelease() {
+        var mouse = HomePanoramaMouseState()
+        mouse.begin()
+        mouse.cancel()
+        XCTAssertTrue(mouse.isActive)
+        XCTAssertTrue(mouse.isCancelled)
+
+        mouse.end()
+        mouse.begin()
+        XCTAssertTrue(mouse.isActive)
+        XCTAssertFalse(mouse.isCancelled)
+    }
+
     func testTerminalMovementIsStillSampled() {
         var motion = HomePanoramaMotion()
         motion.beginGesture(at: 0)
@@ -126,5 +139,31 @@ final class HomePanoramaMotionTests: XCTestCase {
         XCTAssertEqual(
             HomePanoramaScrollPolicy.pageOffset(horizontalDelta: 796 * 0.62, panelWidth: 796),
             1, accuracy: 0.000_001)
+        XCTAssertEqual(
+            HomePanoramaScrollPolicy.pageOffset(
+                horizontalDelta: 1, panelWidth: 796,
+                hasPreciseScrollingDeltas: false, lineHeight: 26),
+            26 / (796 * 0.62), accuracy: 0.000_001)
+    }
+
+    func testScrollStatePassesVerticalAndFiltersMomentumTail() {
+        var state = HomePanoramaScrollState()
+        XCTAssertEqual(state.process(horizontal: 24, vertical: 0, phase: .began), .begin)
+        XCTAssertEqual(state.process(horizontal: 24, vertical: 0, phase: .changed), .change)
+        XCTAssertEqual(state.process(horizontal: 1, vertical: 10, phase: .changed), .cancelAndPass)
+        XCTAssertFalse(state.isTracking)
+        XCTAssertEqual(state.process(horizontal: 20, vertical: 0, phase: .changed), .passThrough)
+        XCTAssertEqual(state.process(horizontal: 0, vertical: 0, phase: .ended), .passThrough)
+
+        XCTAssertEqual(state.process(horizontal: 24, vertical: 0, phase: .began), .begin)
+        XCTAssertEqual(state.process(horizontal: 0, vertical: 0, phase: .ended), .end)
+        XCTAssertEqual(
+            state.process(horizontal: 10, vertical: 0, phase: .changed, momentum: .changed),
+            .ignore)
+        XCTAssertEqual(
+            state.process(horizontal: 0, vertical: 0, phase: .changed, momentum: .ended),
+            .ignore)
+        XCTAssertEqual(state.process(horizontal: 24, vertical: 0, phase: .began), .begin)
+        XCTAssertEqual(state.process(horizontal: 0, vertical: 0, phase: .cancelled), .cancel)
     }
 }

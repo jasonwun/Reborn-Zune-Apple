@@ -64,6 +64,8 @@ final class Wave2PanoramaTests: XCTestCase {
             direction: right, isTextEditing: false, isBlocked: true))
         XCTAssertFalse(HomeArrowKeyPolicy.shouldHandle(
             direction: right, isTextEditing: false, isBlocked: false, isRepeat: true))
+        XCTAssertFalse(HomeArrowKeyPolicy.shouldHandle(
+            direction: right, isTextEditing: false, isBlocked: false, isControlFocused: true))
         XCTAssertNil(HomeArrowKeyPolicy.direction(forKeyCode: 125))
     }
 

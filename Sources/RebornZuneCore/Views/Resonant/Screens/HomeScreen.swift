@@ -1,4 +1,5 @@
 import AppKit
+import ApplicationServices
 import QuartzCore
 import SwiftUI
 
@@ -13,6 +14,7 @@ public struct HomeScreen: View {
     let isInteractionBlocked: Bool
 
     @State private var motion = HomePanoramaMotion()
+    @State private var mouseState = HomePanoramaMouseState()
     @FocusState private var homeFocused: Bool
     @FocusState private var focusedPager: Int?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -100,8 +102,8 @@ public struct HomeScreen: View {
             .background(HomePanoramaDisplayLink(
                 isRunning: motion.isAnimating, onFrame: advanceMotion))
             .background(HomeArrowKeyMonitor(
-                isBlocked: isInteractionBlocked, isInteracting: motion.isInteracting,
-                onMove: move, onCancelled: cancelScroll))
+                isBlocked: isInteractionBlocked,
+                onMove: move, onCancelled: cancelActiveGesture))
             .resonantFocusable(focused: $homeFocused)
             .onChange(of: router.homeFocusRequestID) { _, _ in homeFocused = true }
             .onChange(of: router.homePanorama.position) { _, target in
@@ -130,7 +132,6 @@ public struct HomeScreen: View {
                 router.homePanorama.updatePanelCount(count)
                 motion.snap(to: router.homePanorama.position)
             }
-            .onDisappear { cancelScroll() }
         }
     }
 
@@ -212,6 +213,12 @@ public struct HomeScreen: View {
         normalizeSettledMotion()
     }
 
+    private func cancelActiveGesture() {
+        guard mouseState.isActive || motion.isInteracting else { return }
+        mouseState.cancel()
+        cancelScroll()
+    }
+
     private func cancelScroll() {
         motion.cancelGesture(at: CACurrentMediaTime(), animated: !reduceMotion)
         synchronizeMotionTarget()
@@ -223,6 +230,8 @@ public struct HomeScreen: View {
             .onChanged { value in
                 guard library.albums.count > 1,
                       abs(value.translation.width) > abs(value.translation.height) else { return }
+                if !mouseState.isActive { mouseState.begin() }
+                guard !mouseState.isCancelled else { return }
                 let now = CACurrentMediaTime()
                 if !motion.isInteracting { motion.beginGesture(at: now) }
                 motion.updateGesture(
@@ -230,6 +239,7 @@ public struct HomeScreen: View {
                     at: now, followsPointer: !reduceMotion)
             }
             .onEnded { value in
+                defer { mouseState.end() }
                 guard motion.isInteracting else { return }
                 let now = CACurrentMediaTime()
                 motion.updateGesture(
@@ -466,15 +476,38 @@ enum HomeArrowKeyPolicy {
         direction: ResonantPanoramaState.Direction?,
         isTextEditing: Bool,
         isBlocked: Bool,
-        isRepeat: Bool = false
+        isRepeat: Bool = false,
+        isControlFocused: Bool = false
     ) -> Bool {
-        direction != nil && !isTextEditing && !isBlocked && !isRepeat
+        direction != nil && !isTextEditing && !isBlocked && !isRepeat && !isControlFocused
+    }
+}
+
+@MainActor
+enum HomeFocusedControlPolicy {
+    static func isControlFocused(window: NSWindow) -> Bool {
+        if window.firstResponder is NSControl { return true }
+        let application = AXUIElementCreateApplication(NSRunningApplication.current.processIdentifier)
+        var focused: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(application, kAXFocusedUIElementAttribute as CFString, &focused) == .success,
+              let focused else { return false }
+        let element = focused as! AXUIElement
+        var identifier: CFTypeRef?
+        if AXUIElementCopyAttributeValue(element, kAXIdentifierAttribute as CFString, &identifier) == .success,
+           identifier as? String == "playback-scrubber" {
+            return true
+        }
+        var role: CFTypeRef?
+        if AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &role) == .success,
+           role as? String == kAXSliderRole {
+            return true
+        }
+        return false
     }
 }
 
 private struct HomeArrowKeyMonitor: NSViewRepresentable {
     let isBlocked: Bool
-    let isInteracting: Bool
     let onMove: (ResonantPanoramaState.Direction) -> Void
     let onCancelled: () -> Void
 
@@ -482,7 +515,6 @@ private struct HomeArrowKeyMonitor: NSViewRepresentable {
         var monitor: Any?
         weak var view: NSView?
         var isBlocked = false
-        var isInteracting = false
         var onMove: ((ResonantPanoramaState.Direction) -> Void)?
         var onCancelled: (() -> Void)?
     }
@@ -493,7 +525,6 @@ private struct HomeArrowKeyMonitor: NSViewRepresentable {
         let view = NSView()
         context.coordinator.view = view
         context.coordinator.isBlocked = isBlocked
-        context.coordinator.isInteracting = isInteracting
         context.coordinator.onMove = onMove
         context.coordinator.onCancelled = onCancelled
         installMonitor(context.coordinator)
@@ -503,7 +534,6 @@ private struct HomeArrowKeyMonitor: NSViewRepresentable {
     func updateNSView(_ view: NSView, context: Context) {
         context.coordinator.view = view
         context.coordinator.isBlocked = isBlocked
-        context.coordinator.isInteracting = isInteracting
         context.coordinator.onMove = onMove
         context.coordinator.onCancelled = onCancelled
     }
@@ -518,14 +548,15 @@ private struct HomeArrowKeyMonitor: NSViewRepresentable {
             let direction = HomeArrowKeyPolicy.direction(forKeyCode: event.keyCode)
             let responder = window.firstResponder
             let isTextEditing = responder is NSTextView || responder is NSTextField
-            if event.keyCode == 53 && coordinator.isInteracting && !isTextEditing && !coordinator.isBlocked {
+            if event.keyCode == 53 && !isTextEditing && !coordinator.isBlocked {
                 let onCancelled = coordinator.onCancelled
                 Task { @MainActor in onCancelled?() }
                 return nil
             }
             guard HomeArrowKeyPolicy.shouldHandle(
                 direction: direction, isTextEditing: isTextEditing,
-                isBlocked: coordinator.isBlocked, isRepeat: event.isARepeat), let direction else { return event }
+                isBlocked: coordinator.isBlocked, isRepeat: event.isARepeat,
+                isControlFocused: HomeFocusedControlPolicy.isControlFocused(window: window)), let direction else { return event }
             let onMove = coordinator.onMove
             Task { @MainActor in onMove?(direction) }
             return nil
@@ -553,7 +584,7 @@ private struct PanoramaScrollWheel: NSViewRepresentable {
         var onChanged: ((CGFloat) -> Void)?
         var onEnded: (() -> Void)?
         var onCancelled: (() -> Void)?
-        var trackingHorizontal = false
+        var scrollState = HomePanoramaScrollState()
         var wheelEndTask: Task<Void, Never>?
     }
 
@@ -587,58 +618,93 @@ private struct PanoramaScrollWheel: NSViewRepresentable {
                 return event
             }
             let horizontal = event.scrollingDeltaX
-            let vertical = event.scrollingDeltaY
-            let isHorizontal = HomePanoramaScrollPolicy.isHorizontal(
-                horizontal: horizontal, vertical: vertical)
-            guard event.momentumPhase.isEmpty else {
-                return coordinator.trackingHorizontal || isHorizontal ? nil : event
-            }
-            guard coordinator.trackingHorizontal || isHorizontal else { return event }
-            let location = view.convert(event.locationInWindow, from: nil)
-            if !view.bounds.isEmpty {
-                guard view.bounds.contains(location) else { return event }
-            } else if let contentView = window.contentView {
-                let location = contentView.convert(event.locationInWindow, from: nil)
-                let bounds = contentView.bounds.insetBy(
-                    dx: 0, dy: ResonantWindowTokens.miniPlayerHeight / 2)
-                guard bounds.contains(location) else { return event }
-            }
-            if !coordinator.trackingHorizontal {
-                let contentHeight = window.contentView?.bounds.height ?? window.frame.height
-                let point = CGPoint(x: event.locationInWindow.x, y: contentHeight - event.locationInWindow.y)
-                if coordinator.shouldExclude?(point) == true { return event }
-            }
-            if !coordinator.trackingHorizontal,
-               let hit = window.contentView?.hitTest(event.locationInWindow), isInteractiveControl(hit) {
+            let action = coordinator.scrollState.process(
+                horizontal: horizontal, vertical: event.scrollingDeltaY,
+                phase: scrollPhase(event.phase),
+                momentum: event.momentumPhase.isEmpty ? nil : scrollPhase(event.momentumPhase))
+            switch action {
+            case .ignore:
+                return nil
+            case .passThrough:
                 return event
-            }
-
-            if event.phase.contains(.cancelled) {
-                coordinator.wheelEndTask?.cancel()
-                coordinator.trackingHorizontal = false
+            case .cancelAndPass:
                 let onCancelled = coordinator.onCancelled
                 Task { @MainActor in onCancelled?() }
-                return nil
+                return event
+            default:
+                break
             }
 
-            if !coordinator.trackingHorizontal {
-                coordinator.trackingHorizontal = true
+            if action == .begin {
+                let location = view.convert(event.locationInWindow, from: nil)
+                if !view.bounds.isEmpty {
+                    guard view.bounds.contains(location) else {
+                        coordinator.scrollState.endPhaseless()
+                        return event
+                    }
+                } else if let contentView = window.contentView {
+                    let location = contentView.convert(event.locationInWindow, from: nil)
+                    let bounds = contentView.bounds.insetBy(
+                        dx: 0, dy: ResonantWindowTokens.miniPlayerHeight / 2)
+                    guard bounds.contains(location) else {
+                        coordinator.scrollState.endPhaseless()
+                        return event
+                    }
+                }
+                let contentHeight = window.contentView?.bounds.height ?? window.frame.height
+                let point = CGPoint(x: event.locationInWindow.x, y: contentHeight - event.locationInWindow.y)
+                if coordinator.shouldExclude?(point) == true {
+                    coordinator.scrollState.endPhaseless()
+                    return event
+                }
+                if let hit = window.contentView?.hitTest(event.locationInWindow), isInteractiveControl(hit) {
+                    coordinator.scrollState.endPhaseless()
+                    return event
+                }
+            }
+
+            let size = view.bounds.isEmpty ? window.contentView?.bounds.size ?? view.frame.size : view.bounds.size
+            let lineHeight = HomeHeroMetrics(windowSize: size).trackLineHeight
+            let points = HomePanoramaScrollPolicy.pointDelta(
+                horizontalDelta: horizontal,
+                hasPreciseScrollingDeltas: event.hasPreciseScrollingDeltas,
+                lineHeight: lineHeight)
+            switch action {
+            case .begin:
                 let onBegan = coordinator.onBegan
                 Task { @MainActor in onBegan?() }
-            }
-            if horizontal != 0 {
-                let onChanged = coordinator.onChanged
-                Task { @MainActor in onChanged?(horizontal) }
-            }
-            if event.phase.contains(.ended) {
-                coordinator.trackingHorizontal = false
+                sendChanged(points, coordinator: coordinator)
+                if event.phase.isEmpty { scheduleWheelEnd(coordinator) }
+            case .change:
+                sendChanged(points, coordinator: coordinator)
+                if event.phase.isEmpty { scheduleWheelEnd(coordinator) }
+            case .end:
+                sendChanged(points, coordinator: coordinator)
                 let onEnded = coordinator.onEnded
                 Task { @MainActor in onEnded?() }
-            } else if event.phase.isEmpty {
-                scheduleWheelEnd(coordinator)
+            case .cancel:
+                coordinator.wheelEndTask?.cancel()
+                let onCancelled = coordinator.onCancelled
+                Task { @MainActor in onCancelled?() }
+            default:
+                break
             }
             return nil
         }
+    }
+
+    private func scrollPhase(_ phase: NSEvent.Phase) -> HomePanoramaScrollPhase {
+        if phase.contains(.cancelled) { return .cancelled }
+        if phase.contains(.ended) { return .ended }
+        if phase.contains(.began) { return .began }
+        if phase.contains(.stationary) { return .stationary }
+        return .changed
+    }
+
+    private func sendChanged(_ points: CGFloat, coordinator: Coordinator) {
+        guard points != 0 else { return }
+        let onChanged = coordinator.onChanged
+        Task { @MainActor in onChanged?(points) }
     }
 
     private func isInteractiveControl(_ view: NSView) -> Bool {
@@ -655,7 +721,7 @@ private struct PanoramaScrollWheel: NSViewRepresentable {
         coordinator.wheelEndTask = Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(90))
             guard !Task.isCancelled else { return }
-            coordinator.trackingHorizontal = false
+            coordinator.scrollState.endPhaseless()
             coordinator.onEnded?()
         }
     }
