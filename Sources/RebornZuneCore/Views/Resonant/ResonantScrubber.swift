@@ -13,7 +13,6 @@ public struct ResonantScrubberDragSession {
     private var previewTime: TimeInterval?
     public private(set) var isCancelled = false
     public private(set) var itemID: String?
-    public var isActive: Bool { originalTime != nil }
 
     public init() {}
 
@@ -25,12 +24,8 @@ public struct ResonantScrubberDragSession {
     }
 
     public mutating func update(to time: TimeInterval) {
-        guard isActive, !isCancelled else { return }
+        guard originalTime != nil, !isCancelled else { return }
         previewTime = time
-    }
-
-    public func displayedTime(fallback: TimeInterval) -> TimeInterval {
-        isCancelled ? fallback : previewTime ?? fallback
     }
 
     public mutating func end() -> TimeInterval? {

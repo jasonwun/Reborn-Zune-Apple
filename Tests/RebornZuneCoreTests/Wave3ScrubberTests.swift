@@ -44,33 +44,29 @@ final class Wave3ScrubberTests: XCTestCase {
 
     func testDragCancellationRestoresOriginalTimeWithoutCommitting() {
         var session = ResonantScrubberDragSession()
-        session.begin(currentTime: 30, at: 90)
+        session.begin(currentTime: 30, itemID: "track", at: 90)
         session.update(to: 180)
 
-        XCTAssertEqual(session.displayedTime(fallback: 30), 180)
         XCTAssertEqual(session.cancel(), 30)
-        XCTAssertTrue(session.isActive)
+        XCTAssertEqual(session.itemID, "track")
         XCTAssertTrue(session.isCancelled)
         session.update(to: 240)
-        XCTAssertEqual(session.displayedTime(fallback: 30), 30)
         XCTAssertNil(session.end())
-        XCTAssertFalse(session.isActive)
+        XCTAssertFalse(session.isCancelled)
+        XCTAssertNil(session.itemID)
 
         session.begin(currentTime: 30, at: 60)
-        XCTAssertFalse(session.isCancelled)
-        XCTAssertEqual(session.displayedTime(fallback: 30), 60)
+        XCTAssertEqual(session.end(), 60)
     }
 
     func testClickAndDragCommitOnlyOnReleaseAndClampThroughTimeMapping() {
         var click = ResonantScrubberDragSession()
         click.begin(currentTime: 30, at: ResonantScrubber.time(at: 150, width: 200, duration: 240))
-        XCTAssertEqual(click.displayedTime(fallback: 30), 180)
         XCTAssertEqual(click.end(), 180)
 
         var drag = ResonantScrubberDragSession()
         drag.begin(currentTime: 30, at: ResonantScrubber.time(at: -20, width: 200, duration: 240))
         drag.update(to: ResonantScrubber.time(at: 220, width: 200, duration: 240))
-        XCTAssertEqual(drag.displayedTime(fallback: 30), 240)
         XCTAssertEqual(drag.end(), 240)
         XCTAssertNil(drag.end())
     }

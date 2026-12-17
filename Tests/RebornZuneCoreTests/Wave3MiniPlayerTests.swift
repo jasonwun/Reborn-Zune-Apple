@@ -36,23 +36,21 @@ final class Wave3MiniPlayerTests: XCTestCase {
         XCTAssertEqual(MiniPlayerLayout.activeScrubberHeight, 5)
         XCTAssertEqual(MiniPlayerLayout.scrubberThumbDiameter, 10)
         XCTAssertEqual(MiniPlayerLayout.scrubberHitTargetHeight, 28)
-        XCTAssertEqual(MiniPlayerLayout.transportCenterY, 46)
         XCTAssertEqual(MiniPlayerLayout.horizontalPadding(windowWidth: 900), 32)
         XCTAssertEqual(MiniPlayerLayout.horizontalPadding(windowWidth: 1120), 40)
         XCTAssertEqual(MiniPlayerLayout.horizontalPadding(windowWidth: 1440), 56)
     }
 
-    func testCenterColumnIsWindowCenteredAndLeavesSideContentClearance() {
+    func testCenterColumnWidthLeavesTwentyFourPointSideGutters() {
         for width in [900.0, 1100.0, 1440.0] as [CGFloat] {
             let centerWidth = MiniPlayerLayout.centerColumnWidth(windowWidth: width, duration: 252)
-            let centerFrame = MiniPlayerLayout.centerColumnFrame(windowWidth: width, duration: 252)
             let sideWidth = MiniPlayerLayout.sideColumnWidth(windowWidth: width, duration: 252, scale: 1)
+            let padding = MiniPlayerLayout.horizontalPadding(windowWidth: width)
+            let totalWidth = 2 * padding + 2 * sideWidth + centerWidth + 2 * MiniPlayerLayout.columnSpacing
 
-            XCTAssertEqual(centerFrame.midX, width / 2)
-            XCTAssertEqual(centerFrame.width, centerWidth)
-            XCTAssertEqual(centerFrame.minY, 0)
-            XCTAssertGreaterThanOrEqual(centerFrame.minX - MiniPlayerLayout.horizontalPadding(windowWidth: width) - sideWidth, 24)
-            XCTAssertEqual(MiniPlayerLayout.transportFrame.midY, 46)
+            XCTAssertEqual(totalWidth, width)
+            XCTAssertEqual(MiniPlayerLayout.columnSpacing, 24)
+            XCTAssertEqual(MiniPlayerLayout.scrubberHitTargetHeight + MiniPlayerLayout.playDiscSize, 64)
         }
         XCTAssertEqual(MiniPlayerLayout.sideColumnWidth(windowWidth: 900, duration: 252, scale: 1), 250)
         XCTAssertEqual(MiniPlayerLayout.sideColumnWidth(windowWidth: 1440, duration: 252, scale: 1), 432)

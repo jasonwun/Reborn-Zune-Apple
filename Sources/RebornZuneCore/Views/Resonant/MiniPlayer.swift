@@ -34,10 +34,6 @@ public enum MiniPlayerLayout {
     public static let timeFontSize: CGFloat = 13
     public static let minimumTimeColumnWidth: CGFloat = 34
     public static let timeSpacing: CGFloat = 12
-    public static let transportCenterY: CGFloat = 46
-    public static let transportFrame = CGRect(
-        x: 0, y: transportCenterY - playDiscSize / 2,
-        width: 4 * 28 + playDiscSize + 4 * transportSpacing, height: playDiscSize)
     public static let columnSpacing: CGFloat = 24
     public static let transportSpacing: CGFloat = 8
     public static let artistSubtitleSize: CGFloat = 16
@@ -66,13 +62,6 @@ public enum MiniPlayerLayout {
 
     public static func centerColumnWidth(windowWidth: CGFloat, duration: TimeInterval) -> CGFloat {
         trackWidth(windowWidth: windowWidth) + 2 * timeSpacing + 2 * timeColumnWidth(duration: duration)
-    }
-
-    public static func centerColumnFrame(windowWidth: CGFloat, duration: TimeInterval) -> CGRect {
-        let width = centerColumnWidth(windowWidth: windowWidth, duration: duration)
-        return CGRect(
-            x: (windowWidth - width) / 2, y: 0,
-            width: width, height: scrubberHitTargetHeight + playDiscSize)
     }
 
     public static func showsNextPreview(windowWidth: CGFloat, duration: TimeInterval, hasNextTrack: Bool) -> Bool {
