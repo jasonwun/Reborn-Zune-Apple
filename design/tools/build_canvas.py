@@ -189,32 +189,40 @@ def pivotbar(active: str, compact: bool = False, hover: str | None = None) -> st
             f'<div class="tools"><span class="ibtn s">{ic("gear", 16)}</span></div></div>')
 
 
-def mini(compact: bool = False, playing: bool = True, progress: float = 0.38, tease: bool = True,
-         scrub_hover: bool = False, empty: bool = False) -> str:
+def mini(compact: bool = False, playing: bool = True, elapsed: int = 96, tease: bool = True,
+         scrub_hover: bool = False, empty: bool = False, long_name: bool = False,
+         interactive: bool = False) -> str:
     if empty:
-        return ('<div class="mini" style="grid-template-columns:1fr auto 1fr">'
-                '<div class="now"><div style="width:48px;height:48px;border:1px dashed var(--rz-ink-4)"></div>'
-                '<div class="tx"><span class="t2 i3">nothing playing</span><span class="by i3">pick a track, or press space to resume</span></div></div>'
+        return ('<div class="mini">'
+                '<div class="now"><div style="width:48px;height:48px;border:1px dashed var(--rz-ink-4);flex:none"></div>'
+                '<div class="tx"><span class="t2 i3">nothing playing</span><span class="by i3 ell">pick a track, or press space to resume</span></div></div>'
                 f'<div class="tp">{tp_buttons(False, disabled=True)}</div><div></div></div>')
-    a = ALBUMS[0]
+    title = "The Unbearable Lightness of Being Awake at 4 A.M., Part Two (Live)" if long_name else "Undertow"
     tease_html = ""
     if tease and not compact:
         tease_html = (f'<div class="next-tease"><span class="ls i2">NEXT</span>{cover(2, 28)}'
                       '<span class="t3 ell i2" style="max-width:150px">Signal &amp; Static</span></div>')
-    scrub = f'<div class="scrub-top"><b style="width:{progress*100:.1f}%"></b></div>'
-    if scrub_hover:
-        scrub = (f'<div class="scrub-top" style="height:6px;top:-3px"><b style="width:{progress*100:.1f}%"></b>'
-                 f'<span style="position:absolute;left:{progress*100:.1f}%;top:-3px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--rz-ink)"></span>'
-                 f'<span class="scrub tip" style="position:absolute;left:{(progress+0.06)*100:.1f}%;bottom:12px;height:auto;display:block"><span class="tip" style="position:static;transform:none;display:inline-block">2:04 / 4:12</span></span></div>')
-    return (f'<div class="mini">{scrub}'
-            f'<div class="now">{cover(1, 48)}<div class="tx"><span class="t2">Undertow</span>'
-            f'<span class="by ell">{a[1]}</span></div>{tease_html}</div>'
-            f'<div class="tp">{tp_buttons(playing)}</div>'
-            f'<div class="rt"><span class="tc">1:36 / 4:12</span><span class="vol"><span class="ibtn s">{ic("vol", 16)}</span>'
+    stamp = f"{elapsed // 60}:{elapsed % 60:02d}"
+    hover = " is-hover" if scrub_hover else ""
+    progress = f"{elapsed / 252:.4%}"
+    tip = '<output style="left:49.2%">2:04</output>' if scrub_hover else ""
+    short = " short" if compact or not tease else ""
+    player_id = ' id="mp"' if interactive else ""
+    title_id = ' id="bn"' if interactive else ""
+    if interactive:
+        tip = (f'<input type="range" min="0" max="252" value="{elapsed}" '
+               'aria-label="Playback position"><output></output>')
+    return (f'<div class="mini{short}"{player_id}>'
+            f'<div class="now">{cover(1, 48)}<div class="tx"><span{title_id} class="t2">{title}</span>'
+            f'<span class="by ell">{ALBUMS[0][1]}</span></div>{tease_html}</div>'
+            f'<div class="centre"><div class="time"><span>{stamp}</span><div class="seek{hover}">'
+            f'<div class="rail"><b style="width:{progress}"></b></div>{tip}</div><span>4:12</span></div>'
+            f'<div class="tp">{tp_buttons(playing)}</div></div>'
+            f'<div class="rt"><span class="vol"><span class="ibtn s">{ic("vol", 16)}</span>'
             f'<span class="bar"><b style="width:64%"></b></span></span><span class="ibtn s">{ic("queue", 18)}</span></div></div>')
 
 
-def tp_buttons(playing: bool, disabled: bool = False, size: int = 40) -> str:
+def tp_buttons(playing: bool, disabled: bool = False, size: int = 36) -> str:
     d = " is-disabled" if disabled else ""
     disc_style = f"width:{size}px;height:{size}px;" + ("background:var(--rz-ink-4);color:var(--rz-ink-3);" if disabled else "")
     return (f'<span class="ibtn s{d}">{ic("shuffle", 16)}</span><span class="ibtn{d}">{ic("prev", 18)}</span>'
@@ -448,13 +456,13 @@ def foundations() -> str:
                 f'<div class="bd i2" style="margin-top:6px">{dur} · {use}</div></div>')
     motion = (f'<div style="display:grid;grid-template-columns:repeat(3,260px) 1fr;gap:28px">'
               + curve("standard", (0.22, 0.61, 0.36, 1), "140–360ms", "hover, sheet, row")
-              + curve("emphasized", (0.16, 1, 0.3, 1), "600–900ms", "home 900, now playing 600")
+              + curve("emphasized", (0.16, 1, 0.3, 1), "600ms", "now playing")
               + curve("exit", (0.4, 0, 1, 1), "140ms", "dismiss, toast out")
               + '<div style="display:flex;flex-direction:column;gap:0">'
               + "".join(f'<div style="display:grid;grid-template-columns:120px 80px 1fr;padding:12px 0;border-bottom:var(--rz-stroke-hairline)"><span class="lm">{n}</span><span class="num acc">{v}</span><span class="bd i2">{u}</span></div>'
                         for n, v, u in [("instant", "80ms", "pressed feedback"), ("fast", "140ms", "hover color / lift, focus ring"),
                                         ("base", "220ms", "sheet, drawer, chip, toast in"), ("slow", "360ms", "page push, header collapse"),
-                                        ("home", "900ms", "album switch, layered"), ("reduce motion", "0ms", "opacity only; skeleton pulse and EQ static")])
+                                        ("home", "900ms", "critical damping · 41% at 150ms, 77% at 300ms, 98% at 600ms"), ("reduce motion", "0ms", "opacity only; skeleton pulse and EQ static")])
               + '</div></div>')
     focus = (f'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:28px">'
              f'<div class="panel"><div class="ls i2" style="margin-bottom:18px">BUTTON · KEYBOARD FOCUS</div>{btn("Play album","primary","","is-focus","▶")}</div>'
@@ -469,7 +477,7 @@ def foundations() -> str:
             + sec("04", "space · grid · window", "4pt base. Three width classes plus a short-height modifier.", spacing)
             + sec("05", "stroke · elevation", "Zero radius. Hairlines over fills. Shadow only on overlays and art.",
                   f'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:28px">{strokes}</div>{elev}')
-            + sec("06", "motion", "One easing family. Home 900ms, everything else ≤ 600ms. Respect Reduce Motion.", motion)
+            + sec("06", "motion", "Home · critically damped spring (ω = 9.4/s). Other transitions use the curves below.", motion)
             + sec("07", "focus", "Keyboard focus is a separate layer from selection.", focus))
     return page("Resonant — Foundations", W, H, body)
 
@@ -505,14 +513,14 @@ def components() -> str:
              + '<span class="lm i2">icon 36 / 28</span>'
              + "".join(f'<span><span class="ibtn {st}">{ic("shuffle")}</span></span>' for st in states)
              + f'<span><span class="ibtn on">{ic("shuffle")}</span></span>'
-             + '<span class="lm i2">play disc 40 / 56</span>'
-             + f'<span><span class="disc" style="width:40px;height:40px">{ic("play")}</span></span>'
-             + f'<span><span class="disc" style="width:40px;height:40px;background:var(--rz-accent-hover)">{ic("play")}</span></span>'
-             + f'<span><span class="disc" style="width:40px;height:40px;background:var(--rz-accent-pressed);transform:scale(.96)">{ic("play")}</span></span>'
-             + f'<span><span class="disc" style="width:40px;height:40px;outline:2px solid var(--rz-focus-ring);outline-offset:2px">{ic("play")}</span></span>'
-             + f'<span><span class="disc" style="width:40px;height:40px;background:var(--rz-ink-4);color:var(--rz-ink-3)">{ic("play")}</span></span>'
+             + '<span class="lm i2">play disc 36 / 56</span>'
+             + f'<span><span class="disc" style="width:36px;height:36px">{ic("play")}</span></span>'
+             + f'<span><span class="disc" style="width:36px;height:36px;background:var(--rz-accent-hover)">{ic("play")}</span></span>'
+             + f'<span><span class="disc" style="width:36px;height:36px;background:var(--rz-accent-pressed);transform:scale(.96)">{ic("play")}</span></span>'
+             + f'<span><span class="disc" style="width:36px;height:36px;outline:2px solid var(--rz-focus-ring);outline-offset:2px">{ic("play")}</span></span>'
+             + f'<span><span class="disc" style="width:36px;height:36px;background:var(--rz-ink-4);color:var(--rz-ink-3)">{ic("play")}</span></span>'
              + f'<span><span class="disc" style="width:56px;height:56px">{ic("pause",22)}</span></span></div>'
-             + '<div class="note" style="margin-top:20px">Play is <b>always the magenta disc</b> — Mini Player (40) and Now Playing (56). The old ink-white mini-player disc is retired. Every icon button gets a hover wash, a tooltip with its shortcut, and a ≥ 28pt hit area.</div>')
+             + '<div class="note" style="margin-top:20px">Play is <b>always the magenta disc</b> — Mini Player (36) and Now Playing (56). The old ink-white mini-player disc is retired. Every icon button gets a hover wash, a tooltip with its shortcut, and a ≥ 28pt hit area.</div>')
 
     pivots = (f'<div class="stategrid" style="grid-template-columns:200px repeat(5,1fr)">'
               + '<span class="h"></span>' + "".join(f'<span class="h">{s}</span>' for s in ["inactive", "hover", "pressed", "active", "focus-visible"])
@@ -767,7 +775,7 @@ def home_spec() -> str:
         return f'<div><div class="t1">{t}</div><div class="bdl i2" style="margin-top:8px">{d}</div></div>'
     rules = "".join(rule(*x) for x in [
         ("Background", "The album’s own cover, greyscale, window width + 448, multiplied by one tint taken from the cover (oklch L .56, C ≤ .12). It colours the background only; controls stay magenta."),
-        ("Switching", "900 ms, emphasized ease, loops. Background drifts 200 and dissolves, the title trails at 0.45 speed, the cover moves 1:1, artist, tracks and buttons arrive 38 apart per line."),
+        ("Switching", "Keys retarget the moving spring (ω 9.4/s, ≤900 ms). Drag or swipe directly. Release past 18% or flick past 4% at &gt;1 page/s. Art drifts 200, title trails, cover 1:1, rows offset 38."),
         ("Long names", "Try 168 → 132 → 104 → 80, at most 2 / 2 / 2 / 3 lines. Break at spaces, then at word boundaries, never leaving one CJK character alone. Ellipsis only after the last step; hover shows the full name."),
         ("Limits", "Title stops 119 short of the window edge, so it never touches the next album. Artist and track names are one line, 600 wide (compact 440). Reduce Motion: cross-fade, nothing travels.")])
     return (f'<div style="margin-bottom:96px">{label("3.1h", "Home · type, position, behaviour", "interactive: Home-Prototype.html")}'
@@ -816,7 +824,7 @@ def home_prototype() -> str:
     for w, n in FONT_FILES.items():
         faces = faces.replace(f"%FONT_{w}%", n)
     t = (Path(__file__).parent / "home_prototype.tpl.html").read_text()
-    for k, v in {"%FONTS%": faces, "%NOW%": uri[1], "%COVERS%": json.dumps(uri), "%ALBUMS%": json.dumps(PROTO_LIBRARY, ensure_ascii=False),
+    for k, v in {"%FONTS%": faces, "%MINI%": mini(interactive=True), "%COVERS%": json.dumps(uri), "%ALBUMS%": json.dumps(PROTO_LIBRARY, ensure_ascii=False),
                  "%LONG%": json.dumps(PROTO_LONG, ensure_ascii=False)}.items():
         t = t.replace(k, v)
     return t
@@ -1102,22 +1110,22 @@ def np_window(w: int, h: int, mode: str, bare: bool = False) -> str:
 
 def mini_spec() -> str:
     def frame(inner, w=1440):
-        return f'<div style="width:{w}px;background:var(--rz-paper);border:var(--rz-stroke-hairline);display:flex;flex-direction:column;padding-top:24px">{inner}</div>'
+        return f'<div style="width:{w}px;--g:{32 if w < 1000 else 40 if w < 1280 else 56}px;background:var(--rz-paper);outline:var(--rz-stroke-hairline);display:flex;flex-direction:column;padding-top:28px">{inner}</div>'
     items = [
         ("4.1", "Mini player · playing", "≥ 1100 · next tease is static, not rotating", frame(mini(tease=True))),
-        ("4.2", "Mini player · scrubber hover", "track grows 3 → 6 · knob · time tooltip", frame(mini(scrub_hover=True, tease=True))),
-        ("4.3", "Mini player · paused · regular", "1000–1099 · tease hidden", frame(mini(playing=False, tease=False), 1100)),
-        ("4.4", "Mini player · compact", "900", frame(mini(compact=True), 900)),
+        ("4.2", "Mini player · scrubber hover", "3 → 5 · 10pt knob · hover previews without seeking", frame(mini(scrub_hover=True, tease=True))),
+        ("4.3", "Mini player · paused · regular", "1000–1099 · tease hidden", frame(mini(playing=False, tease=False), 1040)),
+        ("4.4", "Mini player · compact", "900 · long title · zero progress", frame(mini(compact=True, elapsed=0, long_name=True), 900)),
         ("4.5", "Mini player · nothing playing", "idle, disabled transport", frame(mini(empty=True))),
     ]
     out = ""
     for n, t, s, f in items:
         out += f'<div style="margin-bottom:44px">{label(n, t, s)}{f}</div>'
     anatomy = (f'<div class="panel" style="width:1440px;margin-bottom:56px"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:28px">'
-               f'<div><div class="lm acc">height 72</div><div class="bd i2" style="margin-top:6px">Art 48 on the page gutter (56 / 32) · paper, scrubber as the only edge · artist in Barlow 16. Lives in safeAreaInset(.bottom).</div></div>'
-               f'<div><div class="lm acc">scrubber 3 → 6pt</div><div class="bd i2" style="margin-top:6px">Full-width top edge, 20pt hit band. Hover shows knob + timecode tip. ←/→ with ⌘⇧ seeks ±15s.</div></div>'
+               f'<div><div class="lm acc">height 72</div><div class="bd i2" style="margin-top:6px">Art 48 on gutter 56 / 40 / 32. Title and artist stay on one line each. Centre time at y 14 and transport at y 46.</div></div>'
+               f'<div><div class="lm acc">seek 324 / 196</div><div class="bd i2" style="margin-top:6px">Always visible above play. 28pt target, 12pt gap to each time. Click or drag. Focused ←/→ ±5s, ⇧⌘←/→ ±15s.</div></div>'
                f'<div><div class="lm acc">no rotation</div><div class="bd i2" style="margin-top:6px">The 5.5s “now ↔ up next” rotator is removed. Next track sits in a static tease slot (≥ 1100) and in the Up Next rail.</div></div>'
-               f'<div><div class="lm acc">click targets</div><div class="bd i2" style="margin-top:6px">Art + title open Now Playing (⌘L). Queue button toggles the Up Next rail/drawer. Play = magenta disc 40.</div></div></div></div>')
+               f'<div><div class="lm acc">click targets</div><div class="bd i2" style="margin-top:6px">Art + title open Now Playing (⌘L). Queue button toggles the Up Next rail/drawer. Play = magenta disc 36.</div></div></div></div>')
     return out + anatomy
 
 

@@ -92,6 +92,14 @@
   --rz-pivot-h: 104px;
   --rz-pivot-h-compact: 80px;
   --rz-miniplayer-h: 72px;
+  --rz-mini-disc: 36px;
+  --rz-mini-wide: 324px;
+  --rz-mini-short: 196px;
+  --rz-mini-hit: 28px;
+  --rz-mini-track: 3px;
+  --rz-mini-active: 5px;
+  --rz-mini-thumb: 10px;
+  --rz-home-omega: 9.4;
   --rz-upnext-rail-w: 320px;
   --rz-upnext-drawer-w: 360px;
   --rz-card-min: 180px;
