@@ -12,6 +12,7 @@ public struct HomeScreen: View {
     let onArtist: (Artist) -> Void
     let onPlayAlbum: ((Album) -> Void)?
     let isInteractionBlocked: Bool
+    let scrubberFrame: CGRect
 
     @State private var motion = HomePanoramaMotion()
     @State private var mouseState = HomePanoramaMouseState()
@@ -27,7 +28,8 @@ public struct HomeScreen: View {
                 onOpen: @escaping (Album) -> Void,
                 onArtist: @escaping (Artist) -> Void,
                 onPlayAlbum: ((Album) -> Void)? = nil,
-                isInteractionBlocked: Bool = false) {
+                isInteractionBlocked: Bool = false,
+                scrubberFrame: CGRect = .null) {
         self.library = library
         self.spacing = spacing
         self.engine = engine
@@ -36,6 +38,7 @@ public struct HomeScreen: View {
         self.onArtist = onArtist
         self.onPlayAlbum = onPlayAlbum
         self.isInteractionBlocked = isInteractionBlocked
+        self.scrubberFrame = scrubberFrame
     }
 
     public var body: some View {
@@ -169,7 +172,7 @@ public struct HomeScreen: View {
     private func isControlPoint(_ point: CGPoint) -> Bool {
         let metrics = HomeHeroMetrics(windowSize: windowSize)
         if point.y <= (metrics.compact ? 80 : 104) ||
-            point.y >= HomeControlLayout.bottomControlStart(windowHeight: windowSize.height) {
+            HomeControlLayout.isBottomControl(pointY: point.y, scrubberFrame: scrubberFrame) {
             return true
         }
         let pagerFrame = HomePagerLayout.frame(
@@ -451,8 +454,12 @@ enum HomePreviewHitRegion {
 
 @MainActor
 enum HomeControlLayout {
-    static func bottomControlStart(windowHeight: CGFloat) -> CGFloat {
-        windowHeight - ResonantWindowTokens.miniPlayerHeight - ResonantScrubber.hitTargetHeight / 2
+    static func bottomControlStart(scrubberFrame: CGRect) -> CGFloat {
+        scrubberFrame.minY
+    }
+
+    static func isBottomControl(pointY: CGFloat, scrubberFrame: CGRect) -> Bool {
+        !scrubberFrame.isNull && pointY >= bottomControlStart(scrubberFrame: scrubberFrame)
     }
 
     static func artistFrame(

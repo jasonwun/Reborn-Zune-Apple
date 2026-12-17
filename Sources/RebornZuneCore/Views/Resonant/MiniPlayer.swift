@@ -99,6 +99,7 @@ public struct MiniPlayer: View {
     let spacing: ResonantSpacing
     let onOpenNowPlaying: () -> Void
     let onOpenUpNext: () -> Void
+    let onScrubberFrameChange: (CGRect) -> Void
     let upNext: Music?
 
     @Environment(\.resonantLayout) private var layout
@@ -109,12 +110,14 @@ public struct MiniPlayer: View {
                 spacing: ResonantSpacing,
                 upNext: Music? = nil,
                 onOpenNowPlaying: @escaping () -> Void,
-                onOpenUpNext: @escaping () -> Void = {}) {
+                onOpenUpNext: @escaping () -> Void = {},
+                onScrubberFrameChange: @escaping (CGRect) -> Void = { _ in }) {
         self._engine = Bindable(wrappedValue: engine)
         self.spacing = spacing
         self.upNext = upNext
         self.onOpenNowPlaying = onOpenNowPlaying
         self.onOpenUpNext = onOpenUpNext
+        self.onScrubberFrameChange = onScrubberFrameChange
     }
 
     private var elastic: CGFloat { layout.windowScale }
@@ -181,6 +184,7 @@ public struct MiniPlayer: View {
         .overlay(alignment: .top) {
             scrubber
                 .frame(maxWidth: .infinity)
+                .background(MiniPlayerScrubberFrameReporter(onFrame: onScrubberFrameChange))
                 .offset(y: -ResonantScrubber.hitTargetHeight / 2)
         }
         .background(MiniPlayerTabMonitor(
@@ -362,5 +366,22 @@ struct MiniPlayerTabMonitor: NSViewRepresentable {
     static func dismantleNSView(_ view: NSView, coordinator: Coordinator) {
         if let monitor = coordinator.monitor { NSEvent.removeMonitor(monitor) }
         coordinator.monitor = nil
+    }
+}
+
+struct MiniPlayerScrubberFrameReporter: NSViewRepresentable {
+    let onFrame: (CGRect) -> Void
+
+    func makeNSView(context: Context) -> NSView { NSView() }
+
+    func updateNSView(_ view: NSView, context: Context) {
+        DispatchQueue.main.async {
+            guard let window = view.window else { return }
+            let frame = view.convert(view.bounds, to: nil)
+            let contentHeight = window.contentView?.bounds.height ?? window.frame.height
+            onFrame(CGRect(
+                x: frame.minX, y: contentHeight - frame.maxY,
+                width: frame.width, height: frame.height))
+        }
     }
 }

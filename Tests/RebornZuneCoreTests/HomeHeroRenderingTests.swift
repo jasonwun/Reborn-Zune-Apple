@@ -98,9 +98,18 @@ final class HomeHeroRenderingTests: XCTestCase {
         XCTAssertFalse(wideRegion.contains(CGPoint(x: 1370, y: 860)))
     }
 
-    func testBottomControlExclusionStartsAtSharedScrubberOverhang() {
-        XCTAssertEqual(HomeControlLayout.bottomControlStart(windowHeight: 600), 516)
-        XCTAssertEqual(HomeControlLayout.bottomControlStart(windowHeight: 900), 816)
+    func testBottomControlExclusionUsesActualScrubberFrameAtItsTrueUpperEdge() {
+        let compact = CGRect(x: 0, y: 514, width: 900, height: 24)
+        XCTAssertEqual(HomeControlLayout.bottomControlStart(scrubberFrame: compact), 514)
+        XCTAssertTrue(HomeControlLayout.isBottomControl(pointY: 514, scrubberFrame: compact))
+        XCTAssertTrue(HomeControlLayout.isBottomControl(pointY: 515, scrubberFrame: compact))
+        XCTAssertFalse(HomeControlLayout.isBottomControl(pointY: 513, scrubberFrame: compact))
+
+        let wide = CGRect(x: 0, y: 814, width: 1440, height: 24)
+        XCTAssertEqual(HomeControlLayout.bottomControlStart(scrubberFrame: wide), 814)
+        XCTAssertTrue(HomeControlLayout.isBottomControl(pointY: 814, scrubberFrame: wide))
+        XCTAssertTrue(HomeControlLayout.isBottomControl(pointY: 815, scrubberFrame: wide))
+        XCTAssertFalse(HomeControlLayout.isBottomControl(pointY: 813, scrubberFrame: wide))
     }
 
     func testPagerHitRegionUsesActualWidthAndSharedOffset() {

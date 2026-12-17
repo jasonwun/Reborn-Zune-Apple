@@ -58,6 +58,7 @@ public struct ResonantApp: View {
     @State private var resolvedAlbums: [String: Album] = [:]
     @State private var resolvedArtists: [String: Artist] = [:]
     @State private var upNextInteraction = UpNextInteractionState()
+    @State private var scrubberFrame = CGRect.null
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \StoredPlaylist.createdAt, order: .reverse) private var playlists: [StoredPlaylist]
 
@@ -489,6 +490,9 @@ public struct ResonantApp: View {
                    onOpenUpNext: {
                        router.go(.nowPlaying)
                        upNextInteraction.open()
+                   },
+                   onScrubberFrameChange: { frame in
+                       if scrubberFrame != frame { scrubberFrame = frame }
                    })
     }
 
@@ -521,7 +525,8 @@ public struct ResonantApp: View {
                            onOpen: openAlbum,
                            onArtist: openArtist,
                            onPlayAlbum: playAlbum,
-                           isInteractionBlocked: playlistInteraction.isPresentingSheet)
+                           isInteractionBlocked: playlistInteraction.isPresentingSheet,
+                           scrubberFrame: scrubberFrame)
             case .albums:
                 AlbumsScreen(library: library, spacing: spacing,
                              router: router,
