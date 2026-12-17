@@ -355,6 +355,27 @@ final class ResonantButtonKeyboardTests: XCTestCase {
             onConfirm: { submittedNames.append($0) }
         ))
 
+        func editableTextField(in view: NSView) -> NSTextField? {
+            if let field = view as? NSTextField, field.isEditable { return field }
+            for subview in view.subviews {
+                if let field = editableTextField(in: subview) { return field }
+            }
+            return nil
+        }
+        guard let window, let contentView = window.contentView,
+              let field = editableTextField(in: contentView) else {
+            return XCTFail("Could not find the playlist name text field")
+        }
+        guard window.makeFirstResponder(field) else {
+            return XCTFail("Could not focus the playlist name text field")
+        }
+        guard let editor = field.currentEditor() else {
+            return XCTFail("The playlist name field must have an editor")
+        }
+        guard editor === window.firstResponder else {
+            return XCTFail("The playlist name field editor must be first responder")
+        }
+
         sendKey(keyCode: 36, characters: "\r")
 
         XCTAssertEqual(submittedNames, ["Keyboard"])
