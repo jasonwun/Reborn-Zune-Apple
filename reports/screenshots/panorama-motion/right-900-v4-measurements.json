@@ -1,0 +1,40 @@
+{
+  "method": "First high-saturation blue diagonal landmark in two cover rows; initial landmark = final + 1592 px (796 pt at 2x). Event start is the last unchanged frame.",
+  "width": 1892,
+  "rowY": 800,
+  "startPts": 0.511667,
+  "initialLandmarkX": 1784,
+  "finalLandmarkX": 192,
+  "samples": [
+    {
+      "targetMs": 150,
+      "frame": 38,
+      "pts": 0.67,
+      "elapsedMs": 158.333,
+      "landmarkX": 1093,
+      "observedProgress": 0.434045,
+      "theoreticalProgress": 0.438261,
+      "percentagePointDelta": -0.422
+    },
+    {
+      "targetMs": 300,
+      "frame": 47,
+      "pts": 0.82,
+      "elapsedMs": 308.333,
+      "landmarkX": 543,
+      "observedProgress": 0.779523,
+      "theoreticalProgress": 0.785143,
+      "percentagePointDelta": -0.562
+    },
+    {
+      "targetMs": 600,
+      "frame": 63,
+      "pts": 1.103333,
+      "elapsedMs": 591.666,
+      "landmarkX": 233,
+      "observedProgress": 0.974246,
+      "theoreticalProgress": 0.974788,
+      "percentagePointDelta": -0.054
+    }
+  ]
+}
