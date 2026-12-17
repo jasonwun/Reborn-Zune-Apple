@@ -1,17 +1,26 @@
 import AppKit
 import SwiftUI
 
+public struct ResonantScrubberKeyboardRequest: Equatable {
+    public var id: UInt = 0
+    public var delta: TimeInterval = 0
+
+    public init() {}
+}
+
 public struct ResonantScrubberDragSession {
     private var originalTime: TimeInterval?
     private var previewTime: TimeInterval?
     public private(set) var isCancelled = false
+    public private(set) var itemID: String?
     public var isActive: Bool { originalTime != nil }
 
     public init() {}
 
-    public mutating func begin(currentTime: TimeInterval, at time: TimeInterval) {
+    public mutating func begin(currentTime: TimeInterval, itemID: String? = nil, at time: TimeInterval) {
         originalTime = currentTime
         previewTime = time
+        self.itemID = itemID
         isCancelled = false
     }
 
@@ -28,6 +37,7 @@ public struct ResonantScrubberDragSession {
         defer {
             originalTime = nil
             previewTime = nil
+            itemID = nil
             isCancelled = false
         }
         return isCancelled ? nil : previewTime
@@ -37,6 +47,14 @@ public struct ResonantScrubberDragSession {
         isCancelled = true
         previewTime = nil
         return originalTime
+    }
+}
+
+@MainActor
+public enum ResonantSeekPolicy {
+    public static func seek(to time: TimeInterval, itemID: String?, engine: PlaybackEngine) {
+        guard engine.currentItem?.id == itemID else { return }
+        engine.seek(to: time)
     }
 }
 
@@ -67,8 +85,10 @@ public struct ResonantScrubber: View {
     let targetHeight: CGFloat
     let thumbTint: Color
     @Binding var draggedTime: TimeInterval?
-    let onSeek: (TimeInterval) -> Void
+    let currentItemID: String?
+    let onSeek: (TimeInterval, String?) -> Void
     let externalFocus: FocusState<Bool>.Binding?
+    let externalKeyboardRequest: Binding<ResonantScrubberKeyboardRequest>?
 
     @State private var hovering = false
     @State private var hoverLocation: CGPoint?
@@ -99,6 +119,30 @@ public struct ResonantScrubber: View {
         focused: FocusState<Bool>.Binding? = nil,
         onSeek: @escaping (TimeInterval) -> Void
     ) {
+        self.init(
+            currentTime: currentTime, duration: duration, palette: palette,
+            restingTrackHeight: restingTrackHeight, activeTrackHeight: activeTrackHeight,
+            thumbDiameter: thumbDiameter, hitTargetHeight: hitTargetHeight,
+            thumbColor: thumbColor, draggedTime: draggedTime, currentItemID: nil,
+            focused: focused,
+            onSeek: { time, _ in onSeek(time) })
+    }
+
+    public init(
+        currentTime: TimeInterval,
+        duration: TimeInterval,
+        palette: Palette = .standard,
+        restingTrackHeight: CGFloat = ResonantScrubber.restingTrackHeight,
+        activeTrackHeight: CGFloat = 6,
+        thumbDiameter: CGFloat = ResonantScrubber.thumbDiameter,
+        hitTargetHeight: CGFloat = ResonantScrubber.hitTargetHeight,
+        thumbColor: Color = ResonantColors.accent,
+        draggedTime: Binding<TimeInterval?>,
+        currentItemID: String?,
+        keyboardRequest: Binding<ResonantScrubberKeyboardRequest>? = nil,
+        focused: FocusState<Bool>.Binding? = nil,
+        onSeek: @escaping (TimeInterval, String?) -> Void
+    ) {
         self.currentTime = currentTime
         self.duration = duration
         self.palette = palette
@@ -108,7 +152,9 @@ public struct ResonantScrubber: View {
         self.targetHeight = hitTargetHeight
         self.thumbTint = thumbColor
         self._draggedTime = draggedTime
+        self.currentItemID = currentItemID
         self.externalFocus = focused
+        self.externalKeyboardRequest = keyboardRequest
         self.onSeek = onSeek
     }
 
@@ -249,18 +295,19 @@ public struct ResonantScrubber: View {
                     source: ResonantFocusInputMonitor.shared.focusChangeSource
                 )
             }
+            .onChange(of: externalKeyboardRequest?.wrappedValue) { _, request in
+                if let request { keyboardSeek(by: request.delta) }
+            }
             .onKeyPress(.escape) {
                 guard cancelDrag() else { return .ignored }
                 return .handled
             }
             .onKeyPress(.leftArrow) {
-                focusVisibility.keyPressed(focused: focusBinding.wrappedValue)
-                seek(by: -5)
+                keyboardSeek(by: -5)
                 return .handled
             }
             .onKeyPress(.rightArrow) {
-                focusVisibility.keyPressed(focused: focusBinding.wrappedValue)
-                seek(by: 5)
+                keyboardSeek(by: 5)
                 return .handled
             }
             .onKeyPress { _ in
@@ -294,7 +341,7 @@ public struct ResonantScrubber: View {
         }
         let time = Self.time(at: location.x, width: width, duration: duration)
         if draggedTime == nil {
-            dragSession.begin(currentTime: currentTime, at: time)
+            dragSession.begin(currentTime: currentTime, itemID: currentItemID, at: time)
         } else {
             dragSession.update(to: time)
         }
@@ -304,23 +351,29 @@ public struct ResonantScrubber: View {
     private func endDrag(at location: CGPoint, width: CGFloat) {
         let time = Self.time(at: location.x, width: width, duration: duration)
         dragSession.update(to: time)
+        let itemID = dragSession.itemID
         if let committedTime = dragSession.end() {
-            onSeek(committedTime)
+            onSeek(committedTime, itemID)
         }
         draggedTime = nil
     }
 
     private func cancelDrag() -> Bool {
-        guard draggedTime != nil else { return false }
-        _ = dragSession.cancel()
+        guard draggedTime != nil, let originalTime = dragSession.cancel() else { return false }
+        onSeek(originalTime, dragSession.itemID)
         draggedTime = nil
         hoverLocation = nil
         return true
     }
 
+    private func keyboardSeek(by delta: TimeInterval) {
+        focusVisibility.keyPressed(focused: focusBinding.wrappedValue)
+        seek(by: delta)
+    }
+
     private func seek(by delta: TimeInterval) {
         let target = min(max(displayedTime + delta, 0), max(duration, 0))
-        onSeek(target)
+        onSeek(target, currentItemID)
     }
 }
 

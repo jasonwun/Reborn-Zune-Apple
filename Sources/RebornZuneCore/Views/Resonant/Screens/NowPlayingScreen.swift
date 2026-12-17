@@ -354,7 +354,10 @@ public struct NowPlayingScreen: View {
                 duration: engine.duration,
                 palette: .onArt,
                 draggedTime: $draggedTime,
-                onSeek: engine.seek
+                currentItemID: engine.currentItem?.id,
+                onSeek: { time, itemID in
+                    ResonantSeekPolicy.seek(to: time, itemID: itemID, engine: engine)
+                }
             )
             ResonantText("-\(ResonantScrubber.formatTime(max(0, engine.duration - displayedTime)))", style: .numeric, color: ResonantColors.OnArt.v55)
                 .fixedSize()

@@ -302,6 +302,8 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         for engine in [emptyEngine, unknownDurationEngine] {
             var requestCount = 0
             var forwardedTabCount = 0
+            var signals: [PlaybackSignal] = []
+            engine.playbackSignalHandler = { signals.append($0) }
             host(
                 MiniPlayer(engine: engine, spacing: ResonantSpacing.for(.cozy), onOpenNowPlaying: {})
                     .environment(
@@ -316,11 +318,43 @@ final class ResonantButtonKeyboardTests: XCTestCase {
 
             sendKey(keyCode: 124, characters: "\u{2192}")
             XCTAssertEqual(engine.currentTime, 0)
+            XCTAssertTrue(signals.filter { if case .seek = $0 { true } else { false } }.isEmpty)
+            if let window, let input = findScrubberInput(in: window.contentView!) {
+                let point = input.convert(CGPoint(x: input.bounds.midX, y: input.bounds.midY), to: input.superview)
+                XCTAssertNil(input.hitTest(point), "Disabled duration must remove the real pointer event route")
+            } else {
+                XCTFail("Missing scrubber input view")
+            }
             sendKey(keyCode: 48, characters: "\t")
             if let monitor { NSEvent.removeMonitor(monitor) }
 
             XCTAssertEqual(requestCount, 0)
             XCTAssertEqual(forwardedTabCount, 1)
+        }
+    }
+
+    func testKnownDurationArrowRoutesExactlyOneSeek() async {
+        let engine = makeSeekableEngine()
+        var signals: [PlaybackSignal] = []
+        engine.playbackSignalHandler = { signals.append($0) }
+        host(MiniPlayer(engine: engine, spacing: ResonantSpacing.for(.cozy), onOpenNowPlaying: {}))
+        await focusScrubber(engine: engine)
+        let initialSeekCount = signals.filter { if case .seek = $0 { true } else { false } }.count
+
+        sendKey(keyCode: 124, characters: "\u{2192}")
+        await Task.yield()
+        await Task.yield()
+
+        XCTAssertEqual(engine.currentTime, 10)
+        XCTAssertEqual(
+            signals.filter { if case .seek = $0 { true } else { false } }.count,
+            initialSeekCount + 1,
+            "One arrow event must take one shared keyboard seek path")
+        if let window, let input = findScrubberInput(in: window.contentView!) {
+            let point = input.convert(CGPoint(x: input.bounds.midX, y: input.bounds.midY), to: input.superview)
+            XCTAssertNotNil(input.hitTest(point), "Known duration must keep the real pointer event route enabled")
+        } else {
+            XCTFail("Missing scrubber input view")
         }
     }
 
@@ -444,8 +478,22 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         self.window = window
     }
 
+    private final class KeyboardQueuePlayer: QueuePlayer {
+        var volume: Double = 1
+        var currentTime: TimeInterval = 0
+        var onTimeUpdate: ((TimeInterval, TimeInterval?) -> Void)?
+        var onPlaybackStatusChange: ((QueuePlaybackStatus) -> Void)?
+        var onItemEnd: (() -> Void)?
+        func replaceItems(with urls: [URL]) {}
+        func play() {}
+        func pause() {}
+        func seek(to seconds: TimeInterval) {}
+        func invalidate() {}
+    }
+
     private func makeSeekableEngine() -> PlaybackEngine {
-        let engine = PlaybackEngine()
+        let player = KeyboardQueuePlayer()
+        let engine = PlaybackEngine(playerFactory: { player }, timeSource: { 0 })
         engine.setQueue([Music(
             id: "seekable", url: URL(fileURLWithPath: "/tmp/seekable.m4a"),
             title: "Seekable", artist: "Artist", albumArtist: "Artist",
@@ -464,6 +512,14 @@ final class ResonantButtonKeyboardTests: XCTestCase {
             await Task.yield()
         }
         XCTFail("Could not focus playback scrubber and seek by five seconds")
+    }
+
+    private func findScrubberInput(in view: NSView) -> NSView? {
+        if view.accessibilityIdentifier() == "playback-scrubber-input" { return view }
+        for subview in view.subviews {
+            if let match = findScrubberInput(in: subview) { return match }
+        }
+        return nil
     }
 
     private func focusButton() {

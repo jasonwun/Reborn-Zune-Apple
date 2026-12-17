@@ -108,6 +108,7 @@ struct MiniPlayerArtistText: View {
             .foregroundColor(ResonantColors.ink2)
             .lineSpacing((MiniPlayerLayout.artistSubtitleLineHeight - MiniPlayerLayout.artistSubtitleSize) * scale)
             .lineLimit(1)
+            .help(text)
     }
 }
 
@@ -186,11 +187,8 @@ public struct MiniPlayer: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Open Now Playing")
 
-                Button(action: onOpenNowPlaying) {
-                    nowView
-                        .frame(maxWidth: metaWidth, minHeight: metaHeight, alignment: .leading)
-                }
-                .buttonStyle(.plain)
+                nowView
+                    .frame(maxWidth: metaWidth, minHeight: metaHeight, alignment: .leading)
 
                 if showsNextPreview, let upNext {
                     nextPreview(for: upNext)
@@ -235,7 +233,10 @@ public struct MiniPlayer: View {
             isScrubberFocused: scrubberFocused,
             isSeekingEnabled: ResonantScrubber.isSeekingEnabled(duration: engine.duration),
             action: scrubberTabAction,
-            onArrow: { delta in engine.seek(to: engine.currentTime + delta) }
+            onArrow: { delta in
+                scrubberKeyboardRequest.id += 1
+                scrubberKeyboardRequest.delta = delta
+            }
         ))
     }
 
@@ -257,9 +258,12 @@ public struct MiniPlayer: View {
 
     private var nowView: some View {
         VStack(alignment: .leading, spacing: 4) {
-            ResonantText(engine.currentItem?.title ?? "—", style: .title2)
-                .lineLimit(1)
-                .help(engine.currentItem?.title ?? "—")
+            Button(action: onOpenNowPlaying) {
+                ResonantText(engine.currentItem?.title ?? "—", style: .title2)
+                    .lineLimit(1)
+                    .help(engine.currentItem?.title ?? "—")
+            }
+            .buttonStyle(.plain)
             HStack(spacing: 8) {
                 if engine.state == .playing {
                     ResonantPlayingIndicator()
@@ -283,6 +287,7 @@ public struct MiniPlayer: View {
     }
 
     @State private var draggedTime: TimeInterval?
+    @State private var scrubberKeyboardRequest = ResonantScrubberKeyboardRequest()
     @FocusState private var scrubberFocused: Bool
 
     private var displayedTime: TimeInterval {
@@ -304,8 +309,12 @@ public struct MiniPlayer: View {
             hitTargetHeight: MiniPlayerLayout.scrubberHitTargetHeight,
             thumbColor: ResonantColors.ink,
             draggedTime: $draggedTime,
+            currentItemID: engine.currentItem?.id,
+            keyboardRequest: $scrubberKeyboardRequest,
             focused: $scrubberFocused,
-            onSeek: engine.seek
+            onSeek: { time, itemID in
+                ResonantSeekPolicy.seek(to: time, itemID: itemID, engine: engine)
+            }
         )
     }
 
