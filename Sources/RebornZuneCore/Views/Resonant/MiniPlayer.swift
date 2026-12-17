@@ -99,7 +99,7 @@ public struct MiniPlayer: View {
     let spacing: ResonantSpacing
     let onOpenNowPlaying: () -> Void
     let onOpenUpNext: () -> Void
-    let onScrubberFrameChange: (CGRect) -> Void
+    let scrubberGeometry: MiniPlayerScrubberGeometry
     let upNext: Music?
 
     @Environment(\.resonantLayout) private var layout
@@ -111,13 +111,13 @@ public struct MiniPlayer: View {
                 upNext: Music? = nil,
                 onOpenNowPlaying: @escaping () -> Void,
                 onOpenUpNext: @escaping () -> Void = {},
-                onScrubberFrameChange: @escaping (CGRect) -> Void = { _ in }) {
+                scrubberGeometry: MiniPlayerScrubberGeometry = MiniPlayerScrubberGeometry()) {
         self._engine = Bindable(wrappedValue: engine)
         self.spacing = spacing
         self.upNext = upNext
         self.onOpenNowPlaying = onOpenNowPlaying
         self.onOpenUpNext = onOpenUpNext
-        self.onScrubberFrameChange = onScrubberFrameChange
+        self.scrubberGeometry = scrubberGeometry
     }
 
     private var elastic: CGFloat { layout.windowScale }
@@ -184,7 +184,7 @@ public struct MiniPlayer: View {
         .overlay(alignment: .top) {
             scrubber
                 .frame(maxWidth: .infinity)
-                .background(MiniPlayerScrubberFrameReporter(onFrame: onScrubberFrameChange))
+                .background(MiniPlayerScrubberFrameReporter(geometry: scrubberGeometry))
                 .offset(y: -ResonantScrubber.hitTargetHeight / 2)
         }
         .background(MiniPlayerTabMonitor(
@@ -369,19 +369,54 @@ struct MiniPlayerTabMonitor: NSViewRepresentable {
     }
 }
 
-struct MiniPlayerScrubberFrameReporter: NSViewRepresentable {
-    let onFrame: (CGRect) -> Void
+@MainActor
+public final class MiniPlayerScrubberGeometry {
+    private weak var scrubberView: NSView?
 
-    func makeNSView(context: Context) -> NSView { NSView() }
+    public init() {}
+
+    var frame: CGRect {
+        guard let scrubberView, let window = scrubberView.window,
+              let contentView = window.contentView, !scrubberView.bounds.isEmpty else { return .null }
+        let frame = scrubberView.convert(scrubberView.bounds, to: nil)
+        return CGRect(
+            x: frame.minX, y: contentView.bounds.height - frame.maxY,
+            width: frame.width, height: frame.height)
+    }
+
+    func attach(to view: NSView) {
+        scrubberView = view
+    }
+
+    func detach(_ view: NSView) {
+        if scrubberView === view { scrubberView = nil }
+    }
+}
+
+struct MiniPlayerScrubberFrameReporter: NSViewRepresentable {
+    let geometry: MiniPlayerScrubberGeometry
+
+    final class Coordinator {
+        let geometry: MiniPlayerScrubberGeometry
+
+        init(geometry: MiniPlayerScrubberGeometry) {
+            self.geometry = geometry
+        }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(geometry: geometry) }
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        context.coordinator.geometry.attach(to: view)
+        return view
+    }
 
     func updateNSView(_ view: NSView, context: Context) {
-        DispatchQueue.main.async {
-            guard let window = view.window else { return }
-            let frame = view.convert(view.bounds, to: nil)
-            let contentHeight = window.contentView?.bounds.height ?? window.frame.height
-            onFrame(CGRect(
-                x: frame.minX, y: contentHeight - frame.maxY,
-                width: frame.width, height: frame.height))
-        }
+        context.coordinator.geometry.attach(to: view)
+    }
+
+    static func dismantleNSView(_ view: NSView, coordinator: Coordinator) {
+        coordinator.geometry.detach(view)
     }
 }

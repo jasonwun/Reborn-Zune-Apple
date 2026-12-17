@@ -12,7 +12,7 @@ public struct HomeScreen: View {
     let onArtist: (Artist) -> Void
     let onPlayAlbum: ((Album) -> Void)?
     let isInteractionBlocked: Bool
-    let scrubberFrame: CGRect
+    let scrubberGeometry: MiniPlayerScrubberGeometry
 
     @State private var motion = HomePanoramaMotion()
     @State private var mouseState = HomePanoramaMouseState()
@@ -29,7 +29,7 @@ public struct HomeScreen: View {
                 onArtist: @escaping (Artist) -> Void,
                 onPlayAlbum: ((Album) -> Void)? = nil,
                 isInteractionBlocked: Bool = false,
-                scrubberFrame: CGRect = .null) {
+                scrubberGeometry: MiniPlayerScrubberGeometry = MiniPlayerScrubberGeometry()) {
         self.library = library
         self.spacing = spacing
         self.engine = engine
@@ -38,7 +38,7 @@ public struct HomeScreen: View {
         self.onArtist = onArtist
         self.onPlayAlbum = onPlayAlbum
         self.isInteractionBlocked = isInteractionBlocked
-        self.scrubberFrame = scrubberFrame
+        self.scrubberGeometry = scrubberGeometry
     }
 
     public var body: some View {
@@ -172,7 +172,7 @@ public struct HomeScreen: View {
     private func isControlPoint(_ point: CGPoint) -> Bool {
         let metrics = HomeHeroMetrics(windowSize: windowSize)
         if point.y <= (metrics.compact ? 80 : 104) ||
-            HomeControlLayout.isBottomControl(pointY: point.y, scrubberFrame: scrubberFrame) {
+            HomeControlLayout.isBottomControl(pointY: point.y, scrubberFrame: scrubberGeometry.frame) {
             return true
         }
         let pagerFrame = HomePagerLayout.frame(
@@ -447,8 +447,8 @@ enum HomePagerLayout {
 enum HomePreviewHitRegion {
     static func frame(metrics: HomeHeroMetrics) -> CGRect {
         CGRect(
-            x: metrics.panelWidth, y: metrics.coverTop,
-            width: metrics.peek, height: metrics.coverSize)
+            x: metrics.panelWidth, y: metrics.titleTop,
+            width: metrics.peek, height: metrics.coverTop + metrics.coverSize - metrics.titleTop)
     }
 }
 

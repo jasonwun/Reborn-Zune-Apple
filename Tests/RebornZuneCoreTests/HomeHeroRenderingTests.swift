@@ -80,19 +80,27 @@ final class HomeHeroRenderingTests: XCTestCase {
         XCTAssertEqual(CGFloat(image.height), size.height)
     }
 
-    func testPreviewHitRegionCoversVisibleCoverWithoutNavigationPagerOrPlayer() {
+    func testPreviewHitRegionCoversExposedTitleAndCoverWithoutNavigationPagerOrPlayer() {
         let compact = HomeHeroMetrics(windowSize: CGSize(width: 900, height: 600))
         let compactRegion = HomePreviewHitRegion.frame(metrics: compact)
+        XCTAssertEqual(compactRegion.minY, 104)
+        XCTAssertEqual(compactRegion.maxY, 484)
+        XCTAssertTrue(compactRegion.contains(CGPoint(x: 850, y: 104)))
         XCTAssertTrue(compactRegion.contains(CGPoint(x: 850, y: 462)))
         XCTAssertTrue(compactRegion.contains(CGPoint(x: 850, y: 425)))
+        XCTAssertTrue(compactRegion.contains(CGPoint(x: 850, y: 483)))
+        XCTAssertFalse(compactRegion.contains(CGPoint(x: 850, y: 484)))
         XCTAssertFalse(compactRegion.contains(CGPoint(x: 850, y: 40)))
         XCTAssertFalse(compactRegion.contains(CGPoint(x: 850, y: 510)))
         XCTAssertFalse(compactRegion.contains(CGPoint(x: 850, y: 560)))
 
         let wide = HomeHeroMetrics(windowSize: CGSize(width: 1440, height: 900))
         let wideRegion = HomePreviewHitRegion.frame(metrics: wide)
+        XCTAssertTrue(wideRegion.contains(CGPoint(x: 1370, y: 156)))
         XCTAssertTrue(wideRegion.contains(CGPoint(x: 1370, y: 754)))
         XCTAssertTrue(wideRegion.contains(CGPoint(x: 1370, y: 710)))
+        XCTAssertTrue(wideRegion.contains(CGPoint(x: 1370, y: 771)))
+        XCTAssertFalse(wideRegion.contains(CGPoint(x: 1370, y: 772)))
         XCTAssertFalse(wideRegion.contains(CGPoint(x: 1370, y: 60)))
         XCTAssertFalse(wideRegion.contains(CGPoint(x: 1370, y: 800)))
         XCTAssertFalse(wideRegion.contains(CGPoint(x: 1370, y: 860)))
