@@ -1,0 +1,33 @@
+PR 94 explicit-seek tooltip verification
+
+Product commit: eb5d35b549fc90cd0974b6e5fdfdb40f59569ad0
+
+Automated verification
+
+- TDD red: after a real out-of-bounds drag, two forward global skips advanced playback to 0:30 while the visible tooltip bitmap stayed unchanged at 6121 bytes.
+- TDD green: the same public MiniPlayer test passes in both directions after PlaybackEngine publishes seekRevision only for explicit seek(to:) calls and both scrubbers observe it.
+- A controlled playback-clock test confirms currentTime advances without changing seekRevision or the visible pointer-preview bitmap.
+- Focused keyboard, scrubber, MiniPlayer, and PlaybackEngine suites: 93 tests, 0 failures.
+- Full Swift suite: 532 tests, 3 skipped, 0 failures in 25.219 seconds.
+- Swift build and independent-DerivedData Debug app build succeeded. Ad-hoc signature verification passed.
+- Existing ordinary-arrow, resize, drag-cancel, clamped-release, and hover-without-commit coverage passes.
+
+Native same-frame screenshot and AX evidence
+
+- mini-global30.png: the paused 900x600 MiniPlayer used the original (459,542) to (279,542) out-of-bounds drag. Two Shift-Command-Right chords advanced through 0:15 to 0:30. The visible tooltip, elapsed time, thumb, and AX all read 0:30; the stale 0:00 preview is absent.
+- mini-global-back0-ax.txt: two Shift-Command-Left chords returned through 0:15 to 0:00 with synchronized AX read-back.
+- mini-ax5.png and mini-ax0-ax.txt: AXIncrement moved 0:00 to 0:05 and AXDecrement returned to 0:00. The visible tooltip and AX value match at each state.
+- now-global30.png: the paused 1440x900 NowPlaying page used the original (616,800) to (52,800) out-of-bounds drag. Two forward global skips reached 0:30 with synchronized tooltip, thumb, elapsed time, and AX.
+- now-global-back0-ax.txt: two backward global skips returned through 0:15 to 0:00.
+- now-ax5.png and now-ax0-ax.txt: AXIncrement and AXDecrement produced 0:05 and 0:00 with matching visible and accessibility values.
+- now-right-end-ax.txt and now-right-back.png: dragging beyond the right endpoint clamped to 1:01:01, then one backward global skip produced 1:00:46. The tooltip follows the current thumb instead of retaining the endpoint preview.
+- now-normal-release.png: an ordinary in-track release committed 30:42, and the visible tooltip and AX both follow 30:42.
+- now-hover-only.png: session CGEvent mouseMoved without down/up displayed a 42:22 pointer preview while elapsed time, thumb, and AX remained 30:42. Hover did not commit a seek.
+- now-arrow-resize.png: ordinary Right moved 30:42 to 30:47, then after resizing to 900x600 without pointer movement another Right read and displayed 30:52.
+
+Evidence discipline and limits
+
+- All eight tracked PNGs were visually inspected and have unique SHA-256 hashes. Additional duplicate-pixel process captures were inspected but are represented only by their AX text.
+- GUI keyboard and pointer input was synthetic Orca/CGEvent input. AXIncrement and AXDecrement were delivered through the accessibility action path and independently read back.
+- Natural playback preservation was verified by the controlled QueuePlayer time callback, not by a human physical trackpad or an audible real-clock playback run.
+- Raw build and test logs are retained locally outside the repository; this summary omits machine-specific paths.
