@@ -526,13 +526,8 @@ final class ResonantButtonKeyboardTests: XCTestCase {
     }
 
     private func focusedScrubberDescription() -> String? {
-        if let element = window?.accessibilityFocusedUIElement as? NSAccessibilityProtocol {
-            if element.accessibilityIdentifier() == "playback-scrubber" {
-                return "playback-scrubber"
-            }
-            if let label = element.accessibilityLabel(), label.hasPrefix("Playback position") {
-                return label
-            }
+        if let description = locallyFocusedScrubberDescription() {
+            return description
         }
         let application = AXUIElementCreateApplication(NSRunningApplication.current.processIdentifier)
         var focused: CFTypeRef?
@@ -555,9 +550,59 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         return nil
     }
 
+    private func locallyFocusedScrubberDescription() -> String? {
+        let directElements = [
+            NSApp.accessibilityApplicationFocusedUIElement,
+            window?.accessibilityFocusedUIElement,
+            window?.contentView?.accessibilityFocusedUIElement
+        ]
+        for case let element as NSAccessibilityProtocol in directElements {
+            if let description = scrubberDescription(for: element) {
+                return description
+            }
+        }
+        guard let window else { return nil }
+        var visited = Set<ObjectIdentifier>()
+        var remainingNodes = 512
+        return focusedScrubber(in: window, visited: &visited, remainingNodes: &remainingNodes)
+    }
+
+    private func focusedScrubber(
+        in element: NSAccessibilityProtocol,
+        visited: inout Set<ObjectIdentifier>,
+        remainingNodes: inout Int
+    ) -> String? {
+        guard remainingNodes > 0 else { return nil }
+        let identity = ObjectIdentifier(element as AnyObject)
+        guard visited.insert(identity).inserted else { return nil }
+        remainingNodes -= 1
+        if element.isAccessibilityFocused(), let description = scrubberDescription(for: element) {
+            return description
+        }
+        for case let child as NSAccessibilityProtocol in element.accessibilityChildren() ?? [] {
+            if let description = focusedScrubber(
+                in: child, visited: &visited, remainingNodes: &remainingNodes) {
+                return description
+            }
+        }
+        return nil
+    }
+
+    private func scrubberDescription(for element: NSAccessibilityProtocol) -> String? {
+        if element.accessibilityIdentifier() == "playback-scrubber" {
+            return "playback-scrubber"
+        }
+        if let label = element.accessibilityLabel(), label.hasPrefix("Playback position") {
+            return label
+        }
+        return nil
+    }
+
     private func focusedElementDiagnostics() -> String {
-        let local = window?.accessibilityFocusedUIElement as? NSAccessibilityProtocol
-        let localDescription = "local id=\(local?.accessibilityIdentifier() ?? "nil"), label=\(local?.accessibilityLabel() ?? "nil")"
+        let local = (NSApp.accessibilityApplicationFocusedUIElement
+            ?? window?.accessibilityFocusedUIElement
+            ?? window?.contentView?.accessibilityFocusedUIElement) as? NSAccessibilityProtocol
+        let localDescription = "local id=\(local?.accessibilityIdentifier() ?? "nil"), label=\(local?.accessibilityLabel() ?? "nil"), responder=\(String(describing: window?.firstResponder))"
         let application = AXUIElementCreateApplication(NSRunningApplication.current.processIdentifier)
         var focused: CFTypeRef?
         let status = AXUIElementCopyAttributeValue(
