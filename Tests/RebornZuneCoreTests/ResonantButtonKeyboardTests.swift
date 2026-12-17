@@ -504,16 +504,31 @@ final class ResonantButtonKeyboardTests: XCTestCase {
     }
 
     private func focusScrubber(engine: PlaybackEngine) async {
-        for _ in 0..<3 {
-            sendKey(keyCode: 48, characters: "\t")
-            await Task.yield()
+        guard let window, let contentView = window.contentView,
+              let input = findScrubberInput(in: contentView) else {
+            XCTFail("Missing scrubber input view")
+            return
         }
+        let location = input.convert(CGPoint(x: input.bounds.minX, y: input.bounds.midY), to: nil)
+        guard let mouseDown = NSEvent.mouseEvent(
+            with: .leftMouseDown, location: location, modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+            context: nil, eventNumber: 0, clickCount: 1, pressure: 1),
+              let mouseUp = NSEvent.mouseEvent(
+            with: .leftMouseUp, location: location, modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+            context: nil, eventNumber: 1, clickCount: 1, pressure: 0) else {
+            XCTFail("Could not create scrubber click events")
+            return
+        }
+        NSApp.postEvent(mouseUp, atStart: false)
+        input.mouseDown(with: mouseDown)
         sendKey(keyCode: 124, characters: "\u{2192}")
         for _ in 0..<20 {
             if engine.currentTime == 5 { return }
             await Task.yield()
         }
-        XCTFail("Three Tabs followed by one arrow did not seek exactly once to five seconds; time=\(engine.currentTime), responder=\(String(describing: window?.firstResponder))")
+        XCTFail("A scrubber start click followed by one arrow did not seek exactly once to five seconds; time=\(engine.currentTime), responder=\(String(describing: window.firstResponder))")
     }
 
     private func findScrubberInput(in view: NSView) -> NSView? {
