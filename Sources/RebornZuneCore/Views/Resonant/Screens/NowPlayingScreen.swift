@@ -355,6 +355,7 @@ public struct NowPlayingScreen: View {
                 palette: .onArt,
                 draggedTime: $draggedTime,
                 currentItemID: engine.currentItem?.id,
+                seekRevision: engine.seekRevision,
                 onSeek: { time, itemID in
                     ResonantSeekPolicy.seek(to: time, itemID: itemID, engine: engine)
                 }

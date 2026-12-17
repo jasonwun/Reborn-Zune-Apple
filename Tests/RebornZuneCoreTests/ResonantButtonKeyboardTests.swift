@@ -375,6 +375,75 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         XCTAssertNotEqual(before, after)
     }
 
+    func testGlobalSkipsReplacePointerPreviewInBothDirections() async throws {
+        let engine = makeSeekableEngine()
+        host(MiniPlayer(engine: engine, spacing: ResonantSpacing.for(.cozy), onOpenNowPlaying: {}))
+        let contentView = try XCTUnwrap(window?.contentView)
+        let input = try XCTUnwrap(findScrubberInput(in: contentView))
+        try moveScrubberPointer(to: input.bounds.midX)
+        try dragScrubber(from: input.bounds.midX, to: -20)
+        let hover = try XCTUnwrap(scrubberTooltipBitmap())
+
+        engine.skipForward()
+        engine.skipForward()
+        var afterForward = hover
+        for _ in 0..<20 {
+            afterForward = try XCTUnwrap(scrubberTooltipBitmap())
+            if engine.currentTime == 30, afterForward != hover { break }
+            await Task.yield()
+        }
+        XCTAssertEqual(engine.currentTime, 30)
+        XCTAssertNotEqual(hover, afterForward)
+
+        let thirtySecondX = input.bounds.width * 30 / 252
+        try moveScrubberPointer(to: input.bounds.midX)
+        try dragScrubber(from: input.bounds.midX, to: thirtySecondX)
+        let backwardHover = try XCTUnwrap(scrubberTooltipBitmap())
+
+        engine.skipBackward()
+        engine.skipBackward()
+        var afterBackward = backwardHover
+        for _ in 0..<20 {
+            afterBackward = try XCTUnwrap(scrubberTooltipBitmap())
+            if engine.currentTime == 0, afterBackward != backwardHover { break }
+            await Task.yield()
+        }
+        XCTAssertEqual(engine.currentTime, 0)
+        XCTAssertNotEqual(backwardHover, afterBackward)
+    }
+
+    func testPlaybackClockKeepsPointerPreview() async throws {
+        let player = KeyboardQueuePlayer()
+        let engine = makeSeekableEngine(player: player)
+        host(MiniPlayer(engine: engine, spacing: ResonantSpacing.for(.cozy), onOpenNowPlaying: {}))
+        let contentView = try XCTUnwrap(window?.contentView)
+        let input = try XCTUnwrap(findScrubberInput(in: contentView))
+        try moveScrubberPointer(to: input.bounds.midX)
+        try dragScrubber(from: input.bounds.midX, to: input.bounds.width * 30 / 252)
+        let currentTimePreview = try XCTUnwrap(scrubberTooltipBitmap())
+
+        try moveScrubberPointer(to: input.bounds.midX)
+        var pointerPreview = currentTimePreview
+        for _ in 0..<20 {
+            pointerPreview = try XCTUnwrap(scrubberTooltipBitmap())
+            if pointerPreview != currentTimePreview { break }
+            await Task.yield()
+        }
+        XCTAssertNotEqual(currentTimePreview, pointerPreview)
+        let revision = engine.seekRevision
+
+        player.onTimeUpdate?(10, nil)
+        for _ in 0..<20 {
+            if engine.currentTime == 10 { break }
+            await Task.yield()
+        }
+        let afterClockUpdate = try XCTUnwrap(scrubberTooltipBitmap())
+
+        XCTAssertEqual(engine.currentTime, 10)
+        XCTAssertEqual(engine.seekRevision, revision)
+        XCTAssertEqual(pointerPreview, afterClockUpdate)
+    }
+
     func testScrubberResizeInvalidatesPointerPreviewUntilPointerMoves() async throws {
         host(
             ResonantScrubber(
@@ -549,8 +618,8 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         func invalidate() {}
     }
 
-    private func makeSeekableEngine() -> PlaybackEngine {
-        let player = KeyboardQueuePlayer()
+    private func makeSeekableEngine(player providedPlayer: KeyboardQueuePlayer? = nil) -> PlaybackEngine {
+        let player = providedPlayer ?? KeyboardQueuePlayer()
         let engine = PlaybackEngine(playerFactory: { player }, timeSource: { 0 })
         engine.setQueue([Music(
             id: "seekable", url: URL(fileURLWithPath: "/tmp/seekable.m4a"),
@@ -587,6 +656,31 @@ final class ResonantButtonKeyboardTests: XCTestCase {
             await Task.yield()
         }
         XCTFail("A scrubber start click followed by one arrow did not seek exactly once to five seconds; time=\(engine.currentTime), responder=\(String(describing: window.firstResponder))")
+    }
+
+    private func dragScrubber(from startX: CGFloat, to endX: CGFloat) throws {
+        guard let window, let contentView = window.contentView,
+              let input = findScrubberInput(in: contentView) else {
+            XCTFail("Missing scrubber input view")
+            return
+        }
+        func event(
+            _ type: NSEvent.EventType, x: CGFloat, number: Int, pressure: Float
+        ) throws -> NSEvent {
+            let location = input.convert(CGPoint(x: x, y: input.bounds.midY), to: nil)
+            return try XCTUnwrap(NSEvent.mouseEvent(
+                with: type, location: location, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime,
+                windowNumber: window.windowNumber, context: nil,
+                eventNumber: number, clickCount: 1, pressure: pressure))
+        }
+        let mouseDown = try event(.leftMouseDown, x: startX, number: 0, pressure: 1)
+        let dragged = try event(.leftMouseDragged, x: endX, number: 1, pressure: 1)
+        let mouseUp = try event(.leftMouseUp, x: endX, number: 2, pressure: 0)
+        NSApp.postEvent(dragged, atStart: false)
+        NSApp.postEvent(mouseUp, atStart: false)
+        input.mouseDown(with: mouseDown)
+        RunLoop.current.run(until: Date())
     }
 
     private func moveScrubberPointer(to x: CGFloat) throws {

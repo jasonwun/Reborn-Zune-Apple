@@ -300,6 +300,7 @@ public struct MiniPlayer: View {
             draggedTime: $draggedTime,
             currentItemID: engine.currentItem?.id,
             keyboardRequest: $scrubberKeyboardRequest,
+            seekRevision: engine.seekRevision,
             focused: $scrubberFocused,
             onSeek: { time, itemID in
                 ResonantSeekPolicy.seek(to: time, itemID: itemID, engine: engine)

@@ -84,6 +84,7 @@ public struct ResonantScrubber: View {
     let onSeek: (TimeInterval, String?) -> Void
     let externalFocus: FocusState<Bool>.Binding?
     let externalKeyboardRequest: Binding<ResonantScrubberKeyboardRequest>?
+    let seekRevision: UInt
 
     @State private var hovering = false
     @State private var hoverLocation: CGPoint?
@@ -136,6 +137,7 @@ public struct ResonantScrubber: View {
         draggedTime: Binding<TimeInterval?>,
         currentItemID: String?,
         keyboardRequest: Binding<ResonantScrubberKeyboardRequest>? = nil,
+        seekRevision: UInt = 0,
         focused: FocusState<Bool>.Binding? = nil,
         onSeek: @escaping (TimeInterval, String?) -> Void
     ) {
@@ -151,6 +153,7 @@ public struct ResonantScrubber: View {
         self.currentItemID = currentItemID
         self.externalFocus = focused
         self.externalKeyboardRequest = keyboardRequest
+        self.seekRevision = seekRevision
         self.onSeek = onSeek
     }
 
@@ -308,6 +311,9 @@ public struct ResonantScrubber: View {
             .onChange(of: externalKeyboardRequest?.wrappedValue) { _, request in
                 if let request { keyboardSeek(by: request.delta) }
             }
+            .onChange(of: seekRevision) { _, _ in
+                clearHoverPreview()
+            }
             .onKeyPress(.escape) {
                 guard cancelDrag() else { return .ignored }
                 return .handled
@@ -383,10 +389,14 @@ public struct ResonantScrubber: View {
     }
 
     private func keyboardSeek(by delta: TimeInterval) {
-        hoverLocation = nil
-        hoverLocationWidth = nil
+        clearHoverPreview()
         focusVisibility.keyPressed(focused: focusBinding.wrappedValue)
         seek(by: delta)
+    }
+
+    private func clearHoverPreview() {
+        hoverLocation = nil
+        hoverLocationWidth = nil
     }
 
     private func seek(by delta: TimeInterval) {
