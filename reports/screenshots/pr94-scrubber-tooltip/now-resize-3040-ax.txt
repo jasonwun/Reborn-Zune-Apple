@@ -1,0 +1,28 @@
+App=dev.yjd.rebornzune.macos (pid 18329)
+Window: "Reborn Zune", App: Reborn Zune.
+
+0 standard window Reborn Zune
+	56 button Back
+	57 text NOW PLAYING
+	58 text ESC
+	60 image
+	59 text FROM LONG ISLAND CITY · 2024
+	61 text an exceptionally long mini player track title that must truncate at the tail
+	62 text Wayne Holloway
+	63 text 30:40
+	64 container Playback position 30:40 / 1:01:01, Secondary Actions: increment, decrement
+	65 text -30:20
+	66 button Shuffle
+	67 button Repeat
+	68 button Previous Track
+	69 button Play
+	70 button Next Track
+	71 button Up Next
+	72 image Volume High
+	73 slider (settable) Volume, Value: 100, Secondary Actions: increment, decrement
+		74 value indicator
+	53 close button
+	54 full screen button, Secondary Actions: zoom the window
+	55 minimize button
+
+The focused UI element is 64 container Playback position 30:40 / 1:01:01, Secondary Actions: increment, decrement.

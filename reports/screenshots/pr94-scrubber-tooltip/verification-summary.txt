@@ -1,0 +1,42 @@
+PR 94 scrubber tooltip verification
+
+Initial product commit: e209bb599870988e8603ff7ea6ee71e251a70fe3
+Final width-tag product commit: a00f6be064cb1a3bb535e9d37ed51a48ed0d6d2e
+Final tested product package: 41e94563c79410fc1589f11a1b52fc2330bb8272
+
+Automated verification
+
+- TDD red: keyboard seek left the tooltip bitmap unchanged at 5671 bytes while playback advanced from 0:05 to 0:10.
+- TDD green: the same keyboard test passes after keyboard input clears the stale pointer coordinate.
+- TDD red: resizing 200 to 100 points left the tooltip bitmap unchanged at 5654 bytes.
+- TDD green: the same resize test passes after geometry changes invalidate the coordinate; a real mouseMoved event restores pointer preview.
+- Focused keyboard, scrubber, and MiniPlayer suites: 42 tests, 0 failures.
+- Full Swift suite: 530 tests, 3 skipped, 0 failures in 24.808 seconds.
+- Swift build and independent-DerivedData Debug app build succeeded. Ad-hoc signature verification passed.
+- Existing drag cancellation coverage passes in the focused and full suites; drag-session behavior was not changed.
+
+Native same-frame screenshot and AX evidence
+
+- mini-background-click.png: an ordinary unmodified synthetic background down/up at window point (685,842) left playback at 0:00 with no focused element. The post-action AX diff reported no change.
+- mini-foreground-click.png: the same ordinary down/up in the foreground sought to 23:55. AX read 23:55 / 1:01:01 and focused Playback position. This was a click, not a drag.
+- mini-no-resize-3035.png: after the 30:30 drag, one Right arrow read 30:35 in AX. The visible tooltip is 30:35 and follows the current thumb.
+- mini-resize-3040.png: after resizing 1440x900 to 900x600 without pointer movement, Right read 30:40 in AX. The visible tooltip and thumb are both at the current 30:40 position near window x=450; the stale 50:25 preview is absent.
+- mini-pointer-recovery.png: a session CGEvent mouseMoved without down/up restored pointer preview at 46:04 near x=500. The thumb and AX playback value remain 30:40 near x=450.
+- mini-left-keyboard-0025.png: dragging beyond the left endpoint released at 0:00, then five Right arrows advanced through 0:05, 0:10, 0:15, and 0:20 to 0:25. AX and the visible tooltip both read 0:25; the stale 0:00 preview is absent. The tooltip remains start-clamped while the thumb is near the start.
+- now-no-resize-3035.png: the complete NowPlaying page reads 30:35 in AX after one Right arrow. The visible tooltip and thumb follow 30:35.
+- now-resize-3040.png: after resizing 900x600 to 1440x900 without pointer movement, Right read 30:40 in AX. The visible tooltip and thumb are both at the current 30:40 position near window x=720; the stale 18:01 preview is absent.
+- now-pointer-recovery.png: a session CGEvent mouseMoved without down/up restored pointer preview at 42:22 near x=950. The thumb and AX playback value remain 30:40 near x=720.
+
+Final product-package revalidation
+
+- final-mini-resize-3040.png: the final width-tag implementation again reads and displays 30:40 after 1440x900 to 900x600 resizing without pointer movement.
+- final-mini-pointer-recovery.png: after a foreground same-point click read 30:30, session mouseMoved without down/up restored 46:04 pointer preview. AX and the thumb remain 30:30.
+- final-now-resize-3040.png: the final NowPlaying implementation again reads and displays 30:40 after 900x600 to 1440x900 resizing without pointer movement.
+- final-now-pointer-recovery.png: session mouseMoved without down/up restored 42:22 pointer preview while AX and the thumb remain 30:40.
+
+Evidence discipline and limits
+
+- Every PNG was visually inspected and all thirteen SHA-256 hashes are unique.
+- Each AX text file is the accessibility read-back paired with the same action/frame as its PNG.
+- GUI input was synthetic Orca/CGEvent input. The foreground click and session-level pointer movement do not establish human physical trackpad behavior.
+- Raw build and test logs are retained locally outside the repository; this tracked summary intentionally omits machine-specific paths.

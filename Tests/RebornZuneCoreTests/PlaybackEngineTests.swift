@@ -799,6 +799,74 @@ final class PlaybackEngineTests: XCTestCase {
         XCTAssertEqual(info?[MPNowPlayingInfoPropertyPlaybackRate] as? Double, 0)
     }
 
+    func testScrubberCancelRestoresStartTimeAfterPlayingAdvancesWithoutSecondCommit() {
+        let player = FakeQueuePlayer()
+        let engine = makeEngine(player: player)
+        engine.setQueue([makeMusic("cancel-playing", duration: 100)])
+        engine.seek(to: 30)
+        engine.play()
+        var session = ResonantScrubberDragSession()
+        session.begin(currentTime: engine.currentTime, itemID: engine.currentItem?.id, at: 80)
+        player.onTimeUpdate?(35, 100)
+        XCTAssertEqual(engine.currentTime, 35)
+
+        let original = session.cancel()
+        ResonantSeekPolicy.seek(to: original!, itemID: session.itemID, engine: engine)
+
+        XCTAssertEqual(engine.currentTime, 30)
+        XCTAssertEqual(engine.state, .playing)
+        XCTAssertTrue(player.isPlaying)
+        let commitCount = player.seekPositions.count
+        XCTAssertNil(session.end())
+        XCTAssertEqual(player.seekPositions.count, commitCount)
+    }
+
+    func testScrubberCancelRestoresStartTimeAndPreservesPausedState() {
+        let player = FakeQueuePlayer()
+        let engine = makeEngine(player: player)
+        engine.setQueue([makeMusic("cancel-paused", duration: 100)])
+        engine.seek(to: 30)
+        engine.play()
+        player.currentTime = 30
+        engine.pause()
+        var session = ResonantScrubberDragSession()
+        session.begin(currentTime: engine.currentTime, itemID: engine.currentItem?.id, at: 80)
+        player.onTimeUpdate?(35, 100)
+
+        let original = session.cancel()
+        ResonantSeekPolicy.seek(to: original!, itemID: session.itemID, engine: engine)
+
+        XCTAssertEqual(engine.currentTime, 30)
+        XCTAssertEqual(engine.state, .paused)
+        XCTAssertFalse(player.isPlaying)
+        XCTAssertNil(session.end())
+    }
+
+    func testScrubberCancelAndReleaseCannotSeekReplacementTrack() {
+        let player = FakeQueuePlayer()
+        let engine = makeEngine(player: player)
+        let tracks = [makeMusic("cancel-original", duration: 100), makeMusic("cancel-replacement", duration: 100)]
+        engine.setQueue(tracks)
+        engine.seek(to: 30)
+        var session = ResonantScrubberDragSession()
+        session.begin(currentTime: engine.currentTime, itemID: tracks[0].id, at: 80)
+        engine.next()
+        player.onTimeUpdate?(4, 100)
+        let commitCount = player.seekPositions.count
+
+        let original = session.cancel()
+        ResonantSeekPolicy.seek(to: original!, itemID: session.itemID, engine: engine)
+        XCTAssertNil(session.end())
+
+        var release = ResonantScrubberDragSession()
+        release.begin(currentTime: 30, itemID: tracks[0].id, at: 80)
+        ResonantSeekPolicy.seek(to: release.end()!, itemID: tracks[0].id, engine: engine)
+
+        XCTAssertEqual(engine.currentItem?.id, tracks[1].id)
+        XCTAssertEqual(engine.currentTime, 4)
+        XCTAssertEqual(player.seekPositions.count, commitCount)
+    }
+
     func testPausedRealItemDoesNotEnterBuffering() async throws {
         let engine = PlaybackEngine()
         engine.setQueue([makeSilenceTrack("paused-buffer")])

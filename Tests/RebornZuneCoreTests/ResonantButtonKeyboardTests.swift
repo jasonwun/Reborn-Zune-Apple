@@ -236,15 +236,16 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         XCTAssertEqual(requestCount, 1)
     }
 
-    func testScrubberTabPassesThroughOutsidePlaylistDetail() {
+    func testScrubberTabPassesThroughOutsidePlaylistDetail() async {
         let routes: [ResonantRouter.Route] = [.albums, .artists, .search, .playlists]
 
         for route in routes {
             var requestCount = 0
             var forwardedTabCount = 0
+            let engine = makeSeekableEngine()
             host(
                 MiniPlayer(
-                    engine: PlaybackEngine(),
+                    engine: engine,
                     spacing: ResonantSpacing.for(.cozy),
                     onOpenNowPlaying: {}
                 )
@@ -253,6 +254,7 @@ final class ResonantButtonKeyboardTests: XCTestCase {
                     MiniPlayerTabPolicy.action(for: route) { requestCount += 1 }
                 )
             )
+            await focusScrubber(engine: engine)
             let monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
                 if event.keyCode == 48 { forwardedTabCount += 1 }
                 return event
@@ -266,11 +268,12 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         }
     }
 
-    func testScrubberTabUsesPlaylistFocusAction() {
+    func testScrubberTabUsesPlaylistFocusAction() async {
         var requestCount = 0
+        let engine = makeSeekableEngine()
         host(
             MiniPlayer(
-                engine: PlaybackEngine(),
+                engine: engine,
                 spacing: ResonantSpacing.for(.cozy),
                 onOpenNowPlaying: {}
             )
@@ -279,10 +282,207 @@ final class ResonantButtonKeyboardTests: XCTestCase {
                 MiniPlayerTabPolicy.action(for: .playlist("playlist")) { requestCount += 1 }
             )
         )
+        await focusScrubber(engine: engine)
+        XCTAssertEqual(requestCount, 0, "Focus setup must not hand off before the final Tab")
 
         sendKey(keyCode: 48, characters: "\t")
 
         XCTAssertEqual(requestCount, 1)
+    }
+
+    func testDisabledScrubberCannotSeekOrInterceptTab() {
+        let emptyEngine = PlaybackEngine()
+        let unknownDurationEngine = PlaybackEngine()
+        unknownDurationEngine.setQueue([Music(
+            id: "unknown-duration", url: URL(fileURLWithPath: "/tmp/unknown-duration.m4a"),
+            title: "Unknown Duration", artist: "Artist", albumArtist: "Artist",
+            albumTitle: "Album", year: nil, duration: 0, artworkData: nil
+        )])
+
+        for engine in [emptyEngine, unknownDurationEngine] {
+            var requestCount = 0
+            var forwardedTabCount = 0
+            var signals: [PlaybackSignal] = []
+            engine.playbackSignalHandler = { signals.append($0) }
+            host(
+                MiniPlayer(engine: engine, spacing: ResonantSpacing.for(.cozy), onOpenNowPlaying: {})
+                    .environment(
+                        \.resonantScrubberTabAction,
+                        MiniPlayerTabPolicy.action(for: .playlist("playlist")) { requestCount += 1 }
+                    )
+            )
+            let monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+                if event.keyCode == 48 { forwardedTabCount += 1 }
+                return event
+            }
+
+            sendKey(keyCode: 124, characters: "\u{2192}")
+            XCTAssertEqual(engine.currentTime, 0)
+            XCTAssertTrue(signals.filter { if case .seek = $0 { true } else { false } }.isEmpty)
+            if let window, let input = findScrubberInput(in: window.contentView!) {
+                let point = input.convert(CGPoint(x: input.bounds.midX, y: input.bounds.midY), to: input.superview)
+                XCTAssertNil(input.hitTest(point), "Disabled duration must remove the real pointer event route")
+            } else {
+                XCTFail("Missing scrubber input view")
+            }
+            sendKey(keyCode: 48, characters: "\t")
+            if let monitor { NSEvent.removeMonitor(monitor) }
+
+            XCTAssertEqual(requestCount, 0)
+            XCTAssertEqual(forwardedTabCount, 1)
+        }
+    }
+
+    func testKnownDurationArrowRoutesExactlyOneSeek() async {
+        let engine = makeSeekableEngine()
+        var signals: [PlaybackSignal] = []
+        engine.playbackSignalHandler = { signals.append($0) }
+        host(MiniPlayer(engine: engine, spacing: ResonantSpacing.for(.cozy), onOpenNowPlaying: {}))
+        await focusScrubber(engine: engine)
+        let initialSeekCount = signals.filter { if case .seek = $0 { true } else { false } }.count
+
+        sendKey(keyCode: 124, characters: "\u{2192}")
+        await Task.yield()
+        await Task.yield()
+
+        XCTAssertEqual(engine.currentTime, 10)
+        XCTAssertEqual(
+            signals.filter { if case .seek = $0 { true } else { false } }.count,
+            initialSeekCount + 1,
+            "One arrow event must take one shared keyboard seek path")
+        if let window, let input = findScrubberInput(in: window.contentView!) {
+            let point = input.convert(CGPoint(x: input.bounds.midX, y: input.bounds.midY), to: input.superview)
+            XCTAssertNotNil(input.hitTest(point), "Known duration must keep the real pointer event route enabled")
+        } else {
+            XCTFail("Missing scrubber input view")
+        }
+    }
+
+    func testKeyboardSeekReplacesPointerPreviewWithCurrentTime() async throws {
+        let engine = makeSeekableEngine()
+        host(MiniPlayer(engine: engine, spacing: ResonantSpacing.for(.cozy), onOpenNowPlaying: {}))
+        await focusScrubber(engine: engine)
+        let before = try XCTUnwrap(scrubberTooltipBitmap())
+
+        sendKey(keyCode: 124, characters: "\u{2192}")
+        for _ in 0..<20 {
+            if engine.currentTime == 10 { break }
+            await Task.yield()
+        }
+        let after = try XCTUnwrap(scrubberTooltipBitmap())
+
+        XCTAssertEqual(engine.currentTime, 10)
+        XCTAssertNotEqual(before, after)
+    }
+
+    func testGlobalSkipsReplacePointerPreviewInBothDirections() async throws {
+        let engine = makeSeekableEngine()
+        host(MiniPlayer(engine: engine, spacing: ResonantSpacing.for(.cozy), onOpenNowPlaying: {}))
+        let contentView = try XCTUnwrap(window?.contentView)
+        let input = try XCTUnwrap(findScrubberInput(in: contentView))
+        try moveScrubberPointer(to: input.bounds.midX)
+        try dragScrubber(from: input.bounds.midX, to: -20)
+        let hover = try XCTUnwrap(scrubberTooltipBitmap())
+
+        engine.skipForward()
+        engine.skipForward()
+        var afterForward = hover
+        for _ in 0..<20 {
+            afterForward = try XCTUnwrap(scrubberTooltipBitmap())
+            if engine.currentTime == 30, afterForward != hover { break }
+            await Task.yield()
+        }
+        XCTAssertEqual(engine.currentTime, 30)
+        XCTAssertNotEqual(hover, afterForward)
+
+        let thirtySecondX = input.bounds.width * 30 / 252
+        try moveScrubberPointer(to: input.bounds.midX)
+        try dragScrubber(from: input.bounds.midX, to: thirtySecondX)
+        let backwardHover = try XCTUnwrap(scrubberTooltipBitmap())
+
+        engine.skipBackward()
+        engine.skipBackward()
+        var afterBackward = backwardHover
+        for _ in 0..<20 {
+            afterBackward = try XCTUnwrap(scrubberTooltipBitmap())
+            if engine.currentTime == 0, afterBackward != backwardHover { break }
+            await Task.yield()
+        }
+        XCTAssertEqual(engine.currentTime, 0)
+        XCTAssertNotEqual(backwardHover, afterBackward)
+    }
+
+    func testPlaybackClockKeepsPointerPreview() async throws {
+        let player = KeyboardQueuePlayer()
+        let engine = makeSeekableEngine(player: player)
+        host(MiniPlayer(engine: engine, spacing: ResonantSpacing.for(.cozy), onOpenNowPlaying: {}))
+        let contentView = try XCTUnwrap(window?.contentView)
+        let input = try XCTUnwrap(findScrubberInput(in: contentView))
+        try moveScrubberPointer(to: input.bounds.midX)
+        try dragScrubber(from: input.bounds.midX, to: input.bounds.width * 30 / 252)
+        let currentTimePreview = try XCTUnwrap(scrubberTooltipBitmap())
+
+        try moveScrubberPointer(to: input.bounds.midX)
+        var pointerPreview = currentTimePreview
+        for _ in 0..<20 {
+            pointerPreview = try XCTUnwrap(scrubberTooltipBitmap())
+            if pointerPreview != currentTimePreview { break }
+            await Task.yield()
+        }
+        XCTAssertNotEqual(currentTimePreview, pointerPreview)
+        let revision = engine.seekRevision
+
+        player.onTimeUpdate?(10, nil)
+        for _ in 0..<20 {
+            if engine.currentTime == 10 { break }
+            await Task.yield()
+        }
+        let afterClockUpdate = try XCTUnwrap(scrubberTooltipBitmap())
+
+        XCTAssertEqual(engine.currentTime, 10)
+        XCTAssertEqual(engine.seekRevision, revision)
+        XCTAssertEqual(pointerPreview, afterClockUpdate)
+    }
+
+    func testScrubberResizeInvalidatesPointerPreviewUntilPointerMoves() async throws {
+        host(
+            ResonantScrubber(
+                currentTime: 30,
+                duration: 240,
+                draggedTime: .constant(nil),
+                onSeek: { _ in }
+            )
+            .frame(maxWidth: .infinity)
+            .frame(height: ResonantScrubber.hitTargetHeight),
+            size: CGSize(width: 200, height: 120)
+        )
+        let resting = try XCTUnwrap(scrubberTooltipBitmap())
+        try moveScrubberPointer(to: 0)
+        var before = resting
+        for _ in 0..<20 {
+            before = try XCTUnwrap(scrubberTooltipBitmap())
+            if before != resting { break }
+            await Task.yield()
+        }
+        XCTAssertNotEqual(resting, before, "Pointer entry must produce a visible hover preview")
+
+        try await resizeScrubber(to: 100)
+        var afterResize = before
+        for _ in 0..<20 {
+            afterResize = try XCTUnwrap(scrubberTooltipBitmap())
+            if afterResize != before { break }
+            await Task.yield()
+        }
+        XCTAssertNotEqual(before, afterResize)
+
+        try moveScrubberPointer(to: 50)
+        var afterPointerMove = afterResize
+        for _ in 0..<20 {
+            afterPointerMove = try XCTUnwrap(scrubberTooltipBitmap())
+            if afterPointerMove != afterResize { break }
+            await Task.yield()
+        }
+        XCTAssertNotEqual(afterResize, afterPointerMove)
     }
 
     func testEnteringPlaylistDoesNotAutoFocusPlayList() async throws {
@@ -403,6 +603,138 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         controller.view.layoutSubtreeIfNeeded()
         RunLoop.current.run(until: Date())
         self.window = window
+    }
+
+    private final class KeyboardQueuePlayer: QueuePlayer {
+        var volume: Double = 1
+        var currentTime: TimeInterval = 0
+        var onTimeUpdate: ((TimeInterval, TimeInterval?) -> Void)?
+        var onPlaybackStatusChange: ((QueuePlaybackStatus) -> Void)?
+        var onItemEnd: (() -> Void)?
+        func replaceItems(with urls: [URL]) {}
+        func play() {}
+        func pause() {}
+        func seek(to seconds: TimeInterval) {}
+        func invalidate() {}
+    }
+
+    private func makeSeekableEngine(player providedPlayer: KeyboardQueuePlayer? = nil) -> PlaybackEngine {
+        let player = providedPlayer ?? KeyboardQueuePlayer()
+        let engine = PlaybackEngine(playerFactory: { player }, timeSource: { 0 })
+        engine.setQueue([Music(
+            id: "seekable", url: URL(fileURLWithPath: "/tmp/seekable.m4a"),
+            title: "Seekable", artist: "Artist", albumArtist: "Artist",
+            albumTitle: "Album", year: nil, duration: 252, artworkData: nil
+        )])
+        XCTAssertEqual(engine.duration, 252)
+        return engine
+    }
+
+    private func focusScrubber(engine: PlaybackEngine) async {
+        guard let window, let contentView = window.contentView,
+              let input = findScrubberInput(in: contentView) else {
+            XCTFail("Missing scrubber input view")
+            return
+        }
+        let location = input.convert(CGPoint(x: input.bounds.minX, y: input.bounds.midY), to: nil)
+        guard let mouseDown = NSEvent.mouseEvent(
+            with: .leftMouseDown, location: location, modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+            context: nil, eventNumber: 0, clickCount: 1, pressure: 1),
+              let mouseUp = NSEvent.mouseEvent(
+            with: .leftMouseUp, location: location, modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+            context: nil, eventNumber: 1, clickCount: 1, pressure: 0) else {
+            XCTFail("Could not create scrubber click events")
+            return
+        }
+        NSApp.postEvent(mouseUp, atStart: false)
+        input.mouseDown(with: mouseDown)
+        sendKey(keyCode: 124, characters: "\u{2192}")
+        for _ in 0..<20 {
+            if engine.currentTime == 5 { return }
+            await Task.yield()
+        }
+        XCTFail("A scrubber start click followed by one arrow did not seek exactly once to five seconds; time=\(engine.currentTime), responder=\(String(describing: window.firstResponder))")
+    }
+
+    private func dragScrubber(from startX: CGFloat, to endX: CGFloat) throws {
+        guard let window, let contentView = window.contentView,
+              let input = findScrubberInput(in: contentView) else {
+            XCTFail("Missing scrubber input view")
+            return
+        }
+        func event(
+            _ type: NSEvent.EventType, x: CGFloat, number: Int, pressure: Float
+        ) throws -> NSEvent {
+            let location = input.convert(CGPoint(x: x, y: input.bounds.midY), to: nil)
+            return try XCTUnwrap(NSEvent.mouseEvent(
+                with: type, location: location, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime,
+                windowNumber: window.windowNumber, context: nil,
+                eventNumber: number, clickCount: 1, pressure: pressure))
+        }
+        let mouseDown = try event(.leftMouseDown, x: startX, number: 0, pressure: 1)
+        let dragged = try event(.leftMouseDragged, x: endX, number: 1, pressure: 1)
+        let mouseUp = try event(.leftMouseUp, x: endX, number: 2, pressure: 0)
+        NSApp.postEvent(dragged, atStart: false)
+        NSApp.postEvent(mouseUp, atStart: false)
+        input.mouseDown(with: mouseDown)
+        RunLoop.current.run(until: Date())
+    }
+
+    private func moveScrubberPointer(to x: CGFloat) throws {
+        guard let window, let contentView = window.contentView,
+              let input = findScrubberInput(in: contentView) else {
+            XCTFail("Missing scrubber input view")
+            return
+        }
+        let location = input.convert(CGPoint(x: x, y: input.bounds.midY), to: nil)
+        let event = try XCTUnwrap(NSEvent.mouseEvent(
+            with: .mouseMoved, location: location, modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+            context: nil, eventNumber: 0, clickCount: 0, pressure: 0))
+        input.mouseMoved(with: event)
+        RunLoop.current.run(until: Date())
+    }
+
+    private func resizeScrubber(to width: CGFloat) async throws {
+        let contentView = try XCTUnwrap(window?.contentView)
+        contentView.frame.size.width = width
+        contentView.layoutSubtreeIfNeeded()
+        for _ in 0..<20 {
+            if let input = findScrubberInput(in: contentView), input.bounds.width == width {
+                return
+            }
+            await Task.yield()
+        }
+        XCTFail("Scrubber did not resize to \(width) points")
+    }
+
+    private func scrubberTooltipBitmap() -> Data? {
+        guard let contentView = window?.contentView,
+              let input = findScrubberInput(in: contentView) else { return nil }
+        contentView.layoutSubtreeIfNeeded()
+        let inputFrame = input.convert(input.bounds, to: contentView)
+        let tooltipRect = CGRect(
+            x: inputFrame.minX + 28 - 32,
+            y: inputFrame.minY - 18 - 16,
+            width: 64,
+            height: 32
+        )
+        guard let bitmap = contentView.bitmapImageRepForCachingDisplay(in: tooltipRect) else {
+            return nil
+        }
+        contentView.cacheDisplay(in: tooltipRect, to: bitmap)
+        return bitmap.representation(using: .png, properties: [:])
+    }
+
+    private func findScrubberInput(in view: NSView) -> NSView? {
+        if view.accessibilityIdentifier() == "playback-scrubber-input" { return view }
+        for subview in view.subviews {
+            if let match = findScrubberInput(in: subview) { return match }
+        }
+        return nil
     }
 
     private func focusButton() {

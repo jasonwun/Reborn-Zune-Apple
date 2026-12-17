@@ -23,6 +23,7 @@ public final class PlaybackEngine {
     }
     public private(set) var currentTime: TimeInterval = 0
     public private(set) var duration: TimeInterval = 0
+    public private(set) var seekRevision: UInt = 0
     public var persistenceSnapshot: PlaybackQueueSnapshot {
         PlaybackQueueSnapshot(
             originalTrackIDs: originalQueue.compactMap { UUID(uuidString: $0.id) },
@@ -498,6 +499,7 @@ public final class PlaybackEngine {
         accumulateActivePlayback()
         let clamped = max(0, min(seconds, duration))
         currentTime = clamped
+        seekRevision &+= 1
         player?.seek(to: clamped)
         if let currentItem { emit(.seek(trackID: currentItem.id)) }
         publishNowPlaying()

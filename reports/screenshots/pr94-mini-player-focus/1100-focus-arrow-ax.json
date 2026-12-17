@@ -1,0 +1,65 @@
+{
+  "id": "68d4e141-3e3c-431e-a50e-72121cff00cb",
+  "ok": true,
+  "result": {
+    "screenshotStatus": {
+      "state": "skipped",
+      "reason": "no_screenshot_flag"
+    },
+    "action": {
+      "path": "synthetic",
+      "delivery": "foreground",
+      "actionName": "pressKey",
+      "fallbackReason": null,
+      "verification": {
+        "reason": "synthetic_input",
+        "actualPreview": null,
+        "state": "unverified"
+      },
+      "targetWindowId": 60255
+    },
+    "screenshot": null,
+    "snapshot": {
+      "disabledElementIndexes": [],
+      "window": {
+        "isOffscreen": false,
+        "title": "Reborn Zune",
+        "id": 60255,
+        "height": 700,
+        "isMinimized": false,
+        "width": 1100,
+        "screenIndex": 0,
+        "platform": {
+          "layer": 0
+        },
+        "x": 0,
+        "y": 33
+      },
+      "id": "B42740A6-422D-48D9-8844-B8AD99602F88",
+      "focusedElementId": 19,
+      "coordinateSpace": "window",
+      "elementCount": 34,
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 86820)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\nChanges since the previous snapshot (~ changed, - removed). Unchanged elements are omitted and keep their indexes.\n~ \t17 text 1:06\n~ \t19 container Playback position 1:06 / 1:59, Secondary Actions: increment, decrement\n\nThe focused UI element is 19 container Playback position 1:06 / 1:59, Secondary Actions: increment, decrement.",
+      "app": {
+        "pid": 86820,
+        "name": "Reborn Zune",
+        "bundleId": "dev.yjd.rebornzune.macos"
+      },
+      "truncation": {
+        "maxDepth": 64,
+        "maxNodes": 1200,
+        "maxDepthReached": false,
+        "truncated": false
+      },
+      "treeDiff": {
+        "baseSnapshotId": "AD1DB8D3-6863-467A-93E8-C5B5DD29691B",
+        "changed": 2,
+        "added": 0,
+        "removed": 0
+      }
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

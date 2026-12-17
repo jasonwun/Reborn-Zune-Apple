@@ -1,0 +1,54 @@
+{
+  "id": "bb124a13-da97-4616-a958-17dd62e732cd",
+  "ok": true,
+  "result": {
+    "snapshot": {
+      "elementCount": 52,
+      "app": {
+        "name": "Reborn Zune",
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "pid": 50741
+      },
+      "coordinateSpace": "window",
+      "truncation": {
+        "maxNodes": 1200,
+        "truncated": false,
+        "maxDepthReached": false,
+        "maxDepth": 64
+      },
+      "id": "9B82C2A3-C76B-470C-9CBE-9603B6DB0EEF",
+      "disabledElementIndexes": [
+        7,
+        8,
+        10,
+        19,
+        20,
+        21
+      ],
+      "window": {
+        "title": "Reborn Zune",
+        "x": 0,
+        "isOffscreen": false,
+        "screenIndex": 0,
+        "height": 600,
+        "width": 900,
+        "platform": {
+          "layer": 0
+        },
+        "id": 59831,
+        "y": 33,
+        "isMinimized": false
+      },
+      "focusedElementId": 35,
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 50741)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n1 of 52 elements match \"Pause\"; showing them with their ancestors.\n0 standard window Reborn Zune\n\t42 button Pause\n\nThe focused UI element is 35 container Playback position 30:30 / 1:01:01, Secondary Actions: increment, decrement."
+    },
+    "screenshotStatus": {
+      "state": "skipped",
+      "reason": "no_screenshot_flag"
+    },
+    "screenshot": null
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

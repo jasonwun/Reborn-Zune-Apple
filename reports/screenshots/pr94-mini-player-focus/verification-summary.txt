@@ -1,0 +1,16 @@
+Verification summary
+
+- Swift build: succeeded.
+- Debug app build: succeeded with independent DerivedData.
+- Swift test: 528 tests, 3 skipped, 0 failures in 24.499 seconds.
+- Environment: Swift 6.4.4, Xcode 27.3.
+- Raw logs are retained locally outside the repository; tracked evidence uses this summary to avoid machine-specific paths.
+
+Evidence frames
+
+- 1100-focus-bottom.png is cropped from 1100-focus-full.png in the same frame.
+- 1100-pointer-bottom.png is cropped from 1100-pointer-full.png in the same frame.
+- 1100-stable-bottom.png is cropped from 1100-stable-full.png in the same settled frame; no time ghost is visible behind transport controls.
+- Focus, pointer, stable, and run4 captures are different frames and runs. They are not simultaneous or before/after states of one continuous capture.
+- 1100-run4-after-release.png is the final cancellation frame. Its AX and visible tooltip both read 0:03, and the separate continued AX result reads 0:04.
+- GUI input was synthetic Orca/CGEvent input with AX and native screenshot read-back, not human physical trackpad input.

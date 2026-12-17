@@ -1,0 +1,47 @@
+{
+  "id": "4b9bdf83-9bb0-4a26-b429-f2dd1fe667bd",
+  "ok": true,
+  "result": {
+    "screenshot": null,
+    "screenshotStatus": {
+      "state": "skipped",
+      "reason": "no_screenshot_flag"
+    },
+    "snapshot": {
+      "truncation": {
+        "maxNodes": 1200,
+        "maxDepth": 64,
+        "maxDepthReached": false,
+        "truncated": false
+      },
+      "app": {
+        "pid": 92139,
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "name": "Reborn Zune"
+      },
+      "window": {
+        "id": 60343,
+        "x": 0,
+        "title": "Reborn Zune",
+        "width": 1100,
+        "height": 700,
+        "isMinimized": false,
+        "isOffscreen": false,
+        "platform": {
+          "layer": 0
+        },
+        "y": 33,
+        "screenIndex": 0
+      },
+      "id": "792D21A6-FF60-415A-A8A7-46DC4DBBBD75",
+      "focusedElementId": 19,
+      "elementCount": 34,
+      "coordinateSpace": "window",
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 92139)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n0 standard window Reborn Zune\n\t1 button home\n\t2 button albums\n\t3 button playlists\n\t4 button artists\n\t5 button search\n\t6 button Settings\n\t7 text Isolation Album\n\t8 text Isolation Album\n\t9 text Isolation Album cover\n\t10 button Open artist Isolation Artist\n\t11 text Isolated Playback Cancellation Track\n\t12 text Isolation Album cover\n\t13 button play album\n\t14 button view tracks\n\t15 button Go to album 1\n\t16 button Open Now Playing\n\t17 button Isolated Playback Cancellation Track\n\t18 text 0:03\n\t19 container Playback position 0:03 / 1:59, Secondary Actions: increment, decrement\n\t20 text 1:59\n\t21 text Isolation Artist\n\t22 button Shuffle\n\t23 button Back\n\t24 button Pause\n\t25 button Forward\n\t26 button Repeat 1\n\t27 image Volume High\n\t28 slider (settable) Volume, Value: 100, Secondary Actions: increment, decrement\n\t\t29 value indicator\n\t30 button Up Next\n\t31 close button\n\t32 full screen button, Secondary Actions: zoom the window\n\t33 minimize button\n\nThe focused UI element is 19 container Playback position 0:03 / 1:59, Secondary Actions: increment, decrement.",
+      "disabledElementIndexes": []
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

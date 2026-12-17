@@ -25,6 +25,71 @@ final class Wave3ScrubberTests: XCTestCase {
         XCTAssertEqual(ResonantScrubber.formatTime(.nan), "0:00")
     }
 
+    func testKeyboardFocusEmphasizesTrackWithoutRequiringPointerHover() {
+        XCTAssertTrue(ResonantScrubber.isEmphasized(hovering: false, dragging: false, focused: true))
+        XCTAssertTrue(ResonantScrubber.isEmphasized(hovering: true, dragging: false, focused: false))
+        XCTAssertTrue(ResonantScrubber.isEmphasized(hovering: false, dragging: true, focused: false))
+        XCTAssertFalse(ResonantScrubber.isEmphasized(hovering: false, dragging: false, focused: false))
+        XCTAssertEqual(ResonantScrubber.trackHeight(resting: 3, active: 5, emphasized: true), 5)
+        XCTAssertEqual(ResonantScrubber.trackHeight(resting: 3, active: 5, emphasized: false), 3)
+    }
+
+    func testSeekingRequiresAKnownPositiveFiniteDuration() {
+        XCTAssertTrue(ResonantScrubber.isSeekingEnabled(duration: 252))
+        XCTAssertFalse(ResonantScrubber.isSeekingEnabled(duration: 0))
+        XCTAssertFalse(ResonantScrubber.isSeekingEnabled(duration: -1))
+        XCTAssertFalse(ResonantScrubber.isSeekingEnabled(duration: .infinity))
+        XCTAssertFalse(ResonantScrubber.isSeekingEnabled(duration: .nan))
+    }
+
+    func testDragCancellationRestoresOriginalTimeWithoutCommitting() {
+        var session = ResonantScrubberDragSession()
+        session.begin(currentTime: 30, itemID: "track", at: 90)
+        session.update(to: 180)
+
+        XCTAssertEqual(session.cancel(), 30)
+        XCTAssertEqual(session.itemID, "track")
+        XCTAssertTrue(session.isCancelled)
+        session.update(to: 240)
+        XCTAssertNil(session.end())
+        XCTAssertFalse(session.isCancelled)
+        XCTAssertNil(session.itemID)
+
+        session.begin(currentTime: 30, at: 60)
+        XCTAssertEqual(session.end(), 60)
+    }
+
+    func testClickAndDragCommitOnlyOnReleaseAndClampThroughTimeMapping() {
+        var click = ResonantScrubberDragSession()
+        click.begin(currentTime: 30, at: ResonantScrubber.time(at: 150, width: 200, duration: 240))
+        XCTAssertEqual(click.end(), 180)
+
+        var drag = ResonantScrubberDragSession()
+        drag.begin(currentTime: 30, at: ResonantScrubber.time(at: -20, width: 200, duration: 240))
+        drag.update(to: ResonantScrubber.time(at: 220, width: 200, duration: 240))
+        XCTAssertEqual(drag.end(), 240)
+        XCTAssertNil(drag.end())
+    }
+
+    func testHourDurationsAndVoiceOverValueIncludeHoursAndTotal() {
+        XCTAssertEqual(ResonantScrubber.formatTime(3_600), "1:00:00")
+        XCTAssertEqual(ResonantScrubber.accessibilityValue(currentTime: 60, duration: 252), "1:00 / 4:12")
+        XCTAssertEqual(ResonantScrubber.accessibilityValue(currentTime: 3_600, duration: 4_000), "1:00:00 / 1:06:40")
+    }
+
+    func testFocusRingClearsThumbAndActiveTrackWithinHitTarget() {
+        let mini = ResonantScrubber.focusRingSize(
+            trackWidth: 196, activeTrackHeight: 5, thumbDiameter: 10)
+        XCTAssertEqual(mini, CGSize(width: 214, height: 18))
+        XCTAssertEqual((mini.height - 2 * ResonantButtonStyle.focusRingWidth - 10) / 2, 2)
+        XCTAssertLessThanOrEqual(mini.height, MiniPlayerLayout.scrubberHitTargetHeight)
+
+        let nowPlaying = ResonantScrubber.focusRingSize(
+            trackWidth: 500, activeTrackHeight: 6, thumbDiameter: 12)
+        XCTAssertEqual(nowPlaying, CGSize(width: 520, height: 20))
+        XCTAssertLessThanOrEqual(nowPlaying.height, ResonantScrubber.hitTargetHeight)
+    }
+
     func testScrubberGeometryMatchesDesignTokens() {
         XCTAssertEqual(ResonantScrubber.restingTrackHeight, 4)
         XCTAssertEqual(ResonantScrubber.trackHeight(hovering: false), 4)

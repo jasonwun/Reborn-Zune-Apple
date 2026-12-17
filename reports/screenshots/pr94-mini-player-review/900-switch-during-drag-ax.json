@@ -1,0 +1,71 @@
+{
+  "id": "5cbd5035-bd3d-4345-9e9d-2bdeb347ecce",
+  "ok": true,
+  "result": {
+    "snapshot": {
+      "elementCount": 52,
+      "id": "3148100A-19E9-4D77-BA04-EE1829F8E8A1",
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 79206)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\nChanges since the previous snapshot (~ changed, - removed). Unchanged elements are omitted and keep their indexes.\n~ \t36 button Cassette, Wayne Holloway\n~ \t38 container Playback position 15:15 / 3:50, Secondary Actions: increment, decrement\n~ \t39 text 3:50\n~ \t42 button Play\n\nThe focused UI element is 38 container Playback position 15:15 / 3:50, Secondary Actions: increment, decrement.",
+      "focusedElementId": 38,
+      "disabledElementIndexes": [
+        7,
+        8,
+        10,
+        19,
+        20,
+        21
+      ],
+      "coordinateSpace": "window",
+      "app": {
+        "pid": 79206,
+        "name": "Reborn Zune",
+        "bundleId": "dev.yjd.rebornzune.macos"
+      },
+      "truncation": {
+        "maxDepth": 64,
+        "truncated": false,
+        "maxDepthReached": false,
+        "maxNodes": 1200
+      },
+      "window": {
+        "isMinimized": false,
+        "y": 33,
+        "x": 0,
+        "height": 600,
+        "platform": {
+          "layer": 0
+        },
+        "title": "Reborn Zune",
+        "screenIndex": 0,
+        "id": 60183,
+        "isOffscreen": false,
+        "width": 900
+      },
+      "treeDiff": {
+        "baseSnapshotId": "8A3EDA07-6946-4C95-A13E-445CF991F03A",
+        "changed": 4,
+        "added": 0,
+        "removed": 0
+      }
+    },
+    "screenshotStatus": {
+      "reason": "no_screenshot_flag",
+      "state": "skipped"
+    },
+    "screenshot": null,
+    "action": {
+      "targetWindowId": 60183,
+      "actionName": "AXPress",
+      "fallbackReason": null,
+      "path": "accessibility",
+      "delivery": "background",
+      "verification": {
+        "state": "unverified",
+        "reason": "accessibility_action_unasserted"
+      }
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "id": "81220fb6-a524-4202-93da-23e08261ff04",
+  "ok": true,
+  "result": {
+    "screenshot": null,
+    "screenshotStatus": {
+      "state": "skipped",
+      "reason": "no_screenshot_flag"
+    },
+    "snapshot": {
+      "id": "3665F4F7-683A-4C68-BA48-F68E722A8F89",
+      "window": {
+        "width": 1100,
+        "isOffscreen": false,
+        "y": 33,
+        "isMinimized": false,
+        "id": 60343,
+        "title": "Reborn Zune",
+        "x": 0,
+        "height": 700,
+        "platform": {
+          "layer": 0
+        },
+        "screenIndex": 0
+      },
+      "elementCount": 34,
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 92139)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n2 of 34 elements match \"0:04\"; showing them with their ancestors.\n0 standard window Reborn Zune\n\t18 text 0:04\n\t19 container Playback position 0:04 / 1:59, Secondary Actions: increment, decrement\n\nThe focused UI element is 19 container Playback position 0:04 / 1:59, Secondary Actions: increment, decrement.",
+      "disabledElementIndexes": [],
+      "app": {
+        "pid": 92139,
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "name": "Reborn Zune"
+      },
+      "coordinateSpace": "window",
+      "truncation": {
+        "maxNodes": 1200,
+        "maxDepth": 64,
+        "maxDepthReached": false,
+        "truncated": false
+      },
+      "focusedElementId": 19
+    },
+    "wait": {
+      "kind": "text",
+      "value": "0:04",
+      "elapsedMs": 1040
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

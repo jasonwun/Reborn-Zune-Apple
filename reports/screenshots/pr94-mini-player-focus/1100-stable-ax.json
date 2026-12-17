@@ -1,0 +1,54 @@
+{
+  "id": "c76ae089-9af1-4165-94cd-9dec64caff42",
+  "ok": true,
+  "result": {
+    "snapshot": {
+      "truncation": {
+        "maxNodes": 1200,
+        "maxDepthReached": false,
+        "truncated": false,
+        "maxDepth": 64
+      },
+      "id": "A466192B-E1AE-44CE-99B1-4C65FB85455C",
+      "elementCount": 33,
+      "coordinateSpace": "window",
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 86820)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n0 standard window Reborn Zune\n\t1 button home\n\t2 button albums\n\t3 button playlists\n\t4 button artists\n\t5 button search\n\t6 button Settings\n\t7 text Isolation Album\n\t8 text Isolation Album\n\t9 text Isolation Album cover\n\t10 button Open artist Isolation Artist\n\t11 text Isolated Playback Cancellation Track\n\t12 text Isolation Album cover\n\t13 button play album\n\t14 button view tracks\n\t15 button Go to album 1\n\t16 button Open Now Playing\n\t17 text 0:00\n\t18 button —\n\t19 container (disabled) Playback position 0:00 / 0:00, Secondary Actions: increment, decrement\n\t20 text 0:00\n\t21 button (disabled) Shuffle\n\t22 button (disabled) Back\n\t23 button (disabled) Play\n\t24 button (disabled) Forward\n\t25 button (disabled) Repeat 1\n\t26 image Volume High\n\t27 slider (settable) Volume, Value: 100, Secondary Actions: increment, decrement\n\t\t28 value indicator\n\t29 button Up Next\n\t30 close button\n\t31 full screen button, Secondary Actions: zoom the window\n\t32 minimize button\n\nNo UI element is currently focused.",
+      "focusedElementId": null,
+      "app": {
+        "pid": 86820,
+        "name": "Reborn Zune",
+        "bundleId": "dev.yjd.rebornzune.macos"
+      },
+      "window": {
+        "screenIndex": 0,
+        "y": 33,
+        "width": 1100,
+        "height": 700,
+        "id": 60255,
+        "isOffscreen": false,
+        "x": 0,
+        "isMinimized": false,
+        "title": "Reborn Zune",
+        "platform": {
+          "layer": 0
+        }
+      },
+      "disabledElementIndexes": [
+        19,
+        21,
+        22,
+        23,
+        24,
+        25
+      ]
+    },
+    "screenshotStatus": {
+      "reason": "no_screenshot_flag",
+      "state": "skipped"
+    },
+    "screenshot": null
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

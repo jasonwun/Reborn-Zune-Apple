@@ -1,0 +1,54 @@
+{
+  "id": "ac14daa9-bcf9-4456-9a5a-96b31929ed1e",
+  "ok": true,
+  "result": {
+    "screenshot": null,
+    "screenshotStatus": {
+      "reason": "no_screenshot_flag",
+      "state": "skipped"
+    },
+    "snapshot": {
+      "disabledElementIndexes": [
+        7,
+        8,
+        10,
+        19,
+        20,
+        21
+      ],
+      "elementCount": 52,
+      "focusedElementId": 38,
+      "truncation": {
+        "truncated": false,
+        "maxDepth": 64,
+        "maxNodes": 1200,
+        "maxDepthReached": false
+      },
+      "window": {
+        "height": 600,
+        "isMinimized": false,
+        "id": 60183,
+        "isOffscreen": false,
+        "screenIndex": 0,
+        "platform": {
+          "layer": 0
+        },
+        "width": 900,
+        "y": 33,
+        "title": "Reborn Zune",
+        "x": 0
+      },
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 79206)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n0 standard window Reborn Zune\n\t1 button home\n\t2 button albums\n\t3 button playlists\n\t4 button artists\n\t5 button search\n\t6 button Settings\n\t7 text (disabled) Late Light\n\t8 image (disabled) Late Light cover\n\t9 image Long Island City cover\n\t10 image (disabled) Slow Year cover\n\t11 text Long Island City\n\t12 text Long Island City\n\t13 button Open artist Wayne Holloway\n\t14 text Cadence\n\t15 text Cassette\n\t16 text 9 more\n\t17 button play album\n\t18 button view tracks\n\t19 text (disabled) Slow Year\n\t20 text (disabled) Late Light\n\t21 text (disabled) Slow Year\n\t22 button Go to album 1\n\t23 button Go to album 2\n\t24 button Go to album 3\n\t25 button Go to album 4\n\t26 button Go to album 5\n\t27 button Go to album 6\n\t28 button Go to album 7\n\t29 button Go to album 8\n\t30 button Go to album 9\n\t31 button Go to album 10\n\t32 button Go to album 11\n\t33 button Go to album 12\n\t34 button Go to album 13\n\t35 button Open Now Playing\n\t36 button Cassette, Wayne Holloway\n\t37 text 0:00\n\t38 container Playback position 0:00 / 3:50, Secondary Actions: increment, decrement\n\t39 text 3:50\n\t40 button Shuffle\n\t41 button Back\n\t42 button Play\n\t43 button Forward\n\t44 button Repeat 1\n\t45 image Volume High\n\t46 slider (settable) Volume, Value: 100, Secondary Actions: increment, decrement\n\t\t47 value indicator\n\t48 button Up Next\n\t49 close button\n\t50 full screen button, Secondary Actions: zoom the window\n\t51 minimize button\n\nThe focused UI element is 38 container Playback position 0:00 / 3:50, Secondary Actions: increment, decrement.",
+      "coordinateSpace": "window",
+      "id": "14E3F88A-073C-42CA-8B04-B566021CBE67",
+      "app": {
+        "pid": 79206,
+        "name": "Reborn Zune",
+        "bundleId": "dev.yjd.rebornzune.macos"
+      }
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

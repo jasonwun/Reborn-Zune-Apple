@@ -1,0 +1,72 @@
+{
+  "id": "ee418678-4279-4b4c-ab70-5e9186eb748d",
+  "ok": true,
+  "result": {
+    "snapshot": {
+      "truncation": {
+        "maxDepthReached": false,
+        "truncated": false,
+        "maxNodes": 1200,
+        "maxDepth": 64
+      },
+      "id": "6B4E5063-7B19-4D02-A011-0AAE4E32BE98",
+      "window": {
+        "height": 600,
+        "isOffscreen": false,
+        "width": 900,
+        "screenIndex": 0,
+        "isMinimized": false,
+        "title": "Reborn Zune",
+        "y": 33,
+        "platform": {
+          "layer": 0
+        },
+        "id": 60050,
+        "x": 0
+      },
+      "coordinateSpace": "window",
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 66151)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\nChanges since the previous snapshot (~ changed, - removed). Unchanged elements are omitted and keep their indexes.\n~ \t40 text 0:20\n~ \t41 container Playback position 0:20 / 1:01:01, Secondary Actions: increment, decrement\n\nThe focused UI element is 41 container Playback position 0:20 / 1:01:01, Secondary Actions: increment, decrement.",
+      "focusedElementId": 41,
+      "app": {
+        "name": "Reborn Zune",
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "pid": 66151
+      },
+      "elementCount": 52,
+      "disabledElementIndexes": [
+        9,
+        11,
+        12,
+        55,
+        62,
+        63
+      ],
+      "treeDiff": {
+        "baseSnapshotId": "0FDF5E14-5374-4B53-8FF6-67F4B571B8A1",
+        "changed": 2,
+        "added": 0,
+        "removed": 0
+      }
+    },
+    "screenshot": null,
+    "action": {
+      "fallbackReason": null,
+      "actionName": "hotkey",
+      "targetWindowId": 60050,
+      "delivery": "foreground",
+      "path": "synthetic",
+      "verification": {
+        "state": "unverified",
+        "reason": "synthetic_input",
+        "actualPreview": null
+      }
+    },
+    "screenshotStatus": {
+      "reason": "no_screenshot_flag",
+      "state": "skipped"
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

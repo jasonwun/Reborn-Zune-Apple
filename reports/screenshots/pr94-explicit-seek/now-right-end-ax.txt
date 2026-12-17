@@ -1,0 +1,9 @@
+App=dev.yjd.rebornzune.macos (pid 37952)
+Window: "Reborn Zune", App: Reborn Zune.
+
+Changes since the previous snapshot (~ changed, - removed). Unchanged elements are omitted and keep their indexes.
+~ 	60 text 1:01:01
+~ 	61 container Playback position 1:01:01 / 1:01:01, Secondary Actions: increment, decrement
+~ 	62 text -0:00
+
+The focused UI element is 61 container Playback position 1:01:01 / 1:01:01, Secondary Actions: increment, decrement.

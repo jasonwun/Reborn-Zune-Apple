@@ -1,0 +1,1 @@
+tooltip text visible: A Very Long Artist Name for Mini Player Verification

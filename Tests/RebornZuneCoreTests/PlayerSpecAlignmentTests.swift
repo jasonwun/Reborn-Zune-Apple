@@ -20,19 +20,19 @@ final class PlayerSpecAlignmentTests: XCTestCase {
 
     func testMiniPlayerCentersTransportAndKeepsCompactColumnsInsideGutters() {
         for width in [900.0, 1000.0, 1440.0] as [CGFloat] {
-            let transportWidth = MiniPlayerLayout.transportWidth(scale: 1)
-            let sideWidth = MiniPlayerLayout.sideColumnWidth(windowWidth: width, scale: 1)
-            let transportMinX = (width - transportWidth) / 2
+            let centerWidth = MiniPlayerLayout.centerColumnWidth(windowWidth: width, duration: 252)
+            let sideWidth = MiniPlayerLayout.sideColumnWidth(windowWidth: width, duration: 252, scale: 1)
+            let centerMinX = (width - centerWidth) / 2
 
-            XCTAssertEqual(transportMinX + transportWidth / 2, width / 2)
-            XCTAssertGreaterThanOrEqual(transportMinX, MiniPlayerLayout.horizontalPadding(windowWidth: width) + sideWidth)
+            XCTAssertEqual(centerMinX + centerWidth / 2, width / 2)
+            XCTAssertGreaterThanOrEqual(centerMinX, MiniPlayerLayout.horizontalPadding(windowWidth: width) + sideWidth)
             XCTAssertGreaterThanOrEqual(
                 width - MiniPlayerLayout.horizontalPadding(windowWidth: width) - sideWidth,
-                transportMinX + transportWidth
+                centerMinX + centerWidth
             )
         }
-        XCTAssertEqual(MiniPlayerLayout.sideColumnWidth(windowWidth: 900, scale: 1), 302)
-        XCTAssertEqual(MiniPlayerLayout.sideColumnWidth(windowWidth: 1440, scale: 1), 548)
+        XCTAssertEqual(MiniPlayerLayout.sideColumnWidth(windowWidth: 900, duration: 252, scale: 1), 250)
+        XCTAssertEqual(MiniPlayerLayout.sideColumnWidth(windowWidth: 1440, duration: 252, scale: 1), 432)
     }
 
     func testVolumeControlDoesNotDisplayNumericPercentage() throws {

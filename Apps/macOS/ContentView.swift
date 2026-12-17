@@ -359,6 +359,20 @@ private struct ResonantHost: View {
         guard Self.usesDemoLibrary,
               ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_QUEUE"] == "1" else { return }
         let tracks = Array(resonantLibrary.albums.flatMap(\.tracks).prefix(8))
+        if ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_MINI_PLAYER_FIXTURE"] == "1",
+           let template = tracks.first {
+            let track = Music(
+                id: template.id,
+                url: ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_MINI_PLAYER_AUDIO_URL"]
+                    .map(URL.init(fileURLWithPath:)) ?? template.url,
+                title: "An Exceptionally Long Mini Player Track Title That Must Truncate at the Tail",
+                artist: "A Very Long Artist Name for Mini Player Verification",
+                albumArtist: template.albumArtist, albumTitle: template.albumTitle,
+                year: template.year, duration: 3_661, artworkData: template.artworkData)
+            engine.setQueue([track] + tracks.dropFirst())
+            engine.seek(to: 0)
+            return
+        }
         engine.setQueue(tracks)
         engine.seek(to: max(0, engine.duration - 230))
     }

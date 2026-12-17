@@ -1,0 +1,67 @@
+App=dev.yjd.rebornzune.macos (pid 18329)
+Window: "Reborn Zune", App: Reborn Zune.
+
+0 standard window Reborn Zune
+	1 button home
+	2 button albums
+	3 button playlists
+	4 button artists
+	5 button search
+	6 button Settings
+	7 text (disabled) Late Light
+	8 image (disabled) Late Light cover
+	9 image Long Island City cover
+	10 image (disabled) Slow Year cover
+	11 text Long Island City
+	12 text Long Island City
+	13 button Open artist Wayne Holloway
+	14 text Cadence
+	15 text Cassette
+	16 text Falling Slow
+	17 text Forty-Seven Steps
+	18 text Garage Days
+	19 text 6 more
+	20 button play album
+	21 button view tracks
+	22 text (disabled) Slow Year
+	23 text (disabled) Late Light
+	24 text (disabled) Slow Year
+	25 button Go to album 1
+	26 button Go to album 2
+	27 button Go to album 3
+	28 button Go to album 4
+	29 button Go to album 5
+	30 button Go to album 6
+	31 button Go to album 7
+	32 button Go to album 8
+	33 button Go to album 9
+	34 button Go to album 10
+	35 button Go to album 11
+	36 button Go to album 12
+	37 button Go to album 13
+	38 button Open Now Playing
+	39 button An Exceptionally Long Mini Player Track Title That Must Truncate at the Tail
+	40 text 0:00
+	41 container Playback position 0:00 / 1:01:01, Secondary Actions: increment, decrement
+	42 text 1:01:01
+	43 text A Very Long Artist Name for Mini Player Verification
+	44 button Shuffle
+	45 button Back
+	46 button Play
+	47 button Forward
+	48 button Repeat 1
+	49 image Volume High
+	50 slider (settable) Volume, Value: 100, Secondary Actions: increment, decrement
+		51 value indicator
+	52 button Up Next
+	53 close button
+	54 full screen button, Secondary Actions: zoom the window
+	55 minimize button
+
+No UI element is currently focused.
+App=dev.yjd.rebornzune.macos (pid 18329)
+Window: "Reborn Zune", App: Reborn Zune.
+
+No change in the accessibility tree since the previous snapshot.
+
+No UI element is currently focused.

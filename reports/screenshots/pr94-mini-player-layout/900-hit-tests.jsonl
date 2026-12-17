@@ -1,0 +1,13 @@
+{"name": "left-end/reset", "x": 352, "y": 542, "expected": "0:00 / 1:01:01", "actual": "0:00 / 1:01:01", "pass": true, "delivery": "foreground"}
+{"name": "top-y0", "x": 450, "y": 528, "expected": "30:30 / 1:01:01", "actual": "30:30 / 1:01:01", "pass": true, "delivery": "foreground"}
+{"name": "left-end/reset", "x": 352, "y": 542, "expected": "0:00 / 1:01:01", "actual": "0:00 / 1:01:01", "pass": true, "delivery": "foreground"}
+{"name": "top-y1", "x": 450, "y": 529, "expected": "30:30 / 1:01:01", "actual": "30:30 / 1:01:01", "pass": true, "delivery": "foreground"}
+{"name": "left-end/reset", "x": 352, "y": 542, "expected": "0:00 / 1:01:01", "actual": "0:00 / 1:01:01", "pass": true, "delivery": "foreground"}
+{"name": "top-y27", "x": 450, "y": 555, "expected": "30:30 / 1:01:01", "actual": "30:30 / 1:01:01", "pass": true, "delivery": "foreground"}
+{"name": "left-end/reset", "x": 352, "y": 542, "expected": "0:00 / 1:01:01", "actual": "0:00 / 1:01:01", "pass": true, "delivery": "foreground"}
+{"name": "above-by-1", "x": 450, "y": 527, "expected": "0:00 / 1:01:01", "actual": "0:00 / 1:01:01", "pass": true, "delivery": "foreground"}
+{"name": "right-outside-by-1", "x": 548, "y": 542, "expected": "0:00 / 1:01:01", "actual": "0:00 / 1:01:01", "pass": true, "delivery": "foreground"}
+{"name": "right-inside-by-1", "x": 547, "y": 542, "expected": "1:00:42 / 1:01:01", "actual": "1:00:42 / 1:01:01", "pass": true, "delivery": "foreground"}
+{"name": "left-end/reset", "x": 352, "y": 542, "expected": "0:00 / 1:01:01", "actual": "0:00 / 1:01:01", "pass": true, "delivery": "foreground"}
+{"name": "lower-row-y28", "x": 450, "y": 556, "expected": "0:00 / 1:01:01", "actual": "0:00 / 1:01:01", "pass": true, "delivery": "foreground"}
+{"name": "left-outside-by-1", "x": 351, "y": 542, "expected": "0:00 / 1:01:01", "actual": "0:00 / 1:01:01", "pass": true, "delivery": "foreground"}
