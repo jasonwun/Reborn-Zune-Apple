@@ -81,6 +81,17 @@ public struct ResonantTrackInteractionState: Equatable, Sendable {
     }
 }
 
+struct TrackTitleInteractionState {
+    private(set) var isDragging = false
+    var allowsClick: Bool { !isDragging }
+
+    mutating func update(translation: CGSize) {
+        if hypot(translation.width, translation.height) >= 5 { isDragging = true }
+    }
+
+    mutating func reset() { isDragging = false }
+}
+
 public struct ResonantTrackRow: View {
     public enum TrailingMetadata: Sendable, Equatable {
         case album
@@ -189,6 +200,7 @@ public struct ResonantTrackRow: View {
     @State private var hovering = false
     @State private var rowFocusVisible = false
     @State private var optionsFocused = false
+    @State private var titleInteraction = TrackTitleInteractionState()
     @FocusState private var focused: Bool
     @FocusState private var removeFocused: Bool
     @Environment(\.resonantWindowSize) private var windowSize
@@ -341,7 +353,13 @@ public struct ResonantTrackRow: View {
         }
         .contentShape(Rectangle())
         .modifier(ResonantTrackRowTapBehavior(
-            onPlay: onPlay, onSelect: onSelect, disabled: disabled))
+            onPlay: {
+                if titleInteraction.allowsClick { onPlay?() }
+            },
+            onSelect: {
+                if titleInteraction.allowsClick { onSelect?() }
+            },
+            disabled: disabled))
         .onHover { hovering = $0 }
         .modifier(ResonantTrackRowFocus(
             enabled: variant != .upNext && !isCollection, focused: $focused))
@@ -408,12 +426,20 @@ public struct ResonantTrackRow: View {
         .resonantFocusable(focused: $focused, focusVisible: $rowFocusVisible)
         .resonantKeyboardActivation(keys: [.return], action: disabled ? nil : onPlay)
         .onKeyPress(keys: [.space]) { _ in .handled }
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 5)
+                .onChanged { titleInteraction.update(translation: $0.translation) }
+                .onEnded { _ in
+                    DispatchQueue.main.async { titleInteraction.reset() }
+                }
+        )
         .accessibilityLabel("Play \(track.title)")
         .accessibilityIdentifier("\(variant == .artist ? "artist" : "playlist")-track-title-\(rowInteractionID)")
         .help(track.title)
     }
 
     private func selectOrPlay() {
+        guard titleInteraction.allowsClick else { return }
         let event = ResonantTrackInteractionState.clickEvent(
             modifiers: NSApp.currentEvent?.modifierFlags.union(NSEvent.modifierFlags) ?? NSEvent.modifierFlags)
         if event == .commandClick || event == .shiftClick {

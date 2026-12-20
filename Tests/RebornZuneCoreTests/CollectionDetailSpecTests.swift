@@ -251,6 +251,19 @@ final class CollectionDetailSpecTests: XCTestCase {
         XCTAssertEqual(state.albumsScrollOffset, 0)
     }
 
+    func testTitleDragCancelsClickAndResetsForOrdinaryClick() {
+        var interaction = TrackTitleInteractionState()
+        XCTAssertTrue(interaction.allowsClick)
+
+        interaction.update(translation: CGSize(width: 124, height: 0))
+        XCTAssertFalse(interaction.allowsClick)
+        interaction.reset()
+        XCTAssertTrue(interaction.allowsClick)
+
+        interaction.update(translation: CGSize(width: 3, height: 0))
+        XCTAssertTrue(interaction.allowsClick)
+    }
+
     func testSharedRowHintsOnlyAdvertiseAvailableShortcuts() {
         XCTAssertEqual(
             ResonantTrackRow.accessibilityHint(
