@@ -398,7 +398,7 @@ struct MacArtistScreen: View {
 
     private func select(_ trackID: String) {
         let event = ResonantTrackInteractionState.clickEvent(
-            modifiers: NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags)
+            modifiers: NSApp.currentEvent?.modifierFlags.union(NSEvent.modifierFlags) ?? NSEvent.modifierFlags)
         trackInteraction.handle(event, trackID: trackID, orderedTrackIDs: tracks.map(\.id))
     }
 

@@ -261,7 +261,7 @@ public struct ResonantTrackRow: View {
                 if isCollection {
                     Button(action: {
                         let event = ResonantTrackInteractionState.clickEvent(
-                            modifiers: NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags)
+                            modifiers: NSApp.currentEvent?.modifierFlags.union(NSEvent.modifierFlags) ?? NSEvent.modifierFlags)
                         if event == .commandClick || event == .shiftClick {
                             onSelect?()
                         } else if !disabled {
