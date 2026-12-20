@@ -1,0 +1,54 @@
+{
+  "id": "d29b3027-fdcb-48a0-99d0-94ef225836d5",
+  "ok": true,
+  "result": {
+    "screenshotStatus": {
+      "reason": "no_screenshot_flag",
+      "state": "skipped"
+    },
+    "snapshot": {
+      "focusedElementId": 265,
+      "app": {
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "name": "Reborn Zune",
+        "pid": 70275
+      },
+      "elementCount": 35,
+      "id": "4AFAB95E-D6AE-4D29-A248-CA44625890CB",
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 70275)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n0 standard window Reborn Zune\n\t249 button home\n\t250 button albums\n\t251 button playlists\n\t252 button artists\n\t253 button search\n\t254 button Settings\n\t255 button Back to artists\n\t256 scroll area, Secondary Actions: scroll up, scroll down\n\t\t257 list, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t258 text Wayne Holloway\n\t\t\t259 text 1 album · 11 songs\n\t\t\t260 button Show songs by Wayne Holloway\n\t\t\t261 button (selected) Show albums by Wayne Holloway\n\t\t\t262 button shuffle\n\t\t\t263 image Cover of the newest available release by Wayne Holloway\n\t\t\t264 collection, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t\t265 button Open album Long Island City\n\t77 button Open Now Playing\n\t78 text 0:00\n\t79 button —\n\t80 container (disabled) Playback position 0:00 / 0:00, Secondary Actions: increment, decrement\n\t81 text 0:00\n\t82 button (disabled) Shuffle\n\t83 button (disabled) Back\n\t84 button (disabled) Play\n\t85 button (disabled) Forward\n\t86 button (disabled) Repeat 1\n\t87 image Volume High\n\t88 slider (settable) Volume, Value: 100, Secondary Actions: increment, decrement\n\t\t89 value indicator\n\t90 button Up Next\n\t91 close button\n\t92 full screen button, Secondary Actions: zoom the window\n\t93 minimize button\n\nThe focused UI element is 265 button Open album Long Island City.",
+      "coordinateSpace": "window",
+      "disabledElementIndexes": [
+        80,
+        82,
+        83,
+        84,
+        85,
+        86
+      ],
+      "window": {
+        "height": 900,
+        "title": "Reborn Zune",
+        "x": 0,
+        "isMinimized": false,
+        "id": 67438,
+        "width": 1440,
+        "screenIndex": 0,
+        "y": 33,
+        "isOffscreen": false,
+        "platform": {
+          "layer": 0
+        }
+      },
+      "truncation": {
+        "maxDepthReached": false,
+        "maxDepth": 64,
+        "maxNodes": 1200,
+        "truncated": false
+      }
+    },
+    "screenshot": null
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

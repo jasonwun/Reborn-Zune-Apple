@@ -1,0 +1,54 @@
+{
+  "id": "7f58f4d6-ffa7-4703-8c5d-1dd1bd9311ea",
+  "ok": true,
+  "result": {
+    "screenshotStatus": {
+      "state": "skipped",
+      "reason": "no_screenshot_flag"
+    },
+    "snapshot": {
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 70275)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n1 of 52 elements match \"Back to artist\"; showing them with their ancestors.\n0 standard window Reborn Zune\n\t221 button Back to artist\n\nNo UI element is currently focused.",
+      "truncation": {
+        "truncated": false,
+        "maxDepthReached": false,
+        "maxNodes": 1200,
+        "maxDepth": 64
+      },
+      "elementCount": 52,
+      "window": {
+        "id": 67438,
+        "height": 900,
+        "isMinimized": false,
+        "width": 1440,
+        "y": 33,
+        "title": "Reborn Zune",
+        "x": 0,
+        "isOffscreen": false,
+        "platform": {
+          "layer": 0
+        },
+        "screenIndex": 0
+      },
+      "coordinateSpace": "window",
+      "id": "8646D56B-889E-467A-80E7-DC276709C5B4",
+      "disabledElementIndexes": [
+        80,
+        82,
+        83,
+        84,
+        85,
+        86
+      ],
+      "app": {
+        "pid": 70275,
+        "name": "Reborn Zune",
+        "bundleId": "dev.yjd.rebornzune.macos"
+      },
+      "focusedElementId": null
+    },
+    "screenshot": null
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

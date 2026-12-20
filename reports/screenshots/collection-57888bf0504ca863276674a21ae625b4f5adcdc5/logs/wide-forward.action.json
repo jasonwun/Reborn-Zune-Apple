@@ -1,0 +1,71 @@
+{
+  "id": "bd7cd80c-558e-434d-80be-7b2656cc309a",
+  "ok": true,
+  "result": {
+    "screenshotStatus": {
+      "state": "skipped",
+      "reason": "no_screenshot_flag"
+    },
+    "snapshot": {
+      "focusedElementId": 280,
+      "elementCount": 107,
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 60688)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\nNo change in the accessibility tree since the previous snapshot.\n\nThe focused UI element is 280 button Song options for Late Light.",
+      "window": {
+        "isMinimized": false,
+        "x": 0,
+        "id": 67340,
+        "isOffscreen": false,
+        "screenIndex": 0,
+        "height": 900,
+        "title": "Reborn Zune",
+        "width": 1440,
+        "platform": {
+          "layer": 0
+        },
+        "y": 33
+      },
+      "coordinateSpace": "window",
+      "disabledElementIndexes": [
+        93,
+        95,
+        96,
+        97,
+        98,
+        99
+      ],
+      "truncation": {
+        "maxNodes": 1200,
+        "truncated": false,
+        "maxDepth": 64,
+        "maxDepthReached": false
+      },
+      "app": {
+        "name": "Reborn Zune",
+        "pid": 60688,
+        "bundleId": "dev.yjd.rebornzune.macos"
+      },
+      "id": "B04A3FC2-F99D-485D-859C-B1F92957B87A",
+      "treeDiff": {
+        "baseSnapshotId": "F18AAB93-B0B3-428D-BA38-B726999EFCE4",
+        "changed": 0,
+        "added": 0,
+        "removed": 0
+      }
+    },
+    "action": {
+      "delivery": "background",
+      "actionName": null,
+      "fallbackReason": null,
+      "targetWindowId": 67340,
+      "path": "synthetic",
+      "verification": {
+        "state": "unverified",
+        "reason": "synthetic_input"
+      }
+    },
+    "screenshot": null
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}
