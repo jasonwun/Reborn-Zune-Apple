@@ -1,16 +1,6 @@
 import AppKit
 import SwiftUI
 
-enum CollectionDebugFixtures {
-    static func isMissing(_ track: Music) -> Bool {
-        #if DEBUG
-        return ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_MISSING_TRACK"] == track.id
-        #else
-        return false
-        #endif
-    }
-}
-
 struct CollectionDetailTitle: View {
     let text: String
     let metrics: CollectionDetailMetrics

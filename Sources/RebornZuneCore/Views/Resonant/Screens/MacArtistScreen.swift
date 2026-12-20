@@ -9,8 +9,10 @@ struct MacArtistScreen: View {
     let router: ResonantRouter
     let onAlbum: (Album) -> Void
     let playlistActions: PlaylistActions?
+    let trackAvailability: ((Music) async -> TrackAvailability)?
 
     @State private var trackInteraction = ResonantTrackInteractionState()
+    @State private var availabilityByTrackID: [String: TrackAvailability] = [:]
     @State private var pivot: ArtistDetailPivot
     @State private var position: Double
     @State private var gesture: ArtistPivotGesture?
@@ -21,6 +23,7 @@ struct MacArtistScreen: View {
     @State private var visibleScrollOffset: CGFloat
     @State private var transitionScrollOffset: CGFloat?
     @State private var scrollRestoreRequest: UInt = 0
+    @State private var gestureInput = ArtistGestureInput()
     @FocusState private var focusedPivot: ArtistDetailPivot?
     @FocusState private var focusedTrackID: String?
     @FocusState private var focusedAlbumID: String?
@@ -41,7 +44,8 @@ struct MacArtistScreen: View {
         engine: PlaybackEngine,
         router: ResonantRouter,
         onAlbum: @escaping (Album) -> Void,
-        playlistActions: PlaylistActions?
+        playlistActions: PlaylistActions?,
+        trackAvailability: ((Music) async -> TrackAvailability)? = nil
     ) {
         self.artist = artist
         self.library = library
@@ -50,6 +54,7 @@ struct MacArtistScreen: View {
         self.router = router
         self.onAlbum = onAlbum
         self.playlistActions = playlistActions
+        self.trackAvailability = trackAvailability
         let restored = router.artistDetailState(for: artist.name)
         _pivot = State(initialValue: restored.pivot)
         _position = State(initialValue: restored.pivot.index)
@@ -95,6 +100,7 @@ struct MacArtistScreen: View {
                     proxy.scrollTo(id, anchor: .top)
                 }
                 .background(ArtistPivotScrollMonitor(
+                    input: gestureInput,
                     panelWidth: panelWidth,
                     current: { pivot },
                     onBegin: beginGesture,
@@ -136,6 +142,17 @@ struct MacArtistScreen: View {
             trackInteraction = restored.trackInteraction
             await Task.yield()
             restoreFocus(restored.focusedTarget ?? restored.focusedAlbumID.map { .album($0) })
+        }
+        .task(id: tracks.map(\.id)) {
+            guard let trackAvailability else {
+                availabilityByTrackID = [:]
+                return
+            }
+            availabilityByTrackID = [:]
+            for track in tracks {
+                if Task.isCancelled { return }
+                availabilityByTrackID[track.id] = await trackAvailability(track)
+            }
         }
     }
 
@@ -239,6 +256,7 @@ struct MacArtistScreen: View {
         .simultaneousGesture(
             DragGesture(minimumDistance: 5, coordinateSpace: .local)
                 .onChanged { value in
+                    if gestureInput.mouseSequenceExcluded { return }
                     if gesture == nil { beginGesture() }
                     updateGesture(value.translation.width, value.translation.height)
                 }
@@ -260,7 +278,7 @@ struct MacArtistScreen: View {
                     coverEntry: coverEntry(for: track),
                     playing: engine.currentItem?.id == track.id,
                     selected: trackInteraction.selectedTrackIDs.contains(track.id),
-                    disabled: CollectionDebugFixtures.isMissing(track),
+                    disabled: availabilityByTrackID[track.id] == .missing,
                     playlistActions: playlistActions,
                     onPlay: { play(track, at: index) },
                     onSelect: { select(track.id) },
@@ -358,7 +376,7 @@ struct MacArtistScreen: View {
             focusedAlbumID = id
         case .pivot(let value):
             focusedPivot = value
-        case .play, .addSongs, .editPlaylist, nil:
+        case .play, .addSongs, .addToQueue, .editPlaylist, nil:
             break
         }
     }
@@ -491,6 +509,7 @@ struct MacArtistScreen: View {
 }
 
 private struct ArtistPivotScrollMonitor: NSViewRepresentable {
+    let input: ArtistGestureInput
     let panelWidth: CGFloat
     let current: () -> ArtistDetailPivot
     let onBegin: () -> Void
@@ -504,6 +523,7 @@ private struct ArtistPivotScrollMonitor: NSViewRepresentable {
         var gesture: ArtistPivotGesture?
         var horizontal: CGFloat = 0
         var vertical: CGFloat = 0
+        var excludedScrollSequence = false
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -511,23 +531,45 @@ private struct ArtistPivotScrollMonitor: NSViewRepresentable {
     func makeNSView(context: Context) -> NSView {
         let view = NSView()
         context.coordinator.view = view
+        input.view = view
         install(context.coordinator)
         return view
     }
 
     func updateNSView(_ view: NSView, context: Context) {
         context.coordinator.view = view
+        input.view = view
     }
 
     private func install(_ coordinator: Coordinator) {
-        coordinator.monitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [self] event in
-            guard event.hasPreciseScrollingDeltas,
-                  event.momentumPhase == [],
-                  let view = coordinator.view,
+        coordinator.monitor = NSEvent.addLocalMonitorForEvents(
+            matching: [.scrollWheel, .leftMouseDown, .leftMouseUp]
+        ) { [self] event in
+            guard let view = coordinator.view,
                   let window = view.window,
                   event.window == window else { return event }
+            if event.type == .leftMouseDown {
+                input.mouseDown(at: event.locationInWindow, in: window)
+                return event
+            }
+            if event.type == .leftMouseUp {
+                input.mouseUp()
+                return event
+            }
+            guard event.hasPreciseScrollingDeltas, event.momentumPhase == [] else { return event }
             let location = view.convert(event.locationInWindow, from: nil)
             guard view.bounds.contains(location) else { return event }
+            if event.phase == .began {
+                coordinator.excludedScrollSequence = !ArtistGestureExclusion.allows(
+                    in: window, at: event.locationInWindow)
+                coordinator.gesture = nil
+            }
+            if coordinator.excludedScrollSequence {
+                if event.phase == .ended || event.phase == .cancelled {
+                    coordinator.excludedScrollSequence = false
+                }
+                return event
+            }
             if event.phase == .began || coordinator.gesture == nil {
                 coordinator.gesture = ArtistPivotGesture(start: current())
                 coordinator.horizontal = 0
@@ -547,7 +589,7 @@ private struct ArtistPivotScrollMonitor: NSViewRepresentable {
                 panelWidth: panelWidth
             )
             guard axis != .vertical else {
-                coordinator.gesture = nil
+                if event.phase.contains(.ended) { coordinator.gesture = nil }
                 return event
             }
             onChange(coordinator.horizontal, coordinator.vertical)

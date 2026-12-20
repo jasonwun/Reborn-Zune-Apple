@@ -1,4 +1,38 @@
+import AppKit
 import Foundation
+
+public enum ArtistGestureExclusion {
+    @MainActor
+    public static func allows(in window: NSWindow, at point: CGPoint) -> Bool {
+        guard let content = window.contentView else { return false }
+        let hit = content.hitTest(content.convert(point, from: nil))
+        var current = hit
+        let excludedRoles: Set<NSAccessibility.Role> = [
+            .button, .popUpButton, .menuButton, .slider,
+            .textField, .textArea, .checkBox, .radioButton,
+        ]
+        while let view = current {
+            if view is NSControl || view is NSTextView { return false }
+            if let role = view.accessibilityRole(), excludedRoles.contains(role) { return false }
+            current = view.superview
+        }
+        return hit != nil
+    }
+}
+
+@MainActor
+final class ArtistGestureInput {
+    weak var view: NSView?
+    private(set) var mouseSequenceExcluded = false
+
+    func mouseDown(at point: CGPoint, in window: NSWindow) {
+        mouseSequenceExcluded = !ArtistGestureExclusion.allows(in: window, at: point)
+    }
+
+    func mouseUp() {
+        mouseSequenceExcluded = false
+    }
+}
 
 public enum ArtistDetailPivot: String, CaseIterable, Sendable {
     case songs
@@ -14,6 +48,7 @@ public enum DetailFocusTarget: Equatable, Sendable {
     case pivot(ArtistDetailPivot)
     case play
     case addSongs
+    case addToQueue
     case editPlaylist
 }
 

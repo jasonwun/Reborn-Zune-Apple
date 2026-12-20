@@ -85,6 +85,12 @@ public enum LibraryScanner {
     }
 }
 
+public enum TrackAvailability: Equatable, Sendable {
+    case available
+    case missing
+    case unknown
+}
+
 /// Shared Library coordination: owns the persisted Library, runs scans, and
 /// publishes the committed state that hosts render.
 @MainActor
@@ -232,6 +238,22 @@ public final class LibraryCoordinator {
             Task { try? await store.updateBookmark(path: state.path, data: refreshed) }
         }
         return session
+    }
+
+    public func trackAvailability(for track: Music) async -> TrackAvailability {
+        let path = LibrarySourcePath.normalize(track.url)
+        guard let state = sources.first(where: { LibrarySourcePath.contains(path, in: $0.path) }),
+              state.isAvailable else { return .unknown }
+        do {
+            let session = try startPlaybackAccess(for: track.url)
+            defer { session.stop() }
+            let filePath = track.url.path
+            return await Task.detached {
+                FileManager.default.fileExists(atPath: filePath) ? .available : .missing
+            }.value
+        } catch {
+            return .unknown
+        }
     }
 
     /// Replaces one source's bookmark with a folder explicitly chosen in an Open Panel.

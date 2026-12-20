@@ -62,13 +62,6 @@ enum PlaylistInsertionPolicy {
     }
 }
 
-enum PlaylistTabFocus: Equatable {
-    case none
-    case play
-    case addTracks
-    case entry(String)
-}
-
 public struct PlaylistScreen: View {
     let playlist: StoredPlaylist
     let library: ResonantLibrary
@@ -84,8 +77,10 @@ public struct PlaylistScreen: View {
     let onMoveEntry: (StoredPlaylist, StoredPlaylistEntry, Int) -> Void
     let onOpenAlbum: (Album) -> Void
     let onOpenArtist: (String) -> Void
+    let trackAvailability: ((Music) async -> TrackAvailability)?
 
     @State private var trackInteraction = ResonantTrackInteractionState()
+    @State private var availabilityByTrackID: [String: TrackAvailability] = [:]
     @State private var dragState = PlaylistDragState()
     @State private var scrollPosition: ScrollPosition
     @State private var scrollOffset: CGFloat
@@ -96,6 +91,7 @@ public struct PlaylistScreen: View {
     @FocusState private var focusedEntryID: String?
     @FocusState private var playFocused: Bool
     @FocusState private var addTracksFocused: Bool
+    @FocusState private var addQueueFocused: Bool
     @Environment(\.modelContext) private var modelContext
     @Environment(\.resonantWindowSize) private var windowSize
 
@@ -112,7 +108,8 @@ public struct PlaylistScreen: View {
                 onRemoveEntry: @escaping (StoredPlaylist, StoredPlaylistEntry) -> Void = { _, _ in },
                 onMoveEntry: @escaping (StoredPlaylist, StoredPlaylistEntry, Int) -> Void = { _, _, _ in },
                 onOpenAlbum: @escaping (Album) -> Void = { _ in },
-                onOpenArtist: @escaping (String) -> Void = { _ in }) {
+                onOpenArtist: @escaping (String) -> Void = { _ in },
+                trackAvailability: ((Music) async -> TrackAvailability)? = nil) {
         self.playlist = playlist
         self.library = library
         self.spacing = spacing
@@ -131,6 +128,7 @@ public struct PlaylistScreen: View {
         self.onMoveEntry = onMoveEntry
         self.onOpenAlbum = onOpenAlbum
         self.onOpenArtist = onOpenArtist
+        self.trackAvailability = trackAvailability
     }
 
     private var store: PlaylistStore { PlaylistStore(modelContext: modelContext) }
@@ -148,13 +146,6 @@ public struct PlaylistScreen: View {
         max(80, windowSize.width - metrics.gutter * 2
             - (coverEntries.isEmpty ? 0 : metrics.artSize + 36))
     }
-    private var tabFocus: PlaylistTabFocus {
-        if playFocused { return .play }
-        if addTracksFocused { return .addTracks }
-        if let focusedEntryID { return .entry(focusedEntryID) }
-        return .none
-    }
-
     public var body: some View {
         ZStack {
             CollectionDetailBackground(cover: backgroundCover)
@@ -176,9 +167,6 @@ public struct PlaylistScreen: View {
                     scrollOffset = offset
                     persistState()
                 }
-                .background(PlaylistTabMonitor(focus: tabFocus) { backward in
-                    moveTabFocus(backward: backward, proxy: proxy)
-                })
             }
         }
         .onChange(of: focusRequestID) { _, _ in
@@ -195,6 +183,7 @@ public struct PlaylistScreen: View {
         }
         .onChange(of: playFocused) { _, value in if value { persistFocus(.play) } }
         .onChange(of: addTracksFocused) { _, value in if value { persistFocus(.addSongs) } }
+        .onChange(of: addQueueFocused) { _, value in if value { persistFocus(.addToQueue) } }
         .onChange(of: editFocused) { _, value in if value { persistFocus(.editPlaylist) } }
         .task(id: playlist.id) {
             let restored = router.playlistDetailState(for: playlist.id.uuidString)
@@ -203,6 +192,17 @@ public struct PlaylistScreen: View {
             scrollPosition = ScrollPosition(point: CGPoint(x: 0, y: restored.scrollOffset))
             await Task.yield()
             restoreFocus(restored.focusedTarget)
+        }
+        .task(id: resolvedTracks.map(\.id)) {
+            guard let trackAvailability else {
+                availabilityByTrackID = [:]
+                return
+            }
+            availabilityByTrackID = [:]
+            for track in resolvedTracks {
+                if Task.isCancelled { return }
+                availabilityByTrackID[track.id] = await trackAvailability(track)
+            }
         }
     }
 
@@ -218,7 +218,7 @@ public struct PlaylistScreen: View {
             coverEntry: album(for: resolved.track).map(rowCover(for:)),
             playing: engine.currentItem?.id == resolved.track.id,
             selected: trackInteraction.selectedTrackIDs.contains(resolved.id.uuidString),
-            disabled: CollectionDebugFixtures.isMissing(resolved.track),
+            disabled: availabilityByTrackID[resolved.track.id] == .missing,
             playlistActions: playlistActions,
             onPlay: {
                 trackInteraction.handle(.returnKey, trackID: resolved.id.uuidString)
@@ -267,6 +267,7 @@ public struct PlaylistScreen: View {
     private var currentFocus: DetailFocusTarget? {
         if playFocused { return .play }
         if addTracksFocused { return .addSongs }
+        if addQueueFocused { return .addToQueue }
         if editFocused { return .editPlaylist }
         if let focusedEntryID { return .track(focusedEntryID) }
         if let focusedOptionsEntryID { return .options(focusedOptionsEntryID) }
@@ -300,6 +301,8 @@ public struct PlaylistScreen: View {
             playFocused = true
         case .addSongs:
             addTracksFocused = true
+        case .addToQueue:
+            addQueueFocused = true
         case .editPlaylist:
             editFocusRequest &+= 1
         case .album, .pivot, nil:
@@ -354,54 +357,6 @@ public struct PlaylistScreen: View {
         proxy.scrollTo(entryID, anchor: .center)
     }
 
-    private func moveEntryTabFocus(
-        from entryID: String,
-        backward: Bool,
-        proxy: ScrollViewProxy
-    ) -> Bool {
-        let ids = resolvedEntries.map { $0.id.uuidString }
-        guard let index = ids.firstIndex(of: entryID) else { return false }
-        if !backward && index == ids.count - 1 { return false }
-        focusedEntryID = nil
-        if backward {
-            if index == 0 {
-                addTracksFocused = true
-                proxy.scrollTo("playlist-header", anchor: .top)
-            } else {
-                focusedEntryID = ids[index - 1]
-                proxy.scrollTo(ids[index - 1], anchor: .center)
-            }
-        } else {
-            focusedEntryID = ids[index + 1]
-            proxy.scrollTo(ids[index + 1], anchor: .center)
-        }
-        return true
-    }
-
-    private func moveTabFocus(backward: Bool, proxy: ScrollViewProxy) -> Bool {
-        switch tabFocus {
-        case .none:
-            return false
-        case .play:
-            guard !backward else { return false }
-            playFocused = false
-            addTracksFocused = true
-            return true
-        case .addTracks:
-            addTracksFocused = false
-            if backward {
-                playFocused = true
-                return true
-            }
-            guard let first = resolvedEntries.first else { return false }
-            focusedEntryID = first.id.uuidString
-            proxy.scrollTo(first.id.uuidString, anchor: .center)
-            return true
-        case .entry(let entryID):
-            return moveEntryTabFocus(from: entryID, backward: backward, proxy: proxy)
-        }
-    }
-
     private func heroHeader(proxy: ScrollViewProxy) -> some View {
         HStack(alignment: .center, spacing: 36) {
             VStack(alignment: .leading, spacing: 0) {
@@ -447,6 +402,7 @@ public struct PlaylistScreen: View {
                         CollectionActionWord("add to queue", height: metrics.actionHeight) {
                             engine.playLater(resolvedTracks)
                         }
+                        .focused($addQueueFocused)
                         .accessibilityIdentifier("playlist-add-queue-button")
                     }
                     CollectionEditPlaylistMenu(
@@ -546,52 +502,5 @@ private struct PlaylistInsertionDropDelegate: DropDelegate {
             DispatchQueue.main.async { _ = onDrop(id, index, locationY) }
         }
         return true
-    }
-}
-
-struct PlaylistTabMonitor: NSViewRepresentable {
-    let focus: PlaylistTabFocus
-    let onTab: (Bool) -> Bool
-
-    final class Coordinator {
-        var monitor: Any?
-        weak var view: NSView?
-        var focus = PlaylistTabFocus.none
-        var onTab: ((Bool) -> Bool)?
-    }
-
-    func makeCoordinator() -> Coordinator { Coordinator() }
-
-    func makeNSView(context: Context) -> NSView {
-        let view = NSView()
-        context.coordinator.view = view
-        context.coordinator.focus = focus
-        context.coordinator.onTab = onTab
-        installMonitor(context.coordinator)
-        return view
-    }
-
-    func updateNSView(_ view: NSView, context: Context) {
-        context.coordinator.view = view
-        context.coordinator.focus = focus
-        context.coordinator.onTab = onTab
-    }
-
-    private func installMonitor(_ coordinator: Coordinator) {
-        guard coordinator.monitor == nil else { return }
-        coordinator.monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
-            guard coordinator.focus != .none,
-                  let window = coordinator.view?.window, event.window == window,
-                  event.keyCode == 48,
-                  event.modifierFlags.intersection([.command, .option, .control]) == [] else { return event }
-            let backward = event.modifierFlags.contains(.shift)
-            let handled = MainActor.assumeIsolated { coordinator.onTab?(backward) ?? false }
-            return handled ? nil : event
-        }
-    }
-
-    static func dismantleNSView(_ view: NSView, coordinator: Coordinator) {
-        if let monitor = coordinator.monitor { NSEvent.removeMonitor(monitor) }
-        coordinator.monitor = nil
     }
 }

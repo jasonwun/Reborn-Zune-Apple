@@ -168,6 +168,24 @@ final class CollectionDetailSpecTests: XCTestCase {
         XCTAssertEqual(restored.focusedTarget, .track("track-4"))
     }
 
+    func testArtistGestureExcludesControlsAndTextAtSequenceStart() {
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 300, height: 100),
+            styleMask: [.borderless], backing: .buffered, defer: false)
+        let content = window.contentView!
+        let button = NSButton(frame: NSRect(x: 0, y: 50, width: 100, height: 50))
+        let text = NSTextView(frame: NSRect(x: 100, y: 50, width: 100, height: 50))
+        let plain = NSView(frame: NSRect(x: 200, y: 0, width: 100, height: 100))
+        content.addSubview(button)
+        content.addSubview(text)
+        content.addSubview(plain)
+        content.layoutSubtreeIfNeeded()
+
+        XCTAssertFalse(ArtistGestureExclusion.allows(in: window, at: CGPoint(x: 50, y: 75)))
+        XCTAssertFalse(ArtistGestureExclusion.allows(in: window, at: CGPoint(x: 150, y: 75)))
+        XCTAssertTrue(ArtistGestureExclusion.allows(in: window, at: CGPoint(x: 250, y: 50)))
+    }
+
     func testArtistGestureLocksAxisAndCommitsOnlyPastTwentySixPercent() {
         var gesture = ArtistPivotGesture(start: .songs)
         XCTAssertEqual(gesture.update(horizontal: 20, vertical: 60, panelWidth: 900), .vertical)

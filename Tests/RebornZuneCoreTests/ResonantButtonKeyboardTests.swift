@@ -220,22 +220,6 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         XCTAssertEqual(activationCount, 1)
     }
 
-    func testPlaylistTabMonitorHandlesFocusedForwardTab() {
-        var requestCount = 0
-        host(
-            Text("Playlist")
-                .background(PlaylistTabMonitor(focus: .play) { backward in
-                    XCTAssertFalse(backward)
-                    requestCount += 1
-                    return true
-                })
-        )
-
-        sendKey(keyCode: 48, characters: "\t")
-
-        XCTAssertEqual(requestCount, 1)
-    }
-
     func testScrubberTabPassesThroughOutsidePlaylistDetail() async {
         let routes: [ResonantRouter.Route] = [.albums, .artists, .search, .playlists]
 

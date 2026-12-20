@@ -48,6 +48,7 @@ public struct ResonantApp: View {
     let resolveArtist: (Artist) async -> Artist?
     let resolveTracks: (([String]) async -> [Music])?
     let resolveTrackPickerTracks: ((String) async -> [Music])?
+    let trackAvailability: ((Music) async -> TrackAvailability)?
     let searchClient: LibrarySearchClient?
     let committedRevision: Int
     let isScanning: Bool
@@ -85,6 +86,7 @@ public struct ResonantApp: View {
                 resolveArtist: @escaping (Artist) async -> Artist? = { $0 },
                 resolveTracks: (([String]) async -> [Music])? = nil,
                 resolveTrackPickerTracks: ((String) async -> [Music])? = nil,
+                trackAvailability: ((Music) async -> TrackAvailability)? = nil,
                 searchClient: LibrarySearchClient? = nil,
                 committedRevision: Int = 0,
                 isScanning: Bool = false) {
@@ -122,6 +124,7 @@ public struct ResonantApp: View {
         self.resolveArtist = resolveArtist
         self.resolveTracks = resolveTracks
         self.resolveTrackPickerTracks = resolveTrackPickerTracks
+        self.trackAvailability = trackAvailability
         self.searchClient = searchClient
         self.committedRevision = committedRevision
         self.isScanning = isScanning
@@ -609,7 +612,8 @@ public struct ResonantApp: View {
                         }
                     },
                     onOpenAlbum: openAlbum,
-                    onOpenArtist: openArtist(named:))
+                    onOpenArtist: openArtist(named:),
+                    trackAvailability: trackAvailability)
             case .artists:
                 MacArtistsScreen(library: library, spacing: spacing,
                                  hasMoreTracks: hasMoreTracks,
@@ -622,7 +626,8 @@ public struct ResonantApp: View {
                     MacArtistScreen(artist: artist, library: library, spacing: spacing, engine: engine,
                                     router: router,
                                     onAlbum: openAlbum,
-                                    playlistActions: playlistActions)
+                                    playlistActions: playlistActions,
+                                    trackAvailability: trackAvailability)
                 } else {
                     ResonantNotFoundView(
                         entity: .artist,
@@ -722,6 +727,7 @@ private struct PlaylistByIDScreen: View {
     let onMoveEntry: (StoredPlaylist, StoredPlaylistEntry, Int) -> Void
     let onOpenAlbum: (Album) -> Void
     let onOpenArtist: (String) -> Void
+    let trackAvailability: ((Music) async -> TrackAvailability)?
     @Query var playlists: [StoredPlaylist]
     @State private var resolvedLibrary: ResonantLibrary?
     @State private var resolvedEntryIDs: [String]?
@@ -747,7 +753,8 @@ private struct PlaylistByIDScreen: View {
                         onRemoveEntry: onRemoveEntry,
                         onMoveEntry: onMoveEntry,
                         onOpenAlbum: onOpenAlbum,
-                        onOpenArtist: onOpenArtist
+                        onOpenArtist: onOpenArtist,
+                        trackAvailability: trackAvailability
                     )
                 } else {
                     ProgressView()
