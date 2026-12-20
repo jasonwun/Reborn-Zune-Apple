@@ -16,7 +16,72 @@ public enum ArtistGestureExclusion {
             if let role = view.accessibilityRole(), excludedRoles.contains(role) { return false }
             current = view.superview
         }
-        return hit != nil
+        guard hit != nil else { return false }
+        let screenPoint = window.convertPoint(toScreen: point)
+        let accessibilityPoint = CGPoint(
+            x: screenPoint.x,
+            y: (NSScreen.screens.first?.frame.maxY ?? 0) - screenPoint.y)
+        if let element = content.accessibilityHitTest(accessibilityPoint) as? NSAccessibilityElement,
+           containsExcludedRole(in: element, at: accessibilityPoint, roles: excludedRoles) {
+            return false
+        }
+        var accessibilityElement: AXUIElement?
+        let systemWide = AXUIElementCreateSystemWide()
+        guard AXUIElementCopyElementAtPosition(
+            systemWide, Float(accessibilityPoint.x), Float(accessibilityPoint.y),
+            &accessibilityElement) == .success,
+              let accessibilityElement else { return true }
+        return !containsExcludedRole(
+            in: accessibilityElement, at: accessibilityPoint, roles: excludedRoles)
+    }
+
+    private static func containsExcludedRole(
+        in element: NSAccessibilityElement,
+        at point: CGPoint,
+        roles: Set<NSAccessibility.Role>
+    ) -> Bool {
+        if let role = element.accessibilityRole(), roles.contains(role) { return true }
+        for case let child as NSAccessibilityElement in element.accessibilityChildren() ?? [] {
+            let frame = child.accessibilityFrame()
+            if !frame.isEmpty, !frame.contains(point) { continue }
+            if containsExcludedRole(in: child, at: point, roles: roles) { return true }
+        }
+        return false
+    }
+
+    private static func containsExcludedRole(
+        in element: AXUIElement,
+        at point: CGPoint,
+        roles: Set<NSAccessibility.Role>
+    ) -> Bool {
+        var roleValue: CFTypeRef?
+        if AXUIElementCopyAttributeValue(element, kAXRoleAttribute as CFString, &roleValue) == .success,
+           let role = roleValue as? String,
+           roles.contains(NSAccessibility.Role(rawValue: role)) { return true }
+        var childrenValue: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(
+            element, kAXChildrenAttribute as CFString, &childrenValue) == .success,
+              let children = childrenValue as? [AXUIElement] else { return false }
+        for child in children {
+            if let frame = accessibilityFrame(of: child), !frame.contains(point) { continue }
+            if containsExcludedRole(in: child, at: point, roles: roles) { return true }
+        }
+        return false
+    }
+
+    private static func accessibilityFrame(of element: AXUIElement) -> CGRect? {
+        var positionValue: CFTypeRef?
+        var sizeValue: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(
+            element, kAXPositionAttribute as CFString, &positionValue) == .success,
+              AXUIElementCopyAttributeValue(
+                element, kAXSizeAttribute as CFString, &sizeValue) == .success,
+              let positionValue, let sizeValue else { return nil }
+        var position = CGPoint.zero
+        var size = CGSize.zero
+        guard AXValueGetValue(positionValue as! AXValue, .cgPoint, &position),
+              AXValueGetValue(sizeValue as! AXValue, .cgSize, &size) else { return nil }
+        return CGRect(origin: position, size: size)
     }
 }
 

@@ -69,6 +69,7 @@ public struct PlaylistScreen: View {
     let engine: PlaybackEngine
     let router: ResonantRouter
     let focusRequestID: UInt
+    let isPresentingSheet: Bool
     let playlistActions: PlaylistActions?
     let onAddTracks: () -> Void
     let onRename: () -> Void
@@ -101,6 +102,7 @@ public struct PlaylistScreen: View {
                 engine: PlaybackEngine,
                 router: ResonantRouter = ResonantRouter(),
                 focusRequestID: UInt = 0,
+                isPresentingSheet: Bool = false,
                 playlistActions: PlaylistActions? = nil,
                 onAddTracks: @escaping () -> Void = {},
                 onRename: @escaping () -> Void = {},
@@ -120,6 +122,7 @@ public struct PlaylistScreen: View {
             point: CGPoint(x: 0, y: restored.scrollOffset)))
         _scrollOffset = State(initialValue: restored.scrollOffset)
         self.focusRequestID = focusRequestID
+        self.isPresentingSheet = isPresentingSheet
         self.playlistActions = playlistActions
         self.onAddTracks = onAddTracks
         self.onRename = onRename
@@ -172,6 +175,11 @@ public struct PlaylistScreen: View {
         .onChange(of: focusRequestID) { _, _ in
             if resolvedTracks.isEmpty { addTracksFocused = true }
             else { playFocused = true }
+        }
+        .onChange(of: isPresentingSheet) { _, presenting in
+            guard !presenting else { return }
+            let target = router.playlistDetailState(for: playlist.id.uuidString).focusedTarget
+            DispatchQueue.main.async { restoreFocus(target) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .onDisappear { persistState() }
@@ -379,7 +387,10 @@ public struct PlaylistScreen: View {
                 }
                 HStack(spacing: 16) {
                     if resolvedTracks.isEmpty {
-                        ResonantHeroButton(title: "add songs", primary: true, height: metrics.actionHeight, action: onAddTracks)
+                        ResonantHeroButton(title: "add songs", primary: true, height: metrics.actionHeight) {
+                            persistFocus(.addSongs)
+                            onAddTracks()
+                        }
                             .focused($addTracksFocused)
                             .onChange(of: addTracksFocused) { _, focused in
                                 if focused { proxy.scrollTo("playlist-header", anchor: .top) }
@@ -397,7 +408,10 @@ public struct PlaylistScreen: View {
                         .accessibilityIdentifier("playlist-play-button")
                         CollectionActionWord(
                             "add songs", height: metrics.actionHeight,
-                            accessibilityID: "playlist-add-songs-button", action: onAddTracks)
+                            accessibilityID: "playlist-add-songs-button") {
+                            persistFocus(.addSongs)
+                            onAddTracks()
+                        }
                             .focused($addTracksFocused)
                         CollectionActionWord("add to queue", height: metrics.actionHeight) {
                             engine.playLater(resolvedTracks)
@@ -407,8 +421,14 @@ public struct PlaylistScreen: View {
                     }
                     CollectionEditPlaylistMenu(
                         height: metrics.actionHeight,
-                        onRename: onRename,
-                        onDelete: onDelete,
+                        onRename: {
+                            persistFocus(.editPlaylist)
+                            onRename()
+                        },
+                        onDelete: {
+                            persistFocus(.editPlaylist)
+                            onDelete()
+                        },
                         focusRequest: editFocusRequest,
                         onFocusChange: { editFocused = $0 }
                     )

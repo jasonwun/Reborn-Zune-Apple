@@ -30,6 +30,12 @@ final class TrackAvailabilityTests: XCTestCase {
 
         let missing = await coordinator.trackAvailability(for: track)
         XCTAssertEqual(missing, .missing)
+
+        try FileManager.default.moveItem(
+            at: root.appendingPathComponent("moved.wav"), to: audio)
+
+        let restored = await coordinator.trackAvailability(for: track)
+        XCTAssertEqual(restored, .available)
     }
 
     func testTrackOutsideAvailableSourcesIsUnknownRatherThanMissing() async throws {

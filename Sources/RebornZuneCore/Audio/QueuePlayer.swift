@@ -6,6 +6,19 @@ struct QueuePlaybackStatus: Equatable {
     let position: TimeInterval
     let rate: Double
     let isBuffering: Bool
+    let failureDescription: String?
+
+    init(
+        position: TimeInterval,
+        rate: Double,
+        isBuffering: Bool,
+        failureDescription: String? = nil
+    ) {
+        self.position = position
+        self.rate = rate
+        self.isBuffering = isBuffering
+        self.failureDescription = failureDescription
+    }
 }
 
 /// Minimal player seam used by PlaybackEngine. Tests can observe playback
@@ -78,10 +91,7 @@ final class AVQueuePlayerAdapter: QueuePlayer {
                 Task { @MainActor in self?.publishPlaybackStatus() }
             },
             player.observe(\.currentItem) { [weak self] _, _ in
-                Task { @MainActor in
-                    self?.observeCurrentItem()
-                    self?.publishPlaybackStatus()
-                }
+                Task { @MainActor in self?.publishPlaybackStatus() }
             }
         ]
     }
@@ -89,6 +99,7 @@ final class AVQueuePlayerAdapter: QueuePlayer {
     func replaceItems(with urls: [URL]) {
         player.pause()
         player.removeAllItems()
+        itemObservations.removeAll()
         for url in urls {
             do {
                 let session = try fileAccess?(url)
@@ -100,7 +111,9 @@ final class AVQueuePlayerAdapter: QueuePlayer {
                     continue
                 }
                 if let session { fileAccessSessions.append(session) }
-                player.insert(AVPlayerItem(url: url), after: nil)
+                let item = AVPlayerItem(url: url)
+                observe(item)
+                player.insert(item, after: nil)
             } catch {
                 logger.error("Skipping inaccessible item: \(url.lastPathComponent, privacy: .public)")
             }
@@ -110,21 +123,28 @@ final class AVQueuePlayerAdapter: QueuePlayer {
     func play() { player.play() }
     func pause() { player.pause() }
 
-    private func observeCurrentItem() {
-        itemObservations.removeAll()
-        guard let item = player.currentItem else { return }
-        itemObservations = [
+    private func observe(_ item: AVPlayerItem) {
+        itemObservations.append(contentsOf: [
             item.observe(\.isPlaybackBufferEmpty) { [weak self] _, _ in
-                Task { @MainActor in self?.publishPlaybackStatus() }
+                Task { @MainActor in
+                    guard self?.player.currentItem === item else { return }
+                    self?.publishPlaybackStatus()
+                }
             },
             item.observe(\.isPlaybackLikelyToKeepUp) { [weak self] _, _ in
-                Task { @MainActor in self?.publishPlaybackStatus() }
+                Task { @MainActor in
+                    guard self?.player.currentItem === item else { return }
+                    self?.publishPlaybackStatus()
+                }
+            },
+            item.observe(\.status, options: [.initial, .new]) { [weak self] _, _ in
+                Task { @MainActor in self?.publishPlaybackStatus(failedItem: item) }
             }
-        ]
+        ])
     }
 
-    private func publishPlaybackStatus() {
-        let item = player.currentItem
+    private func publishPlaybackStatus(failedItem: AVPlayerItem? = nil) {
+        let item = failedItem ?? player.currentItem
         let isBuffering = player.timeControlStatus == .waitingToPlayAtSpecifiedRate
             || (player.timeControlStatus == .playing
                 && item?.isPlaybackBufferEmpty == true
@@ -132,11 +152,13 @@ final class AVQueuePlayerAdapter: QueuePlayer {
         let status = QueuePlaybackStatus(
             position: currentTime,
             rate: Double(player.rate),
-            isBuffering: isBuffering
+            isBuffering: isBuffering,
+            failureDescription: item?.status == .failed ? item?.error?.localizedDescription : nil
         )
-        // Position is deliberately excluded: only rate/buffering transitions publish.
+        // Position is deliberately excluded; rate, buffering, and failures publish.
         guard lastPlaybackStatus?.rate != status.rate
-            || lastPlaybackStatus?.isBuffering != status.isBuffering else { return }
+            || lastPlaybackStatus?.isBuffering != status.isBuffering
+            || lastPlaybackStatus?.failureDescription != status.failureDescription else { return }
         lastPlaybackStatus = status
         onPlaybackStatusChange?(status)
     }

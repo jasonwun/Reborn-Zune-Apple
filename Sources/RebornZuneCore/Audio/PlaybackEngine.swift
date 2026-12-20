@@ -23,6 +23,7 @@ public final class PlaybackEngine {
     }
     public private(set) var currentTime: TimeInterval = 0
     public private(set) var duration: TimeInterval = 0
+    public private(set) var playbackError: String?
     public private(set) var seekRevision: UInt = 0
     public var persistenceSnapshot: PlaybackQueueSnapshot {
         PlaybackQueueSnapshot(
@@ -140,6 +141,7 @@ public final class PlaybackEngine {
     /// preserved relative to the shuffled order (the item at the requested
     /// unshuffled index becomes the first item in the shuffled queue).
     public func setQueue(_ items: [Music], startingAt index: Int = 0) {
+        playbackError = nil
         originalQueue = items
         originalEntryIDs = items.map { _ in UUID() }
         activeEntryIDs = originalEntryIDs
@@ -378,6 +380,7 @@ public final class PlaybackEngine {
     // MARK: - Transport
 
     public func play() {
+        playbackError = nil
         if player == nil {
             // No player but we have a queue and an index — rebuild and play.
             guard !queue.isEmpty, let i = currentIndex else { return }
@@ -629,6 +632,7 @@ public final class PlaybackEngine {
         }
         player.onPlaybackStatusChange = { [weak self] status in
             guard let self else { return }
+            if let failure = status.failureDescription { self.playbackError = failure }
             if self.state == .playing && (status.isBuffering || status.rate == 0) {
                 self.accumulateActivePlayback()
                 self.lastActiveObservation = nil

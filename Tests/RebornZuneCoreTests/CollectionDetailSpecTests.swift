@@ -186,6 +186,23 @@ final class CollectionDetailSpecTests: XCTestCase {
         XCTAssertTrue(ArtistGestureExclusion.allows(in: window, at: CGPoint(x: 250, y: 50)))
     }
 
+    func testArtistGestureExcludesSwiftUIControlAtSequenceStart() {
+        let window = NSWindow(
+            contentRect: NSRect(x: 500, y: 500, width: 300, height: 100),
+            styleMask: [.borderless], backing: .buffered, defer: false)
+        let controller = NSHostingController(rootView: Button("Shuffle") {})
+        window.contentViewController = controller
+        controller.view.frame = NSRect(x: 0, y: 0, width: 300, height: 100)
+        NSRunningApplication.current.activate(options: [.activateAllWindows])
+        window.orderFrontRegardless()
+        window.makeKey()
+        window.layoutIfNeeded()
+        controller.view.layoutSubtreeIfNeeded()
+
+        let point = controller.view.convert(CGPoint(x: 150, y: 50), to: nil)
+        XCTAssertFalse(ArtistGestureExclusion.allows(in: window, at: point))
+    }
+
     func testArtistGestureLocksAxisAndCommitsOnlyPastTwentySixPercent() {
         var gesture = ArtistPivotGesture(start: .songs)
         XCTAssertEqual(gesture.update(horizontal: 20, vertical: 60, panelWidth: 900), .vertical)

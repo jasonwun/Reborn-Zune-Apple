@@ -763,6 +763,46 @@ final class PlaybackEngineTests: XCTestCase {
         XCTAssertEqual(info?[MPNowPlayingInfoPropertyPlaybackRate] as? Double, 0)
     }
 
+    func testPlaybackFailurePublishesErrorAndClearsOnNewQueue() {
+        let player = FakeQueuePlayer()
+        let engine = makeEngine(player: player)
+        engine.setQueue([makeMusic("broken", duration: 100)])
+        engine.play()
+
+        player.onPlaybackStatusChange?(QueuePlaybackStatus(
+            position: 0, rate: 0, isBuffering: false,
+            failureDescription: "The audio data could not be decoded."))
+
+        XCTAssertEqual(engine.playbackError, "The audio data could not be decoded.")
+        XCTAssertEqual(engine.state, .paused)
+
+        engine.setQueue([makeMusic("valid", duration: 100)])
+        XCTAssertNil(engine.playbackError)
+    }
+
+    func testRealPlayerPublishesDecodeFailure() throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("broken-\(UUID().uuidString).wav")
+        try Data("not audio".utf8).write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let adapter = AVQueuePlayerAdapter()
+        let engine = PlaybackEngine(
+            playerFactory: { adapter }, nowPlaying: FakeNowPlayingCenter())
+        let track = Music(
+            id: "broken-real", url: url, title: "Broken", artist: nil,
+            albumArtist: nil, albumTitle: nil, year: nil, duration: 1, artworkData: nil)
+        engine.setQueue([track])
+        engine.play()
+
+        for _ in 0..<80 {
+            if engine.playbackError != nil { break }
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
+        }
+
+        XCTAssertNotNil(engine.playbackError)
+        adapter.invalidate()
+    }
+
     func testPeriodicTimeUpdatesDoNotRepublishNowPlayingProgress() {
         let player = FakeQueuePlayer()
         let engine = makeEngine(player: player)

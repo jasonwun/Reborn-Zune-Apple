@@ -227,6 +227,11 @@ public struct ResonantApp: View {
                 MiniPlayerTabPolicy.action(for: router.route) { router.requestPlaylistFocus() }
             )
             .onAppear { router.searchController = searchController }
+            .onChange(of: engine.playbackError) { _, error in
+                if let error {
+                    playlistInteraction.showError("Couldn’t play the current song. \(error)")
+                }
+            }
             .task { await runAutoNav() }
             .task {
                 #if DEBUG
@@ -579,6 +584,7 @@ public struct ResonantApp: View {
                     engine: engine,
                     router: router,
                     focusRequestID: router.playlistFocusRequestID,
+                    isPresentingSheet: playlistInteraction.isPresentingSheet,
                     resolveTracks: resolveTracks,
                     playlistActions: playlistActions,
                     onBack: { goBack(to: .playlists) },
@@ -716,6 +722,7 @@ private struct PlaylistByIDScreen: View {
     let engine: PlaybackEngine
     let router: ResonantRouter
     let focusRequestID: UInt
+    let isPresentingSheet: Bool
     let resolveTracks: (([String]) async -> [Music])?
     let playlistActions: PlaylistActions?
     let onBack: () -> Void
@@ -746,6 +753,7 @@ private struct PlaylistByIDScreen: View {
                         engine: engine,
                         router: router,
                         focusRequestID: focusRequestID,
+                        isPresentingSheet: isPresentingSheet,
                         playlistActions: playlistActions,
                         onAddTracks: onAddTracks,
                         onRename: { onRename(playlist) },
