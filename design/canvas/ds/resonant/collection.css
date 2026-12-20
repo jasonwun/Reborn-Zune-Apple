@@ -20,7 +20,7 @@
 .collection .mode .chosen {color:var(--rz-ink)}
 .collection .ops .ibtn {height:36px;width:36px;color:var(--rz-ink)}
 .collection .flow {position:relative}
-.collection .song {display:grid; grid-template-columns:34px 40px minmax(0,1fr) minmax(0,.48fr) 32px 56px; gap:16px; align-items:center; height:56px; border-bottom:1px solid rgba(244,241,236,.09); color:var(--copy); font:400 18px/22px var(--rz-font-display)}
+.collection .song {display:grid; grid-template-columns:34px 40px minmax(0,1fr) minmax(0,.48fr) 84px 56px; gap:16px; align-items:center; height:56px; border-bottom:1px solid rgba(244,241,236,.09); color:var(--copy); font:400 18px/22px var(--rz-font-display)}
 .collection .song .title {font:400 22px/25px var(--rz-font-display);color:var(--rz-ink)}
 .collection .song .subline {font:400 16px/19px var(--rz-font-display);color:var(--copy)}
 .collection .song .snum,.collection .song .clock {font:var(--rz-numeric);text-align:right}
@@ -47,3 +47,6 @@
 .collection.compact .releases {padding-top:0}
 .collection.compact .release {width:152px}
 .collection.compact .bill .emptyline {font-size:20px;line-height:24px;margin:4px 0 14px}
+
+.collection .song .more { opacity:0 }
+.collection .song:is(:hover,:focus-within,.selected) .more { opacity:1 }

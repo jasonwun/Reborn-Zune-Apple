@@ -33,7 +33,7 @@ footer button {white-space:nowrap;color:var(--foreground,#eee)}
 <button data-k="artist">Artist</button><button data-k="list">Playlist</button><button data-k="empty">First song</button><button data-k="zero">No matches</button><button data-k="settings">Settings</button>
 </nav><aside><button data-w="900">900</button><button data-w="1100">1100</button><button data-w="1440">1440</button></aside></header>
 <div id="stage"></div>
-<footer><button id="replay">Replay entry</button><span id="hint"></span></footer>
+<footer><button id="replay">Reset layout</button><span id="hint"></span></footer>
 <!--frames-->
 <script>
 const $=s=>document.querySelector(s), stage=$('#stage'), reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -53,15 +53,6 @@ function fit(){
  stage.style.height=win.offsetHeight*ratio+'px';
 }
 new ResizeObserver(fit).observe(stage);
-function enter(){
- if(reduced.matches)return;
- const layers=[['.hero-bg',-14,0],['.name,.query,.subtle',55,0],['.bill>.cover,.sleeve',88,32],
- ['.credit,.emptyline,.ops',48,40],['.flow,.releases',110,66]];
- for(const [selector,x,delay] of layers)stage.querySelectorAll(selector).forEach(el=>{
-  if(el.matches('.flow')&&album||el.matches('.releases')&&!album)return;
-  el.animate([{translate:x+'px 0',opacity:.05},{translate:'0px 0',opacity:1}],{duration:480,easing:'cubic-bezier(.18,.72,.26,1)',delay,fill:'backwards'});
- });
-}
 function artistMode(){
  const vista=$('.vista'), flow=$('.flow'), grid=$('.releases'), tabs=[...stage.querySelectorAll('.mode span')];
  const panes=document.createElement('div');
@@ -145,7 +136,7 @@ function draw(){
   const go=el.matches('.tools')?'settings':({artists:'artist',playlists:'list',search:'zero'})[el.textContent];
   if(go){el.dataset.nav=go;el.onclick=()=>{kind=go;draw()}}
  }
- fit();enter();
+ fit();
 }
 document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kind=b.dataset.k;album=false;draw()});
 document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{width=+b.dataset.w;draw()});
