@@ -82,8 +82,7 @@ struct MacArtistScreen: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
-                        header(proxy: proxy)
-                        panels
+                        panels(proxy: proxy)
                     }
                     .frame(width: panelWidth, alignment: .leading)
                     .padding(.horizontal, metrics.gutter)
@@ -96,7 +95,7 @@ struct MacArtistScreen: View {
                     if transition == nil { saveScrollOffset(offset) }
                 }
                 .onChange(of: albumTopRequest) { _, _ in
-                    scrollPosition = ScrollPosition(id: "artist-header", anchor: .top)
+                    scrollPosition = ScrollPosition(id: "artist-header-albums", anchor: .top)
                 }
                 .background(ArtistPivotScrollMonitor(
                     input: gestureInput,
@@ -158,7 +157,7 @@ struct MacArtistScreen: View {
         }
     }
 
-    private func header(proxy: ScrollViewProxy) -> some View {
+    private func header(proxy: ScrollViewProxy, panel: ArtistDetailPivot) -> some View {
         HStack(alignment: .center, spacing: 36) {
             VStack(alignment: .leading, spacing: 0) {
                 CollectionDetailTitle(text: artist.name, metrics: metrics, maxWidth: titleWidth)
@@ -170,8 +169,8 @@ struct MacArtistScreen: View {
                     .padding(.bottom, 12)
                 HStack(spacing: 0) {
                     HStack(spacing: 26) {
-                        pivotButton(.songs, proxy: proxy)
-                        pivotButton(.albums, proxy: proxy)
+                        pivotButton(.songs, panel: panel, proxy: proxy)
+                        pivotButton(.albums, panel: panel, proxy: proxy)
                     }
                     .padding(.trailing, 24)
                     ResonantHeroButton(title: "shuffle", primary: true, height: metrics.actionHeight) {
@@ -199,11 +198,15 @@ struct MacArtistScreen: View {
         .frame(height: metrics.headerHeight)
         .padding(.top, metrics.spaceBeforeHeader)
         .padding(.bottom, metrics.spaceAfterHeader)
-        .id("artist-header")
+        .id("artist-header-\(panel.rawValue)")
         .accessibilityIdentifier("artist-hero-header")
     }
 
-    private func pivotButton(_ value: ArtistDetailPivot, proxy: ScrollViewProxy) -> some View {
+    private func pivotButton(
+        _ value: ArtistDetailPivot,
+        panel: ArtistDetailPivot,
+        proxy: ScrollViewProxy
+    ) -> some View {
         Button(value.rawValue) { settle(to: value) }
             .buttonStyle(.plain)
             .font(ResonantFont.display(metrics.secondaryPivotSize, weight: .light))
@@ -231,7 +234,7 @@ struct MacArtistScreen: View {
                     focusedTrackID = nil
                     focusedAlbumID = nil
                     focusedOptionsTrackID = nil
-                    proxy.scrollTo("artist-header", anchor: .top)
+                    proxy.scrollTo("artist-header-\(panel.rawValue)", anchor: .top)
                     persistFocus(.pivot(focused))
                 }
             }
@@ -241,11 +244,11 @@ struct MacArtistScreen: View {
             .accessibilityIdentifier("artist-pivot-\(value.rawValue)")
     }
 
-    private var panels: some View {
+    private func panels(proxy: ScrollViewProxy) -> some View {
         let transitioning = abs(position - pivot.index) > 0.001 || gesture?.axis == .horizontal
         return ZStack(alignment: .topLeading) {
             if transitioning || pivot == .songs {
-                songRows
+                songPanel(proxy: proxy)
                     .frame(width: panelWidth, alignment: .leading)
                     .offset(
                         x: -CGFloat(position) * (panelWidth + 40),
@@ -254,7 +257,7 @@ struct MacArtistScreen: View {
                     .accessibilityHidden(pivot != .songs || transitioning)
             }
             if transitioning || pivot == .albums {
-                albumGrid
+                albumPanel(proxy: proxy)
                     .frame(width: panelWidth, alignment: .leading)
                     .offset(
                         x: (1 - CGFloat(position)) * (panelWidth + 40),
@@ -284,6 +287,20 @@ struct MacArtistScreen: View {
                 }
         )
         .accessibilityIdentifier("artist-pivot-panels")
+    }
+
+    private func songPanel(proxy: ScrollViewProxy) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            header(proxy: proxy, panel: .songs)
+            songRows
+        }
+    }
+
+    private func albumPanel(proxy: ScrollViewProxy) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            header(proxy: proxy, panel: .albums)
+            albumGrid
+        }
     }
 
     private var songRows: some View {
