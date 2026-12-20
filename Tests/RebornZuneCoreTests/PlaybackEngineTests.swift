@@ -332,6 +332,29 @@ final class PlaybackEngineTests: XCTestCase {
         XCTAssertEqual(engine.sourceEntryMappingCount, 0)
     }
 
+    func testBatchQueueAdvancesFromFirstDuplicateToSecondDuplicate() throws {
+        let engine = PlaybackEngine()
+        let initial = makeMusic("initial")
+        let duplicate = makeMusic("duplicate")
+        let firstSource = UUID(), secondSource = UUID()
+        engine.playLater(
+            [initial, duplicate, duplicate],
+            sourceEntryIDs: [UUID(), firstSource, secondSource])
+
+        engine.next()
+        XCTAssertEqual(engine.currentSourceEntryID, firstSource)
+        let firstDuplicateQueueEntry = try XCTUnwrap(engine.currentEntryID)
+        engine.next()
+        let secondDuplicateQueueEntry = try XCTUnwrap(engine.currentEntryID)
+
+        XCTAssertEqual(engine.currentSourceEntryID, secondSource)
+        XCTAssertEqual(engine.currentIndex, 2)
+        XCTAssertNotEqual(firstDuplicateQueueEntry, secondDuplicateQueueEntry)
+        engine.next()
+        XCTAssertEqual(engine.state, .stopped)
+        XCTAssertNil(engine.currentSourceEntryID)
+    }
+
     func testUpNextReorderDeleteAndClearRetainCurrentTrack() {
         let engine = PlaybackEngine()
         let a = makeMusic("a"), b = makeMusic("b"), c = makeMusic("c"), d = makeMusic("d")
