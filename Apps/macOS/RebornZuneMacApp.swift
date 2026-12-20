@@ -33,6 +33,9 @@ struct RebornZuneMacApp: App {
         let history = PlayHistory(container: RebornZuneMacApp.sharedContainer)
         _history = State(initialValue: history)
         let engine = PlaybackEngine(fileAccess: { [weak library] url in
+            if ResonantDemoLibrary.allowsDirectPlayback(of: url) {
+                return try NoLibraryBookmarkAccess().startAccessing(bookmark: Data(), at: url)
+            }
             guard let library else { throw LibraryBookmarkError.accessDenied(url.path) }
             return try library.startPlaybackAccess(for: url)
         })

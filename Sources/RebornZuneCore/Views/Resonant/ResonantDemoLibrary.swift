@@ -11,6 +11,14 @@ import ImageIO
 /// scoped bookmark. Set `REBORN_ZUNE_DEBUG_DEMO_LIBRARY=1` in the app's
 /// environment to use this in place of the user's library.
 public enum ResonantDemoLibrary {
+    public static func allowsDirectPlayback(of url: URL) -> Bool {
+        guard let directory = ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_MEDIA_DIRECTORY"],
+              !directory.isEmpty else { return false }
+        let root = URL(fileURLWithPath: directory).standardizedFileURL.path
+        let path = url.standardizedFileURL.path
+        return path == root || path.hasPrefix(root + "/")
+    }
+
     private struct AlbumSeed {
         let id: String
         let title: String

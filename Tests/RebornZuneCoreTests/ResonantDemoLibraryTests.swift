@@ -16,6 +16,16 @@ final class ResonantDemoLibraryTests: XCTestCase {
         XCTAssertEqual(ResonantDemoLibrary.makeMusic().first?.url.path, "/container/audio/a01-01")
     }
 
+    func testDirectPlaybackIsLimitedToTheDebugMediaDirectory() {
+        unsetenv("REBORN_ZUNE_DEBUG_MEDIA_DIRECTORY")
+        XCTAssertFalse(ResonantDemoLibrary.allowsDirectPlayback(of: URL(fileURLWithPath: "/container/audio/a01-01")))
+
+        setenv("REBORN_ZUNE_DEBUG_MEDIA_DIRECTORY", "/container/audio", 1)
+        defer { unsetenv("REBORN_ZUNE_DEBUG_MEDIA_DIRECTORY") }
+        XCTAssertTrue(ResonantDemoLibrary.allowsDirectPlayback(of: URL(fileURLWithPath: "/container/audio/a01-01")))
+        XCTAssertFalse(ResonantDemoLibrary.allowsDirectPlayback(of: URL(fileURLWithPath: "/container/other/a01-01")))
+    }
+
     @MainActor
     func testEveryDemoTrackHasDecodableArtwork() {
         let tracks = ResonantDemoLibrary.makeMusic()
