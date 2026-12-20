@@ -433,7 +433,11 @@ struct MacArtistScreen: View {
         let event = ResonantTrackInteractionState.clickEvent(
             modifiers: NSApp.currentEvent?.modifierFlags.union(NSEvent.modifierFlags) ?? NSEvent.modifierFlags)
         trackInteraction.handle(event, trackID: trackID, orderedTrackIDs: tracks.map(\.id))
+        focusedOptionsTrackID = nil
+        focusedTrackID = trackID
+        focusRequest &+= 1
         persistSelection()
+        router.updateArtistDetailState(for: artist.name) { $0.takeSelectionFocus(trackID) }
     }
 
     private func moveTrackFocus(from trackID: String, key: KeyEquivalent) -> KeyPress.Result {

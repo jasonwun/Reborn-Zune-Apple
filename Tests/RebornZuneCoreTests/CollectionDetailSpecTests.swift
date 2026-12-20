@@ -184,6 +184,18 @@ final class CollectionDetailSpecTests: XCTestCase {
         XCTAssertEqual(restored.focusedTarget, .track("track-4"))
     }
 
+    func testArtistSelectionTakesOverKeyboardTarget() {
+        var state = ArtistDetailState()
+        state.focusedTarget = .options("old-track")
+        state.trackInteraction.handle(.singleClick, trackID: "old-track")
+        state.trackInteraction.handle(.commandClick, trackID: "new-track")
+
+        state.takeSelectionFocus("new-track")
+
+        XCTAssertEqual(state.focusedTarget, .track("new-track"))
+        XCTAssertEqual(state.trackInteraction.selectedTrackIDs, ["old-track", "new-track"])
+    }
+
     func testArtistShuffleFocusSurvivesChildNavigation() {
         let router = ResonantRouter(initial: .artist("Artist"))
         router.updateArtistDetailState(for: "Artist") { $0.focusedTarget = .shuffle }

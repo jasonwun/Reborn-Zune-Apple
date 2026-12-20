@@ -145,6 +145,10 @@ public struct ArtistDetailState: Equatable, Sendable {
 
     public init() {}
 
+    public mutating func takeSelectionFocus(_ trackID: String) {
+        focusedTarget = .track(trackID)
+    }
+
     public mutating func beginPivotTransition(to target: ArtistDetailPivot) {
         if pivot == .songs, target == .albums { albumsScrollOffset = 0 }
         pivot = target
