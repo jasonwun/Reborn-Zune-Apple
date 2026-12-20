@@ -186,6 +186,7 @@ private extension AlbumMenuAnchor {
 
     func makeMenu(title: String, entries: [AlbumMenuEntry]) -> NSMenu {
         let menu = NSMenu(title: title)
+        if entries.contains(where: { !$0.isEnabled }) { menu.autoenablesItems = false }
         for entry in entries {
             if entry.isDivider {
                 menu.addItem(.separator())
