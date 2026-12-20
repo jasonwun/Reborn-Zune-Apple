@@ -312,13 +312,11 @@ public struct PlaylistScreen: View {
     private func restoreFocus(_ target: DetailFocusTarget?) {
         switch target {
         case .track(let id):
-            trackInteraction.handle(.singleClick, trackID: id)
             focusedEntryID = id
         case .options(let id):
-            if let entry = PlaylistEntryFocus.entry(withID: id, entries: resolvedEntries) {
-                trackInteraction.handle(.singleClick, trackID: entry.id.uuidString)
+            if PlaylistEntryFocus.entry(withID: id, entries: resolvedEntries) != nil {
+                focusedOptionsEntryID = id
             }
-            focusedOptionsEntryID = id
             optionsFocusRequest &+= 1
         case .play:
             playFocused = true

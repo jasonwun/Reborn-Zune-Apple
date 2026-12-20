@@ -375,10 +375,8 @@ struct MacArtistScreen: View {
     private func restoreFocus(_ target: DetailFocusTarget?) {
         switch target {
         case .track(let id):
-            trackInteraction.handle(.singleClick, trackID: id)
             focusedTrackID = id
         case .options(let id):
-            trackInteraction.handle(.singleClick, trackID: id)
             focusedOptionsTrackID = id
             optionsFocusRequest &+= 1
         case .album(let id):
