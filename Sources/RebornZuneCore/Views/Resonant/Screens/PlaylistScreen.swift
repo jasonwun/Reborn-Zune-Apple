@@ -244,6 +244,7 @@ public struct PlaylistScreen: View {
             playlistActions: playlistActions,
             onPlay: {
                 trackInteraction.handle(.returnKey, trackID: resolved.id.uuidString)
+                persistState()
                 engine.setQueue(resolvedTracks, startingAt: index)
                 engine.play()
             },
@@ -336,6 +337,7 @@ public struct PlaylistScreen: View {
             modifiers: NSApp.currentEvent?.modifierFlags.union(NSEvent.modifierFlags) ?? NSEvent.modifierFlags)
         trackInteraction.handle(
             event, trackID: entryID, orderedTrackIDs: resolvedEntries.map { $0.id.uuidString })
+        persistState()
     }
 
     private func moveEntryFocus(
@@ -348,6 +350,7 @@ public struct PlaylistScreen: View {
         let destination = min(max(0, index + (key == .upArrow ? -1 : 1)), ids.count - 1)
         focusedEntryID = ids[destination]
         trackInteraction.handle(.singleClick, trackID: ids[destination])
+        persistState()
         proxy.scrollTo(ids[destination], anchor: .center)
         return .handled
     }
