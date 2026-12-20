@@ -1,6 +1,6 @@
 # Resonant 设计系统 · Reborn Zune（macOS）
 
-> 版本 1.3（全景切换与迷你播放器）· 仅 macOS · 仅深色主题（token 为语义化命名，未来可加浅色主题）
+> 版本 1.4（Collection）· 仅 macOS · 仅深色主题（token 为语义化命名，未来可加浅色主题）
 > 源文件：`design/system/tokens.json`（权威）、`design/system/tokens.css`（Web/画布实现）、`design/canvas/*.dc.html`（OpenDesign 画布）
 > 画布生成器：`python3 design/tools/build_canvas.py`
 
@@ -26,7 +26,7 @@
 | # | 原则 | 含义 |
 |---|------|------|
 | P1 | **字即界面（Type is the interface）** | 层级只靠字号、字重与留白建立；不用卡片阴影、圆角、毛玻璃制造层级。 |
-| P2 | **单一强调色** | 品红 `#FF0080` 是唯一 UI 强调色：主动作（播放）、当前项、进度、焦点外的选择指示。封面色不做强调色；只在 Home 与专辑详情里取一个暗色，用来染背景（§3.14）。 |
+| P2 | **单一强调色** | 品红 `#FF0080` 是唯一 UI 强调色：主动作（播放）、当前项、进度、焦点外的选择指示。封面色不做强调色；在 Home、专辑、艺人及歌单详情中取一个暗色染背景（§3.14–3.15）。 |
 | P3 | **零圆角、零玻璃** | 所有 UI 元素 radius = 0。例外只有三类：Play Disc 与 scrubber 把手（圆形，属于形状而非圆角）；macOS 窗口与红绿灯；以及 macOS 为 `.sheet` 容器绘制的系统圆角（平台例外，接受它，Sheet 内部一律 radius 0，不用私有 API 去掉）。 |
 | P4 | **巨字但不挤压内容** | 展示字（display）可以出血、可以被窗口裁切，但**不得挤压可操作内容**：在 900×600 下列表区仍须至少显示 5 行。 |
 | P5 | **Mac 原生交互优先** | 鼠标、触控板、键盘三者等价：每个可点元素有 hover / pressed / focus-visible；全景可滚轮/触控板/方向键；有标准快捷键。 |
@@ -359,6 +359,29 @@ Home 与专辑详情的标题另用 §3.14 的四档，不走这张表。
   - 标题墨迹下沿到按钮行至少 12。
   - 艺人名按文字实际宽度占位，与年份、曲目数、时长间距 24，放不下才截断。compact 两行标题时，艺人名与按钮同一行，底边对齐封面底边，不显示年份、曲目数和时长。
 
+### 3.15 Collection · artist and playlist detail
+
+Use the typography and the cover to carry identity across navigation. This section governs these two details, including their rows, over the generic defaults in §§3.1 and 3.5. See board 05, the local Collection prototype and the error case on 03. Keep the main pivots, visible back link and 72 pt mini player in their current locations.
+
+| Window | 900 × 600 | 1100 × 700 | 1440 × 900 |
+|---|---:|---:|---:|
+| Gutter | 32 | 40 | 56 |
+| Heading / secondary pivot | 76 / 30 | 102 / 32 | 136 / 40 |
+| Art square / header height | 140 / 148 | 176 / 192 | 244 / 260 |
+| Space before header / after header | 12 / 22 | 12 / 20 | 12 / 12 |
+| Complete 56 pt song rows with player | 4 | 4 | 7 |
+
+- Use the existing width breakpoints. Bound header height by the available height as well. With a player and four or more songs, keep at least four rows visible at the minimum window. On a wide, short window step down the header, art, type and controls together before sacrificing songs. Use compact vertical metrics if needed. Keep the width-specific gutters.
+- Align the first ink of the heading and the primary content with the back chevron. Use Barlow Condensed ExtraLight, tracking −0.025 em, lowercase display for Latin names. Keep original casing in the library, accessibility labels, help and editing. CJK uses the system light face at 48 / 68 / 96 pt with normal tracking. Reserve 36 pt between text and art. For long names measure actual glyphs, step down toward 48 / 64 / 80 pt (CJK 36 / 48 / 64), then truncate at the tail with the full name on hover and in accessibility. Never stack artwork below the title. Keep descenders clear of the metadata.
+- Artist artwork uses the newest available release cover on the right. Playlist art follows §3.6. Use a dark, low-chroma wash of an available cover behind the content with the list scrim from §3.14. Preserve contrast under bright artwork. With no usable cover omit the square and use paper. No synthetic catalogue identifiers. Count available releases and songs with singular forms. For playlists show song count and running time once. Omit unknown duration.
+- Keep secondary text in reading case. Song title 22/25 regular, artist byline 16/19, album 18/22, secondary ink #BDB8B1, tabular duration. Keep the 40 pt covers. Show the album once per row on artist detail without repeating the artist. Keep playlist drag handles and existing reorder semantics, including the playing row. Reserve the trailing 32 pt for more actions. Retain keyboard access, selection, missing state and context menus. Use §3.14 action buttons in reading case, 36 pt for compact and regular, 44 pt for wide.
+- Artist opens on **songs**. The words **songs** and **albums** are the controls, 26 pt apart, with a 44 pt hit height. Use full ink for current and 55% for inactive. Preserve shuffle across both views. Album tiles open album detail. Returning restores the chosen view and scroll position. Keep the controls reachable when scrolled via native keyboard focus. Expose selected state, full labels, and Left / Right when focused. Keep the main pivots independent.
+- Allow horizontal dragging on the artist content and precise two-finger scrolling. Lock the dominant axis, preserve vertical scrolling, and exclude controls, text selection and reordering. A panel travels its width plus 40 pt. Release beyond 26% commits, otherwise return. No wrap. On macOS use gesture phases, ignore momentum tails, and cancel to the starting panel. The browser approximates the end after 110 ms without horizontal input. Settle from the current position with remaining fraction (1 + 14t) exp(−14t), t in seconds, settling at 8/14 s. Start the album grid at the top when switching from songs.
+- On forward entry use a 480 ms gentle deceleration (0.18, 0.72, 0.26, 1). Background, name, artwork, supporting text and content start at −14, 55, 88, 48 and 110 pt horizontal offset with delays of 0, 0, 32, 40 and 66 ms. Reverse direction on return. Leave the shell fixed. Only animate route changes, never data refresh. A vertical scroll moves the header with the list. Fade the top edge of the scroller over the first 18 pt of travel without snapping. With Reduce Motion skip horizontal animation and stagger, retaining input, focus and final selection.
+- Empty playlist keeps the name, one sentence, **add songs** and more actions. Remove placeholder art, duplicate counts and disabled playback. Distinguish it from the empty playlist library on 3.9. Search with zero total matches keeps the field and clear action, hides empty filters and uses one suggestion. Restore filters for positive totals. In populated search, keep counts on filters, omit repeated numbers in show-all actions. Inside a genre omit redundant type and genre labels on album cards. The source-free Settings window leads with **add a folder…**. Explain nested folders in one sentence. Retain source management and scan actions once sources exist, and show validation when it is relevant.
+- The prototype demonstrates layout, entry, scrolling and artist pivots only. Playback, editing, search submission and folder access stay native. Verify with short and long names, CJK, unavailable artwork, single releases, mixed covers, actual gesture phases, keyboard navigation, reduced motion and active playback before shipping.
+
+
 ---
 
 ## 4. 状态矩阵与无障碍
@@ -445,6 +468,8 @@ Home 与专辑详情的标题另用 §3.14 的四档，不走这张表。
 | `02-Components.dc.html` | 2200 × 6780 | 按钮矩阵 + new-playlist 决策、IconButton/Play Disc、Pivot/Chip/Back、5 种 Track Row 与状态矩阵（焦点单独一行）、MediaCard、GenreTile、UnderlineInput、4 个 Sheet（Name、Delete、Track Picker、Playlist Picker 目标）、Toast、空/未找到/错误/加载 |
 | `03-Home-Browse.dc.html` | 3696 × 12120 | 透明标题栏说明、Home（默认、切换中、短名、长名、三张 900×600、文字规格）、Albums、Album 详情（含长名）、Playlists、Artists（索引条）、Search 结果、Album 900×600、Search 空（流派）、Playlists 空、Not Found、Loading、本地错误 Toast、Genre 结果（wide + 900×600） |
 | `04-Player-NowPlaying.dc.html` | 3696 × 3632 | MiniPlayer 状态与解剖、Up Next 规则、NowPlaying wide+rail（scrubber hover）、rail 关闭、compact、compact drawer |
+| `05-Collection.dc.html` | 3696 × 7300 | Artist songs and albums, playlist and first song, no matches, empty settings, CJK |
+| `Collection-Prototype.html` | Interactive | 900 / 1100 / 1440 pt, entry, scrolling, artist pivots. See §3.15. |
 | `Home-Prototype.html` | 可交互 | Home 的切换、长名字、900×600；双指横滑 / 拖动 / ← →，底栏可定位，按键 1 / 2 / 3。模板在 `tools/home_prototype.tpl.html` |
 | `canvas.json` | — | 画板坐标、页面、启动视图 |
 | `ds/resonant/tokens.css` · `components.css` | — | 画布共享样式（tokens.css 由生成器从 `design/system/tokens.css` 生成，网络字体换成本地 `fonts.css`） |

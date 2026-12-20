@@ -8,7 +8,7 @@ Resonant design system for Reborn Zune (macOS only, dark theme).
 | `UX_CRITIQUE.md` | macOS UX critique graded P0/P1/P2 with source references and resolution status (Chinese) |
 | `system/tokens.json` | Source-of-truth design tokens |
 | `system/tokens.css` | CSS custom properties (`--rz-*`) generated from the same values |
-| `canvas/` | OpenDesign DC canvas: `canvas.json` + four `.dc.html` artboards, the interactive `Home-Prototype.html`, shared `ds/` styles, bundled fonts (`ds/resonant/fonts/`), `_runtime/` |
+| `canvas/` | OpenDesign DC canvas: `canvas.json` + five `.dc.html` artboards, interactive `Home-Prototype.html` and `Collection-Prototype.html`, shared `ds/` styles, bundled fonts (`ds/resonant/fonts/`), `_runtime/` |
 | `tools/build_canvas.py` | Regenerates the artboards: `python3 design/tools/build_canvas.py` |
 
 All sample albums, artists and tracks in the canvas are fictional.

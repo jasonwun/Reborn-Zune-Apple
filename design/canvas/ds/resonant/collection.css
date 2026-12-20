@@ -1,0 +1,49 @@
+.collection { --g:56px; --art:244px; --name:136px; --head:260px; --step:40px; --copy:#bdb8b1; }
+.collection.regular { --g:40px; --art:176px; --name:102px; --head:192px; --step:32px }
+.collection.compact { --g:32px; --art:140px; --name:76px; --head:148px; --step:30px }
+.collection .vista { position:relative; flex:1; min-height:0; overflow:hidden; padding:0 var(--g); }
+.collection .bill { display:flex; justify-content:space-between; align-items:center; gap:36px; height:var(--head); margin:12px 0 12px; }
+.collection.regular .bill {margin-bottom:20px}
+.collection.compact .bill {margin-bottom:22px}
+.collection .sleeve {display:grid; grid-template-columns:1fr 1fr; width:var(--art); height:var(--art); flex:none; overflow:hidden;}
+.collection .sleeve .cover {box-shadow:none}
+.collection .name {font:200 var(--name)/1.06 var(--rz-font-display); letter-spacing:-.025em; margin-left:-.043em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding-bottom:.065em}
+.collection .name.cjk {font:300 48px/1.24 "PingFang SC",sans-serif; margin:0 0 10px; letter-spacing:0}
+.collection .caption {min-width:0; flex:1}
+.collection .credit {font:400 24px/1.2 var(--rz-font-display);color:var(--copy); margin:4px 0 24px}
+.collection.compact .credit,.collection.regular .credit { font-size:20px; margin:0 0 12px }
+.collection .ops,.collection .mode {display:flex;align-items:center}
+.collection .ops { gap:10px; height:44px }
+.collection.compact .ops,.collection.regular .ops { height:36px }
+.collection .mode {gap:26px;margin-right:24px; font:300 var(--step)/1 var(--rz-font-display);letter-spacing:-.01em}
+.collection .mode span {color:var(--rz-on-art-55);display:flex;align-items:center;height:44px}
+.collection .mode .chosen {color:var(--rz-ink)}
+.collection .ops .ibtn {height:36px;width:36px;color:var(--rz-ink)}
+.collection .flow {position:relative}
+.collection .song {display:grid; grid-template-columns:34px 40px minmax(0,1fr) minmax(0,.48fr) 32px 56px; gap:16px; align-items:center; height:56px; border-bottom:1px solid rgba(244,241,236,.09); color:var(--copy); font:400 18px/22px var(--rz-font-display)}
+.collection .song .title {font:400 22px/25px var(--rz-font-display);color:var(--rz-ink)}
+.collection .song .subline {font:400 16px/19px var(--rz-font-display);color:var(--copy)}
+.collection .song .snum,.collection .song .clock {font:var(--rz-numeric);text-align:right}
+.collection .song .snum {text-align:center;display:flex;justify-content:center;align-items:center;color:var(--rz-on-art-55)}
+.collection .song.active .title,.collection .song.active .snum {color:var(--rz-accent)}
+.collection .releases {display:flex;gap:24px;padding-top:8px}
+.collection .release {width:216px;font:400 25px/32px var(--rz-font-display)}
+.collection.compact .release,.collection.regular .release {width:164px;font-size:21px;line-height:26px}
+.collection .release .cover {margin-bottom:8px}
+.collection .year {font:400 17px/20px var(--rz-font-display);color:var(--copy)}
+.collection .emptyline {font:400 22px/30px var(--rz-font-display);color:var(--copy);margin:12px 0 24px}
+.collection .subtle {font:300 44px/1.2 var(--rz-font-display);margin-top:36px}
+.collection .query {display:flex;gap:18px;align-items:center;border-bottom:2px solid var(--rz-accent);font:300 54px/78px var(--rz-font-display);margin:20px 0 0}
+.collection .query span {flex:1}
+.collection .rest {padding:58px 40px 0}
+.collection .rest .subtle {margin:14px 0;font-size:68px}
+.collection .rest .emptyline {font:var(--rz-body-l);margin-bottom:32px}
+.collection .rest .sources {font:var(--rz-body);color:var(--copy);margin-top:50px}
+.collection .song .cover {box-shadow:none}
+.collection .bodycopy {min-width:0}
+.collection .active .snum svg {color:var(--rz-accent)}
+
+
+.collection.compact .releases {padding-top:0}
+.collection.compact .release {width:152px}
+.collection.compact .bill .emptyline {font-size:20px;line-height:24px;margin:4px 0 14px}
