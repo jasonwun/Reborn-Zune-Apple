@@ -277,6 +277,9 @@ public struct ResonantTrackRow: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .frame(height: CollectionTrackRowLayout.titleLineHeight, alignment: .leading)
                             .contentShape(Rectangle())
+                            .onTapGesture {
+                                if NSEvent.modifierFlags.contains(.shift) { onSelect?() }
+                            }
                     }
                     .buttonStyle(.plain)
                     .artistGestureExcluded()
