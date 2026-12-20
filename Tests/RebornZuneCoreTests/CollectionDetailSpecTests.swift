@@ -249,6 +249,54 @@ final class CollectionDetailSpecTests: XCTestCase {
         XCTAssertTrue(remove.isEnabled)
     }
 
+    func testArtistPivotCompletionPreservesOriginUnlessActuallyEnteringAlbums() {
+        var cancelledSongs = ArtistPivotGesture(start: .songs)
+        cancelledSongs.update(horizontal: -100, vertical: 0, panelWidth: 900)
+        XCTAssertEqual(cancelledSongs.releaseTarget, .songs)
+        XCTAssertEqual(cancelledSongs.finalScrollOffset(
+            startOffset: 168, targetOffset: 0), 168)
+
+        var cancelledAlbums = ArtistPivotGesture(start: .albums)
+        cancelledAlbums.update(horizontal: 100, vertical: 0, panelWidth: 900)
+        XCTAssertEqual(cancelledAlbums.releaseTarget, .albums)
+        XCTAssertEqual(cancelledAlbums.finalScrollOffset(
+            startOffset: 240, targetOffset: 0), 240)
+
+        var enteredAlbums = ArtistPivotGesture(start: .songs)
+        enteredAlbums.update(horizontal: -300, vertical: 0, panelWidth: 900)
+        XCTAssertEqual(enteredAlbums.releaseTarget, .albums)
+        XCTAssertEqual(enteredAlbums.finalScrollOffset(
+            startOffset: 168, targetOffset: 999), 0)
+
+        var returnedSongs = ArtistPivotGesture(start: .albums)
+        returnedSongs.update(horizontal: 300, vertical: 0, panelWidth: 900)
+        XCTAssertEqual(returnedSongs.releaseTarget, .songs)
+        XCTAssertEqual(returnedSongs.finalScrollOffset(
+            startOffset: 240, targetOffset: 168), 168)
+    }
+
+    func testArtistControlRegionsUseTopLeftCoordinates() {
+        let regions = [CGRect(x: 20, y: 30, width: 40, height: 20)]
+
+        XCTAssertFalse(ArtistGestureExclusion.allows(
+            at: CGPoint(x: 30, y: 170), regions: regions, coordinateHeight: 200))
+        XCTAssertTrue(ArtistGestureExclusion.allows(
+            at: CGPoint(x: 30, y: 170), regions: regions))
+    }
+
+    func testArtistPivotThresholdTracksScaledPanelTravel() {
+        for scale in [0.75, 1.0, 1.5] {
+            let travel = 900 * scale + 40
+            var below = ArtistPivotGesture(start: .songs)
+            below.update(horizontal: -travel * 0.2599, vertical: 0, panelWidth: 900 * scale)
+            XCTAssertEqual(below.releaseTarget, .songs)
+
+            var beyond = ArtistPivotGesture(start: .songs)
+            beyond.update(horizontal: -travel * 0.2601, vertical: 0, panelWidth: 900 * scale)
+            XCTAssertEqual(beyond.releaseTarget, .albums)
+        }
+    }
+
     func testArtistGestureLocksAxisAndCommitsOnlyPastTwentySixPercent() {
         var gesture = ArtistPivotGesture(start: .songs)
         XCTAssertEqual(gesture.update(horizontal: 20, vertical: 60, panelWidth: 900), .vertical)

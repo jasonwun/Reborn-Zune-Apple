@@ -9,9 +9,25 @@ public enum ArtistGestureExclusion {
         !regions.contains { $0.contains(point) }
     }
 
+    public static func allows(
+        at point: CGPoint,
+        regions: [CGRect],
+        coordinateHeight: CGFloat
+    ) -> Bool {
+        allows(at: CGPoint(x: point.x, y: coordinateHeight - point.y), regions: regions)
+    }
+
     @MainActor
-    public static func allows(in window: NSWindow, at point: CGPoint, regions: [CGRect] = []) -> Bool {
-        guard allows(at: point, regions: regions), let content = window.contentView else { return false }
+    public static func allows(
+        in window: NSWindow,
+        at point: CGPoint,
+        regions: [CGRect] = [],
+        coordinateHeight: CGFloat? = nil
+    ) -> Bool {
+        let inRegions = coordinateHeight.map {
+            allows(at: point, regions: regions, coordinateHeight: $0)
+        } ?? allows(at: point, regions: regions)
+        guard inRegions, let content = window.contentView else { return false }
         let hit = content.hitTest(content.convert(point, from: nil))
         var current = hit
         while let view = current {
@@ -47,7 +63,8 @@ final class ArtistGestureInput {
     private(set) var mouseSequenceExcluded = false
 
     func mouseDown(at point: CGPoint, in window: NSWindow) {
-        mouseSequenceExcluded = !ArtistGestureExclusion.allows(in: window, at: point, regions: regions)
+        mouseSequenceExcluded = !ArtistGestureExclusion.allows(
+            in: window, at: point, regions: regions, coordinateHeight: view?.bounds.height)
     }
 
     func mouseUp() {
@@ -179,6 +196,16 @@ public struct ArtistPivotGesture {
         case .songs: return position > 0.26 ? .albums : .songs
         case .albums: return position < 0.74 ? .songs : .albums
         }
+    }
+
+    public func finalScrollOffset(
+        startOffset: CGFloat,
+        targetOffset: CGFloat,
+        target: ArtistDetailPivot? = nil
+    ) -> CGFloat {
+        let target = target ?? releaseTarget
+        guard start != target else { return startOffset }
+        return target == .albums ? 0 : targetOffset
     }
 
     public mutating func cancel() {
