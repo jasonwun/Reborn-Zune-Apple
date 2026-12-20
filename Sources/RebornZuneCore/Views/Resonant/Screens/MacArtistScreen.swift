@@ -615,6 +615,7 @@ private struct ArtistPivotScrollMonitor: NSViewRepresentable {
         var monitor: Any?
         weak var view: NSView?
         var state = ArtistPivotScrollState()
+        var panelWidth: CGFloat = 0
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -622,6 +623,7 @@ private struct ArtistPivotScrollMonitor: NSViewRepresentable {
     func makeNSView(context: Context) -> NSView {
         let view = NSView()
         context.coordinator.view = view
+        context.coordinator.panelWidth = panelWidth
         input.view = view
         install(context.coordinator)
         return view
@@ -629,6 +631,7 @@ private struct ArtistPivotScrollMonitor: NSViewRepresentable {
 
     func updateNSView(_ view: NSView, context: Context) {
         context.coordinator.view = view
+        context.coordinator.panelWidth = panelWidth
         input.view = view
     }
 
@@ -660,7 +663,7 @@ private struct ArtistPivotScrollMonitor: NSViewRepresentable {
                         in: window, at: event.locationInWindow, regions: input.regions,
                         coordinateView: view),
                     start: current())
-            } else if coordinator.state.gesture == nil {
+            } else if coordinator.state.canBegin {
                 guard view.bounds.contains(location) else { return event }
                 coordinator.state.begin(
                     excluded: !ArtistGestureExclusion.allows(
@@ -672,7 +675,7 @@ private struct ArtistPivotScrollMonitor: NSViewRepresentable {
             let axis = coordinator.state.update(
                 horizontal: event.scrollingDeltaX,
                 vertical: event.scrollingDeltaY,
-                panelWidth: panelWidth,
+                panelWidth: coordinator.panelWidth,
                 onBegin: onBegin
             )
             guard axis != .vertical else { return event }

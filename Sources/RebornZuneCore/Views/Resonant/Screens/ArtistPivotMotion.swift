@@ -96,6 +96,7 @@ struct ArtistPivotScrollState {
     private(set) var didBeginHorizontal = false
     private(set) var horizontal: CGFloat = 0
     private(set) var vertical: CGFloat = 0
+    var canBegin: Bool { gesture == nil && !isExcluded }
 
     mutating func begin(excluded: Bool, start: ArtistDetailPivot) {
         isExcluded = excluded

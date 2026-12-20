@@ -336,6 +336,31 @@ final class CollectionDetailSpecTests: XCTestCase {
         XCTAssertFalse(excluded.isExcluded)
     }
 
+    func testExcludedArtistGestureCannotRestartUntilPhaseEnds() {
+        var state = ArtistPivotScrollState()
+        state.begin(excluded: true, start: .songs)
+
+        XCTAssertFalse(state.canBegin)
+        XCTAssertEqual(state.update(
+            horizontal: -300, vertical: 0, panelWidth: 900, onBegin: {}), .undecided)
+        XCTAssertFalse(state.canBegin)
+
+        state.finish(phase: .ended, onCancel: {}, onEnd: { _ in })
+        XCTAssertTrue(state.canBegin)
+        state.begin(excluded: false, start: .songs)
+        XCTAssertEqual(state.update(
+            horizontal: -300, vertical: 0, panelWidth: 900, onBegin: {}), .horizontal)
+    }
+
+    func testArtistScrollUsesLatestPanelWidthAfterResize() {
+        var state = ArtistPivotScrollState()
+        state.begin(excluded: false, start: .songs)
+        state.update(horizontal: -100, vertical: 0, panelWidth: 1000) {}
+        state.update(horizontal: -100, vertical: 0, panelWidth: 500) {}
+
+        XCTAssertEqual(state.gesture?.position, 200.0 / 540.0)
+    }
+
     func testArtistAlbumsRestartAtTopAfterReturningToSongs() {
         var state = ArtistDetailState()
         state.albumsScrollOffset = 144
