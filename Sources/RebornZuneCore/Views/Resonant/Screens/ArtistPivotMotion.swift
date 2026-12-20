@@ -222,6 +222,16 @@ public struct ArtistPivotGesture {
 public enum ArtistPivotMotion {
     public static let settleDuration: TimeInterval = 8.0 / 14.0
 
+    public static func panelVerticalOffset(
+        for panel: ArtistDetailPivot,
+        start: ArtistDetailPivot,
+        startOffset: CGFloat,
+        songsOffset: CGFloat
+    ) -> CGFloat {
+        guard panel != start else { return 0 }
+        return startOffset - (panel == .songs ? songsOffset : 0)
+    }
+
     public static func position(
         from: Double,
         to: Double,

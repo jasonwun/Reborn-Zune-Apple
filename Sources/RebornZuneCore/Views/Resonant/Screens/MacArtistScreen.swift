@@ -244,14 +244,18 @@ struct MacArtistScreen: View {
             if transitioning || pivot == .songs {
                 songRows
                     .frame(width: panelWidth, alignment: .leading)
-                    .offset(x: -CGFloat(position) * (panelWidth + 40))
+                    .offset(
+                        x: -CGFloat(position) * (panelWidth + 40),
+                        y: panelVerticalOffset(for: .songs))
                     .allowsHitTesting(pivot == .songs && !transitioning)
                     .accessibilityHidden(pivot != .songs || transitioning)
             }
             if transitioning || pivot == .albums {
                 albumGrid
                     .frame(width: panelWidth, alignment: .leading)
-                    .offset(x: (1 - CGFloat(position)) * (panelWidth + 40))
+                    .offset(
+                        x: (1 - CGFloat(position)) * (panelWidth + 40),
+                        y: panelVerticalOffset(for: .albums))
                     .allowsHitTesting(pivot == .albums && !transitioning)
                     .accessibilityHidden(pivot != .albums || transitioning)
             }
@@ -534,6 +538,15 @@ struct MacArtistScreen: View {
         let listTop = metrics.spaceBeforeHeader + metrics.headerHeight + metrics.spaceAfterHeader
         let index = max(0, min(tracks.count - 1, Int((offset - listTop) / 56)))
         return tracks[index].id
+    }
+
+    private func panelVerticalOffset(for panel: ArtistDetailPivot) -> CGFloat {
+        guard let transitionStartPivot, let transitionScrollOffset else { return 0 }
+        return ArtistPivotMotion.panelVerticalOffset(
+            for: panel,
+            start: transitionStartPivot,
+            startOffset: transitionScrollOffset,
+            songsOffset: router.artistDetailState(for: artist.name).songsScrollOffset)
     }
 
     private func restoreTransitionScrollPosition() {

@@ -298,6 +298,17 @@ final class CollectionDetailSpecTests: XCTestCase {
         XCTAssertTrue(remove.isEnabled)
     }
 
+    func testArtistPanelsUseIndependentOffsetsFromTheFirstFrame() {
+        XCTAssertEqual(ArtistPivotMotion.panelVerticalOffset(
+            for: .songs, start: .songs, startOffset: 168, songsOffset: 168), 0)
+        XCTAssertEqual(ArtistPivotMotion.panelVerticalOffset(
+            for: .albums, start: .songs, startOffset: 168, songsOffset: 168), 168)
+        XCTAssertEqual(ArtistPivotMotion.panelVerticalOffset(
+            for: .albums, start: .albums, startOffset: 80, songsOffset: 168), 0)
+        XCTAssertEqual(ArtistPivotMotion.panelVerticalOffset(
+            for: .songs, start: .albums, startOffset: 80, songsOffset: 168), -88)
+    }
+
     func testArtistPivotCompletionPreservesOriginUnlessActuallyEnteringAlbums() {
         var cancelledSongs = ArtistPivotGesture(start: .songs)
         cancelledSongs.update(horizontal: -100, vertical: 0, panelWidth: 900)
