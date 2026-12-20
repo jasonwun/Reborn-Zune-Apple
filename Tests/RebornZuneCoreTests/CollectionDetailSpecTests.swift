@@ -292,6 +292,17 @@ final class CollectionDetailSpecTests: XCTestCase {
         XCTAssertTrue(interaction.allowsClick)
     }
 
+    func testTitleClickSuppressesDuplicateRowSelectionUntilMouseUp() {
+        var interaction = TrackTitleInteractionState()
+        XCTAssertTrue(interaction.allowsRowSelection)
+
+        interaction.markClickHandled()
+        XCTAssertFalse(interaction.allowsRowSelection)
+
+        interaction.reset()
+        XCTAssertTrue(interaction.allowsRowSelection)
+    }
+
     func testSharedRowHintsOnlyAdvertiseAvailableShortcuts() {
         XCTAssertEqual(
             ResonantTrackRow.accessibilityHint(

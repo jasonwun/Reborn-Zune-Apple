@@ -83,13 +83,20 @@ public struct ResonantTrackInteractionState: Equatable, Sendable {
 
 struct TrackTitleInteractionState {
     private(set) var isDragging = false
+    private(set) var handledClick = false
     var allowsClick: Bool { !isDragging }
+    var allowsRowSelection: Bool { allowsClick && !handledClick }
 
     mutating func update(translation: CGSize) {
         if hypot(translation.width, translation.height) >= 5 { isDragging = true }
     }
 
-    mutating func reset() { isDragging = false }
+    mutating func markClickHandled() { handledClick = true }
+
+    mutating func reset() {
+        isDragging = false
+        handledClick = false
+    }
 }
 
 public struct ResonantTrackRow: View {
@@ -357,7 +364,7 @@ public struct ResonantTrackRow: View {
                 if titleInteraction.allowsClick { onPlay?() }
             },
             onSelect: {
-                if titleInteraction.allowsClick { onSelect?() }
+                if titleInteraction.allowsRowSelection { onSelect?() }
             },
             disabled: disabled))
         .onHover { hovering = $0 }
@@ -433,6 +440,7 @@ public struct ResonantTrackRow: View {
 
     private func selectOrPlay() {
         guard titleInteraction.allowsClick else { return }
+        titleInteraction.markClickHandled()
         let event = ResonantTrackInteractionState.clickEvent(
             modifiers: NSApp.currentEvent?.modifierFlags.union(NSEvent.modifierFlags) ?? NSEvent.modifierFlags)
         if event == .commandClick || event == .shiftClick {
