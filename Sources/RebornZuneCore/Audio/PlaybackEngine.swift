@@ -380,8 +380,11 @@ public final class PlaybackEngine {
     // MARK: - Transport
 
     public func play() {
+        let retryFailedItem = playbackError != nil
         playbackError = nil
-        if player == nil {
+        if retryFailedItem, let currentIndex {
+            rebuildPlayer(startingAt: currentIndex)
+        } else if player == nil {
             // No player but we have a queue and an index — rebuild and play.
             guard !queue.isEmpty, let i = currentIndex else { return }
             rebuildPlayer(startingAt: i)

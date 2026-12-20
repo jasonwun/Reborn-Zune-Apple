@@ -1,4 +1,5 @@
 import XCTest
+import AVFoundation
 import MediaPlayer
 
 @testable import RebornZuneCore
@@ -68,6 +69,14 @@ final class PlaybackEngineTests: XCTestCase {
             timeSource: now,
             nowPlaying: center
         )
+    }
+
+    private func waitForPlayback(_ condition: () -> Bool) -> Bool {
+        for _ in 0..<80 {
+            if condition() { return true }
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
+        }
+        return condition()
     }
 
     private func makeUUIDMusic(_ name: String) -> Music {
@@ -801,6 +810,94 @@ final class PlaybackEngineTests: XCTestCase {
 
         XCTAssertNotNil(engine.playbackError)
         adapter.invalidate()
+    }
+
+    func testMissingFirstItemReportsAndAllowsRetryThenNextWithoutChangingIdentity() {
+        let missing = makeMusic("missing-first-\(UUID().uuidString)")
+        let valid = makeSilenceTrack("valid-after-missing")
+        let engine = PlaybackEngine()
+        engine.setQueue([missing, valid])
+        engine.play()
+
+        XCTAssertTrue(waitForPlayback { engine.playbackError != nil })
+        XCTAssertEqual(engine.currentItem?.id, missing.id)
+
+        engine.play()
+        XCTAssertEqual(engine.currentItem?.id, missing.id)
+        XCTAssertTrue(waitForPlayback { engine.playbackError != nil })
+
+        engine.next()
+        XCTAssertEqual(engine.currentItem?.id, valid.id)
+        engine.play()
+        XCTAssertTrue(waitForPlayback {
+            engine.currentItem?.id == valid.id && engine.state == .playing && engine.playbackError == nil
+        })
+    }
+
+    func testAllUnavailableItemsFailAtTheirOwnIndex() {
+        let first = makeMusic("unavailable-first-\(UUID().uuidString)")
+        let second = makeMusic("unavailable-second-\(UUID().uuidString)")
+        let engine = PlaybackEngine()
+        engine.setQueue([first, second])
+        engine.play()
+        XCTAssertTrue(waitForPlayback { engine.playbackError != nil })
+        XCTAssertEqual(engine.currentItem?.id, first.id)
+
+        engine.next()
+        engine.play()
+        XCTAssertTrue(waitForPlayback { engine.playbackError != nil })
+        XCTAssertEqual(engine.currentItem?.id, second.id)
+        XCTAssertNil(engine.upNext.first)
+    }
+
+    func testMiddleMissingItemDoesNotPlayFollowingValidTrackUnderWrongIdentity() {
+        let first = makeSilenceTrack("valid-before")
+        let missing = makeMusic("missing-middle-\(UUID().uuidString)")
+        let last = makeSilenceTrack("valid-after")
+        let engine = PlaybackEngine()
+        engine.setQueue([first, missing, last])
+        engine.play()
+        XCTAssertTrue(waitForPlayback { engine.state == .playing && engine.playbackError == nil })
+        XCTAssertEqual(engine.currentItem?.id, first.id)
+
+        engine.next()
+        engine.play()
+        XCTAssertTrue(waitForPlayback { engine.playbackError != nil })
+        XCTAssertEqual(engine.currentItem?.id, missing.id)
+
+        engine.next()
+        engine.play()
+        XCTAssertTrue(waitForPlayback {
+            engine.currentItem?.id == last.id && engine.state == .playing && engine.playbackError == nil
+        })
+    }
+
+    func testFailureIdentityRejectsPreloadedAndStaleItemsEvenForDuplicateURLs() {
+        let url = URL(fileURLWithPath: "/tmp/duplicate.wav")
+        let current = AVPlayerItem(url: url)
+        let preloaded = AVPlayerItem(url: url)
+
+        XCTAssertTrue(QueueItemFailurePolicy.allows(
+            item: current, expectedItem: current, generation: 2, currentGeneration: 2))
+        XCTAssertFalse(QueueItemFailurePolicy.allows(
+            item: preloaded, expectedItem: current, generation: 2, currentGeneration: 2))
+        XCTAssertFalse(QueueItemFailurePolicy.allows(
+            item: current, expectedItem: current, generation: 1, currentGeneration: 2))
+    }
+
+    func testReplacingQueueStopsOldBookmarkSessionsAndInvalidateStopsCurrent() {
+        var stopped: [String] = []
+        let adapter = AVQueuePlayerAdapter(fileAccess: { url in
+            FakeBookmarkSession(url: url, refreshedBookmark: nil) {
+                stopped.append(url.lastPathComponent)
+            }
+        })
+        adapter.replaceItems(with: [URL(fileURLWithPath: "/tmp/first.wav")])
+        adapter.replaceItems(with: [URL(fileURLWithPath: "/tmp/second.wav")])
+        XCTAssertEqual(stopped, ["first.wav"])
+
+        adapter.invalidate()
+        XCTAssertEqual(stopped, ["first.wav", "second.wav"])
     }
 
     func testPeriodicTimeUpdatesDoNotRepublishNowPlayingProgress() {
