@@ -25,6 +25,7 @@ struct MacArtistScreen: View {
     @State private var transitionStartPivot: ArtistDetailPivot?
     @State private var gestureInput = ArtistGestureInput()
     @FocusState private var focusedPivot: ArtistDetailPivot?
+    @FocusState private var shuffleFocused: Bool
     @State private var focusedTrackID: String?
     @FocusState private var focusedAlbumID: String?
     @Environment(\.resonantWindowSize) private var windowSize
@@ -171,10 +172,15 @@ struct MacArtistScreen: View {
                     }
                     .padding(.trailing, 24)
                     ResonantHeroButton(title: "shuffle", primary: true, height: metrics.actionHeight) {
+                        persistFocus(.shuffle)
                         engine.shuffleArtist(tracks)
                     }
                     .disabled(tracks.isEmpty)
                     .artistGestureExcluded()
+                    .focused($shuffleFocused)
+                    .onChange(of: shuffleFocused) { _, focused in
+                        if focused { persistFocus(.shuffle) }
+                    }
                     .accessibilityIdentifier("artist-shuffle-button")
                 }
                 .frame(height: metrics.actionHeight)
@@ -365,6 +371,7 @@ struct MacArtistScreen: View {
     }
 
     private var currentFocus: DetailFocusTarget? {
+        if shuffleFocused { return .shuffle }
         if let focusedPivot { return .pivot(focusedPivot) }
         if let focusedOptionsTrackID { return .options(focusedOptionsTrackID) }
         if let focusedTrackID { return .track(focusedTrackID) }
@@ -400,6 +407,8 @@ struct MacArtistScreen: View {
             focusedAlbumID = id
         case .pivot(let value):
             focusedPivot = value
+        case .shuffle:
+            shuffleFocused = true
         case .play, .addSongs, .addToQueue, .editPlaylist, nil:
             break
         }

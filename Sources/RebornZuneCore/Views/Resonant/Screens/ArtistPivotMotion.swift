@@ -127,6 +127,7 @@ public enum DetailFocusTarget: Equatable, Sendable {
     case options(String)
     case album(String)
     case pivot(ArtistDetailPivot)
+    case shuffle
     case play
     case addSongs
     case addToQueue

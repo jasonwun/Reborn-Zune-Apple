@@ -367,7 +367,7 @@ public struct PlaylistScreen: View {
             addQueueFocused = true
         case .editPlaylist:
             editFocusRequest &+= 1
-        case .album, .pivot, nil:
+        case .album, .pivot, .shuffle, nil:
             break
         }
     }

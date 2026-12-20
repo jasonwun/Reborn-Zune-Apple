@@ -168,6 +168,16 @@ final class CollectionDetailSpecTests: XCTestCase {
         XCTAssertEqual(restored.focusedTarget, .track("track-4"))
     }
 
+    func testArtistShuffleFocusSurvivesChildNavigation() {
+        let router = ResonantRouter(initial: .artist("Artist"))
+        router.updateArtistDetailState(for: "Artist") { $0.focusedTarget = .shuffle }
+
+        router.go(.album("album"))
+        router.back()
+
+        XCTAssertEqual(router.artistDetailState(for: "Artist").focusedTarget, .shuffle)
+    }
+
     func testArtistGestureExcludesControlsAndTextAtSequenceStart() {
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 300, height: 100),
