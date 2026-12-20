@@ -415,11 +415,6 @@ public struct ResonantTrackRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .frame(height: CollectionTrackRowLayout.titleLineHeight, alignment: .leading)
                 .contentShape(Rectangle())
-                .onTapGesture {
-                    let modifiers = NSApp.currentEvent?.modifierFlags.union(NSEvent.modifierFlags)
-                        ?? NSEvent.modifierFlags
-                    if modifiers.contains(.shift) { onSelect?() }
-                }
         }
         .buttonStyle(.plain)
         .artistGestureExcluded()
