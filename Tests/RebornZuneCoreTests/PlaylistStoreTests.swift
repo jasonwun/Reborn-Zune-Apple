@@ -258,6 +258,30 @@ final class PlaylistStoreTests: XCTestCase {
                        [ids[0].uuidString, ids[1].uuidString, ids[2].uuidString, ids[0].uuidString])
     }
 
+    func testPlaylistPlaybackMarkerUsesSourceEntryIdentityForDuplicates() throws {
+        let (store, _) = try makeStore()
+        let playlist = try store.createPlaylist(named: "Playing duplicates")
+        let trackID = UUID()
+        let entries = try store.addTracks([trackID.uuidString, trackID.uuidString], to: playlist)
+        let track = Music(
+            id: trackID.uuidString, url: URL(fileURLWithPath: "/tmp/duplicate.m4a"),
+            title: "Same", artist: nil, albumArtist: nil, albumTitle: nil,
+            year: nil, duration: 60, artworkData: nil)
+        let engine = PlaybackEngine()
+
+        engine.setQueue(
+            [track, track], startingAt: 1, sourceEntryIDs: entries.map(\.entryID))
+
+        XCTAssertEqual(engine.currentEntryID, entries[1].entryID)
+        XCTAssertEqual(entries.map { engine.currentEntryID == $0.entryID }, [false, true])
+        engine.isShuffling = true
+        XCTAssertEqual(engine.currentEntryID, entries[1].entryID)
+        engine.isShuffling = false
+        engine.previous()
+        XCTAssertEqual(engine.currentEntryID, entries[0].entryID)
+        XCTAssertEqual(entries.map { engine.currentEntryID == $0.entryID }, [true, false])
+    }
+
     func testAlbumAndSourcePlaylistGroupsAppendInTheirDisplayOrder() throws {
         let (store, _) = try makeStore()
         let ids = [UUID(), UUID(), UUID()]

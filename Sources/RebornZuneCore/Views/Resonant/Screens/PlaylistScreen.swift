@@ -256,14 +256,16 @@ public struct PlaylistScreen: View {
             track: resolved.track,
             interactionID: resolved.id.uuidString,
             coverEntry: album(for: resolved.track).map(rowCover(for:)),
-            playing: engine.currentItem?.id == resolved.track.id,
+            playing: engine.currentEntryID == resolved.id,
             selected: trackInteraction.selectedTrackIDs.contains(resolved.id.uuidString),
             disabled: availabilityByTrackID[resolved.track.id] == .missing,
             playlistActions: playlistActions,
             onPlay: {
                 trackInteraction.handle(.returnKey, trackID: resolved.id.uuidString)
                 persistSelection()
-                engine.setQueue(resolvedTracks, startingAt: index)
+                engine.setQueue(
+                    resolvedTracks, startingAt: index,
+                    sourceEntryIDs: resolvedEntries.map(\.id))
                 engine.play()
             },
             onSelect: { select(resolved.id.uuidString) },
@@ -457,7 +459,8 @@ public struct PlaylistScreen: View {
                             .accessibilityIdentifier("playlist-add-songs-button")
                     } else {
                         ResonantHeroButton(title: "play playlist", primary: true, height: metrics.actionHeight) {
-                            engine.setQueue(resolvedTracks)
+                            engine.setQueue(
+                                resolvedTracks, sourceEntryIDs: resolvedEntries.map(\.id))
                             engine.play()
                         }
                         .focused($playFocused)

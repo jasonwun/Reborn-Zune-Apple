@@ -76,6 +76,12 @@ public final class PlaybackEngine {
     @ObservationIgnored
     public private(set) var currentIndex: Int?
 
+    public var currentEntryID: UUID? {
+        guard currentItem != nil, let currentIndex, activeEntryIDs.indices.contains(currentIndex)
+        else { return nil }
+        return activeEntryIDs[currentIndex]
+    }
+
     @ObservationIgnored
     private var player: QueuePlayer?
 
@@ -140,10 +146,19 @@ public final class PlaybackEngine {
     /// to begin playback from; if `isShuffling` is true the position is
     /// preserved relative to the shuffled order (the item at the requested
     /// unshuffled index becomes the first item in the shuffled queue).
-    public func setQueue(_ items: [Music], startingAt index: Int = 0) {
+    /// Source entry IDs distinguish duplicate occurrences from their originating list.
+    public func setQueue(
+        _ items: [Music],
+        startingAt index: Int = 0,
+        sourceEntryIDs: [UUID]? = nil
+    ) {
         playbackError = nil
         originalQueue = items
-        originalEntryIDs = items.map { _ in UUID() }
+        if let sourceEntryIDs, sourceEntryIDs.count == items.count {
+            originalEntryIDs = sourceEntryIDs
+        } else {
+            originalEntryIDs = items.map { _ in UUID() }
+        }
         activeEntryIDs = originalEntryIDs
         if items.isEmpty {
             queue = []
