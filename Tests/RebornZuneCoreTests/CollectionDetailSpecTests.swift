@@ -134,6 +134,34 @@ final class CollectionDetailSpecTests: XCTestCase {
         XCTAssertEqual(reopened.albumsScrollOffset, 0)
     }
 
+    func testNestedVisitsToSameArtistRestoreTheirOwnNavigationState() {
+        let router = ResonantRouter(initial: .artists)
+        router.go(.artist("Artist"))
+        router.updateArtistDetailState(for: "Artist") {
+            $0.pivot = .albums
+            $0.songsScrollOffset = 96
+            $0.albumsScrollOffset = 144
+            $0.focusedTarget = .options("first-entry")
+        }
+
+        router.go(.album("album"))
+        router.go(.artist("Artist"))
+        XCTAssertEqual(router.artistDetailState(for: "Artist").pivot, .songs)
+        router.updateArtistDetailState(for: "Artist") {
+            $0.songsScrollOffset = 32
+            $0.focusedTarget = .track("second-entry")
+        }
+
+        router.back()
+        router.back()
+
+        let restored = router.artistDetailState(for: "Artist")
+        XCTAssertEqual(restored.pivot, .albums)
+        XCTAssertEqual(restored.songsScrollOffset, 96)
+        XCTAssertEqual(restored.albumsScrollOffset, 144)
+        XCTAssertEqual(restored.focusedTarget, .options("first-entry"))
+    }
+
     func testArtistPivotTransitionKeepsVisibleOffsetAndReverseRestorationState() {
         var state = ArtistDetailState()
         state.songsScrollOffset = 224

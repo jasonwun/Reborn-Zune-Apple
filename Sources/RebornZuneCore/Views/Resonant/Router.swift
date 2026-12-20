@@ -103,8 +103,12 @@ public final class ResonantRouter {
     private var artistDetailStates: [String: ArtistDetailState] = [:]
     private var playlistDetailStates: [String: PlaylistDetailState] = [:]
     @ObservationIgnored public weak var searchController: LibrarySearchController?
-    private var history: [Route] = []
-    private var forwardHistory: [Route] = []
+    private struct HistoryEntry {
+        let route: Route
+        let artistState: ArtistDetailState?
+    }
+    private var history: [HistoryEntry] = []
+    private var forwardHistory: [HistoryEntry] = []
     private let historyMax = 50
     private var navigationRevision: UInt = 0
     private var detailRequestSerial: UInt = 0
@@ -158,18 +162,19 @@ public final class ResonantRouter {
         if route == .search, searchController?.mode != .grouped, searchController != nil {
             return "Search Results"
         }
-        return history.last?.label
+        return history.last?.route.label
     }
-    public var forwardLabel: String? { forwardHistory.last?.label }
+    public var forwardLabel: String? { forwardHistory.last?.route.label }
     public var activePivot: Route? { route.pivot }
 
     public func go(_ next: Route) {
         guard next != route else { return }
+        let current = historyEntry(for: route)
         if case .artist(let name) = next {
             artistDetailStates[name] = ArtistDetailState()
         }
         PerfProbe.mark("route.go.\(next.label)")
-        history.append(route)
+        history.append(current)
         if history.count > historyMax {
             history.removeFirst(history.count - historyMax)
         }
@@ -203,11 +208,11 @@ public final class ResonantRouter {
             return
         }
         if let prev = history.popLast() {
-            forwardHistory.append(route)
+            forwardHistory.append(historyEntry(for: route))
             if forwardHistory.count > historyMax {
                 forwardHistory.removeFirst(forwardHistory.count - historyMax)
             }
-            route = prev
+            restore(prev)
             if route == .home { requestHomeFocus() }
             navigationRevision &+= 1
         } else if route == .nowPlaying {
@@ -218,12 +223,24 @@ public final class ResonantRouter {
 
     public func forward() {
         guard let next = forwardHistory.popLast() else { return }
-        history.append(route)
+        history.append(historyEntry(for: route))
         if history.count > historyMax {
             history.removeFirst(history.count - historyMax)
         }
-        route = next
+        restore(next)
         navigationRevision &+= 1
+    }
+
+    private func historyEntry(for route: Route) -> HistoryEntry {
+        guard case .artist(let name) = route else { return HistoryEntry(route: route, artistState: nil) }
+        return HistoryEntry(route: route, artistState: artistDetailState(for: name))
+    }
+
+    private func restore(_ entry: HistoryEntry) {
+        route = entry.route
+        if case .artist(let name) = entry.route, let state = entry.artistState {
+            artistDetailStates[name] = state
+        }
     }
 
     public func beginDetailNavigation() -> DetailNavigationRequest {
