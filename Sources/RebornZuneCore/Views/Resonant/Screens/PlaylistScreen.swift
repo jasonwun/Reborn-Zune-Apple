@@ -74,6 +74,7 @@ public struct PlaylistScreen: View {
     let library: ResonantLibrary
     let spacing: ResonantSpacing
     let engine: PlaybackEngine
+    let router: ResonantRouter
     let focusRequestID: UInt
     let playlistActions: PlaylistActions?
     let onAddTracks: () -> Void
@@ -86,6 +87,12 @@ public struct PlaylistScreen: View {
 
     @State private var trackInteraction = ResonantTrackInteractionState()
     @State private var dragState = PlaylistDragState()
+    @State private var scrollPosition: ScrollPosition
+    @State private var scrollOffset: CGFloat
+    @State private var focusedOptionsEntryID: String?
+    @State private var optionsFocusRequest: UInt = 0
+    @State private var editFocusRequest: UInt = 0
+    @State private var editFocused = false
     @FocusState private var focusedEntryID: String?
     @FocusState private var playFocused: Bool
     @FocusState private var addTracksFocused: Bool
@@ -96,6 +103,7 @@ public struct PlaylistScreen: View {
                 library: ResonantLibrary,
                 spacing: ResonantSpacing,
                 engine: PlaybackEngine,
+                router: ResonantRouter = ResonantRouter(),
                 focusRequestID: UInt = 0,
                 playlistActions: PlaylistActions? = nil,
                 onAddTracks: @escaping () -> Void = {},
@@ -109,6 +117,11 @@ public struct PlaylistScreen: View {
         self.library = library
         self.spacing = spacing
         self.engine = engine
+        self.router = router
+        let restored = router.playlistDetailState(for: playlist.id.uuidString)
+        _scrollPosition = State(initialValue: ScrollPosition(
+            point: CGPoint(x: 0, y: restored.scrollOffset)))
+        _scrollOffset = State(initialValue: restored.scrollOffset)
         self.focusRequestID = focusRequestID
         self.playlistActions = playlistActions
         self.onAddTracks = onAddTracks
@@ -158,12 +171,14 @@ public struct PlaylistScreen: View {
                     .padding(.horizontal, metrics.gutter)
                     .padding(.bottom, 24)
                 }
-                .background(PlaylistTabMonitor(
-                    focus: tabFocus,
-                    onTab: { backward in moveTabFocus(backward: backward, proxy: proxy) },
-                    selectedEntryID: trackInteraction.selectedTrackID,
-                    onReorder: { offset in reorderSelectedEntry(offset: offset, proxy: proxy) }
-                ))
+                .scrollPosition($scrollPosition)
+                .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y }) { _, offset in
+                    scrollOffset = offset
+                    persistState()
+                }
+                .background(PlaylistTabMonitor(focus: tabFocus) { backward in
+                    moveTabFocus(backward: backward, proxy: proxy)
+                })
             }
         }
         .onChange(of: focusRequestID) { _, _ in
@@ -171,8 +186,23 @@ public struct PlaylistScreen: View {
             else { playFocused = true }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .onDisappear { persistState() }
+        .onChange(of: focusedEntryID) { _, value in
+            if let value {
+                focusedOptionsEntryID = nil
+                persistFocus(.track(value))
+            }
+        }
+        .onChange(of: playFocused) { _, value in if value { persistFocus(.play) } }
+        .onChange(of: addTracksFocused) { _, value in if value { persistFocus(.addSongs) } }
+        .onChange(of: editFocused) { _, value in if value { persistFocus(.editPlaylist) } }
         .task(id: playlist.id) {
-            trackInteraction = ResonantTrackInteractionState()
+            let restored = router.playlistDetailState(for: playlist.id.uuidString)
+            trackInteraction = restored.trackInteraction
+            scrollOffset = restored.scrollOffset
+            scrollPosition = ScrollPosition(point: CGPoint(x: 0, y: restored.scrollOffset))
+            await Task.yield()
+            restoreFocus(restored.focusedTarget)
         }
     }
 
@@ -203,10 +233,17 @@ public struct PlaylistScreen: View {
             onOpenArtist: {
                 guard let artist = resolved.track.albumArtist ?? resolved.track.artist else { return }
                 onOpenArtist(artist)
+            },
+            optionsFocusRequest: focusedOptionsEntryID == resolved.track.id ? optionsFocusRequest : 0,
+            onOptionsFocusChange: { focused in
+                if focused {
+                    focusedEntryID = nil
+                    focusedOptionsEntryID = resolved.track.id
+                    persistFocus(.options(resolved.track.id))
+                }
             }
         )
         .accessibilityIdentifier("playlist-entry-\(resolved.id.uuidString)")
-        .background(PlaylistRowFrameAnchor(identifier: "playlist-entry-frame-\(resolved.id.uuidString)"))
         .id(resolved.id.uuidString)
         .focused($focusedEntryID, equals: resolved.id.uuidString)
         .onKeyPress(keys: [.upArrow, .downArrow]) { press in
@@ -225,6 +262,49 @@ public struct PlaylistScreen: View {
         }
         .draggable(resolved.id.uuidString)
         .onDrop(of: [.text], delegate: insertionDelegate(for: resolved.id.uuidString, index: index))
+    }
+
+    private var currentFocus: DetailFocusTarget? {
+        if playFocused { return .play }
+        if addTracksFocused { return .addSongs }
+        if editFocused { return .editPlaylist }
+        if let focusedEntryID { return .track(focusedEntryID) }
+        if let focusedOptionsEntryID { return .options(focusedOptionsEntryID) }
+        return nil
+    }
+
+    private func persistFocus(_ target: DetailFocusTarget) {
+        router.updatePlaylistDetailState(for: playlist.id.uuidString) { $0.focusedTarget = target }
+    }
+
+    private func persistState() {
+        router.updatePlaylistDetailState(for: playlist.id.uuidString) {
+            $0.scrollOffset = scrollOffset
+            $0.trackInteraction = trackInteraction
+            if let currentFocus { $0.focusedTarget = currentFocus }
+        }
+    }
+
+    private func restoreFocus(_ target: DetailFocusTarget?) {
+        switch target {
+        case .track(let id):
+            trackInteraction.handle(.singleClick, trackID: id)
+            focusedEntryID = id
+        case .options(let id):
+            if let entry = resolvedEntries.first(where: { $0.track.id == id }) {
+                trackInteraction.handle(.singleClick, trackID: entry.id.uuidString)
+            }
+            focusedOptionsEntryID = id
+            optionsFocusRequest &+= 1
+        case .play:
+            playFocused = true
+        case .addSongs:
+            addTracksFocused = true
+        case .editPlaylist:
+            editFocusRequest &+= 1
+        case .album, .pivot, nil:
+            break
+        }
     }
 
     private func select(_ entryID: String) {
@@ -369,7 +449,13 @@ public struct PlaylistScreen: View {
                         }
                         .accessibilityIdentifier("playlist-add-queue-button")
                     }
-                    CollectionEditPlaylistMenu(height: metrics.actionHeight, onRename: onRename, onDelete: onDelete)
+                    CollectionEditPlaylistMenu(
+                        height: metrics.actionHeight,
+                        onRename: onRename,
+                        onDelete: onDelete,
+                        focusRequest: editFocusRequest,
+                        onFocusChange: { editFocused = $0 }
+                    )
                 }
                 .frame(height: metrics.actionHeight)
             }
@@ -433,21 +519,6 @@ public struct PlaylistScreen: View {
     }
 }
 
-private struct PlaylistRowFrameAnchor: NSViewRepresentable {
-    let identifier: String
-
-    func makeNSView(context: Context) -> NSView {
-        let view = NSView()
-        view.setAccessibilityIdentifier(identifier)
-        view.setAccessibilityElement(false)
-        return view
-    }
-
-    func updateNSView(_ view: NSView, context: Context) {
-        view.setAccessibilityIdentifier(identifier)
-    }
-}
-
 private struct PlaylistInsertionDropDelegate: DropDelegate {
     let entryID: String
     let index: Int
@@ -481,16 +552,12 @@ private struct PlaylistInsertionDropDelegate: DropDelegate {
 struct PlaylistTabMonitor: NSViewRepresentable {
     let focus: PlaylistTabFocus
     let onTab: (Bool) -> Bool
-    var selectedEntryID: String? = nil
-    var onReorder: ((Int) -> Void)? = nil
 
     final class Coordinator {
         var monitor: Any?
         weak var view: NSView?
         var focus = PlaylistTabFocus.none
         var onTab: ((Bool) -> Bool)?
-        var selectedEntryID: String?
-        var onReorder: ((Int) -> Void)?
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -500,8 +567,6 @@ struct PlaylistTabMonitor: NSViewRepresentable {
         context.coordinator.view = view
         context.coordinator.focus = focus
         context.coordinator.onTab = onTab
-        context.coordinator.selectedEntryID = selectedEntryID
-        context.coordinator.onReorder = onReorder
         installMonitor(context.coordinator)
         return view
     }
@@ -510,23 +575,13 @@ struct PlaylistTabMonitor: NSViewRepresentable {
         context.coordinator.view = view
         context.coordinator.focus = focus
         context.coordinator.onTab = onTab
-        context.coordinator.selectedEntryID = selectedEntryID
-        context.coordinator.onReorder = onReorder
     }
 
     private func installMonitor(_ coordinator: Coordinator) {
         guard coordinator.monitor == nil else { return }
         coordinator.monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
-            guard let window = coordinator.view?.window, event.window == window else { return event }
-            if coordinator.selectedEntryID != nil,
-               window.attachedSheet == nil,
-               !AlbumMenuPresentationState.shared.isOpen,
-               [125, 126].contains(event.keyCode),
-               event.modifierFlags.contains(.option) {
-                MainActor.assumeIsolated { coordinator.onReorder?(event.keyCode == 126 ? -1 : 1) }
-                return nil
-            }
             guard coordinator.focus != .none,
+                  let window = coordinator.view?.window, event.window == window,
                   event.keyCode == 48,
                   event.modifierFlags.intersection([.command, .option, .control]) == [] else { return event }
             let backward = event.modifierFlags.contains(.shift)

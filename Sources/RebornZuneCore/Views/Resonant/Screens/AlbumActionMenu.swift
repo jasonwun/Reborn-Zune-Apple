@@ -200,9 +200,12 @@ struct AlbumTextMenu: View {
     let height: CGFloat
     let entries: [AlbumMenuEntry]
     let rowFocused: Bool
+    var focusRequest: UInt = 0
+    var onFocusChange: (Bool) -> Void = { _ in }
 
     @State private var anchor = AlbumMenuAnchor()
     @State private var hovering = false
+    @FocusState private var focused: Bool
 
     var body: some View {
         Button(title, action: openMenu)
@@ -213,9 +216,14 @@ struct AlbumTextMenu: View {
             .contentShape(Rectangle())
             .onHover { hovering = $0 }
             .background(AlbumMenuAnchorView(anchor: anchor))
-            .background(AlbumTextMenuKeyMonitor(rowFocused: rowFocused, action: openMenu))
-            .resonantFocusable()
+            .background(AlbumTextMenuKeyMonitor(rowFocused: rowFocused || focused, action: openMenu))
+            .resonantFocusable(focused: $focused)
             .resonantKeyboardActivation(action: openMenu)
+            .onAppear { if focusRequest > 0 { focused = true } }
+            .onChange(of: focusRequest) { _, request in
+                if request > 0 { focused = true }
+            }
+            .onChange(of: focused) { _, value in onFocusChange(value) }
             .accessibilityLabel(accessibilityLabel)
             .accessibilityIdentifier(accessibilityID)
             .help("\(accessibilityLabel) (Shift+F10)")

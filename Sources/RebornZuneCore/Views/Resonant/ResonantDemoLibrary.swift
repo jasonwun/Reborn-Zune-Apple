@@ -83,7 +83,12 @@ public enum ResonantDemoLibrary {
             let perTrack = seed.runtimeSec / Double(seed.trackCount)
             for n in 0..<seed.trackCount {
                 let titleIdx = (abs(seed.id.hashValue) &+ n * 31) % trackPool.count
-                let track = trackPool[(titleIdx + trackPool.count) % trackPool.count]
+                let isNavigationFixture = ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_NAVIGATION_FIXTURE"] == "1"
+                let track = isNavigationFixture && seed.id == "a01" && n == 2
+                    ? "Hold"
+                    : isNavigationFixture && seed.id == "a01" && n == 7
+                        ? "See You at the Bridge"
+                        : trackPool[(titleIdx + trackPool.count) % trackPool.count]
                 let id = "\(seed.id)-\(String(format: "%02d", n + 1))"
                 out.append(Music(
                     id: id,

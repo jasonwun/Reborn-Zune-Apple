@@ -118,6 +118,56 @@ final class CollectionDetailSpecTests: XCTestCase {
         XCTAssertEqual(restored.albumsScrollOffset, 144)
     }
 
+    func testArtistPivotTransitionKeepsVisibleOffsetAndReverseRestorationState() {
+        var state = ArtistDetailState()
+        state.songsScrollOffset = 224
+        state.albumsScrollOffset = 0
+
+        state.beginPivotTransition(to: .albums)
+
+        XCTAssertEqual(state.pivot, .albums)
+        XCTAssertEqual(state.songsScrollOffset, 224)
+        XCTAssertEqual(state.albumsScrollOffset, 0)
+        state.beginPivotTransition(to: .songs)
+        XCTAssertEqual(state.songsScrollOffset, 224)
+    }
+
+    func testPlaylistReturnRestoresScrollSelectionAndOptionsFocus() {
+        let router = ResonantRouter(initial: .playlist("playlist"))
+        var interaction = ResonantTrackInteractionState()
+        interaction.handle(.singleClick, trackID: "entry-2")
+        router.updatePlaylistDetailState(for: "playlist") {
+            $0.scrollOffset = 448
+            $0.trackInteraction = interaction
+            $0.focusedTarget = .options("entry-2")
+        }
+
+        router.go(.artist("Artist"))
+        router.back()
+
+        let restored = router.playlistDetailState(for: "playlist")
+        XCTAssertEqual(restored.scrollOffset, 448)
+        XCTAssertEqual(restored.trackInteraction.selectedTrackIDs, ["entry-2"])
+        XCTAssertEqual(restored.focusedTarget, .options("entry-2"))
+    }
+
+    func testArtistReturnRestoresTrackSelectionAndFocus() {
+        let router = ResonantRouter(initial: .artist("Artist"))
+        var interaction = ResonantTrackInteractionState()
+        interaction.handle(.singleClick, trackID: "track-4")
+        router.updateArtistDetailState(for: "Artist") {
+            $0.trackInteraction = interaction
+            $0.focusedTarget = .track("track-4")
+        }
+
+        router.go(.album("album"))
+        router.back()
+
+        let restored = router.artistDetailState(for: "Artist")
+        XCTAssertEqual(restored.trackInteraction.selectedTrackIDs, ["track-4"])
+        XCTAssertEqual(restored.focusedTarget, .track("track-4"))
+    }
+
     func testArtistGestureLocksAxisAndCommitsOnlyPastTwentySixPercent() {
         var gesture = ArtistPivotGesture(start: .songs)
         XCTAssertEqual(gesture.update(horizontal: 20, vertical: 60, panelWidth: 900), .vertical)

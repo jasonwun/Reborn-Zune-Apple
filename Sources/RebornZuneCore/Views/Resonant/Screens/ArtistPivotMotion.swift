@@ -7,11 +7,36 @@ public enum ArtistDetailPivot: String, CaseIterable, Sendable {
     var index: Double { self == .songs ? 0 : 1 }
 }
 
+public enum DetailFocusTarget: Equatable, Sendable {
+    case track(String)
+    case options(String)
+    case album(String)
+    case pivot(ArtistDetailPivot)
+    case play
+    case addSongs
+    case editPlaylist
+}
+
 public struct ArtistDetailState: Equatable, Sendable {
     public var pivot: ArtistDetailPivot = .songs
     public var songsScrollOffset: CGFloat = 0
     public var albumsScrollOffset: CGFloat = 0
+    public var songsVisibleTrackID: String?
     public var focusedAlbumID: String?
+    public var focusedTarget: DetailFocusTarget?
+    public var trackInteraction = ResonantTrackInteractionState()
+
+    public init() {}
+
+    public mutating func beginPivotTransition(to target: ArtistDetailPivot) {
+        pivot = target
+    }
+}
+
+public struct PlaylistDetailState: Equatable, Sendable {
+    public var scrollOffset: CGFloat = 0
+    public var focusedTarget: DetailFocusTarget?
+    public var trackInteraction = ResonantTrackInteractionState()
 
     public init() {}
 }

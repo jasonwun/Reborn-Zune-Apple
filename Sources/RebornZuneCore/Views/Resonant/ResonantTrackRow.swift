@@ -173,6 +173,8 @@ public struct ResonantTrackRow: View {
     let onRemove: (() -> Void)?
     let onOpenAlbum: (() -> Void)?
     let onOpenArtist: (() -> Void)?
+    let optionsFocusRequest: UInt
+    let onOptionsFocusChange: (Bool) -> Void
     let revealsActions: Bool
 
     @State private var hovering = false
@@ -201,6 +203,8 @@ public struct ResonantTrackRow: View {
         onRemove: (() -> Void)? = nil,
         onOpenAlbum: (() -> Void)? = nil,
         onOpenArtist: (() -> Void)? = nil,
+        optionsFocusRequest: UInt = 0,
+        onOptionsFocusChange: @escaping (Bool) -> Void = { _ in },
         revealsActions: Bool = false
     ) {
         self.variant = variant
@@ -219,6 +223,8 @@ public struct ResonantTrackRow: View {
         self.onRemove = onRemove
         self.onOpenAlbum = onOpenAlbum
         self.onOpenArtist = onOpenArtist
+        self.optionsFocusRequest = optionsFocusRequest
+        self.onOptionsFocusChange = onOptionsFocusChange
         self.revealsActions = revealsActions
     }
 
@@ -373,7 +379,9 @@ public struct ResonantTrackRow: View {
                 width: CollectionTrackRowLayout.optionsWidth,
                 height: resolvedRowHeight,
                 entries: collectionMenuEntries,
-                rowFocused: focused
+                rowFocused: focused,
+                focusRequest: optionsFocusRequest,
+                onFocusChange: onOptionsFocusChange
             )
             .opacity(showsActions ? 1 : 0)
             .allowsHitTesting(showsActions)
@@ -496,6 +504,6 @@ private struct ResonantTrackRowTapBehavior: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onTapGesture(count: 2) { onPlay?() }
-            .onTapGesture { onSelect?() }
+            .simultaneousGesture(TapGesture().onEnded { onSelect?() })
     }
 }

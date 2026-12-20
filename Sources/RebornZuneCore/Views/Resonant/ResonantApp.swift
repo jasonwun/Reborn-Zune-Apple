@@ -411,7 +411,8 @@ public struct ResonantApp: View {
                             try playlistStore.addTracks(request.trackIDs, to: playlist)
                         }
                         playlistInteraction.completeCreation(with: playlist.id, router: router)
-                        playlistInteraction.showAddedFeedback(to: playlist.name)
+                        playlistInteraction.showCreationFeedback(
+                            to: playlist.name, trackCount: request.trackIDs.count)
                     } catch {
                         reportPlaylistError("Couldn’t create the Playlist", error: error)
                     }
@@ -573,6 +574,7 @@ public struct ResonantApp: View {
                     library: library,
                     spacing: spacing,
                     engine: engine,
+                    router: router,
                     focusRequestID: router.playlistFocusRequestID,
                     resolveTracks: resolveTracks,
                     playlistActions: playlistActions,
@@ -707,6 +709,7 @@ private struct PlaylistByIDScreen: View {
     let library: ResonantLibrary
     let spacing: ResonantSpacing
     let engine: PlaybackEngine
+    let router: ResonantRouter
     let focusRequestID: UInt
     let resolveTracks: (([String]) async -> [Music])?
     let playlistActions: PlaylistActions?
@@ -735,6 +738,7 @@ private struct PlaylistByIDScreen: View {
                             : resolvedLibrary ?? ResonantLibrary(albums: [], artists: []),
                         spacing: spacing,
                         engine: engine,
+                        router: router,
                         focusRequestID: focusRequestID,
                         playlistActions: playlistActions,
                         onAddTracks: onAddTracks,

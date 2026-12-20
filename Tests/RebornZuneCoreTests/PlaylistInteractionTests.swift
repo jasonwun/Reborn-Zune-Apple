@@ -43,6 +43,16 @@ final class PlaylistInteractionTests: XCTestCase {
         XCTAssertEqual(router.route, .playlists)
     }
 
+    func testCreationFeedbackDistinguishesEmptyCreationFromAddingTracks() {
+        let state = PlaylistInteractionState()
+
+        state.showCreationFeedback(to: "夜航电台", trackCount: 0)
+        XCTAssertEqual(state.feedback?.message, "Created 夜航电台")
+
+        state.showCreationFeedback(to: "夜航电台", trackCount: 2)
+        XCTAssertEqual(state.feedback?.message, "Added to 夜航电台")
+    }
+
     func testAddingShowsNamedNonmodalFeedback() {
         let state = PlaylistInteractionState()
         state.showAddedFeedback(to: "Late Night")

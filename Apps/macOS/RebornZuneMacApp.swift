@@ -52,6 +52,12 @@ struct RebornZuneMacApp: App {
         let store = PlaylistStore(modelContext: context)
         do {
             if try context.fetch(FetchDescriptor<StoredPlaylist>()).isEmpty {
+                if ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_NAVIGATION_FIXTURE"] == "1" {
+                    let playlist = try store.createPlaylist(named: "夜航电台")
+                    let trackIDs = (1...11).map { "a01-\(String(format: "%02d", $0))" } + ["a02-01"]
+                    try store.addTracks(trackIDs, to: playlist)
+                    return
+                }
                 for count in 0...4 {
                     let playlist = try store.createPlaylist(named: ["empty", "one cover", "two covers", "three covers", "four covers"][count])
                     if count > 0 {

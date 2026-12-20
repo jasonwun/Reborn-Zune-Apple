@@ -113,6 +113,8 @@ struct CollectionEditPlaylistMenu: View {
     let height: CGFloat
     let onRename: () -> Void
     let onDelete: () -> Void
+    var focusRequest: UInt = 0
+    var onFocusChange: (Bool) -> Void = { _ in }
 
     var body: some View {
         AlbumTextMenu(
@@ -126,7 +128,9 @@ struct CollectionEditPlaylistMenu: View {
                 AlbumMenuEntry(title: "Rename Playlist…", action: onRename),
                 AlbumMenuEntry(title: "Delete Playlist…", action: onDelete),
             ],
-            rowFocused: false
+            rowFocused: false,
+            focusRequest: focusRequest,
+            onFocusChange: onFocusChange
         )
     }
 }

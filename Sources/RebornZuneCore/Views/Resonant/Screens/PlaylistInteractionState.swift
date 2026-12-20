@@ -97,6 +97,14 @@ public final class PlaylistInteractionState {
         trackPickerPlaylistID = nil
     }
 
+    public func showCreationFeedback(to playlistName: String, trackCount: Int) {
+        if trackCount > 0 {
+            showAddedFeedback(to: playlistName)
+        } else {
+            showConfirmation("Created \(playlistName)")
+        }
+    }
+
     public func showAddedFeedback(to playlistName: String) {
         showConfirmation("Added to \(playlistName)")
     }

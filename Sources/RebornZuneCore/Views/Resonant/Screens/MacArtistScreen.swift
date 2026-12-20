@@ -15,8 +15,12 @@ struct MacArtistScreen: View {
     @State private var position: Double
     @State private var gesture: ArtistPivotGesture?
     @State private var settleTask: Task<Void, Never>?
-    @State private var songsScrollPosition = ScrollPosition(point: .zero)
-    @State private var albumsScrollPosition = ScrollPosition(point: .zero)
+    @State private var scrollPosition: ScrollPosition
+    @State private var focusedOptionsTrackID: String?
+    @State private var optionsFocusRequest: UInt = 0
+    @State private var visibleScrollOffset: CGFloat
+    @State private var transitionScrollOffset: CGFloat?
+    @State private var scrollRestoreRequest: UInt = 0
     @FocusState private var focusedPivot: ArtistDetailPivot?
     @FocusState private var focusedTrackID: String?
     @FocusState private var focusedAlbumID: String?
@@ -49,10 +53,11 @@ struct MacArtistScreen: View {
         let restored = router.artistDetailState(for: artist.name)
         _pivot = State(initialValue: restored.pivot)
         _position = State(initialValue: restored.pivot.index)
-        _songsScrollPosition = State(initialValue: ScrollPosition(
-            point: CGPoint(x: 0, y: restored.songsScrollOffset)))
-        _albumsScrollPosition = State(initialValue: ScrollPosition(
-            point: CGPoint(x: 0, y: restored.albumsScrollOffset)))
+        let offset = restored.pivot == .songs
+            ? restored.songsScrollOffset : restored.albumsScrollOffset
+        _scrollPosition = State(initialValue: ScrollPosition(
+            point: CGPoint(x: 0, y: offset)))
+        _visibleScrollOffset = State(initialValue: offset)
     }
 
     private var tracks: [Music] { artist.albums.flatMap(\.tracks) }
@@ -65,13 +70,6 @@ struct MacArtistScreen: View {
     private var titleWidth: CGFloat {
         max(80, panelWidth - (cover == nil ? 0 : metrics.artSize + 36))
     }
-    private var scrollPosition: Binding<ScrollPosition> {
-        Binding(
-            get: { pivot == .songs ? songsScrollPosition : albumsScrollPosition },
-            set: { pivot == .songs ? (songsScrollPosition = $0) : (albumsScrollPosition = $0) }
-        )
-    }
-
     var body: some View {
         ZStack {
             CollectionDetailBackground(cover: cover)
@@ -85,9 +83,16 @@ struct MacArtistScreen: View {
                     .padding(.horizontal, metrics.gutter)
                     .padding(.bottom, 24)
                 }
-                .scrollPosition(scrollPosition)
+                .scrollPosition($scrollPosition)
                 .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y }) { _, offset in
+                    visibleScrollOffset = offset
                     saveScrollOffset(offset)
+                }
+                .onChange(of: scrollRestoreRequest) { _, _ in
+                    guard pivot == .songs,
+                          let id = router.artistDetailState(for: artist.name).songsVisibleTrackID
+                    else { return }
+                    proxy.scrollTo(id, anchor: .top)
                 }
                 .background(ArtistPivotScrollMonitor(
                     panelWidth: panelWidth,
@@ -102,14 +107,35 @@ struct MacArtistScreen: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .onDisappear {
             settleTask?.cancel()
-            saveScrollOffset(pivot == .songs ? songsScrollPosition : albumsScrollPosition)
+            saveScrollOffset(visibleScrollOffset)
+            persistDetailState()
+        }
+        .onChange(of: focusedTrackID) { _, value in
+            if let value {
+                focusedAlbumID = nil
+                focusedOptionsTrackID = nil
+                persistFocus(.track(value))
+            }
+        }
+        .onChange(of: focusedAlbumID) { _, value in
+            if let value {
+                focusedTrackID = nil
+                focusedOptionsTrackID = nil
+                persistFocus(.album(value))
+            }
         }
         .task(id: artist.id) {
             let restored = router.artistDetailState(for: artist.name)
             pivot = restored.pivot
             position = restored.pivot.index
-            trackInteraction = ResonantTrackInteractionState()
-            if restored.pivot == .albums { focusedAlbumID = restored.focusedAlbumID }
+            visibleScrollOffset = restored.pivot == .songs
+                ? restored.songsScrollOffset : restored.albumsScrollOffset
+            scrollPosition = ScrollPosition(point: CGPoint(
+                x: 0,
+                y: restored.pivot == .songs ? restored.songsScrollOffset : restored.albumsScrollOffset))
+            trackInteraction = restored.trackInteraction
+            await Task.yield()
+            restoreFocus(restored.focusedTarget ?? restored.focusedAlbumID.map { .album($0) })
         }
     }
 
@@ -175,7 +201,13 @@ struct MacArtistScreen: View {
             }
             .resonantKeyboardActivation { settle(to: value) }
             .onChange(of: focusedPivot) { _, focused in
-                if focused != nil { proxy.scrollTo("artist-header", anchor: .top) }
+                if let focused {
+                    focusedTrackID = nil
+                    focusedAlbumID = nil
+                    focusedOptionsTrackID = nil
+                    proxy.scrollTo("artist-header", anchor: .top)
+                    persistFocus(.pivot(focused))
+                }
             }
             .accessibilityLabel("Show \(value.rawValue) by \(artist.name)")
             .accessibilityHint("Use Left or Right Arrow to switch between songs and albums.")
@@ -234,7 +266,15 @@ struct MacArtistScreen: View {
                     onSelect: { select(track.id) },
                     onPlayNext: { engine.playNext(track) },
                     onPlayLater: { engine.playLater(track) },
-                    onOpenAlbum: album(for: track).map { album in { onAlbum(album) } }
+                    onOpenAlbum: album(for: track).map { album in { onAlbum(album) } },
+                    optionsFocusRequest: focusedOptionsTrackID == track.id ? optionsFocusRequest : 0,
+                    onOptionsFocusChange: { focused in
+                        if focused {
+                            focusedTrackID = nil
+                            focusedOptionsTrackID = track.id
+                            persistFocus(.options(track.id))
+                        }
+                    }
                 )
                 .id(track.id)
                 .focused($focusedTrackID, equals: track.id)
@@ -281,8 +321,46 @@ struct MacArtistScreen: View {
     }
 
     private func openAlbum(_ album: Album) {
-        router.updateArtistDetailState(for: artist.name) { $0.focusedAlbumID = album.id }
+        focusedAlbumID = album.id
+        persistFocus(.album(album.id))
         onAlbum(album)
+    }
+
+    private var currentFocus: DetailFocusTarget? {
+        if let focusedPivot { return .pivot(focusedPivot) }
+        if let focusedTrackID { return .track(focusedTrackID) }
+        if let focusedOptionsTrackID { return .options(focusedOptionsTrackID) }
+        if let focusedAlbumID { return .album(focusedAlbumID) }
+        return nil
+    }
+
+    private func persistFocus(_ target: DetailFocusTarget) {
+        router.updateArtistDetailState(for: artist.name) { $0.focusedTarget = target }
+    }
+
+    private func persistDetailState() {
+        router.updateArtistDetailState(for: artist.name) {
+            $0.trackInteraction = trackInteraction
+            if let currentFocus { $0.focusedTarget = currentFocus }
+        }
+    }
+
+    private func restoreFocus(_ target: DetailFocusTarget?) {
+        switch target {
+        case .track(let id):
+            trackInteraction.handle(.singleClick, trackID: id)
+            focusedTrackID = id
+        case .options(let id):
+            trackInteraction.handle(.singleClick, trackID: id)
+            focusedOptionsTrackID = id
+            optionsFocusRequest &+= 1
+        case .album(let id):
+            focusedAlbumID = id
+        case .pivot(let value):
+            focusedPivot = value
+        case .play, .addSongs, .editPlaylist, nil:
+            break
+        }
     }
 
     private func play(_ track: Music, at index: Int) {
@@ -325,6 +403,7 @@ struct MacArtistScreen: View {
 
     private func beginGesture() {
         settleTask?.cancel()
+        transitionScrollOffset = visibleScrollOffset
         gesture = ArtistPivotGesture(start: pivot)
     }
 
@@ -333,6 +412,7 @@ struct MacArtistScreen: View {
         let axis = gesture?.update(
             horizontal: horizontal, vertical: vertical, panelWidth: panelWidth)
         guard axis == .horizontal else { return }
+        restoreTransitionScrollPosition()
         if reduceMotion {
             position = pivot.index
         } else if let gesture {
@@ -346,22 +426,21 @@ struct MacArtistScreen: View {
     }
 
     private func settle(to target: ArtistDetailPivot) {
-        let previous = pivot
         let from = position
+        if transitionScrollOffset == nil { transitionScrollOffset = visibleScrollOffset }
+        restoreTransitionScrollPosition()
         gesture = nil
         settleTask?.cancel()
         pivot = target
-        router.updateArtistDetailState(for: artist.name) { $0.pivot = target }
-        if previous == .songs, target == .albums {
-            router.updateArtistDetailState(for: artist.name) { $0.albumsScrollOffset = 0 }
-            albumsScrollPosition = ScrollPosition(point: .zero)
-        }
+        router.updateArtistDetailState(for: artist.name) { $0.beginPivotTransition(to: target) }
         guard from != target.index else {
             position = target.index
+            finishTransitionScrollPosition()
             return
         }
         if reduceMotion {
             position = target.index
+            finishTransitionScrollPosition()
             return
         }
         settleTask = Task { @MainActor in
@@ -371,7 +450,11 @@ struct MacArtistScreen: View {
                 let elapsed = Double(duration.seconds) + Double(duration.attoseconds) / 1e18
                 position = ArtistPivotMotion.position(
                     from: from, to: target.index, elapsed: elapsed, reduceMotion: reduceMotion)
-                if elapsed >= ArtistPivotMotion.settleDuration { return }
+                restoreTransitionScrollPosition()
+                if elapsed >= ArtistPivotMotion.settleDuration {
+                    finishTransitionScrollPosition()
+                    return
+                }
                 try? await Task.sleep(for: .milliseconds(16))
             }
         }
@@ -379,13 +462,31 @@ struct MacArtistScreen: View {
 
     private func saveScrollOffset(_ offset: CGFloat) {
         router.updateArtistDetailState(for: artist.name) {
-            if pivot == .songs { $0.songsScrollOffset = offset }
-            else { $0.albumsScrollOffset = offset }
+            if pivot == .songs {
+                $0.songsScrollOffset = offset
+                $0.songsVisibleTrackID = visibleTrackID(for: offset)
+            } else {
+                $0.albumsScrollOffset = offset
+            }
         }
     }
 
-    private func saveScrollOffset(_ scrollPosition: ScrollPosition) {
-        if let point = scrollPosition.point { saveScrollOffset(point.y) }
+    private func visibleTrackID(for offset: CGFloat) -> String? {
+        guard !tracks.isEmpty else { return nil }
+        let listTop = metrics.spaceBeforeHeader + metrics.headerHeight + metrics.spaceAfterHeader
+        let index = max(0, min(tracks.count - 1, Int((offset - listTop) / 56)))
+        return tracks[index].id
+    }
+
+    private func restoreTransitionScrollPosition() {
+        guard let transitionScrollOffset else { return }
+        scrollPosition = ScrollPosition(point: CGPoint(x: 0, y: transitionScrollOffset))
+    }
+
+    private func finishTransitionScrollPosition() {
+        restoreTransitionScrollPosition()
+        transitionScrollOffset = nil
+        scrollRestoreRequest &+= 1
     }
 }
 
