@@ -96,6 +96,7 @@ private final class AlbumMenuTarget: NSObject {
 
 private final class AlbumMenuAnchorNSView: NSView {
     var onReady: () -> Void = {}
+    var handledFocusRequest: UInt = 0
 
     var isReadyForFocus: Bool {
         guard window != nil, !isHiddenOrHasHiddenAncestor,
@@ -257,7 +258,6 @@ struct AlbumTextMenu: View {
 
     @State private var anchor = AlbumMenuAnchor()
     @State private var hovering = false
-    @State private var handledFocusRequest: UInt = 0
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -288,9 +288,10 @@ struct AlbumTextMenu: View {
     }
 
     private func restoreFocusAfterMount() {
-        guard focusRequest > 0, handledFocusRequest != focusRequest,
-              let view = anchor.view as? AlbumMenuAnchorNSView, view.isReadyForFocus else { return }
-        handledFocusRequest = focusRequest
+        guard focusRequest > 0,
+              let view = anchor.view as? AlbumMenuAnchorNSView,
+              view.isReadyForFocus, view.handledFocusRequest != focusRequest else { return }
+        view.handledFocusRequest = focusRequest
         focused = true
     }
 
