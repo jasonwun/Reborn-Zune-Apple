@@ -298,6 +298,37 @@ final class CollectionDetailSpecTests: XCTestCase {
         XCTAssertEqual(beginCount, 0)
     }
 
+    func testArtistScrollPhaseFinishesHorizontalGestureAndCancellation() {
+        var ended = ArtistPivotScrollState()
+        ended.begin(excluded: false, start: .songs)
+        ended.update(horizontal: -300, vertical: 0, panelWidth: 900) {}
+        var endedTarget: ArtistDetailPivot?
+        XCTAssertEqual(ended.finish(
+            phase: .ended,
+            onCancel: { XCTFail("Ended gesture must not cancel") },
+            onEnd: { endedTarget = $0 }), .horizontal)
+        XCTAssertEqual(endedTarget, .albums)
+        XCTAssertNil(ended.gesture)
+
+        var cancelled = ArtistPivotScrollState()
+        cancelled.begin(excluded: false, start: .albums)
+        cancelled.update(horizontal: 300, vertical: 0, panelWidth: 900) {}
+        var cancelCount = 0
+        var cancelledTarget: ArtistDetailPivot?
+        XCTAssertEqual(cancelled.finish(
+            phase: .cancelled,
+            onCancel: { cancelCount += 1 },
+            onEnd: { cancelledTarget = $0 }), .horizontal)
+        XCTAssertEqual(cancelCount, 1)
+        XCTAssertNil(cancelledTarget)
+        XCTAssertNil(cancelled.gesture)
+
+        var excluded = ArtistPivotScrollState()
+        excluded.begin(excluded: true, start: .songs)
+        XCTAssertEqual(excluded.finish(phase: .ended, onCancel: {}, onEnd: { _ in }), .undecided)
+        XCTAssertFalse(excluded.isExcluded)
+    }
+
     func testArtistAlbumsRestartAtTopAfterReturningToSongs() {
         var state = ArtistDetailState()
         state.albumsScrollOffset = 144
@@ -429,6 +460,25 @@ final class CollectionDetailSpecTests: XCTestCase {
             at: CGPoint(x: 30, y: 170), regions: regions, coordinateHeight: 200))
         XCTAssertTrue(ArtistGestureExclusion.allows(
             at: CGPoint(x: 30, y: 170), regions: regions))
+    }
+
+    func testArtistGestureConvertsWindowPointsIntoLocalControlRegions() {
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 500, height: 500),
+            styleMask: [.borderless], backing: .buffered, defer: false)
+        let container = NSView(frame: NSRect(x: 40, y: 100, width: 300, height: 300))
+        let playerButton = NSButton(frame: NSRect(x: 0, y: 0, width: 500, height: 72))
+        window.contentView?.addSubview(container)
+        window.contentView?.addSubview(playerButton)
+        let regions = [CGRect(x: 20, y: 30, width: 40, height: 20)]
+        let controlPoint = CGPoint(x: 90, y: 360)
+
+        XCTAssertFalse(ArtistGestureExclusion.allows(
+            in: window, at: controlPoint, regions: regions, coordinateView: container))
+        XCTAssertTrue(ArtistGestureExclusion.allows(
+            in: window, at: CGPoint(x: 240, y: 300), regions: regions, coordinateView: container))
+        XCTAssertFalse(ArtistGestureExclusion.allows(
+            in: window, at: CGPoint(x: 250, y: 36), regions: regions, coordinateView: container))
     }
 
     func testArtistPivotThresholdTracksScaledPanelTravel() {

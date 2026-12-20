@@ -636,6 +636,10 @@ private struct ArtistPivotScrollMonitor: NSViewRepresentable {
         coordinator.monitor = NSEvent.addLocalMonitorForEvents(
             matching: [.scrollWheel, .leftMouseDown, .leftMouseUp]
         ) { [self] event in
+            if event.type == .leftMouseUp {
+                input.mouseUp()
+                return event
+            }
             guard let view = coordinator.view,
                   let window = view.window,
                   event.window == window else { return event }
@@ -643,48 +647,37 @@ private struct ArtistPivotScrollMonitor: NSViewRepresentable {
                 input.mouseDown(at: event.locationInWindow, in: window)
                 return event
             }
-            if event.type == .leftMouseUp {
-                input.mouseUp()
-                return event
+            guard event.momentumPhase == [] else { return event }
+            if let axis = coordinator.state.finish(
+                phase: event.phase, onCancel: onCancel, onEnd: onEnd) {
+                return axis == .horizontal ? nil : event
             }
-            guard event.hasPreciseScrollingDeltas, event.momentumPhase == [] else { return event }
+            guard event.hasPreciseScrollingDeltas else { return event }
             let location = view.convert(event.locationInWindow, from: nil)
-            guard view.bounds.contains(location) else { return event }
             if event.phase == .began {
                 coordinator.state.begin(
                     excluded: !ArtistGestureExclusion.allows(
                         in: window, at: event.locationInWindow, regions: input.regions,
-                        coordinateHeight: view.bounds.height),
+                        coordinateView: view),
+                    start: current())
+            } else if coordinator.state.gesture == nil {
+                guard view.bounds.contains(location) else { return event }
+                coordinator.state.begin(
+                    excluded: !ArtistGestureExclusion.allows(
+                        in: window, at: event.locationInWindow, regions: input.regions,
+                        coordinateView: view),
                     start: current())
             }
-            if coordinator.state.isExcluded {
-                if event.phase == .ended || event.phase == .cancelled { coordinator.state.reset() }
-                return event
-            }
-            if coordinator.state.gesture == nil {
-                coordinator.state.begin(excluded: false, start: current())
-            }
-            if event.phase.contains(.cancelled) {
-                if coordinator.state.didBeginHorizontal { onCancel() }
-                coordinator.state.reset()
-                return nil
-            }
+            if coordinator.state.isExcluded { return event }
             let axis = coordinator.state.update(
                 horizontal: event.scrollingDeltaX,
                 vertical: event.scrollingDeltaY,
                 panelWidth: panelWidth,
                 onBegin: onBegin
             )
-            guard axis != .vertical else {
-                if event.phase.contains(.ended) { coordinator.state.reset() }
-                return event
-            }
+            guard axis != .vertical else { return event }
             if coordinator.state.didBeginHorizontal {
                 onChange(coordinator.state.horizontal, coordinator.state.vertical)
-            }
-            if event.phase.contains(.ended), let gesture = coordinator.state.gesture {
-                if axis == .horizontal { onEnd(gesture.releaseTarget) }
-                coordinator.state.reset()
             }
             return axis == .horizontal ? nil : event
         }

@@ -21,6 +21,20 @@ public enum ArtistGestureExclusion {
     public static func allows(
         in window: NSWindow,
         at point: CGPoint,
+        regions: [CGRect],
+        coordinateView: NSView
+    ) -> Bool {
+        guard coordinateView.window == window else { return false }
+        let local = coordinateView.convert(point, from: nil)
+        guard coordinateView.bounds.contains(local) else { return false }
+        let topLeft = CGPoint(x: local.x, y: coordinateView.bounds.height - local.y)
+        return allows(at: topLeft, regions: regions) && allows(in: window, at: point)
+    }
+
+    @MainActor
+    public static func allows(
+        in window: NSWindow,
+        at point: CGPoint,
         regions: [CGRect] = [],
         coordinateHeight: CGFloat? = nil
     ) -> Bool {
@@ -63,8 +77,12 @@ final class ArtistGestureInput {
     private(set) var mouseSequenceExcluded = false
 
     func mouseDown(at point: CGPoint, in window: NSWindow) {
+        guard let view else {
+            mouseSequenceExcluded = true
+            return
+        }
         mouseSequenceExcluded = !ArtistGestureExclusion.allows(
-            in: window, at: point, regions: regions, coordinateHeight: view?.bounds.height)
+            in: window, at: point, regions: regions, coordinateView: view)
     }
 
     func mouseUp() {
@@ -103,6 +121,22 @@ struct ArtistPivotScrollState {
             didBeginHorizontal = true
             onBegin()
         }
+        return axis
+    }
+
+    mutating func finish(
+        phase: NSEvent.Phase,
+        onCancel: () -> Void,
+        onEnd: (ArtistDetailPivot) -> Void
+    ) -> ArtistPivotGesture.Axis? {
+        guard phase.contains(.ended) || phase.contains(.cancelled) else { return nil }
+        let axis = gesture?.axis ?? .undecided
+        if phase.contains(.cancelled) {
+            if didBeginHorizontal { onCancel() }
+        } else if didBeginHorizontal, let gesture {
+            onEnd(gesture.releaseTarget)
+        }
+        reset()
         return axis
     }
 
