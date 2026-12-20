@@ -426,12 +426,10 @@ public struct ResonantTrackRow: View {
         .resonantFocusable(focused: $focused, focusVisible: $rowFocusVisible)
         .resonantKeyboardActivation(keys: [.return], action: disabled ? nil : onPlay)
         .onKeyPress(keys: [.space]) { _ in .handled }
+        .background(TrackTitleMouseUpReset { titleInteraction.reset() })
         .simultaneousGesture(
             DragGesture(minimumDistance: 5)
                 .onChanged { titleInteraction.update(translation: $0.translation) }
-                .onEnded { _ in
-                    DispatchQueue.main.async { titleInteraction.reset() }
-                }
         )
         .accessibilityLabel("Play \(track.title)")
         .accessibilityIdentifier("\(variant == .artist ? "artist" : "playlist")-track-title-\(rowInteractionID)")
@@ -597,6 +595,38 @@ public struct ResonantTrackRow: View {
         default:
             track.albumArtist ?? track.artist ?? "Unknown Artist"
         }
+    }
+}
+
+private struct TrackTitleMouseUpReset: NSViewRepresentable {
+    let onMouseUp: () -> Void
+
+    final class Coordinator {
+        var monitor: Any?
+        var onMouseUp: (() -> Void)?
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        context.coordinator.onMouseUp = onMouseUp
+        context.coordinator.monitor = NSEvent.addLocalMonitorForEvents(matching: .leftMouseUp) { event in
+            guard event.window == view.window else { return event }
+            DispatchQueue.main.async {
+                MainActor.assumeIsolated { context.coordinator.onMouseUp?() }
+            }
+            return event
+        }
+        return view
+    }
+
+    func updateNSView(_ view: NSView, context: Context) {
+        context.coordinator.onMouseUp = onMouseUp
+    }
+
+    static func dismantleNSView(_ view: NSView, coordinator: Coordinator) {
+        if let monitor = coordinator.monitor { NSEvent.removeMonitor(monitor) }
     }
 }
 
