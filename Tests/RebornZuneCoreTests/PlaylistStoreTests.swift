@@ -279,6 +279,30 @@ final class PlaylistStoreTests: XCTestCase {
         XCTAssertEqual(engine.currentEntryID, entries[2].entryID)
     }
 
+    func testFilteredPlaylistBatchQueuePreservesResolvedEntryIDs() throws {
+        let (store, _) = try makeStore()
+        let playlist = try store.createPlaylist(named: "Filtered batch")
+        let trackID = UUID()
+        let entries = try store.addTracks(
+            [UUID().uuidString, trackID.uuidString, trackID.uuidString], to: playlist)
+        let track = Music(
+            id: trackID.uuidString, url: URL(fileURLWithPath: "/tmp/batch.m4a"), title: "Batch",
+            artist: nil, albumArtist: nil, albumTitle: nil, year: nil,
+            duration: 60, artworkData: nil)
+        let resolved = PlaylistTrackResolution.resolvedEntries(
+            entries: store.orderedEntries(for: playlist), availableTracks: [track])
+        let engine = PlaybackEngine()
+
+        engine.playLater(resolved.map(\.track), sourceEntryIDs: resolved.map(\.id))
+
+        XCTAssertEqual(resolved.map(\.id), [entries[1].entryID, entries[2].entryID])
+        XCTAssertEqual(engine.currentSourceEntryID, entries[1].entryID)
+        let firstQueueEntry = engine.currentEntryID
+        engine.next()
+        XCTAssertEqual(engine.currentSourceEntryID, entries[2].entryID)
+        XCTAssertNotEqual(engine.currentEntryID, firstQueueEntry)
+    }
+
     func testPlaylistPlaybackMarkerUsesSourceEntryIdentityForDuplicates() throws {
         let (store, _) = try makeStore()
         let playlist = try store.createPlaylist(named: "Playing duplicates")

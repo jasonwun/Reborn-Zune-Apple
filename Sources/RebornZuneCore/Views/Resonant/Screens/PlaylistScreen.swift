@@ -482,7 +482,8 @@ public struct PlaylistScreen: View {
                         }
                             .focused($addTracksFocused)
                         CollectionActionWord("add to queue", height: metrics.actionHeight) {
-                            engine.playLater(resolvedTracks)
+                            engine.playLater(
+                                resolvedTracks, sourceEntryIDs: resolvedEntries.map(\.id))
                         }
                         .focused($addQueueFocused)
                         .accessibilityIdentifier("playlist-add-queue-button")

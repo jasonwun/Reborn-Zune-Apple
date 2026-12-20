@@ -89,6 +89,8 @@ public final class PlaybackEngine {
         currentEntryID.map { sourceEntryIDsByQueueEntryID[$0] ?? $0 }
     }
 
+    var sourceEntryMappingCount: Int { sourceEntryIDsByQueueEntryID.count }
+
     @ObservationIgnored
     private var player: QueuePlayer?
 
@@ -263,31 +265,33 @@ public final class PlaybackEngine {
 
     /// Inserts a Track immediately after the current Track without changing playback.
     public func playNext(_ item: Music, sourceEntryID: UUID? = nil) {
-        insert([item], afterCurrent: true, sourceEntryID: sourceEntryID)
+        insert([item], afterCurrent: true, sourceEntryIDs: sourceEntryID.map { [$0] })
     }
 
     /// Inserts a snapshot of Tracks immediately after the current Track.
-    public func playNext(_ items: [Music]) {
-        insert(items, afterCurrent: true)
+    public func playNext(_ items: [Music], sourceEntryIDs: [UUID]? = nil) {
+        insert(items, afterCurrent: true, sourceEntryIDs: sourceEntryIDs)
     }
 
     /// Appends a Track to the logical Queue without changing playback.
     public func playLater(_ item: Music, sourceEntryID: UUID? = nil) {
-        insert([item], afterCurrent: false, sourceEntryID: sourceEntryID)
+        insert([item], afterCurrent: false, sourceEntryIDs: sourceEntryID.map { [$0] })
     }
 
     /// Appends a snapshot of Tracks to the logical Queue.
-    public func playLater(_ items: [Music]) {
-        insert(items, afterCurrent: false)
+    public func playLater(_ items: [Music], sourceEntryIDs: [UUID]? = nil) {
+        insert(items, afterCurrent: false, sourceEntryIDs: sourceEntryIDs)
     }
 
-    private func insert(_ items: [Music], afterCurrent: Bool, sourceEntryID: UUID? = nil) {
+    private func insert(_ items: [Music], afterCurrent: Bool, sourceEntryIDs: [UUID]? = nil) {
         guard !items.isEmpty else { return }
         let currentEntryID = currentIndex.map { activeEntryIDs[$0] }
         let activeIndex = afterCurrent ? (currentIndex.map { $0 + 1 } ?? 0) : queue.count
         let entryIDs = items.map { _ in UUID() }
-        if let sourceEntryID, let entryID = entryIDs.first {
-            sourceEntryIDsByQueueEntryID[entryID] = sourceEntryID
+        if let sourceEntryIDs, sourceEntryIDs.count == items.count {
+            for (entryID, sourceEntryID) in zip(entryIDs, sourceEntryIDs) {
+                sourceEntryIDsByQueueEntryID[entryID] = sourceEntryID
+            }
         }
         queue.insert(contentsOf: items, at: activeIndex)
         activeEntryIDs.insert(contentsOf: entryIDs, at: activeIndex)
@@ -349,6 +353,7 @@ public final class PlaybackEngine {
         guard let currentIndex, offset >= 0, currentIndex + 1 + offset < queue.count else { return }
         queue.remove(at: currentIndex + 1 + offset)
         let removedEntryID = activeEntryIDs.remove(at: currentIndex + 1 + offset)
+        sourceEntryIDsByQueueEntryID.removeValue(forKey: removedEntryID)
         if isShuffling {
             removeOriginalEntry(withID: removedEntryID)
         } else {
@@ -364,6 +369,7 @@ public final class PlaybackEngine {
         queue.removeSubrange((currentIndex + 1)...)
         let removedEntryIDs = activeEntryIDs[(currentIndex + 1)...]
         activeEntryIDs.removeSubrange((currentIndex + 1)...)
+        for id in removedEntryIDs { sourceEntryIDsByQueueEntryID.removeValue(forKey: id) }
         if isShuffling {
             for id in removedEntryIDs { removeOriginalEntry(withID: id) }
         } else {
@@ -391,6 +397,10 @@ public final class PlaybackEngine {
         let retainedActive = zip(queue, activeEntryIDs).filter { !ids.contains($0.0.id) }
         queue = retainedActive.map(\.0)
         activeEntryIDs = retainedActive.map(\.1)
+        let retainedEntryIDs = Set(activeEntryIDs)
+        sourceEntryIDsByQueueEntryID = sourceEntryIDsByQueueEntryID.filter {
+            retainedEntryIDs.contains($0.key)
+        }
 
         if removesCurrent {
             currentIndex = nil
