@@ -282,6 +282,13 @@ final class CollectionDetailSpecTests: XCTestCase {
         }
     }
 
+    func testPendingOptionsRequestRevealsUnselectedRowAction() {
+        XCTAssertTrue(ResonantTrackRow.collectionActionsVisible(
+            baseVisibility: false, optionsFocusRequest: 1))
+        XCTAssertFalse(ResonantTrackRow.collectionActionsVisible(
+            baseVisibility: false, optionsFocusRequest: 0))
+    }
+
     func testVerticalArtistScrollNeverBeginsHorizontalTransition() {
         var state = ArtistPivotScrollState()
         state.begin(excluded: false, start: .songs)

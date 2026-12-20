@@ -283,8 +283,14 @@ public struct ResonantTrackRow: View {
 
     private var isCollection: Bool { variant == .artist || variant == .playlist }
     private var rowInteractionID: String { interactionID ?? track.id }
+    static func collectionActionsVisible(baseVisibility: Bool, optionsFocusRequest: UInt) -> Bool {
+        baseVisibility || optionsFocusRequest > 0
+    }
+
     private var showsActions: Bool {
-        hovering || selected || focused || optionsFocused || removeFocused || revealsActions
+        Self.collectionActionsVisible(
+            baseVisibility: hovering || selected || focused || optionsFocused || removeFocused || revealsActions,
+            optionsFocusRequest: optionsFocusRequest)
     }
     private var titleColor: Color {
         palette.title(playing: playing, disabled: disabled).color
