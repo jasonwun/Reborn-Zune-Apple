@@ -76,7 +76,6 @@ public final class PlaybackEngine {
 
     /// Index in `queue` of the track currently playing (or about to play).
     /// `nil` means stopped / queue empty.
-    @ObservationIgnored
     public private(set) var currentIndex: Int?
 
     public var currentEntryID: UUID? {

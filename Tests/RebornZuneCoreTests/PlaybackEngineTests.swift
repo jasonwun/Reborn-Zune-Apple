@@ -355,6 +355,22 @@ final class PlaybackEngineTests: XCTestCase {
         XCTAssertNil(engine.currentSourceEntryID)
     }
 
+    func testCurrentIndexChangeIsObservableBetweenDuplicateTracks() {
+        let engine = PlaybackEngine()
+        let track = makeMusic("duplicate")
+        engine.setQueue([track, track], sourceEntryIDs: [UUID(), UUID()])
+        let publication = XCTestExpectation(description: "Current queue index published")
+        withObservationTracking {
+            _ = engine.currentIndex
+        } onChange: {
+            publication.fulfill()
+        }
+
+        engine.next()
+
+        wait(for: [publication], timeout: 0.1)
+    }
+
     func testUpNextReorderDeleteAndClearRetainCurrentTrack() {
         let engine = PlaybackEngine()
         let a = makeMusic("a"), b = makeMusic("b"), c = makeMusic("c"), d = makeMusic("d")
