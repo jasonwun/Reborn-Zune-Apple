@@ -100,9 +100,10 @@ public enum ResonantDemoLibrary {
                         ? "See You at the Bridge"
                         : trackPool[(titleIdx + trackPool.count) % trackPool.count]
                 let id = "\(seed.id)-\(String(format: "%02d", n + 1))"
+                let mediaFilename = mediaDirectory == "/dev/null/demo" ? id : "\(id).wav"
                 out.append(Music(
                     id: id,
-                    url: URL(fileURLWithPath: mediaDirectory).appendingPathComponent(id),
+                    url: URL(fileURLWithPath: mediaDirectory).appendingPathComponent(mediaFilename),
                     title: track,
                     artist: seed.artist,
                     albumArtist: seed.artist,

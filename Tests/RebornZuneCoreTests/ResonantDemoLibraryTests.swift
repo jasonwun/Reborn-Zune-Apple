@@ -13,7 +13,7 @@ final class ResonantDemoLibraryTests: XCTestCase {
 
         setenv("REBORN_ZUNE_DEBUG_MEDIA_DIRECTORY", "/container/audio", 1)
         defer { unsetenv("REBORN_ZUNE_DEBUG_MEDIA_DIRECTORY") }
-        XCTAssertEqual(ResonantDemoLibrary.makeMusic().first?.url.path, "/container/audio/a01-01")
+        XCTAssertEqual(ResonantDemoLibrary.makeMusic().first?.url.path, "/container/audio/a01-01.wav")
     }
 
     func testDirectPlaybackIsLimitedToTheDebugMediaDirectory() {
