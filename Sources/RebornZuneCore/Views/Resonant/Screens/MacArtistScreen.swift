@@ -110,6 +110,11 @@ struct MacArtistScreen: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .onPreferenceChange(ArtistGestureExclusionRegionsKey.self) { gestureInput.regions = $0 }
+        .onChange(of: windowSize) { _, _ in
+            settleTask?.cancel()
+            ArtistPivotMotion.cancelUnlockedGesture(position: &position, pivot: pivot, gesture: &gesture)
+            finishTransitionScrollPosition()
+        }
         .onDisappear {
             settleTask?.cancel()
             saveScrollOffset(visibleScrollOffset)
