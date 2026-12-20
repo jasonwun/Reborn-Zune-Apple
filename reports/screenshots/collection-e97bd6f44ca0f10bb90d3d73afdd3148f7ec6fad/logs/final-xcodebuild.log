@@ -104,7 +104,7 @@ SwiftEmitModule normal arm64 Emitting\ module\ for\ RebornZuneCore (in target 'R
 
 SwiftCompile normal arm64 (in target 'RebornZuneCore' from project 'RebornZuneCore')
     cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
-    
+
 
 SwiftDriverJobDiscovery normal arm64 Emitting module for RebornZuneCore (in target 'RebornZuneCore' from project 'RebornZuneCore')
 
@@ -133,7 +133,7 @@ SwiftEmitModule normal arm64 Emitting\ module\ for\ Reborn_Zune (in target 'Rebo
 
 SwiftCompile normal arm64 (in target 'RebornZune-macOS' from project 'RebornZune')
     cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15
-    
+
 
 SwiftCompile normal arm64 Compiling\ RebornZuneMacApp.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Apps/macOS/RebornZuneMacApp.swift (in target 'RebornZune-macOS' from project 'RebornZune')
 
@@ -573,17 +573,17 @@ SwiftDriverJobDiscovery normal arm64 Compiling Router.swift (in target 'RebornZu
 SwiftCompile normal arm64 Compiling\ InlineVolumeControl.swift,\ MacCommands.swift,\ MiniPlayer.swift,\ PivotNav.swift,\ QueueActionMenus.swift,\ ResonantArtistButton.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/InlineVolumeControl.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/MacCommands.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/MiniPlayer.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/PivotNav.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/QueueActionMenus.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantArtistButton.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/MiniPlayer.swift:56:62: warning: call to main actor-isolated static method 'formatTime' in a synchronous nonisolated context [#ActorIsolatedCall]
  53 |     }
- 54 | 
+ 54 |
  55 |     public static func timeColumnWidth(duration: TimeInterval) -> CGFloat {
     |                        `- note: add '@MainActor' to make static method 'timeColumnWidth(duration:)' part of global actor 'MainActor'
  56 |         max(minimumTimeColumnWidth, CGFloat(ResonantScrubber.formatTime(duration).count) * 8)
     |                                                              `- warning: call to main actor-isolated static method 'formatTime' in a synchronous nonisolated context [#ActorIsolatedCall]
  57 |     }
- 58 | 
+ 58 |
 
 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantScrubber.swift:195:24: note: calls to static method 'formatTime' from outside of its actor context are implicitly asynchronous
 193 |     }
-194 | 
+194 |
 195 |     public static func formatTime(_ seconds: TimeInterval) -> String {
     |                        |- note: calls to static method 'formatTime' from outside of its actor context are implicitly asynchronous
     |                        `- note: main actor isolation inferred from conformance to protocol 'View'
@@ -657,7 +657,7 @@ SwiftCompile normal arm64 Compiling\ TileSpan.swift,\ TileSpanLayoutKey.swift,\ 
 185 |         forPanelSize panelSize: CGSize,
     :
 524 |     private(set) var placements: [(row: Int, col: Int, span: TileSpan)] = []
-525 | 
+525 |
 526 |     func tiles(
     |          `- note: add '@MainActor' to make instance method 'tiles(source:forPanelSize:unitSize:seed:)' part of global actor 'MainActor'
 527 |         source: [TileWallEntry],
@@ -807,16 +807,16 @@ CopySwiftLibs /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeui
 
 CodeSign /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn\ Zune.app/Contents/MacOS/Reborn\ Zune.debug.dylib (in target 'RebornZune-macOS' from project 'RebornZune')
     cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15
-    
+
     Signing Identity:     "Sign to Run Locally"
-    
+
     /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der --strip-disallowed-xattrs /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn\ Zune.app/Contents/MacOS/Reborn\ Zune.debug.dylib
 
 CodeSign /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn\ Zune.app (in target 'RebornZune-macOS' from project 'RebornZune')
     cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15
-    
+
     Signing Identity:     "Sign to Run Locally"
-    
+
     /usr/bin/codesign --force --sign - --entitlements /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Reborn\ Zune.app.xcent --timestamp\=none --generate-entitlement-der --strip-disallowed-xattrs /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn\ Zune.app
 
 Validate /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn\ Zune.app (in target 'RebornZune-macOS' from project 'RebornZune')
