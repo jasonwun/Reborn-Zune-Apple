@@ -1,0 +1,71 @@
+{
+  "id": "581bf324-d90c-4972-a610-114ee741c2f6",
+  "ok": true,
+  "result": {
+    "screenshotStatus": {
+      "reason": "no_screenshot_flag",
+      "state": "skipped"
+    },
+    "action": {
+      "delivery": "background",
+      "actionName": null,
+      "path": "synthetic",
+      "fallbackReason": null,
+      "targetWindowId": 67729,
+      "verification": {
+        "state": "unverified",
+        "reason": "synthetic_input"
+      }
+    },
+    "snapshot": {
+      "app": {
+        "pid": 37469,
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "name": "Reborn Zune"
+      },
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 37469)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\nNo change in the accessibility tree since the previous snapshot.\n\nThe focused UI element is 1 button home.",
+      "focusedElementId": 1,
+      "coordinateSpace": "window",
+      "truncation": {
+        "maxDepth": 64,
+        "maxDepthReached": false,
+        "maxNodes": 1200,
+        "truncated": false
+      },
+      "id": "0A89495E-74C9-4006-AAC9-9864211BCD9A",
+      "disabledElementIndexes": [
+        80,
+        82,
+        83,
+        84,
+        85,
+        86
+      ],
+      "window": {
+        "platform": {
+          "layer": 0
+        },
+        "id": 67729,
+        "isOffscreen": false,
+        "height": 900,
+        "isMinimized": false,
+        "screenIndex": 0,
+        "title": "Reborn Zune",
+        "y": 33,
+        "x": 0,
+        "width": 1440
+      },
+      "elementCount": 35,
+      "treeDiff": {
+        "baseSnapshotId": "DA4FAC7C-8C19-4387-B408-313B868CFF84",
+        "changed": 0,
+        "added": 0,
+        "removed": 0
+      }
+    },
+    "screenshot": null
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

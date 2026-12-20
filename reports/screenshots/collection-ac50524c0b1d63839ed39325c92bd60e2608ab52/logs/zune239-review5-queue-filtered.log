@@ -1,0 +1,17 @@
+Building for debugging...
+[1 / 7] RebornZuneCoreTests-product
+[2 / 7] RebornZuneCoreTests-product
+[4 / 9] RebornZuneCoreTests-product
+[10 / 14] RebornZuneCoreTests-product
+Build complete! (1.38 sec)
+Test Suite 'Selected tests' started at 2026-12-20 13:56:21.163.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-20 13:56:21.164.
+Test Suite 'PlaylistStoreTests' started at 2026-12-20 13:56:21.164.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testFilteredPlaylistBatchQueuePreservesResolvedEntryIDs]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testFilteredPlaylistBatchQueuePreservesResolvedEntryIDs]' passed (0.026 seconds).
+Test Suite 'PlaylistStoreTests' passed at 2026-12-20 13:56:21.190.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.026 (0.027) seconds
+Test Suite 'RebornZuneCoreTests.xctest' passed at 2026-12-20 13:56:21.191.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.026 (0.027) seconds
+Test Suite 'Selected tests' passed at 2026-12-20 13:56:21.191.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.026 (0.028) seconds
