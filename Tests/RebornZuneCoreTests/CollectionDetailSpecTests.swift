@@ -361,6 +361,24 @@ final class CollectionDetailSpecTests: XCTestCase {
         XCTAssertEqual(state.gesture?.position, 200.0 / 540.0)
     }
 
+    func testArtistResizePreventsStaleEndedFromCommittingOldGesture() {
+        let input = ArtistGestureInput()
+        var state = ArtistPivotScrollState()
+        input.updateWindowSize(CGSize(width: 900, height: 600)) { state.reset() }
+        state.begin(excluded: false, start: .songs)
+        state.update(horizontal: -300, vertical: 0, panelWidth: 900) {}
+        var staleTarget: ArtistDetailPivot?
+
+        input.updateWindowSize(CGSize(width: 1440, height: 900)) { state.reset() }
+        state.finish(phase: .ended, onCancel: {}, onEnd: { staleTarget = $0 })
+
+        XCTAssertNil(staleTarget)
+        XCTAssertTrue(state.canBegin)
+        state.begin(excluded: false, start: .songs)
+        XCTAssertEqual(state.update(
+            horizontal: -400, vertical: 0, panelWidth: 1328, onBegin: {}), .horizontal)
+    }
+
     func testArtistAlbumsRestartAtTopAfterReturningToSongs() {
         var state = ArtistDetailState()
         state.albumsScrollOffset = 144

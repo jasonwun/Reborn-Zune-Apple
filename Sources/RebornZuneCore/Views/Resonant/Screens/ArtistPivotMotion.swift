@@ -75,6 +75,14 @@ final class ArtistGestureInput {
     weak var view: NSView?
     var regions: [CGRect] = []
     private(set) var mouseSequenceExcluded = false
+    private var lastWindowSize: CGSize?
+
+    func updateWindowSize(_ size: CGSize, reset: () -> Void) {
+        guard lastWindowSize != size else { return }
+        let shouldReset = lastWindowSize != nil
+        lastWindowSize = size
+        if shouldReset { reset() }
+    }
 
     func mouseDown(at point: CGPoint, in window: NSWindow) {
         guard let view else {

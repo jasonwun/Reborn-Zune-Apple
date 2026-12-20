@@ -99,6 +99,7 @@ struct MacArtistScreen: View {
                 }
                 .background(ArtistPivotScrollMonitor(
                     input: gestureInput,
+                    windowSize: windowSize,
                     panelWidth: panelWidth,
                     current: { pivot },
                     onBegin: beginGesture,
@@ -610,6 +611,7 @@ struct MacArtistScreen: View {
 
 private struct ArtistPivotScrollMonitor: NSViewRepresentable {
     let input: ArtistGestureInput
+    let windowSize: CGSize
     let panelWidth: CGFloat
     let current: () -> ArtistDetailPivot
     let onBegin: () -> Void
@@ -631,6 +633,7 @@ private struct ArtistPivotScrollMonitor: NSViewRepresentable {
         context.coordinator.view = view
         context.coordinator.panelWidth = panelWidth
         input.view = view
+        input.updateWindowSize(windowSize) { context.coordinator.state.reset() }
         install(context.coordinator)
         return view
     }
@@ -639,6 +642,7 @@ private struct ArtistPivotScrollMonitor: NSViewRepresentable {
         context.coordinator.view = view
         context.coordinator.panelWidth = panelWidth
         input.view = view
+        input.updateWindowSize(windowSize) { context.coordinator.state.reset() }
     }
 
     private func install(_ coordinator: Coordinator) {
