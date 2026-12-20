@@ -248,6 +248,20 @@ public struct ResonantTrackRow: View {
     public static func horizontalInset(hovering: Bool) -> CGFloat { 0 }
     public static let contentLeadingInset: CGFloat = 8
 
+    static func accessibilityHint(
+        for variant: Variant,
+        hasPlayAction: Bool,
+        disabled: Bool
+    ) -> String? {
+        var hints: [String] = []
+        if hasPlayAction && !disabled { hints.append("Return to play.") }
+        if variant == .artist || variant == .playlist {
+            hints.append("Shift F10 for song options.")
+        }
+        if variant == .playlist { hints.append("Option Up or Down to reorder.") }
+        return hints.isEmpty ? nil : hints.joined(separator: " ")
+    }
+
     private var isCollection: Bool { variant == .artist || variant == .playlist }
     private var rowInteractionID: String { interactionID ?? track.id }
     private var showsActions: Bool {
@@ -340,7 +354,8 @@ public struct ResonantTrackRow: View {
         .contextMenu { menuItems }
         .accessibilityElement(children: isCollection || (variant == .upNext && onRemove != nil) ? .contain : .combine)
         .accessibilityLabel("\(track.title), \(artistLine), \(ResonantSynth.runtime(seconds: track.duration))")
-        .accessibilityHint(variant == .playlist ? "Return to play. Shift F10 for song options. Option Up or Down to reorder." : "Return to play. Shift F10 for song options.")
+        .accessibilityHint(Self.accessibilityHint(
+            for: variant, hasPlayAction: onPlay != nil, disabled: disabled) ?? "")
         .accessibilityAddTraits(selected ? .isSelected : [])
         .help("\(track.title) — \(artistLine)")
         .animation(.easeInOut(duration: 0.14), value: hovering)
@@ -496,25 +511,40 @@ public struct ResonantTrackRow: View {
     @ViewBuilder
     private var menuItems: some View {
         if isCollection {
-            Button("Play Now") { onPlay?() }.disabled(disabled)
-            Button("Play Next", action: onPlayNext).disabled(disabled)
-            Button("Add to Queue", action: onPlayLater).disabled(disabled)
+            collectionContextMenuItems
         } else {
             QueueActionButtons(onPlayNext: onPlayNext, onPlayLater: onPlayLater)
-        }
-        if isCollection, let onOpenAlbum { Button("Go to Album", action: onOpenAlbum) }
-        if isCollection, let onOpenArtist { Button("Go to Artist", action: onOpenArtist) }
-        if playlistActions != nil || onRemove != nil { Divider() }
-        if let playlistActions {
-            AddToPlaylistMenu(actions: playlistActions, tracks: [track])
-        }
-        if let onRemove {
-            if playlistActions != nil { Divider() }
-            Button("Remove from Playlist", action: onRemove)
+            if playlistActions != nil || onRemove != nil { Divider() }
+            if let playlistActions {
+                AddToPlaylistMenu(actions: playlistActions, tracks: [track])
+            }
+            if let onRemove {
+                if playlistActions != nil { Divider() }
+                Button("Remove from Playlist", action: onRemove)
+            }
         }
     }
 
-    private var collectionMenuEntries: [AlbumMenuEntry] {
+    @ViewBuilder
+    private var collectionContextMenuItems: some View {
+        ForEach(Array(contextMenuEntries.enumerated()), id: \.offset) { _, entry in
+            if entry.isDivider {
+                Divider()
+            } else if entry.children.isEmpty {
+                Button(entry.title) { entry.action?() }.disabled(!entry.isEnabled)
+            } else {
+                Menu(entry.title) {
+                    ForEach(Array(entry.children.enumerated()), id: \.offset) { _, child in
+                        Button(child.title) { child.action?() }.disabled(!child.isEnabled)
+                    }
+                }
+            }
+        }
+    }
+
+    var contextMenuEntries: [AlbumMenuEntry] { collectionMenuEntries }
+
+    var collectionMenuEntries: [AlbumMenuEntry] {
         var entries = [
             AlbumMenuEntry(title: "Play Now", action: { onPlay?() }, isEnabled: !disabled),
             AlbumMenuEntry(title: "Play Next", action: onPlayNext, isEnabled: !disabled),

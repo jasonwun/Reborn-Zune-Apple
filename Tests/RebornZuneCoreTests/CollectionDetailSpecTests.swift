@@ -251,6 +251,45 @@ final class CollectionDetailSpecTests: XCTestCase {
         XCTAssertEqual(state.albumsScrollOffset, 0)
     }
 
+    func testSharedRowHintsOnlyAdvertiseAvailableShortcuts() {
+        XCTAssertEqual(
+            ResonantTrackRow.accessibilityHint(
+                for: .playlist, hasPlayAction: true, disabled: false),
+            "Return to play. Shift F10 for song options. Option Up or Down to reorder.")
+        XCTAssertEqual(
+            ResonantTrackRow.accessibilityHint(
+                for: .playlist, hasPlayAction: true, disabled: true),
+            "Shift F10 for song options. Option Up or Down to reorder.")
+        XCTAssertEqual(
+            ResonantTrackRow.accessibilityHint(
+                for: .album, hasPlayAction: true, disabled: false),
+            "Return to play.")
+        XCTAssertNil(ResonantTrackRow.accessibilityHint(
+            for: .upNext, hasPlayAction: false, disabled: false))
+    }
+
+    func testCollectionContextMenuUsesOptionsActionOrder() {
+        let track = Music(
+            id: "track", url: URL(fileURLWithPath: "/tmp/track.m4a"), title: "Track",
+            artist: "Artist", albumArtist: "Artist", albumTitle: "Album", year: nil,
+            duration: 60, artworkData: nil)
+        let row = ResonantTrackRow(
+            variant: .playlist,
+            track: track,
+            playlistActions: PlaylistActions(playlists: [], onAdd: { _, _ in }, onNew: { _ in }),
+            onPlay: {},
+            onRemove: {},
+            onOpenAlbum: {},
+            onOpenArtist: {})
+
+        let entries = row.contextMenuEntries
+        XCTAssertEqual(entries.filter { !$0.isDivider }.map(\.title), [
+            "Play Now", "Play Next", "Add to Queue", "Add to Playlist",
+            "Go to Album", "Go to Artist", "Remove from Playlist"
+        ])
+        XCTAssertTrue(entries[6].isDivider)
+    }
+
     func testMissingTrackDisablesPlaybackEntriesButKeepsSafeActionsEnabled() {
         let playback = AlbumMenuEntry(title: "Play Now", action: {}, isEnabled: false)
         let remove = AlbumMenuEntry(title: "Remove from Playlist") {}
