@@ -1,0 +1,4 @@
+active=false
+focusStatus=0
+focused role=AXButton title=nil id=playlist-track-title-0FFD8920-373B-4C60-9438-A28548C78F99 enabled=Optional(true)
+menu role=AXMenu title=nil id=nil enabled=Optional(true)
