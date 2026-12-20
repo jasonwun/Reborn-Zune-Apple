@@ -118,6 +118,22 @@ final class CollectionDetailSpecTests: XCTestCase {
         XCTAssertEqual(restored.albumsScrollOffset, 144)
     }
 
+    func testOpeningArtistAgainStartsOnSongsWhileBackRestoresAlbums() {
+        let router = ResonantRouter(initial: .artists)
+        router.go(.artist("Artist"))
+        router.updateArtistDetailState(for: "Artist") {
+            $0.pivot = .albums
+            $0.albumsScrollOffset = 144
+        }
+
+        router.go(.albums)
+        router.go(.artist("Artist"))
+
+        let reopened = router.artistDetailState(for: "Artist")
+        XCTAssertEqual(reopened.pivot, .songs)
+        XCTAssertEqual(reopened.albumsScrollOffset, 0)
+    }
+
     func testArtistPivotTransitionKeepsVisibleOffsetAndReverseRestorationState() {
         var state = ArtistDetailState()
         state.songsScrollOffset = 224

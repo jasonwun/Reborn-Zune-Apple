@@ -165,6 +165,9 @@ public final class ResonantRouter {
 
     public func go(_ next: Route) {
         guard next != route else { return }
+        if case .artist(let name) = next {
+            artistDetailStates[name] = ArtistDetailState()
+        }
         PerfProbe.mark("route.go.\(next.label)")
         history.append(route)
         if history.count > historyMax {
