@@ -383,7 +383,15 @@ struct MacArtistScreen: View {
             focusedTrackID = id
         case .options(let id):
             focusedOptionsTrackID = id
-            optionsFocusRequest &+= 1
+            if reduceMotion {
+                optionsFocusRequest &+= 1
+            } else {
+                Task {
+                    try? await Task.sleep(for: .milliseconds(650))
+                    guard !Task.isCancelled, focusedOptionsTrackID == id else { return }
+                    optionsFocusRequest &+= 1
+                }
+            }
         case .album(let id):
             focusedAlbumID = id
         case .pivot(let value):

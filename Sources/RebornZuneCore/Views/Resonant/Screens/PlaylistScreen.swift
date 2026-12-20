@@ -108,6 +108,7 @@ public struct PlaylistScreen: View {
     @FocusState private var addQueueFocused: Bool
     @Environment(\.modelContext) private var modelContext
     @Environment(\.resonantWindowSize) private var windowSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(playlist: StoredPlaylist,
                 library: ResonantLibrary,
@@ -323,7 +324,15 @@ public struct PlaylistScreen: View {
             if PlaylistEntryFocus.entry(withID: id, entries: resolvedEntries) != nil {
                 focusedOptionsEntryID = id
             }
-            optionsFocusRequest &+= 1
+            if reduceMotion {
+                optionsFocusRequest &+= 1
+            } else {
+                Task {
+                    try? await Task.sleep(for: .milliseconds(650))
+                    guard !Task.isCancelled, focusedOptionsEntryID == id else { return }
+                    optionsFocusRequest &+= 1
+                }
+            }
         case .play:
             playFocused = true
         case .addSongs:
