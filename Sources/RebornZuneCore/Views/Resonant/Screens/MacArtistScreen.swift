@@ -21,8 +21,7 @@ struct MacArtistScreen: View {
     @State private var focusedOptionsTrackID: String?
     @State private var focusRequest: UInt = 0
     @State private var visibleScrollOffset: CGFloat
-    @State private var transitionScrollOffset: CGFloat?
-    @State private var transitionStartPivot: ArtistDetailPivot?
+    @State private var transition: ArtistPivotTransition?
     @State private var albumTopRequest: UInt = 0
     @State private var gestureInput = ArtistGestureInput()
     @FocusState private var focusedPivot: ArtistDetailPivot?
@@ -94,7 +93,7 @@ struct MacArtistScreen: View {
                 .coordinateSpace(name: ArtistGestureExclusion.coordinateSpace)
                 .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y }) { _, offset in
                     visibleScrollOffset = offset
-                    if transitionScrollOffset == nil { saveScrollOffset(offset) }
+                    if transition == nil { saveScrollOffset(offset) }
                 }
                 .onChange(of: albumTopRequest) { _, _ in
                     scrollPosition = ScrollPosition(id: "artist-header", anchor: .top)
@@ -271,13 +270,14 @@ struct MacArtistScreen: View {
             DragGesture(minimumDistance: 5, coordinateSpace: .local)
                 .onChanged { value in
                     if gestureInput.mouseSequenceExcluded { return }
-                    if gesture == nil { gesture = ArtistPivotGesture(start: pivot) }
+                    if gesture == nil { beginGesture() }
                     updateGesture(value.translation.width, value.translation.height)
                 }
                 .onEnded { _ in
                     guard let gesture else { return }
                     guard gesture.axis == .horizontal else {
                         self.gesture = nil
+                        transition = nil
                         return
                     }
                     settle(to: gesture.releaseTarget)
@@ -465,8 +465,7 @@ struct MacArtistScreen: View {
 
     private func beginGesture() {
         settleTask?.cancel()
-        transitionStartPivot = pivot
-        transitionScrollOffset = visibleScrollOffset
+        transition = ArtistPivotTransition(start: pivot, startOffset: visibleScrollOffset)
         gesture = ArtistPivotGesture(start: pivot)
     }
 
@@ -476,7 +475,9 @@ struct MacArtistScreen: View {
             horizontal: horizontal, vertical: vertical, panelWidth: panelWidth)
         guard axis == .horizontal else { return }
         settleTask?.cancel()
-        if transitionScrollOffset == nil { transitionScrollOffset = visibleScrollOffset }
+        if transition == nil {
+            transition = ArtistPivotTransition(start: pivot, startOffset: visibleScrollOffset)
+        }
         restoreTransitionScrollPosition()
         if reduceMotion {
             position = pivot.index
@@ -492,8 +493,9 @@ struct MacArtistScreen: View {
 
     private func settle(to target: ArtistDetailPivot) {
         let from = position
-        if transitionStartPivot == nil { transitionStartPivot = pivot }
-        if transitionScrollOffset == nil { transitionScrollOffset = visibleScrollOffset }
+        if transition == nil {
+            transition = ArtistPivotTransition(start: pivot, startOffset: visibleScrollOffset)
+        }
         restoreTransitionScrollPosition()
         gesture = nil
         settleTask?.cancel()
@@ -545,25 +547,23 @@ struct MacArtistScreen: View {
     }
 
     private func panelVerticalOffset(for panel: ArtistDetailPivot) -> CGFloat {
-        guard let transitionStartPivot, let transitionScrollOffset else { return 0 }
-        return ArtistPivotMotion.panelVerticalOffset(
+        guard let transition else { return 0 }
+        return transition.verticalOffset(
             for: panel,
-            start: transitionStartPivot,
-            startOffset: transitionScrollOffset,
             songsOffset: router.artistDetailState(for: artist.name).songsScrollOffset)
     }
 
     private func restoreTransitionScrollPosition() {
-        guard let transitionScrollOffset else { return }
-        scrollPosition = ScrollPosition(point: CGPoint(x: 0, y: transitionScrollOffset))
+        guard let transition else { return }
+        scrollPosition = ScrollPosition(point: CGPoint(x: 0, y: transition.startOffset))
     }
 
     private func finishTransitionScrollPosition() {
-        let start = transitionStartPivot ?? pivot
+        let start = transition?.start ?? pivot
         let state = router.artistDetailState(for: artist.name)
         let targetOffset = pivot == .songs ? state.songsScrollOffset : state.albumsScrollOffset
         let finalOffset = ArtistPivotGesture(start: start).finalScrollOffset(
-            startOffset: transitionScrollOffset ?? visibleScrollOffset,
+            startOffset: transition?.startOffset ?? visibleScrollOffset,
             targetOffset: targetOffset,
             target: pivot)
         scrollPosition = ScrollPosition(point: CGPoint(x: 0, y: finalOffset))
@@ -576,8 +576,7 @@ struct MacArtistScreen: View {
                 $0.albumsScrollOffset = finalOffset
             }
         }
-        transitionScrollOffset = nil
-        transitionStartPivot = nil
+        transition = nil
         if start == .songs && pivot == .albums { albumTopRequest &+= 1 }
     }
 }

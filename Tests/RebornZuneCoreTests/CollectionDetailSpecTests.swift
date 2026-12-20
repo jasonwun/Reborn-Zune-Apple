@@ -311,6 +311,13 @@ final class CollectionDetailSpecTests: XCTestCase {
         XCTAssertTrue(remove.isEnabled)
     }
 
+    func testArtistTransitionCapturesOriginBeforeMouseDrag() {
+        let transition = ArtistPivotTransition(start: .songs, startOffset: 240)
+
+        XCTAssertEqual(transition.verticalOffset(for: .songs, songsOffset: 240), 0)
+        XCTAssertEqual(transition.verticalOffset(for: .albums, songsOffset: 240), 240)
+    }
+
     func testArtistPanelsUseIndependentOffsetsFromTheFirstFrame() {
         XCTAssertEqual(ArtistPivotMotion.panelVerticalOffset(
             for: .songs, start: .songs, startOffset: 168, songsOffset: 168), 0)

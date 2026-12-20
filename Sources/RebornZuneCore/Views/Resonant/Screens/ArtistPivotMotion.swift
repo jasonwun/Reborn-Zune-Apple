@@ -219,6 +219,21 @@ public struct ArtistPivotGesture {
     }
 }
 
+public struct ArtistPivotTransition: Equatable, Sendable {
+    public let start: ArtistDetailPivot
+    public let startOffset: CGFloat
+
+    public init(start: ArtistDetailPivot, startOffset: CGFloat) {
+        self.start = start
+        self.startOffset = startOffset
+    }
+
+    public func verticalOffset(for panel: ArtistDetailPivot, songsOffset: CGFloat) -> CGFloat {
+        ArtistPivotMotion.panelVerticalOffset(
+            for: panel, start: start, startOffset: startOffset, songsOffset: songsOffset)
+    }
+}
+
 public enum ArtistPivotMotion {
     public static let settleDuration: TimeInterval = 8.0 / 14.0
 
