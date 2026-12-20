@@ -156,6 +156,72 @@ final class PlaylistStoreTests: XCTestCase {
         XCTAssertEqual(resolved.map(\.track), [track, track])
     }
 
+    func testVisibleMoveAfterUnresolvedEntryPersistsStorageOrder() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("playlist-visible-move-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let storeURL = directory.appendingPathComponent("test.store")
+        let unresolvedID = UUID()
+        let aID = UUID()
+        let bID = UUID()
+        let playlistID = UUID()
+        let entryIDs = [UUID(), UUID(), UUID()]
+
+        do {
+            let container = try RebornZunePersistence.makePersistentContainer(at: storeURL)
+            let context = ModelContext(container)
+            let store = PlaylistStore(modelContext: context)
+            let playlist = StoredPlaylist(id: playlistID, name: "Filtered order")
+            context.insert(playlist)
+            for (index, trackID) in [unresolvedID, aID, bID].enumerated() {
+                context.insert(StoredPlaylistEntry(
+                    id: entryIDs[index], orderIndex: index, musicID: trackID.uuidString,
+                    trackID: trackID, playlist: playlist))
+            }
+            try context.save()
+            let tracks = [aID, bID].map { id in
+                Music(id: id.uuidString, url: URL(fileURLWithPath: "/tmp/\(id).m4a"),
+                      title: id.uuidString, artist: nil, albumArtist: nil, albumTitle: nil,
+                      year: nil, duration: 60, artworkData: nil)
+            }
+            let resolved = store.resolvedEntries(for: playlist, tracks: tracks)
+            let visibleDestination = try XCTUnwrap(PlaylistInsertionPolicy.keyboardDestination(
+                sourceIndex: 0, itemCount: resolved.count, offset: 1))
+            let storageDestination = try XCTUnwrap(PlaylistInsertionPolicy.storageDestination(
+                visibleDestination: visibleDestination,
+                visibleEntries: resolved,
+                orderedEntries: store.orderedEntries(for: playlist)))
+
+            try store.moveEntry(resolved[0].entry, to: storageDestination, in: playlist)
+
+            XCTAssertEqual(store.orderedEntries(for: playlist).map(\.entryID),
+                           [entryIDs[0], entryIDs[2], entryIDs[1]])
+        }
+
+        let reopened = try RebornZunePersistence.makePersistentContainer(at: storeURL)
+        let context = ModelContext(reopened)
+        let playlist = try XCTUnwrap(context.fetch(FetchDescriptor<StoredPlaylist>()).first)
+        XCTAssertEqual(PlaylistStore(modelContext: context).orderedEntries(for: playlist).map(\.entryID),
+                       [entryIDs[0], entryIDs[2], entryIDs[1]])
+        XCTAssertTrue(FileManager.default.fileExists(atPath: storeURL.path))
+    }
+
+    func testAllUnresolvedEntriesProduceTheEmptyPlaylistPresentation() throws {
+        let (store, _) = try makeStore()
+        let playlist = try store.createPlaylist(named: "Unresolved")
+        try store.addTracks([UUID().uuidString, UUID().uuidString], to: playlist)
+
+        let resolved = store.resolvedEntries(for: playlist, tracks: [])
+
+        XCTAssertTrue(resolved.isEmpty)
+        XCTAssertNil(CollectionDetailPresentation.playlistMetadata(
+            durations: resolved.map { $0.track.duration }))
+        XCTAssertEqual(
+            CollectionDetailPresentation.emptyPlaylistSentence,
+            "Choose the first song for this playlist.")
+    }
+
     func testPlaylistCardResolutionPreservesDuplicateTrackEntries() {
         let first = Music(id: "first", url: URL(fileURLWithPath: "/tmp/first.m4a"),
                           title: "First", artist: nil, albumArtist: nil, albumTitle: nil,

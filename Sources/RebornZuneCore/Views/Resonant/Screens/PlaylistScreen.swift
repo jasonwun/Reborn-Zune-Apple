@@ -60,6 +60,16 @@ enum PlaylistInsertionPolicy {
               destination >= 0, destination < itemCount else { return nil }
         return destination
     }
+
+    static func storageDestination(
+        visibleDestination: Int,
+        visibleEntries: [PlaylistResolvedEntry],
+        orderedEntries: [StoredPlaylistEntry]
+    ) -> Int? {
+        guard visibleEntries.indices.contains(visibleDestination) else { return nil }
+        let targetID = visibleEntries[visibleDestination].id
+        return orderedEntries.firstIndex { $0.entryID == targetID }
+    }
 }
 
 enum PlaylistEntryFocus {
@@ -404,7 +414,7 @@ public struct PlaylistScreen: View {
               let destination = PlaylistInsertionPolicy.keyboardDestination(
                 sourceIndex: source, itemCount: entries.count, offset: offset)
         else { return }
-        onMoveEntry(playlist, entries[source].entry, destination)
+        moveEntry(entries[source].entry, toVisibleDestination: destination)
         if focusedOptionsEntryID == entryID {
             focusRequest &+= 1
         } else {
@@ -510,6 +520,15 @@ public struct PlaylistScreen: View {
             catalogTag: nil, artworkData: nil)
     }
 
+    private func moveEntry(_ entry: StoredPlaylistEntry, toVisibleDestination destination: Int) {
+        let visibleEntries = resolvedEntries
+        guard let storageDestination = PlaylistInsertionPolicy.storageDestination(
+            visibleDestination: destination,
+            visibleEntries: visibleEntries,
+            orderedEntries: store.orderedEntries(for: playlist)) else { return }
+        onMoveEntry(playlist, entry, storageDestination)
+    }
+
     private func moveDraggedEntry(_ ids: [String], to index: Int, locationY: CGFloat) -> Bool {
         guard ids.count == 1, let id = ids.first else { return false }
         let entries = resolvedEntries
@@ -519,7 +538,7 @@ public struct PlaylistScreen: View {
         let edge = PlaylistInsertionPolicy.edge(locationY: locationY, rowHeight: rowHeight)
         let destination = PlaylistInsertionPolicy.destination(
             sourceIndex: source, targetIndex: index, edge: edge)
-        onMoveEntry(playlist, entries[source].entry, destination)
+        moveEntry(entries[source].entry, toVisibleDestination: destination)
         return true
     }
 
