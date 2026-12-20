@@ -35,6 +35,15 @@
       "h": 3632,
       "title": "04 \u00b7 Player \u2014 mini player, now playing, up next",
       "page": "system"
+    },
+    {
+      "file": "05-Collection.dc.html",
+      "x": 12592,
+      "y": 0,
+      "w": 3696,
+      "h": 7300,
+      "title": "05 \u00b7 Collection \u2014 artist, playlist, search and settings",
+      "page": "system"
     }
   ],
   "annotations": [

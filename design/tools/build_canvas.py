@@ -155,7 +155,7 @@ def window(w: int, h: int, inner: str, cls: str = "", style: str = "") -> str:
 
 
 # desktop stage per window width: (stage width, stage height)
-STAGE = {1440: (1728, 1117), 900: (1124, 812)}
+STAGE = {640: (864, 704), 1440: (1728, 1117), 900: (1124, 812)}
 
 
 def menubar() -> str:
@@ -700,7 +700,7 @@ def hero_title(lines: list[str], size: int, light: int, note: str = "", small: b
 def home_bg(cv: int, w: int, dx: float = 0, opacity: float = 1) -> str:
     c, h = TINT[cv]
     side = w + 448
-    top = (HOME[w]["h"] - side) * .31
+    top = ((700 if w == 1100 else HOME[w]["h"]) - side) * .31
     return (f'<div class="hero-bg" style="opacity:{opacity}"><div class="cover cv{cv}" style="position:absolute;left:{-224 + dx:.0f}px;top:{top:.0f}px;width:{side}px;height:{side}px"></div>'
             f'<i style="background:oklch(.56 {c} {h})"></i></div>')
 
@@ -919,11 +919,11 @@ def search_window() -> str:
               f'<span class="v">tide<span class="caret"></span></span><span class="ls i2">23 RESULTS</span><span class="kbd">ESC CLEAR</span></div>'
               f'<div class="chips" style="margin-top:18px"><span class="chip sel">All</span><span class="chip">Songs · 14</span><span class="chip">Albums · 5</span><span class="chip">Artists · 4</span></div></div>'
             + f'<div style="flex:1;overflow:hidden;padding:28px 56px 0;display:grid;grid-template-columns:1fr 1.15fr;gap:48px">'
-              f'<div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px"><span class="lm">Albums</span>{btn("Show all 5","ghost","s")}</div>'
+              f'<div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px"><span class="lm">Albums</span>{btn("Show all","ghost","s")}</div>'
               f'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px 24px">{media_card(1, "Low Tide Atlas", "ALBUM · MARISOL VEGA")}{media_card(12, "海の記憶", "ALBUM · 青木 澄", cjk=True)}{media_card(9, "Saint Ember", "ALBUM · RED MERIDIAN")}</div>'
-              f'<div style="display:flex;justify-content:space-between;align-items:baseline;margin:36px 0 16px"><span class="lm">Artists</span>{btn("Show all 4","ghost","s")}</div>'
+              f'<div style="display:flex;justify-content:space-between;align-items:baseline;margin:36px 0 16px"><span class="lm">Artists</span>{btn("Show all","ghost","s")}</div>'
               f'<div style="display:flex;gap:24px">' + "".join(f'<div style="display:flex;align-items:center;gap:12px"><span style="width:44px;height:44px;background:var(--rz-surface-elevated);display:grid;place-items:center;font:200 22px/1 var(--rz-font-display);color:var(--rz-ink-2)">{m}</span><span class="t2">{n}</span></div>' for m, n in [("tc", "Tidecaller"), ("mv", "Marisol Vega")]) + '</div></div>'
-              f'<div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><span class="lm">Songs</span>{btn("Show all 14","ghost","s")}</div><div class="rows">{songs}</div>'
+              f'<div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><span class="lm">Songs</span>{btn("Show all","ghost","s")}</div><div class="rows">{songs}</div>'
               f'<div class="ls i3" style="margin-top:14px">↑ ↓ MOVE · ↵ PLAY · ⌘↵ OPEN ALBUM</div></div></div>'
             + mini())
     return win(1440, 900, body)
@@ -945,7 +945,7 @@ def genre_window(compact: bool = False) -> str:
     cols = 4 if compact else 6
     albums = [(1, "Low Tide Atlas", "MARISOL VEGA"), (5, "Fernweh", "OTTO BRANDT QUARTET"), (8, "Northern Glass", "AURELIA MOSS"),
               (3, "Paper Moons", "IDA KESSLER"), (9, "Saint Ember", "RED MERIDIAN"), (11, "Quiet Engines", "NIGHTCOACH")][:cols]
-    cards = "".join(media_card(cv, t, f"ALBUM · {a}") for cv, t, a in albums)
+    cards = "".join(media_card(cv, t, a) for cv, t, a in albums)
     songs = [("Low Tide", "MARISOL VEGA · LOW TIDE ATLAS", 1, "3:39"), ("Undertow", "MARISOL VEGA · LOW TIDE ATLAS", 1, "4:12"),
              ("Fernweh", "OTTO BRANDT QUARTET · FERNWEH", 5, "5:48"), ("Northern Glass", "AURELIA MOSS · NORTHERN GLASS", 8, "4:20"),
              ("Paper Moons", "IDA KESSLER · PAPER MOONS", 3, "3:51")][: 2 if compact else 5]
@@ -982,16 +982,7 @@ def state_window(kind: str) -> str:
         content = (f'<div style="padding:16px 32px 0"><div class="sk line" style="width:180px;height:14px"></div></div>'
                    f'<div style="padding:24px 32px 0;flex:1;overflow:hidden"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:28px 20px">{cards}</div></div>')
         return win(900, 600, pivotbar("albums", compact=True) + content + mini(compact=True, empty=True), "compact")
-    # local error + toast
-    rows = "".join(playlist_row(i + 1, t, a, al, c, d) for i, (t, a, al, c, d) in enumerate([
-        ("Northern Glass", "Aurelia Moss", "Northern Glass", 8, "4:20"), ("夜行列车", "林夕岚", "夜行列车", 7, "3:55"),
-        ("Velvet Interstate", "Nightcoach", "Velvet Interstate", 4, "5:02")]))
-    content = (back_row(32) + f'<div style="display:flex;gap:28px;align-items:flex-end;padding:12px 32px 0"><div style="width:140px;flex:none"><div class="mosaic">{cover(1)}{cover(2)}{cover(8)}{cover(4)}</div></div>'
-               f'<div><div class="ls i2">PLAYLIST · 24 TRACKS</div><div class="d4" style="margin-top:10px">road at night</div>'
-               f'<div style="display:flex;gap:10px;margin-top:16px">{btn("Play","primary","","","▶")}{btn("Add tracks","secondary","","","+")}<span class="ibtn" style="border:1px solid var(--rz-ink-4)">{ic("more")}</span></div></div></div>'
-               f'<div style="padding:20px 32px 0;position:relative;flex:1"><div class="rows">{rows}</div>'
-               f'<div class="toast err" style="left:50%;transform:translateX(-50%);bottom:20px"><span style="color:var(--rz-accent)">{ic("warn",16)}</span><span class="msg">Couldn’t save the new order — the library is read-only</span>{btn("Dismiss","ghost","s")}</div></div>')
-    return win(900, 600, pivotbar("playlists", compact=True) + content + mini(compact=True), "compact")
+    return desktop(900, 600, collection_detail("error", 900))
 
 
 def titlebar_spec() -> str:
@@ -1045,7 +1036,8 @@ def home_browse() -> str:
             + f'<div style="display:grid;grid-template-columns:1728px 1124px;gap:80px;margin-bottom:96px">'
               f'<div>{label("3.13", "Genre results", "1440 × 900 · from a genre tile · ← back to search")}{genre_window()}</div>'
               f'<div>{label("3.14", "Genre results · compact", "900 × 600 · 4 col · gutter 32")}{genre_window(True)}</div></div>')
-    return page("Resonant — Home & Browse", W, H, body)
+    return page("Resonant — Home & Browse", W, H, body).replace(
+        '</head>', '<link rel="stylesheet" href="ds/resonant/collection.css">\n</head>')
 
 # ==========================================================================
 # 04 · Player & Now Playing
@@ -1155,11 +1147,120 @@ def player() -> str:
 
 # ==========================================================================
 
+def collection_rows(playlist: bool) -> str:
+    rows = []
+    for k in range(18):
+        album, artist, _, cv, _ = ALBUMS[[0, 1, 7, 3][k % 4] if playlist else 0]
+        title, duration = TRACKS[k % len(TRACKS)]
+        if k >= 10:
+            title = ["Open Water", "Last Ferry", "Inland", "Sun Lines", "After Dark", "The Coast", "Deep Blue", "Nightfall"][k - 10]
+        if not playlist and k >= 6:
+            album, cv = ("The Coast", 12) if k < 12 else ("After Dark", 4)
+        number = ic("grip", 18) if playlist else f"{k + 1:02d}"
+        if k == 0:
+            number = '<span class="eq"><i></i><i></i><i></i></span>'
+        sub = f'<div class="subline ell">{artist}</div>' if playlist else ""
+        rows.append(f'<div class="song{" active" if k == 0 else ""}"><span class="snum">{number}</span>'
+                    f'{cover(cv, 40)}<div class="bodycopy"><div class="title ell">{title}</div>{sub}</div>'
+                    f'<span class="ell">{album}</span><span></span><span class="clock">{duration}</span></div>')
+    return '<div class="flow">' + "".join(rows) + '</div>'
+
+
+def collection_detail(kind: str, width: int, live: bool = False) -> str:
+    compact = width == 900
+    short = width < 1280
+    height = {900: 600, 1100: 700, 1440: 900}[width]
+    gutter = {900: 32, 1100: 40, 1440: 56}[width]
+    size = {900: 140, 1100: 176, 1440: 244}[width]
+    cls = "collection" + {900: " compact", 1100: " regular", 1440: ""}[width]
+    if kind == "settings":
+        body = ('<div class="rest"><div class="subtle">music folders</div>'
+                '<div class="emptyline">Choose a folder to start your collection.<br>Music in its subfolders will be included.</div>'
+                + btn("add a folder…", "primary", "hero")
+                + '<div class="sources">Your music stays in its original location.</div></div>')
+        return window(640, 492, body, cls)
+    playlist = kind in ("list", "empty", "cjk", "error")
+    no_art = kind in ("empty", "zero")
+    active = "search" if kind == "zero" else "playlists" if playlist else "artists"
+    bg = "" if no_art else home_bg(2 if playlist else 1, width) + '<div class="hero-shade list"></div>'
+    chrome = bg + pivotbar(active, compact)
+    if kind == "zero":
+        content = (f'<div class="query">{ic("search", 26)}<span>starlight</span>{ic("close", 24)}</div>'
+                   '<div class="subtle">no matches</div><div class="emptyline">Try another title, artist or album.</div>')
+    else:
+        chrome += '<div style="position:relative">' + back_row(gutter) + '</div>'
+        name = {"list": "road at night", "error": "road at night", "empty": "sunday morning", "cjk": "当城市慢慢安静下来"}.get(kind, "marisol vega")
+        text = "18 songs · 1 hr 21 min" if playlist else "3 albums · 18 songs"
+        meta = ('<div class="emptyline">Choose the first song for this playlist.</div>' if no_art
+                else f'<div class="credit">{text}</div>')
+        button_size = "hero s" if short else "hero"
+        more = f'<span class="ibtn">{ic("more", 20)}</span>'
+        art = ""
+        albums = kind == "albums"
+        if playlist:
+            actions = "" if no_art else btn("play playlist", "primary", button_size)
+            actions += btn("add songs", "primary" if no_art else "secondary", button_size) + more
+            if not no_art:
+                art = '<div class="sleeve">' + "".join(cover(n, size // 2) for n in [1, 2, 8, 4]) + '</div>'
+        else:
+            art = cover(1, size)
+            actions = ('<div class="mode">' + "".join(
+                f'<span class="{"chosen" if albums == (t == "albums") else ""}">{t}</span>'
+                for t in ["songs", "albums"]) + '</div>' + btn("shuffle", "primary", button_size))
+        content = (f'<div class="bill"><div class="caption"><div class="name{" cjk" if kind == "cjk" else ""}">{name}</div>'
+                   f'{meta}<div class="ops">{actions}</div></div>{art}</div>')
+        if not no_art:
+            releases = '<div class="releases">' + "".join(
+                f'<div class="release">{cover(cv)}<div>{title}</div><div class="year">{year}</div></div>'
+                for title, year, cv in [("Low Tide Atlas", 2021, 1), ("The Coast", 2019, 12), ("After Dark", 2016, 4)]) + '</div>'
+            rows = collection_rows(playlist)
+            content += (rows + releases if live and not playlist else releases if albums else rows)
+    if kind == "error":
+        content += (f'<div class="toast err" style="left:50%;transform:translateX(-50%);bottom:20px">'
+                    f'<span style="color:var(--rz-accent)">{ic("warn",16)}</span>'
+                    f'<span class="msg">Couldn’t save the new order — the library is read-only</span>'
+                    f'{btn("Dismiss","ghost","s")}</div>')
+    return window(width, height, chrome + '<div class="vista">' + content + '</div>' + mini(compact=short), cls)
+
+
+def collection_board() -> str:
+    body = board_head("collection", "RESONANT · ARTIST AND PLAYLIST DETAILS · SEARCH · SETTINGS")
+    for i, (kind, title) in enumerate([("artist", "Artist · songs"), ("albums", "Artist · albums"),
+                                       ("list", "Playlist"), ("empty", "Playlist · first song"),
+                                       ("zero", "Search · no matches"), ("cjk", "Playlist · CJK")]):
+        widths = [1440, 900] if i < 4 else [900]
+        if i == 4:
+            widths.append(640)
+        body += '<div style="display:flex;gap:80px;margin-bottom:80px">'
+        for j, w in enumerate(widths):
+            settings = w == 640
+            name = "Library settings · first folder" if settings else title
+            h = {1440: 900, 900: 600, 640: 492}[w]
+            board = collection_detail("settings" if settings else kind, 900 if settings else w)
+            body += (f'<div>{label(f"5.{i+1}{chr(97+j)}", name, f"{w} × {h}")}'
+                     + desktop(w, h, board) + '</div>')
+        body += '</div>'
+    return page("Resonant — Collection", 3696, 7300, body).replace(
+        '</head>', '<link rel="stylesheet" href="ds/resonant/collection.css">\n</head>')
+
+
+def collection_prototype() -> str:
+    frames = []
+    for width in (900, 1100, 1440):
+        for kind in ("artist", "list", "empty", "zero", "settings"):
+            if kind == "settings" and width != 900:
+                continue
+            frames.append(f'<template id="{kind}-{width}">{collection_detail(kind, width, True)}</template>')
+    return (ROOT / "tools" / "collection_prototype.tpl.html").read_text().replace("<!--frames-->", "\n".join(frames))
+
+
+
 BOARDS = [
     ("01-Foundations.dc.html", foundations, "01 · Foundations — color, contrast, type, space, motion", 2200, 5240),
     ("02-Components.dc.html", components, "02 · Components — buttons, rows, cards, sheets, states", 2200, 6780),
     ("03-Home-Browse.dc.html", home_browse, "03 · Home & Browse — panorama, albums, detail, playlists, artists, search, genre", 3696, 12120),
     ("04-Player-NowPlaying.dc.html", player, "04 · Player — mini player, now playing, up next", 3696, 3632),
+    ("05-Collection.dc.html", collection_board, "05 · Collection — artist, playlist, search and settings", 3696, 7300),
 ]
 
 
@@ -1168,6 +1269,7 @@ def main() -> None:
     remote = next(line for line in tokens.splitlines() if line.startswith("@import url(\"https://fonts.googleapis.com"))
     (CANVAS / "ds" / "resonant" / "tokens.css").write_text(tokens.replace(remote, '@import url("fonts.css");'), encoding="utf-8")
     (CANVAS / "Home-Prototype.html").write_text(home_prototype(), encoding="utf-8")
+    (CANVAS / "Collection-Prototype.html").write_text(collection_prototype(), encoding="utf-8")
     x = 0
     artboards = []
     for fname, fn, title, w, h in BOARDS:
