@@ -23,6 +23,7 @@ struct MacArtistScreen: View {
     @State private var visibleScrollOffset: CGFloat
     @State private var transitionScrollOffset: CGFloat?
     @State private var transitionStartPivot: ArtistDetailPivot?
+    @State private var albumTopRequest: UInt = 0
     @State private var gestureInput = ArtistGestureInput()
     @FocusState private var focusedPivot: ArtistDetailPivot?
     @FocusState private var shuffleFocused: Bool
@@ -94,6 +95,9 @@ struct MacArtistScreen: View {
                 .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y }) { _, offset in
                     visibleScrollOffset = offset
                     if transitionScrollOffset == nil { saveScrollOffset(offset) }
+                }
+                .onChange(of: albumTopRequest) { _, _ in
+                    proxy.scrollTo("artist-header", anchor: .top)
                 }
                 .background(ArtistPivotScrollMonitor(
                     input: gestureInput,
@@ -574,6 +578,7 @@ struct MacArtistScreen: View {
         }
         transitionScrollOffset = nil
         transitionStartPivot = nil
+        if start == .songs && pivot == .albums { albumTopRequest &+= 1 }
     }
 }
 
