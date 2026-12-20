@@ -279,7 +279,8 @@ struct MacArtistScreen: View {
                 .onEnded { _ in
                     guard let gesture else { return }
                     guard gesture.axis == .horizontal else {
-                        self.gesture = nil
+                        ArtistPivotMotion.cancelUnlockedGesture(
+                            position: &position, pivot: pivot, gesture: &self.gesture)
                         transition = nil
                         return
                     }

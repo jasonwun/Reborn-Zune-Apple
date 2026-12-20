@@ -286,6 +286,16 @@ public enum ArtistPivotMotion {
         return startOffset - (panel == .songs ? songsOffset : 0)
     }
 
+    public static func cancelUnlockedGesture(
+        position: inout Double,
+        pivot: ArtistDetailPivot,
+        gesture: inout ArtistPivotGesture?
+    ) {
+        gesture?.cancel()
+        position = gesture?.position ?? pivot.index
+        gesture = nil
+    }
+
     public static func position(
         from: Double,
         to: Double,

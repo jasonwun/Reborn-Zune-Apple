@@ -550,6 +550,21 @@ final class CollectionDetailSpecTests: XCTestCase {
         XCTAssertEqual(gesture.releaseTarget, .albums)
     }
 
+    func testUnlockedArtistDragRestoresPivotAndAllowsHorizontalHandoff() {
+        var position = 0.4
+        var gesture: ArtistPivotGesture? = ArtistPivotGesture(start: .albums)
+        gesture?.update(horizontal: 0, vertical: 40, panelWidth: 900)
+
+        ArtistPivotMotion.cancelUnlockedGesture(
+            position: &position, pivot: .albums, gesture: &gesture)
+
+        XCTAssertEqual(position, 1)
+        XCTAssertNil(gesture)
+        gesture = ArtistPivotGesture(start: .songs)
+        gesture?.update(horizontal: -300, vertical: 0, panelWidth: 900)
+        XCTAssertEqual(gesture?.axis, .horizontal)
+    }
+
     func testArtistSettlingUsesSpecifiedCurveAndReducedMotionCanSkipIt() {
         let halfway = ArtistPivotMotion.position(from: 0, to: 1, elapsed: 0.25)
         XCTAssertEqual(halfway, 1 - (1 + 14 * 0.25) * exp(-14 * 0.25), accuracy: 0.0001)
