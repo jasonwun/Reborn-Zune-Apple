@@ -1,3 +1,4 @@
+import Foundation
 import XCTest
 @testable import RebornZuneCore
 
@@ -5,6 +6,16 @@ import XCTest
 /// Before this, every demo track had `artworkData = nil`, which made the
 /// Now Playing tile wall render solid black and hid the lighting effect.
 final class ResonantDemoLibraryTests: XCTestCase {
+    @MainActor
+    func testDebugMediaDirectoryOverridesOnlyDemoTrackURLRoot() {
+        unsetenv("REBORN_ZUNE_DEBUG_MEDIA_DIRECTORY")
+        XCTAssertEqual(ResonantDemoLibrary.makeMusic().first?.url.path, "/dev/null/demo/a01-01")
+
+        setenv("REBORN_ZUNE_DEBUG_MEDIA_DIRECTORY", "/container/audio", 1)
+        defer { unsetenv("REBORN_ZUNE_DEBUG_MEDIA_DIRECTORY") }
+        XCTAssertEqual(ResonantDemoLibrary.makeMusic().first?.url.path, "/container/audio/a01-01")
+    }
+
     @MainActor
     func testEveryDemoTrackHasDecodableArtwork() {
         let tracks = ResonantDemoLibrary.makeMusic()

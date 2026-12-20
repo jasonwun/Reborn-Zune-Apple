@@ -59,6 +59,8 @@ public enum ResonantDemoLibrary {
         let flatCovers = ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_FLAT_COVERS"] == "1"
         let seeds = ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_HOME_STRESS"] == "1"
             ? stressSeeds : Self.seeds
+        let mediaDirectory = ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_MEDIA_DIRECTORY"]
+            ?? "/dev/null/demo"
         var out: [Music] = []
         for (albumIndex, seed) in seeds.enumerated() {
             // M16 follow-up: every album gets a synthesized cover so the
@@ -92,7 +94,7 @@ public enum ResonantDemoLibrary {
                 let id = "\(seed.id)-\(String(format: "%02d", n + 1))"
                 out.append(Music(
                     id: id,
-                    url: URL(fileURLWithPath: "/dev/null/demo/\(id)"),
+                    url: URL(fileURLWithPath: mediaDirectory).appendingPathComponent(id),
                     title: track,
                     artist: seed.artist,
                     albumArtist: seed.artist,
