@@ -62,6 +62,19 @@ enum PlaylistInsertionPolicy {
     }
 }
 
+enum PlaylistEntryFocus {
+    static func matches(_ focusedID: String?, entry: PlaylistResolvedEntry) -> Bool {
+        focusedID == entry.id.uuidString
+    }
+
+    static func entry(
+        withID id: String,
+        entries: [PlaylistResolvedEntry]
+    ) -> PlaylistResolvedEntry? {
+        entries.first { $0.id.uuidString == id }
+    }
+}
+
 public struct PlaylistScreen: View {
     let playlist: StoredPlaylist
     let library: ResonantLibrary
@@ -223,6 +236,7 @@ public struct PlaylistScreen: View {
             variant: .playlist,
             number: index + 1,
             track: resolved.track,
+            interactionID: resolved.id.uuidString,
             coverEntry: album(for: resolved.track).map(rowCover(for:)),
             playing: engine.currentItem?.id == resolved.track.id,
             selected: trackInteraction.selectedTrackIDs.contains(resolved.id.uuidString),
@@ -242,12 +256,13 @@ public struct PlaylistScreen: View {
                 guard let artist = resolved.track.albumArtist ?? resolved.track.artist else { return }
                 onOpenArtist(artist)
             },
-            optionsFocusRequest: focusedOptionsEntryID == resolved.track.id ? optionsFocusRequest : 0,
+            optionsFocusRequest: PlaylistEntryFocus.matches(
+                focusedOptionsEntryID, entry: resolved) ? optionsFocusRequest : 0,
             onOptionsFocusChange: { focused in
                 if focused {
                     focusedEntryID = nil
-                    focusedOptionsEntryID = resolved.track.id
-                    persistFocus(.options(resolved.track.id))
+                    focusedOptionsEntryID = resolved.id.uuidString
+                    persistFocus(.options(resolved.id.uuidString))
                 }
             }
         )
@@ -300,7 +315,7 @@ public struct PlaylistScreen: View {
             trackInteraction.handle(.singleClick, trackID: id)
             focusedEntryID = id
         case .options(let id):
-            if let entry = resolvedEntries.first(where: { $0.track.id == id }) {
+            if let entry = PlaylistEntryFocus.entry(withID: id, entries: resolvedEntries) {
                 trackInteraction.handle(.singleClick, trackID: entry.id.uuidString)
             }
             focusedOptionsEntryID = id
@@ -319,9 +334,8 @@ public struct PlaylistScreen: View {
     }
 
     private func select(_ entryID: String) {
-        let modifiers = NSApp.currentEvent?.modifierFlags ?? []
-        let event: ResonantTrackInteractionState.Event = modifiers.contains(.command)
-            ? .commandClick : modifiers.contains(.shift) ? .shiftClick : .singleClick
+        let event = ResonantTrackInteractionState.clickEvent(
+            modifiers: NSApp.currentEvent?.modifierFlags ?? [])
         trackInteraction.handle(
             event, trackID: entryID, orderedTrackIDs: resolvedEntries.map { $0.id.uuidString })
     }
@@ -361,7 +375,11 @@ public struct PlaylistScreen: View {
                 sourceIndex: source, itemCount: entries.count, offset: offset)
         else { return }
         onMoveEntry(playlist, entries[source].entry, destination)
-        focusedEntryID = entryID
+        if focusedOptionsEntryID == entryID {
+            optionsFocusRequest &+= 1
+        } else {
+            focusedEntryID = entryID
+        }
         proxy.scrollTo(entryID, anchor: .center)
     }
 

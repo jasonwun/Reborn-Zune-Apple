@@ -89,6 +89,7 @@ struct MacArtistScreen: View {
                     .padding(.bottom, 24)
                 }
                 .scrollPosition($scrollPosition)
+                .coordinateSpace(name: ArtistGestureExclusion.coordinateSpace)
                 .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y }) { _, offset in
                     visibleScrollOffset = offset
                     saveScrollOffset(offset)
@@ -111,6 +112,7 @@ struct MacArtistScreen: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .onPreferenceChange(ArtistGestureExclusionRegionsKey.self) { gestureInput.regions = $0 }
         .onDisappear {
             settleTask?.cancel()
             saveScrollOffset(visibleScrollOffset)
@@ -176,6 +178,7 @@ struct MacArtistScreen: View {
                         engine.shuffleArtist(tracks)
                     }
                     .disabled(tracks.isEmpty)
+                    .artistGestureExcluded()
                     .accessibilityIdentifier("artist-shuffle-button")
                 }
                 .frame(height: metrics.actionHeight)
@@ -203,6 +206,7 @@ struct MacArtistScreen: View {
             .foregroundColor(pivot == value ? ResonantColors.ink : ResonantColors.ink.opacity(0.55))
             .frame(height: 44)
             .contentShape(Rectangle())
+            .artistGestureExcluded()
             .focused($focusedPivot, equals: value)
             .focusEffectDisabled()
             .resonantFocusRing(visible: focusedPivot == value)
@@ -257,11 +261,15 @@ struct MacArtistScreen: View {
             DragGesture(minimumDistance: 5, coordinateSpace: .local)
                 .onChanged { value in
                     if gestureInput.mouseSequenceExcluded { return }
-                    if gesture == nil { beginGesture() }
+                    if gesture == nil { gesture = ArtistPivotGesture(start: pivot) }
                     updateGesture(value.translation.width, value.translation.height)
                 }
                 .onEnded { _ in
                     guard let gesture else { return }
+                    guard gesture.axis == .horizontal else {
+                        self.gesture = nil
+                        return
+                    }
                     settle(to: gesture.releaseTarget)
                 }
         )
@@ -328,6 +336,7 @@ struct MacArtistScreen: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .artistGestureExcluded()
                 .resonantFocusable()
                 .resonantKeyboardActivation { openAlbum(album) }
                 .focused($focusedAlbumID, equals: album.id)
@@ -388,9 +397,8 @@ struct MacArtistScreen: View {
     }
 
     private func select(_ trackID: String) {
-        let modifiers = NSApp.currentEvent?.modifierFlags ?? []
-        let event: ResonantTrackInteractionState.Event = modifiers.contains(.command)
-            ? .commandClick : modifiers.contains(.shift) ? .shiftClick : .singleClick
+        let event = ResonantTrackInteractionState.clickEvent(
+            modifiers: NSApp.currentEvent?.modifierFlags ?? [])
         trackInteraction.handle(event, trackID: trackID, orderedTrackIDs: tracks.map(\.id))
     }
 
@@ -430,6 +438,8 @@ struct MacArtistScreen: View {
         let axis = gesture?.update(
             horizontal: horizontal, vertical: vertical, panelWidth: panelWidth)
         guard axis == .horizontal else { return }
+        settleTask?.cancel()
+        if transitionScrollOffset == nil { transitionScrollOffset = visibleScrollOffset }
         restoreTransitionScrollPosition()
         if reduceMotion {
             position = pivot.index
@@ -502,8 +512,15 @@ struct MacArtistScreen: View {
     }
 
     private func finishTransitionScrollPosition() {
-        restoreTransitionScrollPosition()
-        transitionScrollOffset = nil
+        if pivot == .albums {
+            transitionScrollOffset = nil
+            scrollPosition = ScrollPosition(point: .zero)
+            visibleScrollOffset = 0
+            router.updateArtistDetailState(for: artist.name) { $0.albumsScrollOffset = 0 }
+        } else {
+            restoreTransitionScrollPosition()
+            transitionScrollOffset = nil
+        }
         scrollRestoreRequest &+= 1
     }
 }
@@ -520,10 +537,7 @@ private struct ArtistPivotScrollMonitor: NSViewRepresentable {
     final class Coordinator {
         var monitor: Any?
         weak var view: NSView?
-        var gesture: ArtistPivotGesture?
-        var horizontal: CGFloat = 0
-        var vertical: CGFloat = 0
-        var excludedScrollSequence = false
+        var state = ArtistPivotScrollState()
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -560,42 +574,39 @@ private struct ArtistPivotScrollMonitor: NSViewRepresentable {
             let location = view.convert(event.locationInWindow, from: nil)
             guard view.bounds.contains(location) else { return event }
             if event.phase == .began {
-                coordinator.excludedScrollSequence = !ArtistGestureExclusion.allows(
-                    in: window, at: event.locationInWindow)
-                coordinator.gesture = nil
+                coordinator.state.begin(
+                    excluded: !ArtistGestureExclusion.allows(
+                        in: window, at: event.locationInWindow, regions: input.regions),
+                    start: current())
             }
-            if coordinator.excludedScrollSequence {
-                if event.phase == .ended || event.phase == .cancelled {
-                    coordinator.excludedScrollSequence = false
-                }
+            if coordinator.state.isExcluded {
+                if event.phase == .ended || event.phase == .cancelled { coordinator.state.reset() }
                 return event
             }
-            if event.phase == .began || coordinator.gesture == nil {
-                coordinator.gesture = ArtistPivotGesture(start: current())
-                coordinator.horizontal = 0
-                coordinator.vertical = 0
-                onBegin()
+            if coordinator.state.gesture == nil {
+                coordinator.state.begin(excluded: false, start: current())
             }
-            coordinator.horizontal += event.scrollingDeltaX
-            coordinator.vertical += event.scrollingDeltaY
             if event.phase.contains(.cancelled) {
-                coordinator.gesture = nil
-                onCancel()
+                if coordinator.state.didBeginHorizontal { onCancel() }
+                coordinator.state.reset()
                 return nil
             }
-            let axis = coordinator.gesture?.update(
-                horizontal: coordinator.horizontal,
-                vertical: coordinator.vertical,
-                panelWidth: panelWidth
+            let axis = coordinator.state.update(
+                horizontal: event.scrollingDeltaX,
+                vertical: event.scrollingDeltaY,
+                panelWidth: panelWidth,
+                onBegin: onBegin
             )
             guard axis != .vertical else {
-                if event.phase.contains(.ended) { coordinator.gesture = nil }
+                if event.phase.contains(.ended) { coordinator.state.reset() }
                 return event
             }
-            onChange(coordinator.horizontal, coordinator.vertical)
-            if event.phase.contains(.ended), let gesture = coordinator.gesture {
-                coordinator.gesture = nil
-                onEnd(gesture.releaseTarget)
+            if coordinator.state.didBeginHorizontal {
+                onChange(coordinator.state.horizontal, coordinator.state.vertical)
+            }
+            if event.phase.contains(.ended), let gesture = coordinator.state.gesture {
+                if axis == .horizontal { onEnd(gesture.releaseTarget) }
+                coordinator.state.reset()
             }
             return axis == .horizontal ? nil : event
         }

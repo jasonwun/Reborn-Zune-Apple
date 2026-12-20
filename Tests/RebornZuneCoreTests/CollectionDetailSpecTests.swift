@@ -187,20 +187,66 @@ final class CollectionDetailSpecTests: XCTestCase {
     }
 
     func testArtistGestureExcludesSwiftUIControlAtSequenceStart() {
+        final class Regions {
+            var value: [CGRect] = []
+        }
+        let regions = Regions()
         let window = NSWindow(
-            contentRect: NSRect(x: 500, y: 500, width: 300, height: 100),
+            contentRect: NSRect(x: 0, y: 0, width: 300, height: 100),
             styleMask: [.borderless], backing: .buffered, defer: false)
-        let controller = NSHostingController(rootView: Button("Shuffle") {})
+        let controller = NSHostingController(rootView:
+            Button("Shuffle") {}
+                .artistGestureExcluded()
+                .coordinateSpace(name: ArtistGestureExclusion.coordinateSpace)
+                .onPreferenceChange(ArtistGestureExclusionRegionsKey.self) { regions.value = $0 }
+        )
         window.contentViewController = controller
         controller.view.frame = NSRect(x: 0, y: 0, width: 300, height: 100)
-        NSRunningApplication.current.activate(options: [.activateAllWindows])
-        window.orderFrontRegardless()
-        window.makeKey()
         window.layoutIfNeeded()
         controller.view.layoutSubtreeIfNeeded()
+        RunLoop.current.run(until: Date())
 
-        let point = controller.view.convert(CGPoint(x: 150, y: 50), to: nil)
-        XCTAssertFalse(ArtistGestureExclusion.allows(in: window, at: point))
+        let buttonFrame = regions.value.first
+        XCTAssertNotNil(buttonFrame)
+        if let buttonFrame {
+            XCTAssertFalse(ArtistGestureExclusion.allows(
+                at: CGPoint(x: buttonFrame.midX, y: buttonFrame.midY), regions: regions.value))
+            XCTAssertTrue(ArtistGestureExclusion.allows(
+                at: CGPoint(x: buttonFrame.maxX + 10, y: buttonFrame.midY), regions: regions.value))
+        }
+    }
+
+    func testVerticalArtistScrollNeverBeginsHorizontalTransition() {
+        var state = ArtistPivotScrollState()
+        state.begin(excluded: false, start: .songs)
+        var beginCount = 0
+
+        let axis = state.update(horizontal: 20, vertical: 60, panelWidth: 900) {
+            beginCount += 1
+        }
+
+        XCTAssertEqual(axis, .vertical)
+        XCTAssertEqual(beginCount, 0)
+        XCTAssertEqual(state.gesture?.position, 0)
+        state.update(horizontal: 100, vertical: 60, panelWidth: 900) { beginCount += 1 }
+        XCTAssertEqual(beginCount, 0)
+    }
+
+    func testArtistAlbumsRestartAtTopAfterReturningToSongs() {
+        var state = ArtistDetailState()
+        state.albumsScrollOffset = 144
+        state.beginPivotTransition(to: .songs)
+        state.beginPivotTransition(to: .albums)
+
+        XCTAssertEqual(state.albumsScrollOffset, 0)
+    }
+
+    func testMissingTrackDisablesPlaybackEntriesButKeepsSafeActionsEnabled() {
+        let playback = AlbumMenuEntry(title: "Play Now", action: {}, isEnabled: false)
+        let remove = AlbumMenuEntry(title: "Remove from Playlist") {}
+
+        XCTAssertFalse(playback.isEnabled)
+        XCTAssertTrue(remove.isEnabled)
     }
 
     func testArtistGestureLocksAxisAndCommitsOnlyPastTwentySixPercent() {

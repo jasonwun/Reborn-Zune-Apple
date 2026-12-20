@@ -43,6 +43,24 @@ final class PlaylistInteractionTests: XCTestCase {
         XCTAssertEqual(router.route, .playlists)
     }
 
+    func testDuplicateTrackOptionsUseDistinctEntryIdentity() {
+        let track = Music(
+            id: "same-track", url: URL(fileURLWithPath: "/tmp/same.m4a"), title: "Same",
+            artist: nil, albumArtist: nil, albumTitle: nil, year: nil,
+            duration: 1, artworkData: nil)
+        let first = PlaylistResolvedEntry(
+            entry: StoredPlaylistEntry(orderIndex: 0, musicID: track.id), track: track)
+        let second = PlaylistResolvedEntry(
+            entry: StoredPlaylistEntry(orderIndex: 1, musicID: track.id), track: track)
+        let focusedID = second.id.uuidString
+
+        XCTAssertFalse(PlaylistEntryFocus.matches(focusedID, entry: first))
+        XCTAssertTrue(PlaylistEntryFocus.matches(focusedID, entry: second))
+        XCTAssertEqual(
+            PlaylistEntryFocus.entry(withID: focusedID, entries: [first, second])?.id,
+            second.id)
+    }
+
     func testCreationFeedbackDistinguishesEmptyCreationFromAddingTracks() {
         let state = PlaylistInteractionState()
 

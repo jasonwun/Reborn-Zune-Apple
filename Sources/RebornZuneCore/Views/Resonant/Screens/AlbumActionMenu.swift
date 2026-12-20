@@ -6,12 +6,19 @@ struct AlbumMenuEntry {
     let action: (() -> Void)?
     let children: [AlbumMenuEntry]
     let isDivider: Bool
+    let isEnabled: Bool
 
-    init(title: String, action: (() -> Void)? = nil, children: [AlbumMenuEntry] = []) {
+    init(
+        title: String,
+        action: (() -> Void)? = nil,
+        children: [AlbumMenuEntry] = [],
+        isEnabled: Bool = true
+    ) {
         self.title = title
         self.action = action
         self.children = children
         self.isDivider = false
+        self.isEnabled = isEnabled
     }
 
     private init() {
@@ -19,6 +26,7 @@ struct AlbumMenuEntry {
         self.action = nil
         self.children = []
         self.isDivider = true
+        self.isEnabled = true
     }
 
     static func divider() -> AlbumMenuEntry { AlbumMenuEntry() }
@@ -55,9 +63,12 @@ final class AlbumMenuPresentationState {
 }
 
 private final class AlbumMenuCloseDelegate: NSObject, NSMenuDelegate {
+    var onEscape: () -> Void = {}
+
     func menuDidClose(_ menu: NSMenu) {
         MainActor.assumeIsolated {
             AlbumMenuPresentationState.shared.closeAfterDismissal()
+            if NSApp.currentEvent?.keyCode == 53 { onEscape() }
         }
     }
 }
@@ -83,15 +94,18 @@ private final class AlbumMenuTarget: NSObject {
 
 private struct AlbumMenuAnchorView: NSViewRepresentable {
     let anchor: AlbumMenuAnchor
+    var onEscape: () -> Void = {}
 
     func makeNSView(context: Context) -> NSView {
         let view = NSView()
         anchor.view = view
+        anchor.delegate.onEscape = onEscape
         return view
     }
 
     func updateNSView(_ nsView: NSView, context: Context) {
         anchor.view = nsView
+        anchor.delegate.onEscape = onEscape
     }
 }
 
@@ -176,6 +190,7 @@ private extension AlbumMenuAnchor {
                 continue
             }
             let item = NSMenuItem(title: entry.title, action: nil, keyEquivalent: "")
+            item.isEnabled = entry.isEnabled
             if let action = entry.action {
                 let target = AlbumMenuTarget(action: action)
                 targets.append(target)
@@ -215,7 +230,7 @@ struct AlbumTextMenu: View {
             .frame(width: width, height: height)
             .contentShape(Rectangle())
             .onHover { hovering = $0 }
-            .background(AlbumMenuAnchorView(anchor: anchor))
+            .background(AlbumMenuAnchorView(anchor: anchor, onEscape: { focused = true }))
             .background(AlbumTextMenuKeyMonitor(rowFocused: rowFocused || focused, action: openMenu))
             .resonantFocusable(focused: $focused)
             .resonantKeyboardActivation(action: openMenu)
@@ -230,6 +245,7 @@ struct AlbumTextMenu: View {
     }
 
     private func openMenu() {
+        focused = true
         if NSApp.currentEvent?.type == .keyDown {
             DispatchQueue.main.async { anchor.present(title: title, entries: entries) }
         } else {
