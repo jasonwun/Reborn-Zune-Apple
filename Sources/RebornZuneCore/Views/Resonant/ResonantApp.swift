@@ -172,16 +172,18 @@ public struct ResonantApp: View {
 
     private func playPlaylist(_ playlist: StoredPlaylist) {
         Task {
-            let entryIDs = PlaylistEntryOrdering.sorted(playlist.entries).map(\.resolvedTrackID)
+            let orderedEntries = playlistStore.orderedEntries(for: playlist)
             let tracks: [Music]
             if let resolveTracks {
-                tracks = await resolveTracks(entryIDs)
+                tracks = await resolveTracks(orderedEntries.map(\.resolvedTrackID))
             } else {
-                tracks = playlistStore.resolvedEntries(
-                    for: playlist, tracks: library.albums.flatMap(\.tracks)).map(\.track)
+                tracks = library.albums.flatMap(\.tracks)
             }
-            guard !tracks.isEmpty else { return }
-            engine.setQueue(tracks)
+            let resolved = PlaylistTrackResolution.resolvedEntries(
+                entries: orderedEntries, availableTracks: tracks)
+            guard !resolved.isEmpty else { return }
+            engine.setQueue(
+                resolved.map(\.track), sourceEntryIDs: resolved.map(\.id))
             engine.play()
         }
     }

@@ -258,6 +258,27 @@ final class PlaylistStoreTests: XCTestCase {
                        [ids[0].uuidString, ids[1].uuidString, ids[2].uuidString, ids[0].uuidString])
     }
 
+    func testCardPlaybackResolutionFiltersUnresolvedAndPreservesDuplicateEntryIDs() throws {
+        let (store, _) = try makeStore()
+        let playlist = try store.createPlaylist(named: "Card playback")
+        let trackID = UUID()
+        let entries = try store.addTracks(
+            [UUID().uuidString, trackID.uuidString, trackID.uuidString], to: playlist)
+        let track = Music(
+            id: trackID.uuidString, url: URL(fileURLWithPath: "/tmp/card.m4a"), title: "Card",
+            artist: nil, albumArtist: nil, albumTitle: nil, year: nil,
+            duration: 60, artworkData: nil)
+
+        let resolved = PlaylistTrackResolution.resolvedEntries(
+            entries: store.orderedEntries(for: playlist), availableTracks: [track])
+
+        XCTAssertEqual(resolved.map(\.id), [entries[1].entryID, entries[2].entryID])
+        let engine = PlaybackEngine()
+        engine.setQueue(
+            resolved.map(\.track), startingAt: 1, sourceEntryIDs: resolved.map(\.id))
+        XCTAssertEqual(engine.currentEntryID, entries[2].entryID)
+    }
+
     func testPlaylistPlaybackMarkerUsesSourceEntryIdentityForDuplicates() throws {
         let (store, _) = try makeStore()
         let playlist = try store.createPlaylist(named: "Playing duplicates")

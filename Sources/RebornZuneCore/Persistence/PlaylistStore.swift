@@ -169,11 +169,8 @@ public final class PlaylistStore {
 
     public func resolvedEntries(for playlist: StoredPlaylist,
                                 tracks: [Music]) -> [PlaylistResolvedEntry] {
-        let tracksByID = Dictionary(tracks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        return orderedEntries(for: playlist).compactMap { entry in
-            guard let track = tracksByID[entry.resolvedTrackID] else { return nil }
-            return PlaylistResolvedEntry(entry: entry, track: track)
-        }
+        PlaylistTrackResolution.resolvedEntries(
+            entries: orderedEntries(for: playlist), availableTracks: tracks)
     }
 
     private func normalizeOrder(for playlist: StoredPlaylist) {
