@@ -335,7 +335,7 @@ public struct PlaylistScreen: View {
 
     private func select(_ entryID: String) {
         let event = ResonantTrackInteractionState.clickEvent(
-            modifiers: NSApp.currentEvent?.modifierFlags ?? [])
+            modifiers: NSApp.currentEvent?.modifierFlags ?? NSEvent.modifierFlags)
         trackInteraction.handle(
             event, trackID: entryID, orderedTrackIDs: resolvedEntries.map { $0.id.uuidString })
     }

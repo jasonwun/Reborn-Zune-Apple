@@ -63,12 +63,14 @@ final class AlbumMenuPresentationState {
 }
 
 private final class AlbumMenuCloseDelegate: NSObject, NSMenuDelegate {
-    var onEscape: () -> Void = {}
+    var onDismiss: () -> Void = {}
 
     func menuDidClose(_ menu: NSMenu) {
         MainActor.assumeIsolated {
             AlbumMenuPresentationState.shared.closeAfterDismissal()
-            if NSApp.currentEvent?.keyCode == 53 { onEscape() }
+            let externalClick = [NSEvent.EventType.leftMouseDown, .rightMouseDown, .otherMouseDown]
+                .contains(NSApp.currentEvent?.type ?? .leftMouseUp)
+            if !externalClick { onDismiss() }
         }
     }
 }
@@ -94,18 +96,18 @@ private final class AlbumMenuTarget: NSObject {
 
 private struct AlbumMenuAnchorView: NSViewRepresentable {
     let anchor: AlbumMenuAnchor
-    var onEscape: () -> Void = {}
+    var onDismiss: () -> Void = {}
 
     func makeNSView(context: Context) -> NSView {
         let view = NSView()
         anchor.view = view
-        anchor.delegate.onEscape = onEscape
+        anchor.delegate.onDismiss = onDismiss
         return view
     }
 
     func updateNSView(_ nsView: NSView, context: Context) {
         anchor.view = nsView
-        anchor.delegate.onEscape = onEscape
+        anchor.delegate.onDismiss = onDismiss
     }
 }
 
@@ -230,7 +232,7 @@ struct AlbumTextMenu: View {
             .frame(width: width, height: height)
             .contentShape(Rectangle())
             .onHover { hovering = $0 }
-            .background(AlbumMenuAnchorView(anchor: anchor, onEscape: { focused = true }))
+            .background(AlbumMenuAnchorView(anchor: anchor, onDismiss: { focused = true }))
             .background(AlbumTextMenuKeyMonitor(rowFocused: rowFocused || focused, action: openMenu))
             .resonantFocusable(focused: $focused)
             .resonantKeyboardActivation(action: openMenu)
