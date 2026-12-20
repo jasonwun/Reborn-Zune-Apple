@@ -158,9 +158,12 @@ public struct PlaylistScreen: View {
                     .padding(.horizontal, metrics.gutter)
                     .padding(.bottom, 24)
                 }
-                .background(PlaylistTabMonitor(focus: tabFocus) { backward in
-                    moveTabFocus(backward: backward, proxy: proxy)
-                })
+                .background(PlaylistTabMonitor(
+                    focus: tabFocus,
+                    onTab: { backward in moveTabFocus(backward: backward, proxy: proxy) },
+                    selectedEntryID: trackInteraction.selectedTrackID,
+                    onReorder: { offset in reorderSelectedEntry(offset: offset, proxy: proxy) }
+                ))
             }
         }
         .onChange(of: focusRequestID) { _, _ in
@@ -203,6 +206,7 @@ public struct PlaylistScreen: View {
             }
         )
         .accessibilityIdentifier("playlist-entry-\(resolved.id.uuidString)")
+        .background(PlaylistRowFrameAnchor(identifier: "playlist-entry-frame-\(resolved.id.uuidString)"))
         .id(resolved.id.uuidString)
         .focused($focusedEntryID, equals: resolved.id.uuidString)
         .onKeyPress(keys: [.upArrow, .downArrow]) { press in
@@ -250,15 +254,24 @@ public struct PlaylistScreen: View {
         key: KeyEquivalent,
         proxy: ScrollViewProxy
     ) -> KeyPress.Result {
+        reorderSelectedEntry(entryID: entryID, offset: key == .upArrow ? -1 : 1, proxy: proxy)
+        return .handled
+    }
+
+    private func reorderSelectedEntry(
+        entryID: String? = nil,
+        offset: Int,
+        proxy: ScrollViewProxy
+    ) {
+        guard let entryID = entryID ?? trackInteraction.selectedTrackID else { return }
         let entries = resolvedEntries
         guard let source = entries.firstIndex(where: { $0.id.uuidString == entryID }),
               let destination = PlaylistInsertionPolicy.keyboardDestination(
-                sourceIndex: source, itemCount: entries.count, offset: key == .upArrow ? -1 : 1)
-        else { return .handled }
+                sourceIndex: source, itemCount: entries.count, offset: offset)
+        else { return }
         onMoveEntry(playlist, entries[source].entry, destination)
         focusedEntryID = entryID
         proxy.scrollTo(entryID, anchor: .center)
-        return .handled
     }
 
     private func moveEntryTabFocus(
@@ -420,6 +433,21 @@ public struct PlaylistScreen: View {
     }
 }
 
+private struct PlaylistRowFrameAnchor: NSViewRepresentable {
+    let identifier: String
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        view.setAccessibilityIdentifier(identifier)
+        view.setAccessibilityElement(false)
+        return view
+    }
+
+    func updateNSView(_ view: NSView, context: Context) {
+        view.setAccessibilityIdentifier(identifier)
+    }
+}
+
 private struct PlaylistInsertionDropDelegate: DropDelegate {
     let entryID: String
     let index: Int
@@ -453,12 +481,16 @@ private struct PlaylistInsertionDropDelegate: DropDelegate {
 struct PlaylistTabMonitor: NSViewRepresentable {
     let focus: PlaylistTabFocus
     let onTab: (Bool) -> Bool
+    var selectedEntryID: String? = nil
+    var onReorder: ((Int) -> Void)? = nil
 
     final class Coordinator {
         var monitor: Any?
         weak var view: NSView?
         var focus = PlaylistTabFocus.none
         var onTab: ((Bool) -> Bool)?
+        var selectedEntryID: String?
+        var onReorder: ((Int) -> Void)?
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -468,6 +500,8 @@ struct PlaylistTabMonitor: NSViewRepresentable {
         context.coordinator.view = view
         context.coordinator.focus = focus
         context.coordinator.onTab = onTab
+        context.coordinator.selectedEntryID = selectedEntryID
+        context.coordinator.onReorder = onReorder
         installMonitor(context.coordinator)
         return view
     }
@@ -476,13 +510,23 @@ struct PlaylistTabMonitor: NSViewRepresentable {
         context.coordinator.view = view
         context.coordinator.focus = focus
         context.coordinator.onTab = onTab
+        context.coordinator.selectedEntryID = selectedEntryID
+        context.coordinator.onReorder = onReorder
     }
 
     private func installMonitor(_ coordinator: Coordinator) {
         guard coordinator.monitor == nil else { return }
         coordinator.monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            guard let window = coordinator.view?.window, event.window == window else { return event }
+            if coordinator.selectedEntryID != nil,
+               window.attachedSheet == nil,
+               !AlbumMenuPresentationState.shared.isOpen,
+               [125, 126].contains(event.keyCode),
+               event.modifierFlags.contains(.option) {
+                MainActor.assumeIsolated { coordinator.onReorder?(event.keyCode == 126 ? -1 : 1) }
+                return nil
+            }
             guard coordinator.focus != .none,
-                  let window = coordinator.view?.window, event.window == window,
                   event.keyCode == 48,
                   event.modifierFlags.intersection([.command, .option, .control]) == [] else { return event }
             let backward = event.modifierFlags.contains(.shift)
