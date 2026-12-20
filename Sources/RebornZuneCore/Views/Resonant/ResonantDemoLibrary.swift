@@ -74,10 +74,12 @@ public enum ResonantDemoLibrary {
             // REBORN_ZUNE_DEBUG_FLAT_COVERS=1 for the old flat fills
             // (pure lighting evaluation without per-tile luminance
             // structure).
-            let artwork = flatCovers
-                ? synthesizedArtwork(albumIndex: albumIndex)
-                : renderedArtwork(title: seed.title, artist: seed.artist)
-                    ?? synthesizedArtwork(albumIndex: albumIndex)
+            let artwork = ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_NO_ARTWORK"] == "1"
+                ? nil
+                : flatCovers
+                    ? synthesizedArtwork(albumIndex: albumIndex)
+                    : renderedArtwork(title: seed.title, artist: seed.artist)
+                        ?? synthesizedArtwork(albumIndex: albumIndex)
             let perTrack = seed.runtimeSec / Double(seed.trackCount)
             for n in 0..<seed.trackCount {
                 let titleIdx = (abs(seed.id.hashValue) &+ n * 31) % trackPool.count

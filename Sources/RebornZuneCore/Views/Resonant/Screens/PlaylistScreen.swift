@@ -49,13 +49,16 @@ enum PlaylistInsertionPolicy {
         locationY < rowHeight / 2 ? .top : .bottom
     }
 
-    static func destination(
-        sourceIndex: Int,
-        targetIndex: Int,
-        edge: PlaylistInsertionEdge
-    ) -> Int {
+    static func destination(sourceIndex: Int, targetIndex: Int, edge: PlaylistInsertionEdge) -> Int {
         let proposed = targetIndex + (edge == .bottom ? 1 : 0)
         return sourceIndex < proposed ? proposed - 1 : proposed
+    }
+
+    static func keyboardDestination(sourceIndex: Int, itemCount: Int, offset: Int) -> Int? {
+        let destination = sourceIndex + offset
+        guard sourceIndex >= 0, sourceIndex < itemCount,
+              destination >= 0, destination < itemCount else { return nil }
+        return destination
     }
 }
 
@@ -78,16 +81,15 @@ public struct PlaylistScreen: View {
     let onDelete: () -> Void
     let onRemoveEntry: (StoredPlaylist, StoredPlaylistEntry) -> Void
     let onMoveEntry: (StoredPlaylist, StoredPlaylistEntry, Int) -> Void
+    let onOpenAlbum: (Album) -> Void
+    let onOpenArtist: (String) -> Void
 
     @State private var trackInteraction = ResonantTrackInteractionState()
     @State private var dragState = PlaylistDragState()
-    @State private var headerBottom = CGFloat.greatestFiniteMagnitude
-    @State private var headerHeight: CGFloat = 0
     @FocusState private var focusedEntryID: String?
     @FocusState private var playFocused: Bool
     @FocusState private var addTracksFocused: Bool
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.resonantLayout) private var layout
     @Environment(\.resonantWindowSize) private var windowSize
 
     public init(playlist: StoredPlaylist,
@@ -100,7 +102,9 @@ public struct PlaylistScreen: View {
                 onRename: @escaping () -> Void = {},
                 onDelete: @escaping () -> Void = {},
                 onRemoveEntry: @escaping (StoredPlaylist, StoredPlaylistEntry) -> Void = { _, _ in },
-                onMoveEntry: @escaping (StoredPlaylist, StoredPlaylistEntry, Int) -> Void = { _, _, _ in }) {
+                onMoveEntry: @escaping (StoredPlaylist, StoredPlaylistEntry, Int) -> Void = { _, _, _ in },
+                onOpenAlbum: @escaping (Album) -> Void = { _ in },
+                onOpenArtist: @escaping (String) -> Void = { _ in }) {
         self.playlist = playlist
         self.library = library
         self.spacing = spacing
@@ -112,6 +116,8 @@ public struct PlaylistScreen: View {
         self.onDelete = onDelete
         self.onRemoveEntry = onRemoveEntry
         self.onMoveEntry = onMoveEntry
+        self.onOpenAlbum = onOpenAlbum
+        self.onOpenArtist = onOpenArtist
     }
 
     private var store: PlaylistStore { PlaylistStore(modelContext: modelContext) }
@@ -120,28 +126,15 @@ public struct PlaylistScreen: View {
         store.resolvedEntries(for: playlist, tracks: libraryTracks)
     }
     private var resolvedTracks: [Music] { resolvedEntries.map(\.track) }
-
     private var coverEntries: [CoverArt.Entry] {
-        PlaylistArtwork.entries(tracks: resolvedTracks, albums: library.albums)
+        CollectionDetailPresentation.playlistCovers(tracks: resolvedTracks, albums: library.albums)
     }
-
-    private var totalRuntime: String {
-        ResonantSynth.runtime(seconds: resolvedTracks.reduce(0) { $0 + $1.duration })
+    private var backgroundCover: CoverArt.Entry? { coverEntries.first }
+    private var metrics: CollectionDetailMetrics { CollectionDetailMetrics(windowSize: windowSize) }
+    private var titleWidth: CGFloat {
+        max(80, windowSize.width - metrics.gutter * 2
+            - (coverEntries.isEmpty ? 0 : metrics.artSize + 36))
     }
-
-    private var artistSummary: String {
-        let uniqueArtists = NSMutableOrderedSet()
-        for track in resolvedTracks.prefix(8) {
-            if let artist = track.albumArtist ?? track.artist { uniqueArtists.add(artist) }
-        }
-        let names = (uniqueArtists.array as? [String] ?? []).prefix(3).joined(separator: " · ")
-        return names.isEmpty ? "" : "Tracks from \(names)…"
-    }
-
-    private var emptyInstructions: String {
-        "Use + add tracks to choose songs from your Library. You can also add tracks from album and track menus."
-    }
-
     private var tabFocus: PlaylistTabFocus {
         if playFocused { return .play }
         if addTracksFocused { return .addTracks }
@@ -150,29 +143,20 @@ public struct PlaylistScreen: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if ResonantDetailLayout.isHeaderCollapsed(headerBottom: headerBottom) {
-                compactHeader
-            }
+        ZStack {
+            CollectionDetailBackground(cover: backgroundCover)
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
                         heroHeader(proxy: proxy)
                             .id("playlist-header")
-                            .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { headerHeight = $0 }
-                        if resolvedTracks.isEmpty {
-                            emptyState
-                                .padding(EdgeInsets(top: 32, leading: 4, bottom: 0, trailing: 4))
-                        } else {
-                            ForEach(Array(resolvedEntries.enumerated()), id: \.element.id) { index, resolved in
-                                playlistRow(index: index, resolved: resolved, proxy: proxy)
-                            }
+                        ForEach(Array(resolvedEntries.enumerated()), id: \.element.id) { index, resolved in
+                            playlistRow(index: index, resolved: resolved, proxy: proxy)
                         }
                     }
-                }
-                .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y }) { _, offset in
-                    guard headerHeight > 0 else { return }
-                    headerBottom = headerHeight - offset
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, metrics.gutter)
+                    .padding(.bottom, 24)
                 }
                 .background(PlaylistTabMonitor(focus: tabFocus) { backward in
                     moveTabFocus(backward: backward, proxy: proxy)
@@ -180,16 +164,11 @@ public struct PlaylistScreen: View {
             }
         }
         .onChange(of: focusRequestID) { _, _ in
-            if resolvedTracks.isEmpty {
-                addTracksFocused = true
-            } else {
-                playFocused = true
-            }
+            if resolvedTracks.isEmpty { addTracksFocused = true }
+            else { playFocused = true }
         }
-        .padding(.horizontal, spacing.padX)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .task(id: playlist.id) {
-            headerBottom = .greatestFiniteMagnitude
             trackInteraction = ResonantTrackInteractionState()
         }
     }
@@ -203,27 +182,35 @@ public struct PlaylistScreen: View {
             variant: .playlist,
             number: index + 1,
             track: resolved.track,
-            coverEntry: library.albums.first(where: { $0.tracks.contains(where: { $0.id == resolved.track.id }) })?.coverEntry,
+            coverEntry: album(for: resolved.track).map(rowCover(for:)),
             playing: engine.currentItem?.id == resolved.track.id,
-            selected: trackInteraction.selectedTrackID == resolved.id.uuidString,
+            selected: trackInteraction.selectedTrackIDs.contains(resolved.id.uuidString),
+            disabled: CollectionDebugFixtures.isMissing(resolved.track),
             playlistActions: playlistActions,
             onPlay: {
                 trackInteraction.handle(.returnKey, trackID: resolved.id.uuidString)
                 engine.setQueue(resolvedTracks, startingAt: index)
                 engine.play()
             },
-            onSelect: { trackInteraction.handle(.singleClick, trackID: resolved.id.uuidString) },
+            onSelect: { select(resolved.id.uuidString) },
             onPlayNext: { engine.playNext(resolved.track) },
             onPlayLater: { engine.playLater(resolved.track) },
-            onRemove: { onRemoveEntry(playlist, resolved.entry) }
+            onRemove: { onRemoveEntry(playlist, resolved.entry) },
+            onOpenAlbum: album(for: resolved.track).map { album in { onOpenAlbum(album) } },
+            onOpenArtist: {
+                guard let artist = resolved.track.albumArtist ?? resolved.track.artist else { return }
+                onOpenArtist(artist)
+            }
         )
         .accessibilityIdentifier("playlist-entry-\(resolved.id.uuidString)")
         .id(resolved.id.uuidString)
         .focused($focusedEntryID, equals: resolved.id.uuidString)
         .onKeyPress(keys: [.upArrow, .downArrow]) { press in
-            moveEntryFocus(from: resolved.id.uuidString, press: press, proxy: proxy)
+            if press.modifiers.contains(.option) {
+                return reorderEntry(resolved.id.uuidString, key: press.key, proxy: proxy)
+            }
+            return moveEntryFocus(from: resolved.id.uuidString, key: press.key, proxy: proxy)
         }
-        .padding(ResonantFocusTokens.layoutClearance)
         .overlay(alignment: dragState.insertionTarget?.edge.alignment ?? .top) {
             if dragState.insertionTarget?.entryID == resolved.id.uuidString {
                 Rectangle()
@@ -236,19 +223,41 @@ public struct PlaylistScreen: View {
         .onDrop(of: [.text], delegate: insertionDelegate(for: resolved.id.uuidString, index: index))
     }
 
+    private func select(_ entryID: String) {
+        let modifiers = NSApp.currentEvent?.modifierFlags ?? []
+        let event: ResonantTrackInteractionState.Event = modifiers.contains(.command)
+            ? .commandClick : modifiers.contains(.shift) ? .shiftClick : .singleClick
+        trackInteraction.handle(
+            event, trackID: entryID, orderedTrackIDs: resolvedEntries.map { $0.id.uuidString })
+    }
+
     private func moveEntryFocus(
         from entryID: String,
-        press: KeyPress,
+        key: KeyEquivalent,
         proxy: ScrollViewProxy
     ) -> KeyPress.Result {
         let ids = resolvedEntries.map { $0.id.uuidString }
         guard let index = ids.firstIndex(of: entryID) else { return .ignored }
-        let offset = press.key == .upArrow ? -1 : 1
-        let destination = min(max(0, index + offset), ids.count - 1)
-        let id = ids[destination]
-        focusedEntryID = id
-        trackInteraction.handle(.singleClick, trackID: id)
-        proxy.scrollTo(id, anchor: .center)
+        let destination = min(max(0, index + (key == .upArrow ? -1 : 1)), ids.count - 1)
+        focusedEntryID = ids[destination]
+        trackInteraction.handle(.singleClick, trackID: ids[destination])
+        proxy.scrollTo(ids[destination], anchor: .center)
+        return .handled
+    }
+
+    private func reorderEntry(
+        _ entryID: String,
+        key: KeyEquivalent,
+        proxy: ScrollViewProxy
+    ) -> KeyPress.Result {
+        let entries = resolvedEntries
+        guard let source = entries.firstIndex(where: { $0.id.uuidString == entryID }),
+              let destination = PlaylistInsertionPolicy.keyboardDestination(
+                sourceIndex: source, itemCount: entries.count, offset: key == .upArrow ? -1 : 1)
+        else { return .handled }
+        onMoveEntry(playlist, entries[source].entry, destination)
+        focusedEntryID = entryID
+        proxy.scrollTo(entryID, anchor: .center)
         return .handled
     }
 
@@ -301,93 +310,80 @@ public struct PlaylistScreen: View {
     }
 
     private func heroHeader(proxy: ScrollViewProxy) -> some View {
-        HStack(alignment: .bottom, spacing: 48) {
-            CoverMosaic(entries: coverEntries)
-                .frame(width: 240, height: 240)
+        HStack(alignment: .center, spacing: 36) {
             VStack(alignment: .leading, spacing: 0) {
-                ResonantText("PLAYLIST · \(resolvedTracks.count) TRACKS · \(totalRuntime)", style: .labelS, color: ResonantColors.ink2)
-                    .padding(.bottom, 14)
-                ResonantText(playlist.name, style: .detailTitle(for: windowSize))
-                    .lineLimit(2)
-                    .help(playlist.name)
-                if !resolvedTracks.isEmpty {
-                    ResonantText(artistSummary, style: .title1, color: ResonantColors.ink2)
-                        .padding(.top, 8)
+                CollectionDetailTitle(text: playlist.name, metrics: metrics, maxWidth: titleWidth)
+                Spacer(minLength: 0)
+                if resolvedTracks.isEmpty {
+                    Text(CollectionDetailPresentation.emptyPlaylistSentence)
+                        .font(ResonantFont.display(metrics.gutter == 56 ? 22 : 20, weight: .regular))
+                        .foregroundColor(CollectionTrackRowLayout.secondaryColor.color)
+                        .lineLimit(2)
+                        .padding(.bottom, 12)
+                } else if let metadata = CollectionDetailPresentation.playlistMetadata(
+                    durations: resolvedTracks.map(\.duration)) {
+                    Text(metadata)
+                        .font(ResonantFont.display(metrics.gutter == 56 ? 24 : 20, weight: .regular))
+                        .foregroundColor(CollectionTrackRowLayout.secondaryColor.color)
+                        .lineLimit(1)
+                        .padding(.bottom, 12)
+                        .accessibilityIdentifier("playlist-metadata")
                 }
-                HStack(spacing: 12) {
-                    ResonantButton("▶ play list", variant: .primary, size: .m, focused: $playFocused) {
-                        guard !resolvedTracks.isEmpty else { return }
-                        engine.setQueue(resolvedTracks)
-                        engine.play()
-                    }
-                    .disabled(resolvedTracks.isEmpty)
-                    .onChange(of: playFocused) { _, focused in
-                        if focused { proxy.scrollTo("playlist-header", anchor: .top) }
-                    }
-                    .accessibilityIdentifier("playlist-play-button")
-                    ResonantButton(
-                        "+ add tracks", variant: .secondary, size: .m,
-                        focused: $addTracksFocused, action: onAddTracks
-                    )
-                    .onChange(of: addTracksFocused) { _, focused in
-                        if focused { proxy.scrollTo("playlist-header", anchor: .top) }
-                    }
-                    .accessibilityIdentifier("playlist-add-tracks-button")
-                    if playlistActions != nil {
-                        Menu { managementMenuItems } label: {
-                            ResonantText("··· more", style: .labelS, color: ResonantColors.ink2)
+                HStack(spacing: 16) {
+                    if resolvedTracks.isEmpty {
+                        ResonantHeroButton(title: "add songs", primary: true, height: metrics.actionHeight, action: onAddTracks)
+                            .focused($addTracksFocused)
+                            .onChange(of: addTracksFocused) { _, focused in
+                                if focused { proxy.scrollTo("playlist-header", anchor: .top) }
+                            }
+                            .accessibilityIdentifier("playlist-add-songs-button")
+                    } else {
+                        ResonantHeroButton(title: "play playlist", primary: true, height: metrics.actionHeight) {
+                            engine.setQueue(resolvedTracks)
+                            engine.play()
                         }
-                        .menuStyle(.borderlessButton)
-                        .menuIndicator(.hidden)
-                        .accessibilityIdentifier("playlist-more-menu")
+                        .focused($playFocused)
+                        .onChange(of: playFocused) { _, focused in
+                            if focused { proxy.scrollTo("playlist-header", anchor: .top) }
+                        }
+                        .accessibilityIdentifier("playlist-play-button")
+                        CollectionActionWord(
+                            "add songs", height: metrics.actionHeight,
+                            accessibilityID: "playlist-add-songs-button", action: onAddTracks)
+                            .focused($addTracksFocused)
+                        CollectionActionWord("add to queue", height: metrics.actionHeight) {
+                            engine.playLater(resolvedTracks)
+                        }
+                        .accessibilityIdentifier("playlist-add-queue-button")
                     }
+                    CollectionEditPlaylistMenu(height: metrics.actionHeight, onRename: onRename, onDelete: onDelete)
                 }
-                .padding(.top, 22)
+                .frame(height: metrics.actionHeight)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.top, 12)
-        .padding(.bottom, 20)
-        .contextMenu { managementMenuItems }
-    }
-
-    private var compactHeader: some View {
-        HStack(spacing: 12) {
-            CoverMosaic(entries: coverEntries)
-                .frame(width: 36, height: 36)
-            ResonantText(playlist.name, style: .title1)
-                .lineLimit(1)
-                .help(playlist.name)
-            Spacer(minLength: 12)
-            ResonantButton("Play", variant: .primary, size: .s) {
-                engine.setQueue(resolvedTracks)
-                engine.play()
+            if !coverEntries.isEmpty {
+                CoverMosaic(entries: coverEntries)
+                    .frame(width: metrics.artSize, height: metrics.artSize)
+                    .accessibilityLabel("Playlist cover")
+                    .accessibilityIdentifier("playlist-cover")
             }
-            .disabled(resolvedTracks.isEmpty)
         }
-        .padding(.horizontal, ResonantFocusTokens.layoutClearance)
-        .frame(height: ResonantDetailLayout.compactHeaderHeight)
-        .background(ResonantColors.paper)
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(ResonantColors.ink4).frame(height: 1)
-        }
-        .accessibilityIdentifier("playlist-compact-header")
+        .frame(height: metrics.headerHeight)
+        .padding(.top, metrics.spaceBeforeHeader)
+        .padding(.bottom, metrics.spaceAfterHeader)
+        .accessibilityIdentifier("playlist-hero-header")
     }
 
-    @ViewBuilder
-    private var managementMenuItems: some View {
-        QueueActionButtons(
-            onPlayNext: { engine.playNext(resolvedTracks) },
-            onPlayLater: { engine.playLater(resolvedTracks) })
-            .disabled(resolvedTracks.isEmpty)
-        if playlistActions != nil { Divider() }
-        if let playlistActions {
-            AddToPlaylistMenu(actions: playlistActions, tracks: resolvedTracks)
-                .disabled(resolvedTracks.isEmpty)
-            Divider()
-            Button("Rename…", action: onRename)
-            Button("Delete Playlist…", role: .destructive, action: onDelete)
-        }
+    private func album(for track: Music) -> Album? {
+        library.albums.first { $0.tracks.contains(where: { $0.id == track.id }) }
+    }
+
+    private func rowCover(for album: Album) -> CoverArt.Entry {
+        if let usable = CollectionDetailPresentation.usableCover(for: album) { return usable }
+        let entry = album.coverEntry
+        return CoverArt.Entry(
+            seed: entry.seed, palette: entry.palette, monogram: entry.monogram,
+            catalogTag: nil, artworkData: nil)
     }
 
     private func moveDraggedEntry(_ ids: [String], to index: Int, locationY: CGFloat) -> Bool {
@@ -396,7 +392,6 @@ public struct PlaylistScreen: View {
         guard let source = entries.firstIndex(where: { $0.id.uuidString == id }),
               entries.indices.contains(index) else { return false }
         let rowHeight = ResonantTrackRow.Variant.playlist.rowHeight(windowWidth: windowSize.width)
-            + ResonantFocusTokens.layoutClearance * 2
         let edge = PlaylistInsertionPolicy.edge(locationY: locationY, rowHeight: rowHeight)
         let destination = PlaylistInsertionPolicy.destination(
             sourceIndex: source, targetIndex: index, edge: edge)
@@ -406,7 +401,6 @@ public struct PlaylistScreen: View {
 
     private func insertionDelegate(for entryID: String, index: Int) -> PlaylistInsertionDropDelegate {
         let rowHeight = ResonantTrackRow.Variant.playlist.rowHeight(windowWidth: windowSize.width)
-            + ResonantFocusTokens.layoutClearance * 2
         return PlaylistInsertionDropDelegate(
             entryID: entryID,
             index: index,
@@ -424,17 +418,6 @@ public struct PlaylistScreen: View {
             }
         )
     }
-
-    private var emptyState: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            ResonantText("00 TRACKS", style: .labelS, color: ResonantColors.accent)
-            ResonantText("Nothing here yet.", style: .display3, color: ResonantColors.ink2)
-            ResonantText(emptyInstructions, style: .body, color: ResonantColors.ink2)
-                .frame(maxWidth: 540, alignment: .leading)
-        }
-        .padding(.top, 32)
-        .frame(maxWidth: 640, alignment: .leading)
-    }
 }
 
 private struct PlaylistInsertionDropDelegate: DropDelegate {
@@ -445,18 +428,14 @@ private struct PlaylistInsertionDropDelegate: DropDelegate {
     let onExit: (String) -> Void
     let onDrop: (String, Int, CGFloat) -> Bool
 
-    func dropEntered(info: DropInfo) {
-        onEnter(entryID, info.location.y)
-    }
+    func dropEntered(info: DropInfo) { onEnter(entryID, info.location.y) }
 
     func dropUpdated(info: DropInfo) -> DropProposal? {
-        update(info)
+        onHover(entryID, info.location.y)
         return DropProposal(operation: .move)
     }
 
-    func dropExited(info: DropInfo) {
-        onExit(entryID)
-    }
+    func dropExited(info: DropInfo) { onExit(entryID) }
 
     func performDrop(info: DropInfo) -> Bool {
         onExit(entryID)
@@ -465,15 +444,9 @@ private struct PlaylistInsertionDropDelegate: DropDelegate {
         provider.loadObject(ofClass: NSString.self) { value, _ in
             guard let value = value as? NSString else { return }
             let id = String(value)
-            DispatchQueue.main.async {
-                _ = onDrop(id, index, locationY)
-            }
+            DispatchQueue.main.async { _ = onDrop(id, index, locationY) }
         }
         return true
-    }
-
-    private func update(_ info: DropInfo) {
-        onHover(entryID, info.location.y)
     }
 }
 

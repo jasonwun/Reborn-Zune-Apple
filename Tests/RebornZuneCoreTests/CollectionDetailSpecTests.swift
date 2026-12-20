@@ -1,0 +1,210 @@
+import SwiftUI
+import XCTest
+@testable import RebornZuneCore
+
+@MainActor
+final class CollectionDetailSpecTests: XCTestCase {
+    func testCollectionHeadersMatchThreeWindowSizes() {
+        let compact = CollectionDetailMetrics(windowSize: CGSize(width: 900, height: 600))
+        XCTAssertEqual(compact.gutter, 32)
+        XCTAssertEqual(compact.headingSize, 76)
+        XCTAssertEqual(compact.secondaryPivotSize, 30)
+        XCTAssertEqual(compact.artSize, 140)
+        XCTAssertEqual(compact.headerHeight, 148)
+        XCTAssertEqual(compact.spaceBeforeHeader, 12)
+        XCTAssertEqual(compact.spaceAfterHeader, 22)
+        XCTAssertEqual(compact.actionHeight, 36)
+
+        let regular = CollectionDetailMetrics(windowSize: CGSize(width: 1100, height: 700))
+        XCTAssertEqual(regular.gutter, 40)
+        XCTAssertEqual(regular.headingSize, 102)
+        XCTAssertEqual(regular.secondaryPivotSize, 32)
+        XCTAssertEqual(regular.artSize, 176)
+        XCTAssertEqual(regular.headerHeight, 192)
+        XCTAssertEqual(regular.spaceAfterHeader, 20)
+
+        let wide = CollectionDetailMetrics(windowSize: CGSize(width: 1440, height: 900))
+        XCTAssertEqual(wide.gutter, 56)
+        XCTAssertEqual(wide.headingSize, 136)
+        XCTAssertEqual(wide.secondaryPivotSize, 40)
+        XCTAssertEqual(wide.artSize, 244)
+        XCTAssertEqual(wide.headerHeight, 260)
+        XCTAssertEqual(wide.spaceAfterHeader, 12)
+        XCTAssertEqual(wide.actionHeight, 44)
+    }
+
+    func testShortWideWindowProtectsFourCompleteSongRows() {
+        let metrics = CollectionDetailMetrics(windowSize: CGSize(width: 1440, height: 600))
+
+        XCTAssertLessThan(metrics.headerHeight, 260)
+        XCTAssertLessThan(metrics.artSize, 244)
+        XCTAssertLessThan(metrics.headingSize, 136)
+        XCTAssertEqual(metrics.actionHeight, 36)
+        XCTAssertGreaterThanOrEqual(metrics.completeSongRows, 4)
+        XCTAssertEqual(CollectionDetailMetrics(
+            windowSize: CGSize(width: 900, height: 600)).completeSongRows, 4)
+        XCTAssertEqual(CollectionDetailMetrics(
+            windowSize: CGSize(width: 1440, height: 900)).completeSongRows, 7)
+    }
+
+    func testTitleMeasuresGlyphsAndStepsDownBeforeTruncating() {
+        let metrics = CollectionDetailMetrics(windowSize: CGSize(width: 900, height: 600))
+        let latin = CollectionDetailTitleLayout.fit(
+            text: "A Very Long Artist Name", metrics: metrics, maxWidth: 300
+        ) { text, size, isCJK in
+            XCTAssertEqual(text, "a very long artist name")
+            XCTAssertFalse(isCJK)
+            return CGFloat(text.count) * size * 0.25
+        }
+        XCTAssertEqual(latin.fontSize, 52)
+        XCTAssertEqual(latin.displayText, "a very long artist name")
+        XCTAssertEqual(latin.accessibilityLabel, "A Very Long Artist Name")
+        XCTAssertEqual(latin.tracking, -1.3, accuracy: 0.0001)
+
+        let cjk = CollectionDetailTitleLayout.fit(
+            text: "海边室内乐团", metrics: metrics, maxWidth: 220
+        ) { text, size, isCJK in
+            XCTAssertTrue(isCJK)
+            return CGFloat(text.count) * size
+        }
+        XCTAssertEqual(cjk.fontSize, 36)
+        XCTAssertEqual(cjk.displayText, "海边室内乐团")
+        XCTAssertEqual(cjk.tracking, 0)
+
+        let wide = CollectionDetailMetrics(windowSize: CGSize(width: 1440, height: 900))
+        let truncated = CollectionDetailTitleLayout.fit(
+            text: "An Extremely Long Name", metrics: wide, maxWidth: 1
+        ) { _, _, _ in 1000 }
+        XCTAssertEqual(truncated.fontSize, 80)
+    }
+
+    func testArtistUsesNewestUsableReleaseWithoutCatalogueTag() throws {
+        let artwork = try XCTUnwrap(makePNG())
+        let old = makeAlbum(id: "old", title: "Old", year: 2020, artwork: artwork)
+        let newest = makeAlbum(id: "new", title: "New", year: 2025, artwork: artwork)
+        let broken = makeAlbum(id: "broken", title: "Broken", year: 2026, artwork: Data("not an image".utf8))
+        let artist = Artist(id: "artist", name: "Artist", albums: [old, broken, newest])
+
+        let cover = try XCTUnwrap(CollectionDetailPresentation.newestArtistCover(for: artist))
+        XCTAssertEqual(cover.seed, "new")
+        XCTAssertNil(cover.catalogTag)
+        XCTAssertEqual(CollectionDetailPresentation.artistMetadata(artist: artist), "3 albums · 3 songs")
+        XCTAssertEqual(CollectionDetailPresentation.releaseAndSongCounts(releases: 1, songs: 1), "1 album · 1 song")
+        XCTAssertNil(CollectionDetailPresentation.newestArtistCover(
+            for: Artist(id: "none", name: "None", albums: [broken])))
+    }
+
+    func testPlaylistMetadataHasOneCountAndOmitsUnknownRuntime() {
+        XCTAssertEqual(CollectionDetailPresentation.playlistMetadata(durations: [60, 61]), "2 songs · 2 min")
+        XCTAssertEqual(CollectionDetailPresentation.playlistMetadata(durations: [3661]), "1 song · 1 hr 1 min")
+        XCTAssertEqual(CollectionDetailPresentation.playlistMetadata(durations: [60, 0]), "2 songs")
+        XCTAssertNil(CollectionDetailPresentation.playlistMetadata(durations: []))
+        XCTAssertEqual(CollectionDetailPresentation.emptyPlaylistSentence, "Choose the first song for this playlist.")
+    }
+
+    func testArtistPivotStartsOnSongsAndSurvivesChildNavigation() {
+        let router = ResonantRouter(initial: .artist("Artist"))
+        XCTAssertEqual(router.artistDetailState(for: "Artist").pivot, .songs)
+
+        router.updateArtistDetailState(for: "Artist") {
+            $0.pivot = .albums
+            $0.albumsScrollOffset = 144
+        }
+        router.go(.album("album"))
+        router.back()
+
+        let restored = router.artistDetailState(for: "Artist")
+        XCTAssertEqual(restored.pivot, .albums)
+        XCTAssertEqual(restored.albumsScrollOffset, 144)
+    }
+
+    func testArtistGestureLocksAxisAndCommitsOnlyPastTwentySixPercent() {
+        var gesture = ArtistPivotGesture(start: .songs)
+        XCTAssertEqual(gesture.update(horizontal: 20, vertical: 60, panelWidth: 900), .vertical)
+        XCTAssertEqual(gesture.position, 0)
+
+        gesture = ArtistPivotGesture(start: .songs)
+        XCTAssertEqual(gesture.update(horizontal: -100, vertical: 20, panelWidth: 900), .horizontal)
+        XCTAssertEqual(gesture.position, 100.0 / 940.0, accuracy: 0.0001)
+        XCTAssertEqual(gesture.releaseTarget, .songs)
+
+        gesture.update(horizontal: -300, vertical: 20, panelWidth: 900)
+        XCTAssertEqual(gesture.releaseTarget, .albums)
+        gesture.update(horizontal: 100, vertical: 0, panelWidth: 900)
+        XCTAssertEqual(gesture.position, 0)
+        XCTAssertEqual(gesture.releaseTarget, .songs)
+
+        gesture = ArtistPivotGesture(start: .albums)
+        gesture.update(horizontal: 300, vertical: 0, panelWidth: 900)
+        XCTAssertEqual(gesture.releaseTarget, .songs)
+        gesture.cancel()
+        XCTAssertEqual(gesture.position, 1)
+        XCTAssertEqual(gesture.releaseTarget, .albums)
+    }
+
+    func testArtistSettlingUsesSpecifiedCurveAndReducedMotionCanSkipIt() {
+        let halfway = ArtistPivotMotion.position(from: 0, to: 1, elapsed: 0.25)
+        XCTAssertEqual(halfway, 1 - (1 + 14 * 0.25) * exp(-14 * 0.25), accuracy: 0.0001)
+        XCTAssertEqual(ArtistPivotMotion.position(from: 0.4, to: 1, elapsed: 8.0 / 14.0), 1)
+        XCTAssertEqual(ArtistPivotMotion.position(from: 0, to: 1, elapsed: 0.25, reduceMotion: true), 1)
+        XCTAssertEqual(ArtistPivotMotion.settleDuration, 8.0 / 14.0)
+    }
+
+    func testCollectionTrackRowsUseSpecifiedTypeAndReservedOptionsColumn() {
+        XCTAssertEqual(CollectionTrackRowLayout.titleSize, 22)
+        XCTAssertEqual(CollectionTrackRowLayout.titleLineHeight, 25)
+        XCTAssertEqual(CollectionTrackRowLayout.bylineSize, 16)
+        XCTAssertEqual(CollectionTrackRowLayout.bylineLineHeight, 19)
+        XCTAssertEqual(CollectionTrackRowLayout.albumSize, 18)
+        XCTAssertEqual(CollectionTrackRowLayout.albumLineHeight, 22)
+        XCTAssertEqual(CollectionTrackRowLayout.optionsWidth, 84)
+        XCTAssertEqual(CollectionTrackRowLayout.secondaryColor.rgb, 0xBDB8B1)
+        XCTAssertFalse(ResonantTrackRow.Variant.artist.showsArtistByline)
+        XCTAssertTrue(ResonantTrackRow.Variant.playlist.showsArtistByline)
+        XCTAssertFalse(ResonantTrackRow.Variant.playlist.showsDragHandle)
+        XCTAssertEqual(ResonantTrackRow.Variant.playlist.rowHeight(windowWidth: 900), 56)
+    }
+
+    func testModifiedTrackSelectionSupportsCommandAndShiftWithoutLosingSelection() {
+        var state = ResonantTrackInteractionState()
+        let ids = ["one", "two", "three", "four"]
+        state.handle(.singleClick, trackID: "two")
+        state.handle(.commandClick, trackID: "four", orderedTrackIDs: ids)
+        XCTAssertEqual(state.selectedTrackIDs, ["two", "four"])
+        state.handle(.shiftClick, trackID: "three", orderedTrackIDs: ids)
+        XCTAssertEqual(state.selectedTrackIDs, ["two", "three"])
+        XCTAssertEqual(state.selectedTrackID, "three")
+        state.handle(.returnKey, trackID: "three", orderedTrackIDs: ids)
+        XCTAssertEqual(state.selectedTrackIDs, ["two", "three"])
+    }
+
+    func testPlaylistKeyboardReorderMovesWithinBounds() {
+        XCTAssertEqual(PlaylistInsertionPolicy.keyboardDestination(
+            sourceIndex: 1, itemCount: 4, offset: -1), 0)
+        XCTAssertEqual(PlaylistInsertionPolicy.keyboardDestination(
+            sourceIndex: 1, itemCount: 4, offset: 1), 2)
+        XCTAssertNil(PlaylistInsertionPolicy.keyboardDestination(
+            sourceIndex: 0, itemCount: 4, offset: -1))
+        XCTAssertNil(PlaylistInsertionPolicy.keyboardDestination(
+            sourceIndex: 3, itemCount: 4, offset: 1))
+    }
+
+    private func makeAlbum(id: String, title: String, year: Int, artwork: Data?) -> Album {
+        Album(id: id, title: title, albumArtist: "Artist", year: year, tracks: [
+            Music(id: "\(id)-track", url: URL(fileURLWithPath: "/tmp/\(id)"), title: title,
+                  artist: "Artist", albumArtist: "Artist", albumTitle: title, year: year,
+                  duration: 0, artworkData: artwork),
+        ])
+    }
+
+    private func makePNG() -> Data? {
+        let image = NSImage(size: NSSize(width: 2, height: 2))
+        image.lockFocus()
+        NSColor.systemBlue.setFill()
+        NSRect(x: 0, y: 0, width: 2, height: 2).fill()
+        image.unlockFocus()
+        return image.tiffRepresentation.flatMap {
+            NSBitmapImageRep(data: $0)?.representation(using: .png, properties: [:])
+        }
+    }
+}

@@ -605,7 +605,9 @@ public struct ResonantApp: View {
                         } catch {
                             reportPlaylistError("Couldn’t save the new track order", error: error)
                         }
-                    })
+                    },
+                    onOpenAlbum: openAlbum,
+                    onOpenArtist: openArtist(named:))
             case .artists:
                 MacArtistsScreen(library: library, spacing: spacing,
                                  hasMoreTracks: hasMoreTracks,
@@ -616,8 +618,8 @@ public struct ResonantApp: View {
                 if let artist = ResonantDetailRouteResolver.artist(
                     name: name, resolved: resolvedArtists, library: library) {
                     MacArtistScreen(artist: artist, library: library, spacing: spacing, engine: engine,
+                                    router: router,
                                     onAlbum: openAlbum,
-                                    onArtist: openArtist,
                                     playlistActions: playlistActions)
                 } else {
                     ResonantNotFoundView(
@@ -715,6 +717,8 @@ private struct PlaylistByIDScreen: View {
     let onDelete: (StoredPlaylist) -> Void
     let onRemoveEntry: (StoredPlaylist, StoredPlaylistEntry) -> Void
     let onMoveEntry: (StoredPlaylist, StoredPlaylistEntry, Int) -> Void
+    let onOpenAlbum: (Album) -> Void
+    let onOpenArtist: (String) -> Void
     @Query var playlists: [StoredPlaylist]
     @State private var resolvedLibrary: ResonantLibrary?
     @State private var resolvedEntryIDs: [String]?
@@ -737,7 +741,9 @@ private struct PlaylistByIDScreen: View {
                         onRename: { onRename(playlist) },
                         onDelete: { onDelete(playlist) },
                         onRemoveEntry: onRemoveEntry,
-                        onMoveEntry: onMoveEntry
+                        onMoveEntry: onMoveEntry,
+                        onOpenAlbum: onOpenAlbum,
+                        onOpenArtist: onOpenArtist
                     )
                 } else {
                     ProgressView()

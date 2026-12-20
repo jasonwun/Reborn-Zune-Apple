@@ -1,9 +1,22 @@
 import AppKit
 import SwiftUI
 
+public enum CollectionTrackRowLayout {
+    public static let titleSize: CGFloat = 22
+    public static let titleLineHeight: CGFloat = 25
+    public static let bylineSize: CGFloat = 16
+    public static let bylineLineHeight: CGFloat = 19
+    public static let albumSize: CGFloat = 18
+    public static let albumLineHeight: CGFloat = 22
+    public static let optionsWidth: CGFloat = 84
+    public static let secondaryColor = ResonantColorValue(rgb: 0xBDB8B1)
+}
+
 public struct ResonantTrackInteractionState: Equatable, Sendable {
     public enum Event: Sendable {
         case singleClick
+        case commandClick
+        case shiftClick
         case doubleClick
         case returnKey
     }
@@ -14,17 +27,50 @@ public struct ResonantTrackInteractionState: Equatable, Sendable {
     }
 
     public private(set) var selectedTrackID: String?
+    public private(set) var selectedTrackIDs: Set<String>
+    private var selectionAnchorID: String?
 
     public init(selectedTrackID: String? = nil) {
         self.selectedTrackID = selectedTrackID
+        selectedTrackIDs = selectedTrackID.map { [$0] } ?? []
+        selectionAnchorID = selectedTrackID
     }
 
     @discardableResult
-    public mutating func handle(_ event: Event, trackID: String) -> Action {
-        selectedTrackID = trackID
+    public mutating func handle(
+        _ event: Event,
+        trackID: String,
+        orderedTrackIDs: [String] = []
+    ) -> Action {
         switch event {
-        case .singleClick: return .select
-        case .doubleClick, .returnKey: return .play
+        case .singleClick:
+            selectedTrackID = trackID
+            selectedTrackIDs = [trackID]
+            selectionAnchorID = trackID
+            return .select
+        case .commandClick:
+            if selectedTrackIDs.contains(trackID) {
+                selectedTrackIDs.remove(trackID)
+            } else {
+                selectedTrackIDs.insert(trackID)
+            }
+            selectedTrackID = trackID
+            return .select
+        case .shiftClick:
+            let selected = Set(orderedTrackIDs).contains(trackID) ? orderedTrackIDs : [trackID]
+            if let anchor = selectionAnchorID,
+               let start = selected.firstIndex(of: anchor),
+               let end = selected.firstIndex(of: trackID) {
+                selectedTrackIDs = Set(selected[min(start, end)...max(start, end)])
+            } else {
+                selectedTrackIDs.insert(trackID)
+            }
+            selectedTrackID = trackID
+            return .select
+        case .doubleClick, .returnKey:
+            if !selectedTrackIDs.contains(trackID) { selectedTrackIDs = [trackID] }
+            selectedTrackID = trackID
+            return .play
         }
     }
 }
@@ -63,7 +109,11 @@ public struct ResonantTrackRow: View {
         }
 
         var showsDragHandle: Bool {
-            self == .playlist || self == .upNext
+            self == .upNext
+        }
+
+        public var showsArtistByline: Bool {
+            self == .playlist || self == .search || self == .upNext
         }
 
         public var trailingMetadata: TrailingMetadata? {
@@ -121,6 +171,8 @@ public struct ResonantTrackRow: View {
     let onPlayNext: () -> Void
     let onPlayLater: () -> Void
     let onRemove: (() -> Void)?
+    let onOpenAlbum: (() -> Void)?
+    let onOpenArtist: (() -> Void)?
     let revealsActions: Bool
 
     @State private var hovering = false
@@ -147,6 +199,8 @@ public struct ResonantTrackRow: View {
         onPlayNext: @escaping () -> Void = {},
         onPlayLater: @escaping () -> Void = {},
         onRemove: (() -> Void)? = nil,
+        onOpenAlbum: (() -> Void)? = nil,
+        onOpenArtist: (() -> Void)? = nil,
         revealsActions: Bool = false
     ) {
         self.variant = variant
@@ -163,15 +217,21 @@ public struct ResonantTrackRow: View {
         self.onPlayNext = onPlayNext
         self.onPlayLater = onPlayLater
         self.onRemove = onRemove
+        self.onOpenAlbum = onOpenAlbum
+        self.onOpenArtist = onOpenArtist
         self.revealsActions = revealsActions
     }
 
     public static func horizontalInset(hovering: Bool) -> CGFloat { 0 }
     public static let contentLeadingInset: CGFloat = 8
 
+    private var isCollection: Bool { variant == .artist || variant == .playlist }
     private var showsActions: Bool { hovering || selected || focused || removeFocused || revealsActions }
     private var titleColor: Color {
         palette.title(playing: playing, disabled: disabled).color
+    }
+    private var collectionSecondaryColor: Color {
+        disabled ? palette.disabledColor.color : CollectionTrackRowLayout.secondaryColor.color
     }
 
     public var body: some View {
@@ -181,29 +241,66 @@ public struct ResonantTrackRow: View {
                 artwork
                     .frame(width: coverSize, height: coverSize)
             }
-            VStack(alignment: .leading, spacing: 2) {
-                ResonantText(track.title, style: variant.titleStyle, color: titleColor)
-                    .lineLimit(1)
-                if variant != .album {
-                    ResonantText(artistLine, style: .labelS, color: palette.secondary(disabled: disabled).color)
+            VStack(alignment: .leading, spacing: isCollection ? 0 : 2) {
+                if isCollection {
+                    Button(action: { onPlay?() }) {
+                        Text(track.title)
+                            .font(ResonantFont.display(CollectionTrackRowLayout.titleSize, weight: .regular))
+                            .foregroundColor(titleColor)
+                            .lineLimit(1)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .frame(height: CollectionTrackRowLayout.titleLineHeight, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Play \(track.title)")
+                    .accessibilityIdentifier("\(variant == .artist ? "artist" : "playlist")-track-title-\(track.id)")
+                    .help(track.title)
+                } else {
+                    ResonantText(track.title, style: variant.titleStyle, color: titleColor)
                         .lineLimit(1)
+                }
+                if variant.showsArtistByline {
+                    if isCollection {
+                        Text(artistLine)
+                            .font(ResonantFont.display(CollectionTrackRowLayout.bylineSize, weight: .regular))
+                            .foregroundColor(collectionSecondaryColor)
+                            .lineLimit(1)
+                            .frame(height: CollectionTrackRowLayout.bylineLineHeight, alignment: .leading)
+                            .help(artistLine)
+                    } else {
+                        ResonantText(artistLine, style: .labelS, color: palette.secondary(disabled: disabled).color)
+                            .lineLimit(1)
+                    }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if variant.trailingMetadata == .album {
-                ResonantText(track.albumTitle ?? "—", style: .labelS, color: palette.secondary(disabled: disabled).color)
-                    .lineLimit(1)
-                    .frame(maxWidth: 180, alignment: .leading)
+                Group {
+                    if isCollection {
+                        Text(track.albumTitle ?? "—")
+                            .font(ResonantFont.display(CollectionTrackRowLayout.albumSize, weight: .regular))
+                    } else {
+                        ResonantText(track.albumTitle ?? "—", style: .labelS, color: palette.secondary(disabled: disabled).color)
+                    }
+                }
+                .foregroundColor(isCollection ? collectionSecondaryColor : palette.secondary(disabled: disabled).color)
+                .lineLimit(1)
+                .frame(maxWidth: 180, alignment: .leading)
+                .frame(height: isCollection ? CollectionTrackRowLayout.albumLineHeight : nil)
+                .help(track.albumTitle ?? "Unknown Album")
             }
             if disabled {
                 ResonantText("MISSING", style: .labelS, color: palette.disabledColor.color)
             }
+            if isCollection { actions }
             ResonantText(ResonantSynth.runtime(seconds: track.duration), style: .numeric, color: palette.duration(disabled: disabled).color)
                 .fixedSize()
-            actions
+                .frame(minWidth: isCollection ? 40 : 0, alignment: .trailing)
+            if !isCollection { actions }
         }
         .padding(.horizontal, Self.horizontalInset(hovering: hovering))
-        .padding(.leading, variant == .search ? 0 : Self.contentLeadingInset)
+        .padding(.leading, isCollection || variant == .search ? 0 : Self.contentLeadingInset)
         .frame(minHeight: resolvedRowHeight)
         .background(selected ? ResonantColors.surfaceElevated : hovering ? palette.hoverBackground.color : .clear)
         .overlay(alignment: .leading) {
@@ -221,8 +318,9 @@ public struct ResonantTrackRow: View {
         .modifier(ResonantTrackRowFocus(enabled: variant != .upNext, focused: $focused))
         .resonantKeyboardActivation(keys: [.return], action: onPlay)
         .contextMenu { menuItems }
-        .accessibilityElement(children: variant == .upNext && onRemove != nil ? .contain : .combine)
+        .accessibilityElement(children: isCollection || (variant == .upNext && onRemove != nil) ? .contain : .combine)
         .accessibilityLabel("\(track.title), \(artistLine), \(ResonantSynth.runtime(seconds: track.duration))")
+        .accessibilityHint(variant == .playlist ? "Return to play. Shift F10 for song options. Option Up or Down to reorder." : "Return to play. Shift F10 for song options.")
         .accessibilityAddTraits(selected ? .isSelected : [])
         .help("\(track.title) — \(artistLine)")
         .animation(.easeInOut(duration: 0.14), value: hovering)
@@ -266,7 +364,23 @@ public struct ResonantTrackRow: View {
 
     @ViewBuilder
     private var actions: some View {
-        if variant == .upNext, let onRemove {
+        if isCollection {
+            AlbumTextMenu(
+                title: "options",
+                accessibilityLabel: "Song options for \(track.title)",
+                accessibilityID: "\(variant == .artist ? "artist" : "playlist")-song-options-\(track.id)",
+                fontSize: windowSize.width < 1280 ? 19 : 21,
+                width: CollectionTrackRowLayout.optionsWidth,
+                height: resolvedRowHeight,
+                entries: collectionMenuEntries,
+                rowFocused: focused
+            )
+            .opacity(showsActions ? 1 : 0)
+            .allowsHitTesting(showsActions)
+            .environment(\.resonantFocusEnabled, false)
+            .focusable(false)
+            .accessibilityHidden(!showsActions)
+        } else if variant == .upNext, let onRemove {
             Button(action: onRemove) {
                 Image(systemName: "xmark")
                     .font(.system(size: 12, weight: .medium))
@@ -311,7 +425,15 @@ public struct ResonantTrackRow: View {
 
     @ViewBuilder
     private var menuItems: some View {
-        QueueActionButtons(onPlayNext: onPlayNext, onPlayLater: onPlayLater)
+        if isCollection {
+            Button("Play Now") { onPlay?() }
+            Button("Play Next", action: onPlayNext)
+            Button("Add to Queue", action: onPlayLater)
+        } else {
+            QueueActionButtons(onPlayNext: onPlayNext, onPlayLater: onPlayLater)
+        }
+        if isCollection, let onOpenAlbum { Button("Go to Album", action: onOpenAlbum) }
+        if isCollection, let onOpenArtist { Button("Go to Artist", action: onOpenArtist) }
         if playlistActions != nil || onRemove != nil { Divider() }
         if let playlistActions {
             AddToPlaylistMenu(actions: playlistActions, tracks: [track])
@@ -320,6 +442,26 @@ public struct ResonantTrackRow: View {
             if playlistActions != nil { Divider() }
             Button("Remove from Playlist", action: onRemove)
         }
+    }
+
+    private var collectionMenuEntries: [AlbumMenuEntry] {
+        var entries = [
+            AlbumMenuEntry(title: "Play Now") { onPlay?() },
+            AlbumMenuEntry(title: "Play Next", action: onPlayNext),
+            AlbumMenuEntry(title: "Add to Queue", action: onPlayLater),
+        ]
+        if let playlistActions {
+            entries.append(AlbumMenuEntry(
+                title: "Add to Playlist",
+                children: AlbumMenuEntry.playlistItems(actions: playlistActions, tracks: [track])))
+        }
+        if let onOpenAlbum { entries.append(AlbumMenuEntry(title: "Go to Album", action: onOpenAlbum)) }
+        if let onOpenArtist { entries.append(AlbumMenuEntry(title: "Go to Artist", action: onOpenArtist)) }
+        if let onRemove {
+            entries.append(.divider())
+            entries.append(AlbumMenuEntry(title: "Remove from Playlist", action: onRemove))
+        }
+        return entries
     }
 
     private var artistLine: String {

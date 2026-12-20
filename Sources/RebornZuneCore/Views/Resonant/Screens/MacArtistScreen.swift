@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct MacArtistScreen: View {
@@ -5,173 +6,459 @@ struct MacArtistScreen: View {
     let library: ResonantLibrary
     let spacing: ResonantSpacing
     let engine: PlaybackEngine
+    let router: ResonantRouter
     let onAlbum: (Album) -> Void
-    let onArtist: (Artist) -> Void
     let playlistActions: PlaylistActions?
 
     @State private var trackInteraction = ResonantTrackInteractionState()
+    @State private var pivot: ArtistDetailPivot
+    @State private var position: Double
+    @State private var gesture: ArtistPivotGesture?
+    @State private var settleTask: Task<Void, Never>?
+    @State private var songsScrollPosition = ScrollPosition(point: .zero)
+    @State private var albumsScrollPosition = ScrollPosition(point: .zero)
+    @FocusState private var focusedPivot: ArtistDetailPivot?
     @FocusState private var focusedTrackID: String?
-    @Environment(\.resonantLayout) private var layout
+    @FocusState private var focusedAlbumID: String?
     @Environment(\.resonantWindowSize) private var windowSize
+    @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
+
+    private var reduceMotion: Bool {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_REDUCE_MOTION"] == "1" { return true }
+        #endif
+        return systemReduceMotion
+    }
+
+    init(
+        artist: Artist,
+        library: ResonantLibrary,
+        spacing: ResonantSpacing,
+        engine: PlaybackEngine,
+        router: ResonantRouter,
+        onAlbum: @escaping (Album) -> Void,
+        playlistActions: PlaylistActions?
+    ) {
+        self.artist = artist
+        self.library = library
+        self.spacing = spacing
+        self.engine = engine
+        self.router = router
+        self.onAlbum = onAlbum
+        self.playlistActions = playlistActions
+        let restored = router.artistDetailState(for: artist.name)
+        _pivot = State(initialValue: restored.pivot)
+        _position = State(initialValue: restored.pivot.index)
+        _songsScrollPosition = State(initialValue: ScrollPosition(
+            point: CGPoint(x: 0, y: restored.songsScrollOffset)))
+        _albumsScrollPosition = State(initialValue: ScrollPosition(
+            point: CGPoint(x: 0, y: restored.albumsScrollOffset)))
+    }
 
     private var tracks: [Music] { artist.albums.flatMap(\.tracks) }
-    private var similar: [Artist] { RealLibraryPresentation.similarArtists(to: artist, in: library) }
-    private var stackHero: Bool { layout.arrangementDriven && windowSize.width < 1000 }
+    private var releases: [Album] {
+        artist.albums.sorted { ($0.year ?? Int.min) > ($1.year ?? Int.min) }
+    }
+    private var metrics: CollectionDetailMetrics { CollectionDetailMetrics(windowSize: windowSize) }
+    private var cover: CoverArt.Entry? { CollectionDetailPresentation.newestArtistCover(for: artist) }
+    private var panelWidth: CGFloat { max(0, windowSize.width - metrics.gutter * 2) }
+    private var titleWidth: CGFloat {
+        max(80, panelWidth - (cover == nil ? 0 : metrics.artSize + 36))
+    }
+    private var scrollPosition: Binding<ScrollPosition> {
+        Binding(
+            get: { pivot == .songs ? songsScrollPosition : albumsScrollPosition },
+            set: { pivot == .songs ? (songsScrollPosition = $0) : (albumsScrollPosition = $0) }
+        )
+    }
 
     var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    hero
-                    topTracks(proxy: proxy)
-                    discography
-                    if !similar.isEmpty { similarArtists }
+        ZStack {
+            CollectionDetailBackground(cover: cover)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 0) {
+                        header(proxy: proxy)
+                        panels
+                    }
+                    .frame(width: panelWidth, alignment: .leading)
+                    .padding(.horizontal, metrics.gutter)
+                    .padding(.bottom, 24)
                 }
-                .padding(.top, 8)
-                .padding(.horizontal, spacing.padX)
-                .padding(.bottom, 68 * layout.windowScale)
+                .scrollPosition(scrollPosition)
+                .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y }) { _, offset in
+                    saveScrollOffset(offset)
+                }
+                .background(ArtistPivotScrollMonitor(
+                    panelWidth: panelWidth,
+                    current: { pivot },
+                    onBegin: beginGesture,
+                    onChange: updateGesture,
+                    onEnd: { settle(to: $0) },
+                    onCancel: cancelGesture
+                ))
             }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .onDisappear {
+            settleTask?.cancel()
+            saveScrollOffset(pivot == .songs ? songsScrollPosition : albumsScrollPosition)
+        }
+        .task(id: artist.id) {
+            let restored = router.artistDetailState(for: artist.name)
+            pivot = restored.pivot
+            position = restored.pivot.index
+            trackInteraction = ResonantTrackInteractionState()
+            if restored.pivot == .albums { focusedAlbumID = restored.focusedAlbumID }
         }
     }
 
-    private var hero: some View {
-        HStack(alignment: .bottom, spacing: 48) {
+    private func header(proxy: ScrollViewProxy) -> some View {
+        HStack(alignment: .center, spacing: 36) {
             VStack(alignment: .leading, spacing: 0) {
-                ResonantText("ARTIST · \(artist.albums.count) ALBUMS", style: .labelS, color: ResonantColors.ink2)
-                    .padding(.bottom, 14)
-                ResonantText(artist.name, style: .detailTitle(for: windowSize))
-                    .lineLimit(2)
-                    .help(artist.name)
-                if let genre = artist.genre {
-                    ResonantText(genre, style: .labelS, color: ResonantColors.ink2)
-                        .padding(.top, 18)
+                CollectionDetailTitle(text: artist.name, metrics: metrics, maxWidth: titleWidth)
+                Spacer(minLength: 0)
+                Text(CollectionDetailPresentation.artistMetadata(artist: artist))
+                    .font(ResonantFont.display(metrics.gutter == 56 ? 24 : 20, weight: .regular))
+                    .foregroundColor(CollectionTrackRowLayout.secondaryColor.color)
+                    .lineLimit(1)
+                    .padding(.bottom, 12)
+                HStack(spacing: 0) {
+                    HStack(spacing: 26) {
+                        pivotButton(.songs, proxy: proxy)
+                        pivotButton(.albums, proxy: proxy)
+                    }
+                    .padding(.trailing, 24)
+                    ResonantHeroButton(title: "shuffle", primary: true, height: metrics.actionHeight) {
+                        engine.shuffleArtist(tracks)
+                    }
+                    .disabled(tracks.isEmpty)
+                    .accessibilityIdentifier("artist-shuffle-button")
                 }
-                HStack {
-                    ResonantButton("▶ Shuffle artist", variant: .primary, size: .m) { engine.shuffleArtist(tracks) }
-                        .disabled(tracks.isEmpty)
-                }
-                .padding(.top, 22)
-                if stackHero { monogram.padding(.top, 24) }
+                .frame(height: metrics.actionHeight)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if !stackHero { monogram }
+            if let cover {
+                CoverArt(entry: cover, castsShadow: false)
+                    .frame(width: metrics.artSize, height: metrics.artSize)
+                    .accessibilityLabel("Cover of the newest available release by \(artist.name)")
+                    .accessibilityIdentifier("artist-cover")
+            }
         }
-        .padding(.top, 12)
-        .padding(.bottom, 24)
+        .frame(height: metrics.headerHeight)
+        .padding(.top, metrics.spaceBeforeHeader)
+        .padding(.bottom, metrics.spaceAfterHeader)
+        .id("artist-header")
+        .accessibilityIdentifier("artist-hero-header")
     }
 
-    private var monogram: some View {
-        VStack(alignment: stackHero ? .leading : .trailing, spacing: 10) {
-            ArtistMonogram(entry: artist.monogramEntry)
-                .frame(width: 240 * layout.windowScale, height: 240 * layout.windowScale)
-            ResonantText("AR-\(String(artist.id.suffix(2)))", style: .labelS, color: ResonantColors.accent)
-        }
+    private func pivotButton(_ value: ArtistDetailPivot, proxy: ScrollViewProxy) -> some View {
+        Button(value.rawValue) { settle(to: value) }
+            .buttonStyle(.plain)
+            .font(ResonantFont.display(metrics.secondaryPivotSize, weight: .light))
+            .tracking(metrics.secondaryPivotSize * -0.01)
+            .foregroundColor(pivot == value ? ResonantColors.ink : ResonantColors.ink.opacity(0.55))
+            .frame(height: 44)
+            .contentShape(Rectangle())
+            .focused($focusedPivot, equals: value)
+            .focusEffectDisabled()
+            .resonantFocusRing(visible: focusedPivot == value)
+            .onKeyPress(.leftArrow) {
+                focusedPivot = .songs
+                settle(to: .songs)
+                return .handled
+            }
+            .onKeyPress(.rightArrow) {
+                focusedPivot = .albums
+                settle(to: .albums)
+                return .handled
+            }
+            .resonantKeyboardActivation { settle(to: value) }
+            .onChange(of: focusedPivot) { _, focused in
+                if focused != nil { proxy.scrollTo("artist-header", anchor: .top) }
+            }
+            .accessibilityLabel("Show \(value.rawValue) by \(artist.name)")
+            .accessibilityHint("Use Left or Right Arrow to switch between songs and albums.")
+            .accessibilityAddTraits(pivot == value ? .isSelected : [])
+            .accessibilityIdentifier("artist-pivot-\(value.rawValue)")
     }
 
-    private func topTracks(proxy: ScrollViewProxy) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ResonantText("TRACKS", style: .labelS, color: ResonantColors.ink2)
-                .padding(.bottom, 12)
-            ForEach(Array(tracks.prefix(5).enumerated()), id: \.offset) { index, track in
+    private var panels: some View {
+        let transitioning = abs(position - pivot.index) > 0.001 || gesture?.axis == .horizontal
+        return ZStack(alignment: .topLeading) {
+            if transitioning || pivot == .songs {
+                songRows
+                    .frame(width: panelWidth, alignment: .leading)
+                    .offset(x: -CGFloat(position) * (panelWidth + 40))
+                    .allowsHitTesting(pivot == .songs && !transitioning)
+                    .accessibilityHidden(pivot != .songs || transitioning)
+            }
+            if transitioning || pivot == .albums {
+                albumGrid
+                    .frame(width: panelWidth, alignment: .leading)
+                    .offset(x: (1 - CGFloat(position)) * (panelWidth + 40))
+                    .allowsHitTesting(pivot == .albums && !transitioning)
+                    .accessibilityHidden(pivot != .albums || transitioning)
+            }
+        }
+        .frame(width: panelWidth, alignment: .leading)
+        .clipped()
+        .contentShape(Rectangle())
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 5, coordinateSpace: .local)
+                .onChanged { value in
+                    if gesture == nil { beginGesture() }
+                    updateGesture(value.translation.width, value.translation.height)
+                }
+                .onEnded { _ in
+                    guard let gesture else { return }
+                    settle(to: gesture.releaseTarget)
+                }
+        )
+        .accessibilityIdentifier("artist-pivot-panels")
+    }
+
+    private var songRows: some View {
+        LazyVStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(tracks.enumerated()), id: \.element.id) { index, track in
                 ResonantTrackRow(
                     variant: .artist,
                     number: index + 1,
                     track: track,
-                    coverEntry: artist.albums.first(where: { $0.tracks.contains(where: { $0.id == track.id }) })?.coverEntry,
+                    coverEntry: coverEntry(for: track),
                     playing: engine.currentItem?.id == track.id,
-                    selected: trackInteraction.selectedTrackID == track.id,
+                    selected: trackInteraction.selectedTrackIDs.contains(track.id),
+                    disabled: CollectionDebugFixtures.isMissing(track),
                     playlistActions: playlistActions,
-                    onPlay: {
-                        trackInteraction.handle(.returnKey, trackID: track.id)
-                        engine.setQueue(tracks, startingAt: index)
-                        engine.play()
-                    },
-                    onSelect: { trackInteraction.handle(.singleClick, trackID: track.id) },
+                    onPlay: { play(track, at: index) },
+                    onSelect: { select(track.id) },
                     onPlayNext: { engine.playNext(track) },
-                    onPlayLater: { engine.playLater(track) }
+                    onPlayLater: { engine.playLater(track) },
+                    onOpenAlbum: album(for: track).map { album in { onAlbum(album) } }
                 )
                 .id(track.id)
                 .focused($focusedTrackID, equals: track.id)
                 .onKeyPress(keys: [.upArrow, .downArrow]) { press in
-                    moveTrackFocus(from: track.id, press: press, proxy: proxy)
+                    moveTrackFocus(from: track.id, key: press.key)
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, 24)
-        .overlay(Rectangle().fill(ResonantColors.ink4).frame(height: 0.5), alignment: .bottom)
+        .accessibilityIdentifier("artist-songs-panel")
     }
 
-    private func moveTrackFocus(
-        from trackID: String,
-        press: KeyPress,
-        proxy: ScrollViewProxy
-    ) -> KeyPress.Result {
-        let ids = tracks.prefix(5).map(\.id)
+    private var albumGrid: some View {
+        LazyVGrid(
+            columns: [GridItem(.adaptive(minimum: metrics.gutter == 56 ? 216 : 152), spacing: 24)],
+            spacing: 32
+        ) {
+            ForEach(releases) { album in
+                Button(action: { openAlbum(album) }) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        CoverArt(entry: coverEntry(for: album), castsShadow: false)
+                            .aspectRatio(1, contentMode: .fit)
+                        Text(album.title)
+                            .font(ResonantFont.display(metrics.gutter == 56 ? 25 : 21, weight: .regular))
+                            .lineLimit(1)
+                            .help(album.title)
+                        if let year = album.year {
+                            Text(String(year))
+                                .font(ResonantFont.display(17, weight: .regular))
+                                .foregroundColor(CollectionTrackRowLayout.secondaryColor.color)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .resonantFocusable()
+                .resonantKeyboardActivation { openAlbum(album) }
+                .focused($focusedAlbumID, equals: album.id)
+                .accessibilityLabel("Open album \(album.title)")
+                .accessibilityIdentifier("artist-album-\(album.id)")
+            }
+        }
+        .accessibilityIdentifier("artist-albums-panel")
+    }
+
+    private func openAlbum(_ album: Album) {
+        router.updateArtistDetailState(for: artist.name) { $0.focusedAlbumID = album.id }
+        onAlbum(album)
+    }
+
+    private func play(_ track: Music, at index: Int) {
+        trackInteraction.handle(.returnKey, trackID: track.id, orderedTrackIDs: tracks.map(\.id))
+        engine.setQueue(tracks, startingAt: index)
+        engine.play()
+    }
+
+    private func select(_ trackID: String) {
+        let modifiers = NSApp.currentEvent?.modifierFlags ?? []
+        let event: ResonantTrackInteractionState.Event = modifiers.contains(.command)
+            ? .commandClick : modifiers.contains(.shift) ? .shiftClick : .singleClick
+        trackInteraction.handle(event, trackID: trackID, orderedTrackIDs: tracks.map(\.id))
+    }
+
+    private func moveTrackFocus(from trackID: String, key: KeyEquivalent) -> KeyPress.Result {
+        let ids = tracks.map(\.id)
         guard let index = ids.firstIndex(of: trackID) else { return .ignored }
-        let offset = press.key == .upArrow ? -1 : 1
-        let destination = min(max(0, index + offset), ids.count - 1)
-        let id = ids[destination]
-        focusedTrackID = id
-        trackInteraction.handle(.singleClick, trackID: id)
-        proxy.scrollTo(id, anchor: .center)
+        let destination = min(max(0, index + (key == .upArrow ? -1 : 1)), ids.count - 1)
+        focusedTrackID = ids[destination]
+        trackInteraction.handle(.singleClick, trackID: ids[destination])
         return .handled
     }
 
-    private var discography: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            ResonantText("DISCOGRAPHY", style: .labelS, color: ResonantColors.ink2)
-                .padding(.top, 24)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 24) {
-                    ForEach(artist.albums.prefix(8)) { album in
-                        Button(action: { onAlbum(album) }) {
-                            VStack(alignment: .leading, spacing: 12) {
-                                CoverArt(entry: album.coverEntry)
-                                    .frame(width: 160 * layout.windowScale, height: 160 * layout.windowScale)
-                                ResonantText(album.title, style: .title1)
-                                    .lineLimit(1)
-                                    .frame(width: 160 * layout.windowScale, alignment: .leading)
-                                    .help(album.title)
-                                ResonantText(album.year.map(String.init) ?? "—", style: .numeric, color: ResonantColors.ink2)
-                            }
-                        }
-                        .buttonStyle(.plain)
-                        .resonantFocusable()
-                        .resonantKeyboardActivation { onAlbum(album) }
-                        .padding(ResonantFocusTokens.layoutClearance)
-                    }
-                }
-                .padding(.bottom, 4)
+    private func album(for track: Music) -> Album? {
+        artist.albums.first { $0.tracks.contains(where: { $0.id == track.id }) }
+    }
+
+    private func coverEntry(for track: Music) -> CoverArt.Entry? {
+        album(for: track).map(coverEntry(for:))
+    }
+
+    private func coverEntry(for album: Album) -> CoverArt.Entry {
+        if let usable = CollectionDetailPresentation.usableCover(for: album) { return usable }
+        let entry = album.coverEntry
+        return CoverArt.Entry(
+            seed: entry.seed, palette: entry.palette, monogram: entry.monogram,
+            catalogTag: nil, artworkData: nil)
+    }
+
+    private func beginGesture() {
+        settleTask?.cancel()
+        gesture = ArtistPivotGesture(start: pivot)
+    }
+
+    private func updateGesture(_ horizontal: CGFloat, _ vertical: CGFloat) {
+        guard gesture != nil else { return }
+        let axis = gesture?.update(
+            horizontal: horizontal, vertical: vertical, panelWidth: panelWidth)
+        guard axis == .horizontal else { return }
+        if reduceMotion {
+            position = pivot.index
+        } else if let gesture {
+            position = gesture.position
+        }
+    }
+
+    private func cancelGesture() {
+        gesture?.cancel()
+        settle(to: pivot)
+    }
+
+    private func settle(to target: ArtistDetailPivot) {
+        let previous = pivot
+        let from = position
+        gesture = nil
+        settleTask?.cancel()
+        pivot = target
+        router.updateArtistDetailState(for: artist.name) { $0.pivot = target }
+        if previous == .songs, target == .albums {
+            router.updateArtistDetailState(for: artist.name) { $0.albumsScrollOffset = 0 }
+            albumsScrollPosition = ScrollPosition(point: .zero)
+        }
+        guard from != target.index else {
+            position = target.index
+            return
+        }
+        if reduceMotion {
+            position = target.index
+            return
+        }
+        settleTask = Task { @MainActor in
+            let start = ContinuousClock.now
+            while !Task.isCancelled {
+                let duration = start.duration(to: .now).components
+                let elapsed = Double(duration.seconds) + Double(duration.attoseconds) / 1e18
+                position = ArtistPivotMotion.position(
+                    from: from, to: target.index, elapsed: elapsed, reduceMotion: reduceMotion)
+                if elapsed >= ArtistPivotMotion.settleDuration { return }
+                try? await Task.sleep(for: .milliseconds(16))
             }
         }
     }
 
-    private var similarArtists: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            ResonantText("SIMILAR ARTISTS · \(artist.genre ?? "")", style: .labelS, color: ResonantColors.ink2)
-                .padding(.top, 36)
-            HStack(spacing: 24) {
-                ForEach(similar) { similarArtist in
-                    Button(action: { onArtist(similarArtist) }) {
-                        HStack(spacing: 14) {
-                            ArtistMonogram(entry: similarArtist.monogramEntry)
-                                .frame(width: 88, height: 88)
-                            VStack(alignment: .leading, spacing: 4) {
-                                ResonantText(similarArtist.name, style: .title1)
-                                    .lineLimit(1)
-                                    .help(similarArtist.name)
-                                ResonantText("\(similarArtist.albums.count) ALBUMS", style: .labelS, color: ResonantColors.ink2)
-                            }
-                        }
-                    }
-                    .buttonStyle(.plain)
-                    .resonantFocusable()
-                    .resonantKeyboardActivation { onArtist(similarArtist) }
-                    .padding(ResonantFocusTokens.layoutClearance)
-                }
-            }
+    private func saveScrollOffset(_ offset: CGFloat) {
+        router.updateArtistDetailState(for: artist.name) {
+            if pivot == .songs { $0.songsScrollOffset = offset }
+            else { $0.albumsScrollOffset = offset }
         }
-        .overlay(Rectangle().fill(ResonantColors.ink4).frame(height: 0.5).offset(y: 24), alignment: .top)
+    }
+
+    private func saveScrollOffset(_ scrollPosition: ScrollPosition) {
+        if let point = scrollPosition.point { saveScrollOffset(point.y) }
+    }
+}
+
+private struct ArtistPivotScrollMonitor: NSViewRepresentable {
+    let panelWidth: CGFloat
+    let current: () -> ArtistDetailPivot
+    let onBegin: () -> Void
+    let onChange: (CGFloat, CGFloat) -> Void
+    let onEnd: (ArtistDetailPivot) -> Void
+    let onCancel: () -> Void
+
+    final class Coordinator {
+        var monitor: Any?
+        weak var view: NSView?
+        var gesture: ArtistPivotGesture?
+        var horizontal: CGFloat = 0
+        var vertical: CGFloat = 0
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        context.coordinator.view = view
+        install(context.coordinator)
+        return view
+    }
+
+    func updateNSView(_ view: NSView, context: Context) {
+        context.coordinator.view = view
+    }
+
+    private func install(_ coordinator: Coordinator) {
+        coordinator.monitor = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel) { [self] event in
+            guard event.hasPreciseScrollingDeltas,
+                  event.momentumPhase == [],
+                  let view = coordinator.view,
+                  let window = view.window,
+                  event.window == window else { return event }
+            let location = view.convert(event.locationInWindow, from: nil)
+            guard view.bounds.contains(location) else { return event }
+            if event.phase == .began || coordinator.gesture == nil {
+                coordinator.gesture = ArtistPivotGesture(start: current())
+                coordinator.horizontal = 0
+                coordinator.vertical = 0
+                onBegin()
+            }
+            coordinator.horizontal += event.scrollingDeltaX
+            coordinator.vertical += event.scrollingDeltaY
+            if event.phase.contains(.cancelled) {
+                coordinator.gesture = nil
+                onCancel()
+                return nil
+            }
+            let axis = coordinator.gesture?.update(
+                horizontal: coordinator.horizontal,
+                vertical: coordinator.vertical,
+                panelWidth: panelWidth
+            )
+            guard axis != .vertical else {
+                coordinator.gesture = nil
+                return event
+            }
+            onChange(coordinator.horizontal, coordinator.vertical)
+            if event.phase.contains(.ended), let gesture = coordinator.gesture {
+                coordinator.gesture = nil
+                onEnd(gesture.releaseTarget)
+            }
+            return axis == .horizontal ? nil : event
+        }
+    }
+
+    static func dismantleNSView(_ view: NSView, coordinator: Coordinator) {
+        if let monitor = coordinator.monitor { NSEvent.removeMonitor(monitor) }
     }
 }

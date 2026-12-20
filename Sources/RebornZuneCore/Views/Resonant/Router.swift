@@ -100,6 +100,7 @@ public final class ResonantRouter {
     public var albumsScrollPosition = ScrollPosition()
     public var albumsScrollOffset: CGFloat = 0
     private var albumsRestorationOffset: CGFloat?
+    private var artistDetailStates: [String: ArtistDetailState] = [:]
     @ObservationIgnored public weak var searchController: LibrarySearchController?
     private var history: [Route] = []
     private var forwardHistory: [Route] = []
@@ -225,6 +226,19 @@ public final class ResonantRouter {
         detailRequestSerial &+= 1
         return DetailNavigationRequest(
             serial: detailRequestSerial, navigationRevision: navigationRevision)
+    }
+
+    public func artistDetailState(for artistName: String) -> ArtistDetailState {
+        artistDetailStates[artistName] ?? ArtistDetailState()
+    }
+
+    public func updateArtistDetailState(
+        for artistName: String,
+        update: (inout ArtistDetailState) -> Void
+    ) {
+        var state = artistDetailState(for: artistName)
+        update(&state)
+        artistDetailStates[artistName] = state
     }
 
     public func preserveAlbumsScrollPosition() {
