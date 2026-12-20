@@ -19,13 +19,13 @@ struct MacArtistScreen: View {
     @State private var settleTask: Task<Void, Never>?
     @State private var scrollPosition: ScrollPosition
     @State private var focusedOptionsTrackID: String?
-    @State private var optionsFocusRequest: UInt = 0
+    @State private var focusRequest: UInt = 0
     @State private var visibleScrollOffset: CGFloat
     @State private var transitionScrollOffset: CGFloat?
     @State private var scrollRestoreRequest: UInt = 0
     @State private var gestureInput = ArtistGestureInput()
     @FocusState private var focusedPivot: ArtistDetailPivot?
-    @FocusState private var focusedTrackID: String?
+    @State private var focusedTrackID: String?
     @FocusState private var focusedAlbumID: String?
     @Environment(\.resonantWindowSize) private var windowSize
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
@@ -295,7 +295,7 @@ struct MacArtistScreen: View {
                     onPlayNext: { engine.playNext(track) },
                     onPlayLater: { engine.playLater(track) },
                     onOpenAlbum: album(for: track).map { album in { onAlbum(album) } },
-                    optionsFocusRequest: focusedOptionsTrackID == track.id ? optionsFocusRequest : 0,
+                    optionsFocusRequest: focusedOptionsTrackID == track.id ? focusRequest : 0,
                     onOptionsFocusChange: { focused in
                         if focused {
                             if focusedTrackID != track.id { focusedTrackID = nil }
@@ -305,10 +305,22 @@ struct MacArtistScreen: View {
                             focusedOptionsTrackID = nil
                             persistFocus(.track(track.id))
                         }
+                    },
+                    rowFocusRequest: focusedTrackID == track.id
+                        && focusedOptionsTrackID != track.id ? focusRequest : 0,
+                    onRowFocusChange: { focused in
+                        if focused {
+                            if focusedOptionsTrackID != track.id { focusedOptionsTrackID = nil }
+                            focusedTrackID = track.id
+                            focusedAlbumID = nil
+                            persistFocus(.track(track.id))
+                        } else if focusedTrackID == track.id
+                                    && focusedOptionsTrackID != track.id {
+                            focusedTrackID = nil
+                        }
                     }
                 )
                 .id(track.id)
-                .focused($focusedTrackID, equals: track.id)
                 .onKeyPress(keys: [.upArrow, .downArrow]) { press in
                     moveTrackFocus(from: track.id, key: press.key)
                 }
@@ -386,9 +398,10 @@ struct MacArtistScreen: View {
         switch target {
         case .track(let id):
             focusedTrackID = id
+            focusRequest &+= 1
         case .options(let id):
             focusedOptionsTrackID = id
-            optionsFocusRequest &+= 1
+            focusRequest &+= 1
         case .album(let id):
             focusedAlbumID = id
         case .pivot(let value):
@@ -417,6 +430,7 @@ struct MacArtistScreen: View {
         guard let index = ids.firstIndex(of: trackID) else { return .ignored }
         let destination = min(max(0, index + (key == .upArrow ? -1 : 1)), ids.count - 1)
         focusedTrackID = ids[destination]
+        focusRequest &+= 1
         trackInteraction.handle(.singleClick, trackID: ids[destination])
         persistSelection()
         return .handled

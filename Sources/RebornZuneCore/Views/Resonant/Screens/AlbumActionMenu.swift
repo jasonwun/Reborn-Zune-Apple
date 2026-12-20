@@ -94,20 +94,54 @@ private final class AlbumMenuTarget: NSObject {
     }
 }
 
+private final class AlbumMenuAnchorNSView: NSView {
+    var onReady: () -> Void = {}
+
+    var isReadyForFocus: Bool {
+        guard window != nil, !isHiddenOrHasHiddenAncestor,
+              bounds.width > 0, bounds.height > 0 else { return false }
+        let visible = visibleRect.intersection(bounds)
+        return !visible.isNull && visible.width > 0 && visible.height > 0
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        notifyReady()
+    }
+
+    override func layout() {
+        super.layout()
+        notifyReady()
+    }
+
+    func notifyReady() {
+        guard isReadyForFocus else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self, isReadyForFocus else { return }
+            onReady()
+        }
+    }
+}
+
 private struct AlbumMenuAnchorView: NSViewRepresentable {
     let anchor: AlbumMenuAnchor
     var onDismiss: () -> Void = {}
+    var onReady: () -> Void = {}
 
     func makeNSView(context: Context) -> NSView {
-        let view = NSView()
+        let view = AlbumMenuAnchorNSView()
+        view.onReady = onReady
         anchor.view = view
         anchor.delegate.onDismiss = onDismiss
+        view.notifyReady()
         return view
     }
 
     func updateNSView(_ nsView: NSView, context: Context) {
         anchor.view = nsView
         anchor.delegate.onDismiss = onDismiss
+        (nsView as? AlbumMenuAnchorNSView)?.onReady = onReady
+        (nsView as? AlbumMenuAnchorNSView)?.notifyReady()
     }
 }
 
@@ -223,6 +257,7 @@ struct AlbumTextMenu: View {
 
     @State private var anchor = AlbumMenuAnchor()
     @State private var hovering = false
+    @State private var handledFocusRequest: UInt = 0
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -233,7 +268,10 @@ struct AlbumTextMenu: View {
             .frame(width: width, height: height)
             .contentShape(Rectangle())
             .onHover { hovering = $0 }
-            .background(AlbumMenuAnchorView(anchor: anchor, onDismiss: { focused = true }))
+            .background(AlbumMenuAnchorView(
+                anchor: anchor,
+                onDismiss: { focused = true },
+                onReady: restoreFocusAfterMount))
             .background(AlbumTextMenuKeyMonitor(rowFocused: rowFocused || focused, action: openMenu))
             .resonantFocusable(focused: $focused)
             .resonantKeyboardActivation(action: openMenu)
@@ -250,9 +288,10 @@ struct AlbumTextMenu: View {
     }
 
     private func restoreFocusAfterMount() {
-        DispatchQueue.main.async {
-            focused = true
-        }
+        guard focusRequest > 0, handledFocusRequest != focusRequest,
+              let view = anchor.view as? AlbumMenuAnchorNSView, view.isReadyForFocus else { return }
+        handledFocusRequest = focusRequest
+        focused = true
     }
 
     private func openMenu() {

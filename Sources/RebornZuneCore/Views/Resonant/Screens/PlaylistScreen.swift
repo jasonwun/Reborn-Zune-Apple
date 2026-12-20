@@ -106,10 +106,10 @@ public struct PlaylistScreen: View {
     @State private var scrollPosition: ScrollPosition
     @State private var scrollOffset: CGFloat
     @State private var focusedOptionsEntryID: String?
-    @State private var optionsFocusRequest: UInt = 0
+    @State private var focusRequest: UInt = 0
     @State private var editFocusRequest: UInt = 0
     @State private var editFocused = false
-    @FocusState private var focusedEntryID: String?
+    @State private var focusedEntryID: String?
     @FocusState private var playFocused: Bool
     @FocusState private var addTracksFocused: Bool
     @FocusState private var addQueueFocused: Bool
@@ -266,7 +266,7 @@ public struct PlaylistScreen: View {
                 onOpenArtist(artist)
             },
             optionsFocusRequest: PlaylistEntryFocus.matches(
-                focusedOptionsEntryID, entry: resolved) ? optionsFocusRequest : 0,
+                focusedOptionsEntryID, entry: resolved) ? focusRequest : 0,
             onOptionsFocusChange: { focused in
                 if focused {
                     if focusedEntryID != resolved.id.uuidString { focusedEntryID = nil }
@@ -276,11 +276,22 @@ public struct PlaylistScreen: View {
                     focusedOptionsEntryID = nil
                     persistFocus(.track(resolved.id.uuidString))
                 }
+            },
+            rowFocusRequest: focusedEntryID == resolved.id.uuidString
+                && focusedOptionsEntryID != resolved.id.uuidString ? focusRequest : 0,
+            onRowFocusChange: { focused in
+                if focused {
+                    if focusedOptionsEntryID != resolved.id.uuidString { focusedOptionsEntryID = nil }
+                    focusedEntryID = resolved.id.uuidString
+                    persistFocus(.track(resolved.id.uuidString))
+                } else if focusedEntryID == resolved.id.uuidString
+                            && focusedOptionsEntryID != resolved.id.uuidString {
+                    focusedEntryID = nil
+                }
             }
         )
         .accessibilityIdentifier("playlist-entry-\(resolved.id.uuidString)")
         .id(resolved.id.uuidString)
-        .focused($focusedEntryID, equals: resolved.id.uuidString)
         .onKeyPress(keys: [.upArrow, .downArrow]) { press in
             if press.modifiers.contains(.option) {
                 return reorderEntry(resolved.id.uuidString, key: press.key, proxy: proxy)
@@ -330,11 +341,12 @@ public struct PlaylistScreen: View {
         switch target {
         case .track(let id):
             focusedEntryID = id
+            focusRequest &+= 1
         case .options(let id):
             if PlaylistEntryFocus.entry(withID: id, entries: resolvedEntries) != nil {
                 focusedOptionsEntryID = id
             }
-            optionsFocusRequest &+= 1
+            focusRequest &+= 1
         case .play:
             playFocused = true
         case .addSongs:
@@ -365,6 +377,7 @@ public struct PlaylistScreen: View {
         guard let index = ids.firstIndex(of: entryID) else { return .ignored }
         let destination = min(max(0, index + (key == .upArrow ? -1 : 1)), ids.count - 1)
         focusedEntryID = ids[destination]
+        focusRequest &+= 1
         trackInteraction.handle(.singleClick, trackID: ids[destination])
         persistSelection()
         proxy.scrollTo(ids[destination], anchor: .center)
@@ -393,9 +406,10 @@ public struct PlaylistScreen: View {
         else { return }
         onMoveEntry(playlist, entries[source].entry, destination)
         if focusedOptionsEntryID == entryID {
-            optionsFocusRequest &+= 1
+            focusRequest &+= 1
         } else {
             focusedEntryID = entryID
+            focusRequest &+= 1
         }
         proxy.scrollTo(entryID, anchor: .center)
     }

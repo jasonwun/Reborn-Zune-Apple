@@ -182,9 +182,13 @@ public struct ResonantTrackRow: View {
     let onOpenArtist: (() -> Void)?
     let optionsFocusRequest: UInt
     let onOptionsFocusChange: (Bool) -> Void
+    let rowFocusRequest: UInt
+    let onRowFocusChange: (Bool) -> Void
     let revealsActions: Bool
 
     @State private var hovering = false
+    @State private var rowFocusVisible = false
+    @State private var optionsFocused = false
     @FocusState private var focused: Bool
     @FocusState private var removeFocused: Bool
     @Environment(\.resonantWindowSize) private var windowSize
@@ -213,6 +217,8 @@ public struct ResonantTrackRow: View {
         onOpenArtist: (() -> Void)? = nil,
         optionsFocusRequest: UInt = 0,
         onOptionsFocusChange: @escaping (Bool) -> Void = { _ in },
+        rowFocusRequest: UInt = 0,
+        onRowFocusChange: @escaping (Bool) -> Void = { _ in },
         revealsActions: Bool = false
     ) {
         self.variant = variant
@@ -234,6 +240,8 @@ public struct ResonantTrackRow: View {
         self.onOpenArtist = onOpenArtist
         self.optionsFocusRequest = optionsFocusRequest
         self.onOptionsFocusChange = onOptionsFocusChange
+        self.rowFocusRequest = rowFocusRequest
+        self.onRowFocusChange = onRowFocusChange
         self.revealsActions = revealsActions
     }
 
@@ -242,7 +250,9 @@ public struct ResonantTrackRow: View {
 
     private var isCollection: Bool { variant == .artist || variant == .playlist }
     private var rowInteractionID: String { interactionID ?? track.id }
-    private var showsActions: Bool { hovering || selected || focused || removeFocused || revealsActions }
+    private var showsActions: Bool {
+        hovering || selected || focused || optionsFocused || removeFocused || revealsActions
+    }
     private var titleColor: Color {
         palette.title(playing: playing, disabled: disabled).color
     }
@@ -259,35 +269,7 @@ public struct ResonantTrackRow: View {
             }
             VStack(alignment: .leading, spacing: isCollection ? 0 : 2) {
                 if isCollection {
-                    Button(action: {
-                        let event = ResonantTrackInteractionState.clickEvent(
-                            modifiers: NSApp.currentEvent?.modifierFlags.union(NSEvent.modifierFlags) ?? NSEvent.modifierFlags)
-                        if event == .commandClick || event == .shiftClick {
-                            onSelect?()
-                        } else if !disabled {
-                            onPlay?()
-                        } else {
-                            onSelect?()
-                        }
-                    }) {
-                        Text(track.title)
-                            .font(ResonantFont.display(CollectionTrackRowLayout.titleSize, weight: .regular))
-                            .foregroundColor(titleColor)
-                            .lineLimit(1)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .frame(height: CollectionTrackRowLayout.titleLineHeight, alignment: .leading)
-                            .contentShape(Rectangle())
-                            .onTapGesture {
-                                let modifiers = NSApp.currentEvent?.modifierFlags.union(NSEvent.modifierFlags)
-                                    ?? NSEvent.modifierFlags
-                                if modifiers.contains(.shift) { onSelect?() }
-                            }
-                    }
-                    .buttonStyle(.plain)
-                    .artistGestureExcluded()
-                    .accessibilityLabel("Play \(track.title)")
-                    .accessibilityIdentifier("\(variant == .artist ? "artist" : "playlist")-track-title-\(rowInteractionID)")
-                    .help(track.title)
+                    collectionTitleButton
                 } else {
                     ResonantText(track.title, style: variant.titleStyle, color: titleColor)
                         .lineLimit(1)
@@ -347,8 +329,14 @@ public struct ResonantTrackRow: View {
         .modifier(ResonantTrackRowTapBehavior(
             onPlay: onPlay, onSelect: onSelect, disabled: disabled))
         .onHover { hovering = $0 }
-        .modifier(ResonantTrackRowFocus(enabled: variant != .upNext, focused: $focused))
-        .resonantKeyboardActivation(keys: [.return], action: disabled ? nil : onPlay)
+        .modifier(ResonantTrackRowFocus(
+            enabled: variant != .upNext && !isCollection, focused: $focused))
+        .resonantFocusRing(visible: isCollection && rowFocusVisible)
+        .onAppear { restoreRowFocus(rowFocusRequest) }
+        .onChange(of: rowFocusRequest) { _, request in restoreRowFocus(request) }
+        .onChange(of: focused) { _, value in onRowFocusChange(value) }
+        .resonantKeyboardActivation(
+            keys: [.return], action: isCollection || disabled ? nil : onPlay)
         .contextMenu { menuItems }
         .accessibilityElement(children: isCollection || (variant == .upNext && onRemove != nil) ? .contain : .combine)
         .accessibilityLabel("\(track.title), \(artistLine), \(ResonantSynth.runtime(seconds: track.duration))")
@@ -356,6 +344,14 @@ public struct ResonantTrackRow: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
         .help("\(track.title) — \(artistLine)")
         .animation(.easeInOut(duration: 0.14), value: hovering)
+    }
+
+    private func restoreRowFocus(_ request: UInt) {
+        guard request > 0 else { return }
+        DispatchQueue.main.async {
+            guard rowFocusRequest == request else { return }
+            focused = true
+        }
     }
 
     @ViewBuilder
@@ -374,6 +370,43 @@ public struct ResonantTrackRow: View {
                 }
             }
             .frame(width: 28, alignment: .leading)
+        }
+    }
+
+    private var collectionTitleButton: some View {
+        Button(action: selectOrPlay) {
+            Text(track.title)
+                .font(ResonantFont.display(CollectionTrackRowLayout.titleSize, weight: .regular))
+                .foregroundColor(titleColor)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(height: CollectionTrackRowLayout.titleLineHeight, alignment: .leading)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    let modifiers = NSApp.currentEvent?.modifierFlags.union(NSEvent.modifierFlags)
+                        ?? NSEvent.modifierFlags
+                    if modifiers.contains(.shift) { onSelect?() }
+                }
+        }
+        .buttonStyle(.plain)
+        .artistGestureExcluded()
+        .resonantFocusable(focused: $focused, focusVisible: $rowFocusVisible)
+        .resonantKeyboardActivation(keys: [.return], action: disabled ? nil : onPlay)
+        .onKeyPress(keys: [.space]) { _ in .handled }
+        .accessibilityLabel("Play \(track.title)")
+        .accessibilityIdentifier("\(variant == .artist ? "artist" : "playlist")-track-title-\(rowInteractionID)")
+        .help(track.title)
+    }
+
+    private func selectOrPlay() {
+        let event = ResonantTrackInteractionState.clickEvent(
+            modifiers: NSApp.currentEvent?.modifierFlags.union(NSEvent.modifierFlags) ?? NSEvent.modifierFlags)
+        if event == .commandClick || event == .shiftClick {
+            onSelect?()
+        } else if !disabled {
+            onPlay?()
+        } else {
+            onSelect?()
         }
     }
 
@@ -407,7 +440,10 @@ public struct ResonantTrackRow: View {
                 entries: collectionMenuEntries,
                 rowFocused: focused,
                 focusRequest: optionsFocusRequest,
-                onFocusChange: onOptionsFocusChange
+                onFocusChange: { focused in
+                    optionsFocused = focused
+                    onOptionsFocusChange(focused)
+                }
             )
             .artistGestureExcluded()
             .opacity(showsActions ? 1 : 0)
