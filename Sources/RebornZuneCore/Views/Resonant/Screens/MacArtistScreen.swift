@@ -367,8 +367,13 @@ struct MacArtistScreen: View {
 
     private func persistDetailState() {
         router.updateArtistDetailState(for: artist.name) {
-            $0.trackInteraction = trackInteraction
             if let currentFocus { $0.focusedTarget = currentFocus }
+        }
+    }
+
+    private func persistSelection() {
+        router.updateArtistDetailState(for: artist.name) {
+            $0.trackInteraction = trackInteraction
         }
     }
 
@@ -390,7 +395,7 @@ struct MacArtistScreen: View {
 
     private func play(_ track: Music, at index: Int) {
         trackInteraction.handle(.returnKey, trackID: track.id, orderedTrackIDs: tracks.map(\.id))
-        persistDetailState()
+        persistSelection()
         engine.setQueue(tracks, startingAt: index)
         engine.play()
     }
@@ -399,7 +404,7 @@ struct MacArtistScreen: View {
         let event = ResonantTrackInteractionState.clickEvent(
             modifiers: NSApp.currentEvent?.modifierFlags.union(NSEvent.modifierFlags) ?? NSEvent.modifierFlags)
         trackInteraction.handle(event, trackID: trackID, orderedTrackIDs: tracks.map(\.id))
-        persistDetailState()
+        persistSelection()
     }
 
     private func moveTrackFocus(from trackID: String, key: KeyEquivalent) -> KeyPress.Result {
@@ -408,7 +413,7 @@ struct MacArtistScreen: View {
         let destination = min(max(0, index + (key == .upArrow ? -1 : 1)), ids.count - 1)
         focusedTrackID = ids[destination]
         trackInteraction.handle(.singleClick, trackID: ids[destination])
-        persistDetailState()
+        persistSelection()
         return .handled
     }
 

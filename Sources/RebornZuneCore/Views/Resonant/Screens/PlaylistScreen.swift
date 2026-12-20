@@ -244,7 +244,7 @@ public struct PlaylistScreen: View {
             playlistActions: playlistActions,
             onPlay: {
                 trackInteraction.handle(.returnKey, trackID: resolved.id.uuidString)
-                persistState()
+                persistSelection()
                 engine.setQueue(resolvedTracks, startingAt: index)
                 engine.play()
             },
@@ -305,8 +305,13 @@ public struct PlaylistScreen: View {
     private func persistState() {
         router.updatePlaylistDetailState(for: playlist.id.uuidString) {
             $0.scrollOffset = scrollOffset
-            $0.trackInteraction = trackInteraction
             if let currentFocus { $0.focusedTarget = currentFocus }
+        }
+    }
+
+    private func persistSelection() {
+        router.updatePlaylistDetailState(for: playlist.id.uuidString) {
+            $0.trackInteraction = trackInteraction
         }
     }
 
@@ -337,7 +342,7 @@ public struct PlaylistScreen: View {
             modifiers: NSApp.currentEvent?.modifierFlags.union(NSEvent.modifierFlags) ?? NSEvent.modifierFlags)
         trackInteraction.handle(
             event, trackID: entryID, orderedTrackIDs: resolvedEntries.map { $0.id.uuidString })
-        persistState()
+        persistSelection()
     }
 
     private func moveEntryFocus(
@@ -350,7 +355,7 @@ public struct PlaylistScreen: View {
         let destination = min(max(0, index + (key == .upArrow ? -1 : 1)), ids.count - 1)
         focusedEntryID = ids[destination]
         trackInteraction.handle(.singleClick, trackID: ids[destination])
-        persistState()
+        persistSelection()
         proxy.scrollTo(ids[destination], anchor: .center)
         return .handled
     }
