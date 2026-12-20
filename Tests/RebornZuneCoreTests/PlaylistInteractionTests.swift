@@ -59,6 +59,10 @@ final class PlaylistInteractionTests: XCTestCase {
         XCTAssertEqual(
             PlaylistEntryFocus.entry(withID: focusedID, entries: [first, second])?.id,
             second.id)
+        XCTAssertFalse(PlaylistEntryFocus.shouldClearOptions(
+            focusedEntryID: second.id.uuidString, focusedOptionsEntryID: focusedID))
+        XCTAssertTrue(PlaylistEntryFocus.shouldClearOptions(
+            focusedEntryID: first.id.uuidString, focusedOptionsEntryID: focusedID))
     }
 
     func testCreationFeedbackDistinguishesEmptyCreationFromAddingTracks() {

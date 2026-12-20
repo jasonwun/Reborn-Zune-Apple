@@ -73,6 +73,13 @@ enum PlaylistEntryFocus {
     ) -> PlaylistResolvedEntry? {
         entries.first { $0.id.uuidString == id }
     }
+
+    static func shouldClearOptions(
+        focusedEntryID: String,
+        focusedOptionsEntryID: String?
+    ) -> Bool {
+        focusedOptionsEntryID != focusedEntryID
+    }
 }
 
 public struct PlaylistScreen: View {
@@ -108,7 +115,6 @@ public struct PlaylistScreen: View {
     @FocusState private var addQueueFocused: Bool
     @Environment(\.modelContext) private var modelContext
     @Environment(\.resonantWindowSize) private var windowSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(playlist: StoredPlaylist,
                 library: ResonantLibrary,
@@ -198,7 +204,8 @@ public struct PlaylistScreen: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .onDisappear { persistState() }
         .onChange(of: focusedEntryID) { _, value in
-            if let value {
+            if let value, PlaylistEntryFocus.shouldClearOptions(
+                focusedEntryID: value, focusedOptionsEntryID: focusedOptionsEntryID) {
                 focusedOptionsEntryID = nil
                 persistFocus(.track(value))
             }
@@ -262,9 +269,12 @@ public struct PlaylistScreen: View {
                 focusedOptionsEntryID, entry: resolved) ? optionsFocusRequest : 0,
             onOptionsFocusChange: { focused in
                 if focused {
-                    focusedEntryID = nil
+                    if focusedEntryID != resolved.id.uuidString { focusedEntryID = nil }
                     focusedOptionsEntryID = resolved.id.uuidString
                     persistFocus(.options(resolved.id.uuidString))
+                } else if focusedEntryID == resolved.id.uuidString {
+                    focusedOptionsEntryID = nil
+                    persistFocus(.track(resolved.id.uuidString))
                 }
             }
         )
@@ -294,8 +304,8 @@ public struct PlaylistScreen: View {
         if addTracksFocused { return .addSongs }
         if addQueueFocused { return .addToQueue }
         if editFocused { return .editPlaylist }
-        if let focusedEntryID { return .track(focusedEntryID) }
         if let focusedOptionsEntryID { return .options(focusedOptionsEntryID) }
+        if let focusedEntryID { return .track(focusedEntryID) }
         return nil
     }
 
@@ -324,15 +334,7 @@ public struct PlaylistScreen: View {
             if PlaylistEntryFocus.entry(withID: id, entries: resolvedEntries) != nil {
                 focusedOptionsEntryID = id
             }
-            if reduceMotion {
-                optionsFocusRequest &+= 1
-            } else {
-                Task {
-                    try? await Task.sleep(for: .milliseconds(650))
-                    guard !Task.isCancelled, focusedOptionsEntryID == id else { return }
-                    optionsFocusRequest &+= 1
-                }
-            }
+            optionsFocusRequest &+= 1
         case .play:
             playFocused = true
         case .addSongs:

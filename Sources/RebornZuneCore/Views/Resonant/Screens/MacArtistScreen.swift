@@ -121,8 +121,10 @@ struct MacArtistScreen: View {
         .onChange(of: focusedTrackID) { _, value in
             if let value {
                 focusedAlbumID = nil
-                focusedOptionsTrackID = nil
-                persistFocus(.track(value))
+                if focusedOptionsTrackID != value {
+                    focusedOptionsTrackID = nil
+                    persistFocus(.track(value))
+                }
             }
         }
         .onChange(of: focusedAlbumID) { _, value in
@@ -296,9 +298,12 @@ struct MacArtistScreen: View {
                     optionsFocusRequest: focusedOptionsTrackID == track.id ? optionsFocusRequest : 0,
                     onOptionsFocusChange: { focused in
                         if focused {
-                            focusedTrackID = nil
+                            if focusedTrackID != track.id { focusedTrackID = nil }
                             focusedOptionsTrackID = track.id
                             persistFocus(.options(track.id))
+                        } else if focusedTrackID == track.id {
+                            focusedOptionsTrackID = nil
+                            persistFocus(.track(track.id))
                         }
                     }
                 )
@@ -355,8 +360,8 @@ struct MacArtistScreen: View {
 
     private var currentFocus: DetailFocusTarget? {
         if let focusedPivot { return .pivot(focusedPivot) }
-        if let focusedTrackID { return .track(focusedTrackID) }
         if let focusedOptionsTrackID { return .options(focusedOptionsTrackID) }
+        if let focusedTrackID { return .track(focusedTrackID) }
         if let focusedAlbumID { return .album(focusedAlbumID) }
         return nil
     }
@@ -383,15 +388,7 @@ struct MacArtistScreen: View {
             focusedTrackID = id
         case .options(let id):
             focusedOptionsTrackID = id
-            if reduceMotion {
-                optionsFocusRequest &+= 1
-            } else {
-                Task {
-                    try? await Task.sleep(for: .milliseconds(650))
-                    guard !Task.isCancelled, focusedOptionsTrackID == id else { return }
-                    optionsFocusRequest &+= 1
-                }
-            }
+            optionsFocusRequest &+= 1
         case .album(let id):
             focusedAlbumID = id
         case .pivot(let value):

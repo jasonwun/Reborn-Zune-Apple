@@ -237,15 +237,21 @@ struct AlbumTextMenu: View {
             .resonantFocusable(focused: $focused)
             .resonantKeyboardActivation(action: openMenu)
             .onAppear {
-                if focusRequest > 0 { DispatchQueue.main.async { focused = true } }
+                if focusRequest > 0 { restoreFocusAfterMount() }
             }
             .onChange(of: focusRequest) { _, request in
-                if request > 0 { DispatchQueue.main.async { focused = true } }
+                if request > 0 { restoreFocusAfterMount() }
             }
             .onChange(of: focused) { _, value in onFocusChange(value) }
             .accessibilityLabel(accessibilityLabel)
             .accessibilityIdentifier(accessibilityID)
             .help("\(accessibilityLabel) (Shift+F10)")
+    }
+
+    private func restoreFocusAfterMount() {
+        DispatchQueue.main.async {
+            focused = true
+        }
     }
 
     private func openMenu() {
