@@ -65,6 +65,21 @@ final class PlaylistInteractionTests: XCTestCase {
             focusedEntryID: first.id.uuidString, focusedOptionsEntryID: focusedID))
     }
 
+    func testModifiedSelectionTakesOverReorderFocus() {
+        let oldEntry = "F0412F71-B170-444E-9B25-62EA9BAF976C"
+        let newEntry = "618A434B-0000-4000-8000-000000000003"
+        var state = PlaylistDetailState()
+        state.focusedTarget = .options(oldEntry)
+        state.trackInteraction.handle(.singleClick, trackID: oldEntry)
+        state.trackInteraction.handle(
+            .shiftClick, trackID: newEntry, orderedTrackIDs: [oldEntry, newEntry])
+
+        state.takeSelectionFocus(newEntry)
+
+        XCTAssertEqual(state.focusedTarget, .track(newEntry))
+        XCTAssertEqual(state.trackInteraction.selectedTrackIDs, [oldEntry, newEntry])
+    }
+
     func testCreationFeedbackDistinguishesEmptyCreationFromAddingTracks() {
         let state = PlaylistInteractionState()
 

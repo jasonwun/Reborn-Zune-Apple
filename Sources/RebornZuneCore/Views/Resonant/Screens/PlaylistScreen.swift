@@ -377,7 +377,13 @@ public struct PlaylistScreen: View {
             modifiers: NSApp.currentEvent?.modifierFlags.union(NSEvent.modifierFlags) ?? NSEvent.modifierFlags)
         trackInteraction.handle(
             event, trackID: entryID, orderedTrackIDs: resolvedEntries.map { $0.id.uuidString })
+        focusedOptionsEntryID = nil
+        focusedEntryID = entryID
+        focusRequest &+= 1
         persistSelection()
+        router.updatePlaylistDetailState(for: playlist.id.uuidString) {
+            $0.takeSelectionFocus(entryID)
+        }
     }
 
     private func moveEntryFocus(

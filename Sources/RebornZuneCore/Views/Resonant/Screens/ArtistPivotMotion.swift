@@ -157,6 +157,10 @@ public struct PlaylistDetailState: Equatable, Sendable {
     public var trackInteraction = ResonantTrackInteractionState()
 
     public init() {}
+
+    public mutating func takeSelectionFocus(_ entryID: String) {
+        focusedTarget = .track(entryID)
+    }
 }
 
 public struct ArtistPivotGesture {
