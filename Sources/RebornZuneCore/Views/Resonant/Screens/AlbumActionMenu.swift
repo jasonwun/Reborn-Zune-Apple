@@ -236,9 +236,11 @@ struct AlbumTextMenu: View {
             .background(AlbumTextMenuKeyMonitor(rowFocused: rowFocused || focused, action: openMenu))
             .resonantFocusable(focused: $focused)
             .resonantKeyboardActivation(action: openMenu)
-            .onAppear { if focusRequest > 0 { focused = true } }
+            .onAppear {
+                if focusRequest > 0 { DispatchQueue.main.async { focused = true } }
+            }
             .onChange(of: focusRequest) { _, request in
-                if request > 0 { focused = true }
+                if request > 0 { DispatchQueue.main.async { focused = true } }
             }
             .onChange(of: focused) { _, value in onFocusChange(value) }
             .accessibilityLabel(accessibilityLabel)
