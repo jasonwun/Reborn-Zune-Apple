@@ -97,7 +97,7 @@ struct MacArtistScreen: View {
                     if transitionScrollOffset == nil { saveScrollOffset(offset) }
                 }
                 .onChange(of: albumTopRequest) { _, _ in
-                    proxy.scrollTo("artist-header", anchor: .top)
+                    scrollPosition = ScrollPosition(id: "artist-header", anchor: .top)
                 }
                 .background(ArtistPivotScrollMonitor(
                     input: gestureInput,
