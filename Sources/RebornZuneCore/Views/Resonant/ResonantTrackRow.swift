@@ -412,8 +412,7 @@ public struct ResonantTrackRow: View {
             .artistGestureExcluded()
             .opacity(showsActions ? 1 : 0)
             .allowsHitTesting(showsActions)
-            .environment(\.resonantFocusEnabled, false)
-            .focusable(false)
+            .environment(\.resonantFocusEnabled, showsActions)
             .accessibilityHidden(!showsActions)
         } else if variant == .upNext, let onRemove {
             Button(action: onRemove) {
