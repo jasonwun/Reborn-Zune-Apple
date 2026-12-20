@@ -278,7 +278,9 @@ public struct ResonantTrackRow: View {
                             .frame(height: CollectionTrackRowLayout.titleLineHeight, alignment: .leading)
                             .contentShape(Rectangle())
                             .onTapGesture {
-                                if NSEvent.modifierFlags.contains(.shift) { onSelect?() }
+                                let modifiers = NSApp.currentEvent?.modifierFlags.union(NSEvent.modifierFlags)
+                                    ?? NSEvent.modifierFlags
+                                if modifiers.contains(.shift) { onSelect?() }
                             }
                     }
                     .buttonStyle(.plain)
