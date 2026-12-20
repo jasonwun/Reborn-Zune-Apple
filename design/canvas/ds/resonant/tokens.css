@@ -132,6 +132,18 @@
   --rz-dur-slow: 360ms;
   --rz-dur-panorama: 600ms;
   --rz-dur-home: 900ms;
+  --rz-depth-enter: 720ms;
+  --rz-depth-back: 600ms;
+  --rz-depth-near: 2.65;
+  --rz-depth-far: 0.46;
+  --rz-depth-departure: 3.6;
+  --rz-depth-arrival: 4.8;
+  --rz-byline-show-at: 5000ms;
+  --rz-byline-restore-at: 9450ms;
+  --rz-byline-remaining: 10000ms;
+  --rz-byline-roll: 420ms;
+  --rz-byline-fade: 280ms;
+  --rz-byline-delay: 45ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -141,6 +153,11 @@
     --rz-dur-slow: 0ms;
     --rz-dur-panorama: 0ms;
     --rz-dur-home: 0ms;
+    --rz-depth-enter: 0ms;
+    --rz-depth-back: 0ms;
+    --rz-byline-roll: 0ms;
+    --rz-byline-fade: 0ms;
+    --rz-byline-delay: 0ms;
   }
 }
 

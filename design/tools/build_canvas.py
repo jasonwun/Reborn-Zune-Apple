@@ -78,7 +78,6 @@ _P = {
     "heart": '<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.3 4.2 4.2 0 0 1 19.5 10C19.5 15.4 12 20 12 20z"/>',
     "heartf": '<path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.3 4.2 4.2 0 0 1 19.5 10C19.5 15.4 12 20 12 20z" fill="currentColor"/>',
     "queue": '<path d="M4 6h12M4 11h12M4 16h7M15 14v6l5-3z"/>',
-    "more": '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',
     "back": '<path d="M15 5l-7 7 7 7"/>',
     "fwd": '<path d="M9 5l7 7-7 7"/>',
     "search": '<path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM15.5 15.5L20 20"/>',
@@ -189,7 +188,7 @@ def pivotbar(active: str, compact: bool = False, hover: str | None = None) -> st
             f'<div class="tools"><span class="ibtn s">{ic("gear", 16)}</span></div></div>')
 
 
-def mini(compact: bool = False, playing: bool = True, elapsed: int = 96, tease: bool = True,
+def mini(compact: bool = False, playing: bool = True, elapsed: int = 96, regular: bool = False, show_next: bool = False,
          scrub_hover: bool = False, empty: bool = False, long_name: bool = False,
          interactive: bool = False) -> str:
     if empty:
@@ -198,15 +197,13 @@ def mini(compact: bool = False, playing: bool = True, elapsed: int = 96, tease: 
                 '<div class="tx"><span class="t2 i3">nothing playing</span><span class="by i3 ell">pick a track, or press space to resume</span></div></div>'
                 f'<div class="tp">{tp_buttons(False, disabled=True)}</div><div></div></div>')
     title = "The Unbearable Lightness of Being Awake at 4 A.M., Part Two (Live)" if long_name else "Undertow"
-    tease_html = ""
-    if tease and not compact:
-        tease_html = (f'<div class="next-tease"><span class="ls i2">NEXT</span>{cover(2, 28)}'
-                      '<span class="t3 ell i2" style="max-width:150px">Signal &amp; Static</span></div>')
+    byline = ('<span class="next-label">NEXT</span>Signal &amp; Static'
+              if show_next else ALBUMS[0][1])
     stamp = f"{elapsed // 60}:{elapsed % 60:02d}"
     hover = " is-hover" if scrub_hover else ""
     progress = f"{elapsed / 252:.4%}"
     tip = '<output style="left:49.2%">2:04</output>' if scrub_hover else ""
-    short = " short" if compact or not tease else ""
+    short = " short" if compact or regular else ""
     player_id = ' id="mp"' if interactive else ""
     title_id = ' id="bn"' if interactive else ""
     if interactive:
@@ -214,7 +211,7 @@ def mini(compact: bool = False, playing: bool = True, elapsed: int = 96, tease: 
                'aria-label="Playback position"><output></output>')
     return (f'<div class="mini{short}"{player_id}>'
             f'<div class="now">{cover(1, 48)}<div class="tx"><span{title_id} class="t2">{title}</span>'
-            f'<span class="by ell">{ALBUMS[0][1]}</span></div>{tease_html}</div>'
+            f'<span class="by ell">{byline}</span></div></div>'
             f'<div class="centre"><div class="time"><span>{stamp}</span><div class="seek{hover}">'
             f'<div class="rail"><b style="width:{progress}"></b></div>{tip}</div><span>4:12</span></div>'
             f'<div class="tp">{tp_buttons(playing)}</div></div>'
@@ -248,7 +245,7 @@ def album_row(n: int, title: str, dur: str, state: str = "", playing: bool = Fal
     cls = "row album " + state + (" playing" if playing else "")
     return (f'<div class="{cls}"><span class="idx">{idx}</span><span class="ttl ell">{title}</span>'
             f'<span class="sub ell">{"" if not playing else "NOW PLAYING"}</span>'
-            f'<span class="more">{ic("more", 18)}</span><span class="dur">{dur}</span></div>')
+            f'<span class="more">options</span><span class="dur">{dur}</span></div>')
 
 
 def playlist_row(n: int, title: str, artist: str, album: str, cv: int, dur: str, state: str = "", playing=False) -> str:
@@ -256,20 +253,20 @@ def playlist_row(n: int, title: str, artist: str, album: str, cv: int, dur: str,
     return (f'<div class="row playlist {state}{" playing" if playing else ""}"><span class="idx">{idx}</span>'
             f'{cover(cv, 40)}<span class="cell"><span class="ttl ell" style="display:block">{title}</span>'
             f'<span class="sub ell" style="display:block">{artist.upper()}</span></span>'
-            f'<span class="sub ell">{album.upper()}</span><span class="more">{ic("more", 18)}</span>'
+            f'<span class="sub ell">{album.upper()}</span><span class="more">options</span>'
             f'<span class="dur">{dur}</span></div>')
 
 
 def search_row(title: str, sub: str, cv: int, dur: str, state: str = "") -> str:
     return (f'<div class="row search {state}">{cover(cv, 44)}<span class="cell"><span class="ttl ell" style="display:block">{title}</span>'
             f'<span class="sub ell" style="display:block">{sub}</span></span><span class="dur">{dur}</span>'
-            f'<span class="more">{ic("more", 18)}</span></div>')
+            f'<span class="more">options</span></div>')
 
 
 def artist_row(n: int, title: str, album: str, cv: int, dur: str, state: str = "") -> str:
     return (f'<div class="row artist {state}"><span class="idx"><span class="idx-n">{n:02d}</span><span class="idx-play">{ic("play", 12)}</span></span>'
             f'{cover(cv, 40)}<span class="ttl ell">{title}</span><span class="sub ell">{album.upper()}</span>'
-            f'<span class="dur">{dur}</span></div>')
+            f'<span class="more">options</span><span class="dur">{dur}</span></div>')
 
 
 def upnext_row(title: str, artist: str, cv: int, dur: str, state: str = "", on_art=False) -> str:
@@ -415,7 +412,7 @@ def foundations() -> str:
                 f'<div style="margin-top:14px"><div class="lm">{name}</div><div class="num i2" style="margin-top:6px">{note}</div></div></div>')
     grid = (f'<div style="display:flex;gap:56px;align-items:flex-end">'
             + bp(900, 600, "compact · 900–999", 32, 4, "gutter 32 · 4 col · display −1 · Up Next = drawer")
-            + bp(1180, 760, "regular · 1000–1279", 40, 5, "gutter 40 · 5 col · no next tease")
+            + bp(1180, 760, "regular · 1000–1279", 40, 5, "gutter 40 · 5 col · shared byline")
             + bp(1440, 900, "wide · ≥ 1280", 56, 6, "gutter 56 · 6 col · Up Next rail ≥ 1200")
             + '</div>')
     chrome = (f'<div class="panel" style="margin-top:36px;height:220px;padding:0;overflow:hidden">'
@@ -456,13 +453,13 @@ def foundations() -> str:
                 f'<div class="bd i2" style="margin-top:6px">{dur} · {use}</div></div>')
     motion = (f'<div style="display:grid;grid-template-columns:repeat(3,260px) 1fr;gap:28px">'
               + curve("standard", (0.22, 0.61, 0.36, 1), "140–360ms", "hover, sheet, row")
-              + curve("emphasized", (0.16, 1, 0.3, 1), "600ms", "now playing")
+              + curve("emphasized", (0.16, 1, 0.3, 1), "220ms", "emphasis")
               + curve("exit", (0.4, 0, 1, 1), "140ms", "dismiss, toast out")
               + '<div style="display:flex;flex-direction:column;gap:0">'
               + "".join(f'<div style="display:grid;grid-template-columns:120px 80px 1fr;padding:12px 0;border-bottom:var(--rz-stroke-hairline)"><span class="lm">{n}</span><span class="num acc">{v}</span><span class="bd i2">{u}</span></div>'
                         for n, v, u in [("instant", "80ms", "pressed feedback"), ("fast", "140ms", "hover color / lift, focus ring"),
-                                        ("base", "220ms", "sheet, drawer, chip, toast in"), ("slow", "360ms", "page push, header collapse"),
-                                        ("home", "900ms", "critical damping · 41% at 150ms, 77% at 300ms, 98% at 600ms"), ("reduce motion", "0ms", "opacity only; skeleton pulse and EQ static")])
+                                        ("base", "220ms", "sheet, drawer, chip, toast in"), ("slow", "360ms", "header collapse"),
+                                        ("home", "900ms", "critical damping · 41% at 150ms, 77% at 300ms, 98% at 600ms"), ("reduce motion", "0ms", "instant byline and depth, static skeleton and EQ")])
               + '</div></div>')
     focus = (f'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:28px">'
              f'<div class="panel"><div class="ls i2" style="margin-bottom:18px">BUTTON · KEYBOARD FOCUS</div>{btn("Play album","primary","","is-focus","▶")}</div>'
@@ -477,7 +474,7 @@ def foundations() -> str:
             + sec("04", "space · grid · window", "4pt base. Three width classes plus a short-height modifier.", spacing)
             + sec("05", "stroke · elevation", "Zero radius. Hairlines over fills. Shadow only on overlays and art.",
                   f'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:28px">{strokes}</div>{elev}')
-            + sec("06", "motion", "Home · critically damped spring (ω = 9.4/s). Other transitions use the curves below.", motion)
+            + sec("06", "motion", "Depth · exponential 720 / 600 ms. Byline · 420 ms. See Motion &amp; Interaction and §3.16.", motion)
             + sec("07", "focus", "Keyboard focus is a separate layer from selection.", focus))
     return page("Resonant — Foundations", W, H, body)
 
@@ -505,7 +502,7 @@ def components() -> str:
                + '<div class="bd i2" style="margin-top:14px">Uses <b>secondary</b>, not magenta and not the ink fill. Magenta is reserved for the one primary verb per view (play). Creating a list is a management action; the old ink-filled variant out-shouted Play.</div></div>'
                + f'<div class="panel"><div class="ls i2" style="margin-bottom:16px">ANATOMY</div><div style="display:flex;gap:24px;align-items:center">{btn("Play album","primary","l","","▶")}<span class="num i2">h 28/36/44 · pad 12/20/28 · label-m / label-l · radius 0 · gap 8–10 · press = 1pt sink + pressed tone · ≥ 28pt hit</span></div></div></div>')
 
-    icons = ['shuffle', 'prev', 'next', 'repeat', 'queue', 'more', 'vol', 'search', 'plus']
+    icons = ['shuffle', 'prev', 'next', 'repeat', 'queue', 'vol', 'search', 'plus']
     iconrow = "".join(f'<div style="display:flex;flex-direction:column;align-items:center;gap:8px"><span class="ibtn">{ic(n)}</span><span class="ls i2">{n}</span></div>' for n in icons)
     ibtns = (f'<div style="display:flex;gap:24px;align-items:flex-end">{iconrow}</div>'
              f'<div class="stategrid" style="grid-template-columns:200px repeat(6,1fr);margin-top:28px"><span class="h"></span>'
@@ -563,7 +560,7 @@ def components() -> str:
                   + album_row(5, "Neap", "2:57", "is-focus") + '</div></div>')
     rows_spec = (rows_variants + '<div class="ls i2" style="margin:44px 0 16px">ROW STATE MATRIX (ALBUM VARIANT; SAME RULES FOR ALL FIVE)</div>'
                  + f'<div style="display:flex;flex-direction:column;gap:0;max-width:1300px">{row_state}</div>'
-                 + '<div class="note" style="margin-top:20px;max-width:1300px">Click = <b>select</b> · double-click / Return = <b>play</b> · hover reveals ▶ in the index cell and the ⋯ menu (always present in the DOM, so right-click and keyboard menu work). '
+                 + '<div class="note" style="margin-top:20px;max-width:1300px">Click row = <b>select</b> · click title = play · double-click / Return = <b>play</b> · hover reveals ▶ in the index cell and options (also on focus or selection, right-click or Shift + F10). '
                    '<b>No hover indent</b> — the old 12pt shift made text jitter. Playing = magenta title + equaliser glyph, never a fill. Selected = ink4 fill. Keyboard focus = ink outline, never combined with the selected fill in the same frame.</div>')
 
     cards = (f'<div style="display:grid;grid-template-columns:repeat(6,200px);gap:28px">'
@@ -644,7 +641,7 @@ def components() -> str:
                 f'<div class="bdl i2" style="margin-top:12px;max-width:400px">{body}</div><div style="display:flex;gap:12px;margin-top:24px">{actions}</div></div>')
     sk_rows = "".join(f'<div style="display:grid;grid-template-columns:28px 1fr 56px;gap:20px;align-items:center;height:56px;border-bottom:var(--rz-stroke-hairline)"><div class="sk line" style="width:20px"></div><div class="sk line shine" style="width:{w}%"></div><div class="sk line" style="width:40px"></div></div>' for w in (62, 48, 70, 40))
     empties = (f'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:28px">'
-               + state_panel("PLAYLISTS · EMPTY", "no playlists yet", "Make a list, then add songs from any album with ⋯ → Add to playlist.", btn("New playlist", "secondary", "", "", "+") + '<span class="kbd" style="align-self:center">⌘N</span>', "plus")
+               + state_panel("PLAYLISTS · EMPTY", "no playlists yet", "Make a list, then add songs from any album with options → add to playlist.", btn("New playlist", "secondary", "", "", "+") + '<span class="kbd" style="align-self:center">⌘N</span>', "plus")
                + state_panel("NOT FOUND · 404", "album not found", "It may have been removed from your Music folder or the source was disconnected.", btn("Back", "secondary", "", "", "←") + btn("Go to albums", "ghost"), "search")
                + state_panel("ERROR · LOCAL", "search is unavailable", "The library index couldn’t be read. Your music is untouched.", btn("Try again", "primary") + btn("Library sources…", "ghost"), "warn")
                + f'<div class="panel" style="height:340px"><div class="ls i2" style="margin-bottom:18px">LOADING · SKELETON</div><div class="sk shine" style="height:44px;width:60%"></div><div style="height:20px"></div>{sk_rows}<div class="ls i3" style="margin-top:14px">NO SPINNER · SHIMMER 1.2s · REDUCE MOTION = STATIC</div></div>'
@@ -836,7 +833,7 @@ def albums_window(bare: bool = False) -> str:
     right = '<div class="chips"><span class="lab">SORT</span><span class="chip sel">A → Z</span><span class="chip">Artist</span><span class="chip">Year</span><span class="chip">Added</span></div>'
     body = (pivotbar("albums") + page_head("COLLECTION · 248 ALBUMS · A → Z", right)
             + f'<div style="flex:1;overflow:hidden;padding:24px 56px 0"><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:40px 24px">{cards}</div></div>'
-            + mini())
+            + mini(show_next=True, elapsed=6))
     return (window if bare else win)(1440, 900, body)
 
 
@@ -852,12 +849,12 @@ def album_detail_window(compact: bool = False, long: bool = False) -> str:
         title += '<div class="hero-note">deluxe edition · 2024 remaster</div>'
     artist = "Marisol Vega &amp; The Night Shift Orchestra" if long else "Marisol Vega"
     small = " s" if compact else ""
-    sq = 36 if compact else 44
-    tools = "".join(f'<span class="ibtn" style="border:1px solid var(--rz-on-art-40);width:{sq}px;height:{sq}px;color:var(--rz-ink)">{ic(n, 18)}</span>' for n in ["plus", "more"])
+    words = ["shuffle", "add to queue", "add to playlist"]
+    tools = "".join(f'<span class="action-word">{name}</span>' for name in words)
     header = (f'<div style="display:flex;gap:{24 if compact else 32}px;padding:{12 if compact else 20}px {g}px 0">'
               f'{cover(cv, cov)}<div style="min-width:0;flex:1;height:{cov}px;display:flex;flex-direction:column;justify-content:space-between">'
               f'<div>{title}</div><div><div class="t1 ell" style="margin-bottom:{10 if compact else 16}px">{artist}<span style="color:var(--rz-on-art-55)">&ensp;2021, 10 tracks, 46 min</span></div>'
-              f'<div class="hero-acts" style="display:flex">{btn("play album", "primary", "hero" + small)}{btn("shuffle", "secondary", "hero" + small)}{tools}</div></div></div></div>')
+              f'<div class="hero-acts" style="display:flex">{btn("play album", "primary", "hero" + small)}{tools}</div></div></div></div>')
     body = (home_bg(cv, w) + '<div class="hero-shade list"></div>' + pivotbar("albums", compact=compact)
             + f'<div style="flex:1;overflow:hidden;position:relative">{back_row(g)}{header}<div class="rows on-art" style="padding:0 {g}px;margin-top:{8 if compact else 28}px">{rows}</div></div>'
             + mini(compact=compact))
@@ -967,7 +964,7 @@ def state_window(kind: str) -> str:
         content = (f'<div style="padding:40px 32px;display:flex;flex-direction:column;justify-content:center;flex:1">'
                    f'<div style="display:flex;gap:40px;align-items:center"><div style="width:200px;flex:none"><div class="mosaic-empty">+</div></div>'
                    f'<div><div class="ls i2">PLAYLISTS · EMPTY</div><div class="d4" style="margin-top:14px">no playlists yet</div>'
-                   f'<div class="bdl i2" style="margin-top:14px;max-width:420px">Make a list, then add songs from any album, search result or the queue with ⋯ → Add to playlist.</div>'
+                   f'<div class="bdl i2" style="margin-top:14px;max-width:420px">Make a list, then add songs from any album, search result or the queue with options → add to playlist.</div>'
                    f'<div style="display:flex;gap:12px;margin-top:24px;align-items:center">{btn("New playlist","secondary","","","+")}<span class="kbd">⌘N</span></div></div></div></div>')
         return win(900, 600, pivotbar("playlists", compact=True) + content + mini(compact=True), "compact")
     if kind == "notfound":
@@ -1067,7 +1064,8 @@ def np_window(w: int, h: int, mode: str, bare: bool = False) -> str:
     meta = (f'<div style="position:absolute;left:{g}px;bottom:{128 if not compact else 120}px;display:flex;gap:24px;align-items:flex-end;width:{meta_w}px;z-index:4">'
             f'{cover(1, 160 if not compact else 112, "lo")}<div style="min-width:0;flex:1"><div class="ls" style="color:var(--rz-on-art-72)">FROM LOW TIDE ATLAS · 2021</div>'
             f'<div class="{"d3" if not compact else "d4"}" style="margin-top:10px;color:var(--rz-on-art-100);text-transform:lowercase">undertow</div>'
-            f'<div class="t1" style="margin-top:8px;color:var(--rz-on-art-72)">Marisol Vega</div></div></div>')
+            f'<div class="t1" style="margin-top:8px;color:var(--rz-on-art-72)">Marisol Vega</div></div></div>'
+            f'<span class="action-word" style="position:absolute;right:{408 if mode == "rail" else g}px;bottom:130px;z-index:4">song options</span>')
     scrub = (f'<div style="position:absolute;left:{g}px;right:{(320 + 56 + 32) if mode == "rail" else g}px;bottom:84px;z-index:4">'
              f'<div class="scrub is-hover"><div class="track"></div><div class="fill" style="width:38%"></div><div class="knob" style="left:38%"></div>'
              + ('<span class="tip" style="left:52%">2:11</span>' if mode == "rail" else "")
@@ -1104,9 +1102,9 @@ def mini_spec() -> str:
     def frame(inner, w=1440):
         return f'<div style="width:{w}px;--g:{32 if w < 1000 else 40 if w < 1280 else 56}px;background:var(--rz-paper);outline:var(--rz-stroke-hairline);display:flex;flex-direction:column;padding-top:28px">{inner}</div>'
     items = [
-        ("4.1", "Mini player · playing", "≥ 1100 · next tease is static, not rotating", frame(mini(tease=True))),
-        ("4.2", "Mini player · scrubber hover", "3 → 5 · 10pt knob · hover previews without seeking", frame(mini(scrub_hover=True, tease=True))),
-        ("4.3", "Mini player · paused · regular", "1000–1099 · tease hidden", frame(mini(playing=False, tease=False), 1040)),
+        ("4.1", "Mini player · playing", "Artist first · NEXT at 5 s on every width", frame(mini())),
+        ("4.2", "Mini player · scrubber hover", "At 0:06 · NEXT and seek hover are independent", frame(mini(scrub_hover=True, show_next=True, elapsed=6))),
+        ("4.3", "Mini player · paused · regular", "1000–1099 · artist stays visible", frame(mini(playing=False, regular=True), 1040)),
         ("4.4", "Mini player · compact", "900 · long title · zero progress", frame(mini(compact=True, elapsed=0, long_name=True), 900)),
         ("4.5", "Mini player · nothing playing", "idle, disabled transport", frame(mini(empty=True))),
     ]
@@ -1116,7 +1114,7 @@ def mini_spec() -> str:
     anatomy = (f'<div class="panel" style="width:1440px;margin-bottom:56px"><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:28px">'
                f'<div><div class="lm acc">height 72</div><div class="bd i2" style="margin-top:6px">Art 48 on gutter 56 / 40 / 32. Title and artist stay on one line each. Centre time at y 14 and transport at y 46.</div></div>'
                f'<div><div class="lm acc">seek 324 / 196</div><div class="bd i2" style="margin-top:6px">Always visible above play. 28pt target, 12pt gap to each time. Click or drag. Focused ←/→ ±5s, ⇧⌘←/→ ±15s.</div></div>'
-               f'<div><div class="lm acc">no rotation</div><div class="bd i2" style="margin-top:6px">The 5.5s “now ↔ up next” rotator is removed. Next track sits in a static tease slot (≥ 1100) and in the Up Next rail.</div></div>'
+               f'<div><div class="lm acc">one byline</div><div class="bd i2" style="margin-top:6px">Artist → NEXT + title at 5 s. Restore at 9.45 s. Show once more in the last 10 s. Keep the current title and art fixed.</div></div>'
                f'<div><div class="lm acc">click targets</div><div class="bd i2" style="margin-top:6px">Art + title open Now Playing (⌘L). Queue button toggles the Up Next rail/drawer. Play = magenta disc 36.</div></div></div></div>')
     return out + anatomy
 
@@ -1156,13 +1154,13 @@ def collection_rows(playlist: bool) -> str:
             title = ["Open Water", "Last Ferry", "Inland", "Sun Lines", "After Dark", "The Coast", "Deep Blue", "Nightfall"][k - 10]
         if not playlist and k >= 6:
             album, cv = ("The Coast", 12) if k < 12 else ("After Dark", 4)
-        number = ic("grip", 18) if playlist else f"{k + 1:02d}"
+        number = f"{k + 1:02d}"
         if k == 0:
             number = '<span class="eq"><i></i><i></i><i></i></span>'
         sub = f'<div class="subline ell">{artist}</div>' if playlist else ""
         rows.append(f'<div class="song{" active" if k == 0 else ""}"><span class="snum">{number}</span>'
                     f'{cover(cv, 40)}<div class="bodycopy"><div class="title ell">{title}</div>{sub}</div>'
-                    f'<span class="ell">{album}</span><span></span><span class="clock">{duration}</span></div>')
+                    f'<span class="ell">{album}</span><span class="more">options</span><span class="clock">{duration}</span></div>')
     return '<div class="flow">' + "".join(rows) + '</div>'
 
 
@@ -1194,12 +1192,13 @@ def collection_detail(kind: str, width: int, live: bool = False) -> str:
         meta = ('<div class="emptyline">Choose the first song for this playlist.</div>' if no_art
                 else f'<div class="credit">{text}</div>')
         button_size = "hero s" if short else "hero"
-        more = f'<span class="ibtn">{ic("more", 20)}</span>'
+        edit = '<span class="action-word">edit playlist</span>'
         art = ""
         albums = kind == "albums"
         if playlist:
             actions = "" if no_art else btn("play playlist", "primary", button_size)
-            actions += btn("add songs", "primary" if no_art else "secondary", button_size) + more
+            actions += (btn("add songs", "primary", button_size) if no_art else
+                        '<span class="action-word">add songs</span><span class="action-word">add to queue</span>') + edit
             if not no_art:
                 art = '<div class="sleeve">' + "".join(cover(n, size // 2) for n in [1, 2, 8, 4]) + '</div>'
         else:
@@ -1220,7 +1219,8 @@ def collection_detail(kind: str, width: int, live: bool = False) -> str:
                     f'<span style="color:var(--rz-accent)">{ic("warn",16)}</span>'
                     f'<span class="msg">Couldn’t save the new order — the library is read-only</span>'
                     f'{btn("Dismiss","ghost","s")}</div>')
-    return window(width, height, chrome + '<div class="vista">' + content + '</div>' + mini(compact=short), cls)
+    return window(width, height, chrome + '<div class="vista">' + content + '</div>' + mini(compact=short, show_next=kind == "list" and compact,
+                                      elapsed=6 if kind == "list" and compact else 96), cls)
 
 
 def collection_board() -> str:
