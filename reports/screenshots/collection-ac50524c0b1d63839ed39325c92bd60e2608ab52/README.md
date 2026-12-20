@@ -35,7 +35,7 @@ Motion frames use the preserved two-times ScreenCaptureKit harness. The upper-le
 
 ## Unresolved native failures and limits
 
-The 900/1100 sequences above passed. After repeated sequences and a resize to 1440, an outside-release drag remained on songs; diagnostic logs show an allowed real mouseDown but no DragGesture callback. A fresh 1440 window completed a forward inside drag, but a subsequent reverse drag remained on albums. Those failures are preserved in `logs/ac-wide-sequence*`, `logs/ac-wide-inside-reverse*`, `logs/diagnostic3-app.log` and `logs/diagnostic4-app.log`; the successful forward image does not clear them.
+The 900/1100 sequences above passed. After repeated sequences and a resize to 1440, an outside-release drag remained on songs; diagnostic logs show an allowed real mouseDown but no DragGesture callback. A fresh 1440 window completed a forward inside drag, but a subsequent reverse drag remained on albums. Those failures are preserved in `logs/zune239-review5-ac-wide-sequence*`, `logs/zune239-review5-ac-wide-inside-reverse*`, `logs/zune239-review5-diagnostic3-app.log` and `logs/zune239-review5-diagnostic4-app.log`; the successful forward image does not clear them.
 
 The queue's first and second entry markers passed as shown. Continuing to the third entry hit the demo missing-file path and stopped playback; `logs/queue-third*.json` show the cleared playing state. No successful third-entry native marker is claimed. Direct engine/store tests cover both duplicate entries and filtered unresolved entries without relying on audio files.
 
