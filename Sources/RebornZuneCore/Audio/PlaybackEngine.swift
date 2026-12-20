@@ -71,6 +71,9 @@ public final class PlaybackEngine {
     @ObservationIgnored
     private var activeEntryIDs: [UUID] = []
 
+    @ObservationIgnored
+    private var sourceEntryIDsByQueueEntryID: [UUID: UUID] = [:]
+
     /// Index in `queue` of the track currently playing (or about to play).
     /// `nil` means stopped / queue empty.
     @ObservationIgnored
@@ -80,6 +83,10 @@ public final class PlaybackEngine {
         guard currentItem != nil, let currentIndex, activeEntryIDs.indices.contains(currentIndex)
         else { return nil }
         return activeEntryIDs[currentIndex]
+    }
+
+    public var currentSourceEntryID: UUID? {
+        currentEntryID.map { sourceEntryIDsByQueueEntryID[$0] ?? $0 }
     }
 
     @ObservationIgnored
@@ -153,6 +160,7 @@ public final class PlaybackEngine {
         sourceEntryIDs: [UUID]? = nil
     ) {
         playbackError = nil
+        sourceEntryIDsByQueueEntryID = [:]
         originalQueue = items
         if let sourceEntryIDs, sourceEntryIDs.count == items.count {
             originalEntryIDs = sourceEntryIDs
@@ -194,6 +202,7 @@ public final class PlaybackEngine {
     /// Restores resolved Tracks in their persisted active order, paused at the saved position.
     public func restoreQueue(_ snapshot: PlaybackQueueSnapshot, resolving resolve: (UUID) -> Music?) {
         tearDownPlayer()
+        sourceEntryIDsByQueueEntryID = [:]
         originalQueue = []
         originalEntryIDs = []
         queue = []
@@ -253,8 +262,8 @@ public final class PlaybackEngine {
     }
 
     /// Inserts a Track immediately after the current Track without changing playback.
-    public func playNext(_ item: Music) {
-        playNext([item])
+    public func playNext(_ item: Music, sourceEntryID: UUID? = nil) {
+        insert([item], afterCurrent: true, sourceEntryID: sourceEntryID)
     }
 
     /// Inserts a snapshot of Tracks immediately after the current Track.
@@ -263,8 +272,8 @@ public final class PlaybackEngine {
     }
 
     /// Appends a Track to the logical Queue without changing playback.
-    public func playLater(_ item: Music) {
-        playLater([item])
+    public func playLater(_ item: Music, sourceEntryID: UUID? = nil) {
+        insert([item], afterCurrent: false, sourceEntryID: sourceEntryID)
     }
 
     /// Appends a snapshot of Tracks to the logical Queue.
@@ -272,11 +281,14 @@ public final class PlaybackEngine {
         insert(items, afterCurrent: false)
     }
 
-    private func insert(_ items: [Music], afterCurrent: Bool) {
+    private func insert(_ items: [Music], afterCurrent: Bool, sourceEntryID: UUID? = nil) {
         guard !items.isEmpty else { return }
         let currentEntryID = currentIndex.map { activeEntryIDs[$0] }
         let activeIndex = afterCurrent ? (currentIndex.map { $0 + 1 } ?? 0) : queue.count
         let entryIDs = items.map { _ in UUID() }
+        if let sourceEntryID, let entryID = entryIDs.first {
+            sourceEntryIDsByQueueEntryID[entryID] = sourceEntryID
+        }
         queue.insert(contentsOf: items, at: activeIndex)
         activeEntryIDs.insert(contentsOf: entryIDs, at: activeIndex)
 

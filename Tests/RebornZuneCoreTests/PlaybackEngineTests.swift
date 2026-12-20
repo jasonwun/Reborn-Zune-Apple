@@ -269,6 +269,40 @@ final class PlaybackEngineTests: XCTestCase {
         XCTAssertEqual(engine.upNext, [next, b, c, later])
     }
 
+    func testInsertedTrackKeepsQueueIdentityAndReportsPlaylistSource() {
+        let engine = PlaybackEngine()
+        let a = makeMusic("a"), b = makeMusic("b"), inserted = makeMusic("inserted")
+        let first = UUID(), second = UUID(), insertedSource = UUID()
+        engine.setQueue([a, b], sourceEntryIDs: [first, second])
+
+        engine.playNext(inserted, sourceEntryID: insertedSource)
+        engine.next()
+
+        XCTAssertEqual(engine.currentItem, inserted)
+        XCTAssertNotEqual(engine.currentEntryID, insertedSource)
+        XCTAssertEqual(engine.currentSourceEntryID, insertedSource)
+    }
+
+    func testRepeatedPlayLaterKeepsDistinctQueueEntriesWithSharedPlaylistSource() throws {
+        let engine = PlaybackEngine()
+        let track = makeMusic("duplicate")
+        let initialSource = UUID(), duplicateSource = UUID()
+        engine.setQueue([track], sourceEntryIDs: [initialSource])
+        engine.playLater(track, sourceEntryID: duplicateSource)
+        engine.playLater(track, sourceEntryID: duplicateSource)
+
+        engine.next()
+        let firstQueueEntry = try XCTUnwrap(engine.currentEntryID)
+        XCTAssertEqual(engine.currentSourceEntryID, duplicateSource)
+        engine.next()
+        let secondQueueEntry = try XCTUnwrap(engine.currentEntryID)
+
+        XCTAssertNotEqual(firstQueueEntry, secondQueueEntry)
+        XCTAssertNotEqual(firstQueueEntry, duplicateSource)
+        XCTAssertNotEqual(secondQueueEntry, duplicateSource)
+        XCTAssertEqual(engine.currentSourceEntryID, duplicateSource)
+    }
+
     func testUpNextReorderDeleteAndClearRetainCurrentTrack() {
         let engine = PlaybackEngine()
         let a = makeMusic("a"), b = makeMusic("b"), c = makeMusic("c"), d = makeMusic("d")

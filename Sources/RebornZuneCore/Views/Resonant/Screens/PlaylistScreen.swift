@@ -256,7 +256,7 @@ public struct PlaylistScreen: View {
             track: resolved.track,
             interactionID: resolved.id.uuidString,
             coverEntry: album(for: resolved.track).map(rowCover(for:)),
-            playing: engine.currentEntryID == resolved.id,
+            playing: engine.currentSourceEntryID == resolved.id,
             selected: trackInteraction.selectedTrackIDs.contains(resolved.id.uuidString),
             disabled: availabilityByTrackID[resolved.track.id] == .missing,
             playlistActions: playlistActions,
@@ -269,8 +269,8 @@ public struct PlaylistScreen: View {
                 engine.play()
             },
             onSelect: { select(resolved.id.uuidString) },
-            onPlayNext: { engine.playNext(resolved.track) },
-            onPlayLater: { engine.playLater(resolved.track) },
+            onPlayNext: { engine.playNext(resolved.track, sourceEntryID: resolved.id) },
+            onPlayLater: { engine.playLater(resolved.track, sourceEntryID: resolved.id) },
             onRemove: { onRemoveEntry(playlist, resolved.entry) },
             onOpenAlbum: album(for: resolved.track).map { album in { onOpenAlbum(album) } },
             onOpenArtist: {
