@@ -1,0 +1,20 @@
+Building for debugging...
+[1 / 1]
+[2 / 7] RebornZuneCoreTests-product
+[4 / 9] RebornZuneCoreTests-product
+[9 / 13] RebornZuneCoreTests-product
+Build complete! (1.58 sec)
+Test Suite 'Selected tests' started at 2026-12-20 15:18:23.182.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-20 15:18:23.183.
+Test Suite 'ResonantDemoLibraryTests' started at 2026-12-20 15:18:23.183.
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testDebugMediaDirectoryOverridesOnlyDemoTrackURLRoot]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Tests/RebornZuneCoreTests/ResonantDemoLibraryTests.swift:16: error: -[RebornZuneCoreTests.ResonantDemoLibraryTests testDebugMediaDirectoryOverridesOnlyDemoTrackURLRoot] : XCTAssertEqual failed: ("Optional("/container/audio/a01-01")") is not equal to ("Optional("/container/audio/a01-01.wav")")
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testDebugMediaDirectoryOverridesOnlyDemoTrackURLRoot]' failed (0.407 seconds).
+Test Suite 'ResonantDemoLibraryTests' failed at 2026-12-20 15:18:23.590.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.407 (0.407) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-20 15:18:23.590.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.407 (0.407) seconds
+Test Suite 'Selected tests' failed at 2026-12-20 15:18:23.590.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.407 (0.408) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)

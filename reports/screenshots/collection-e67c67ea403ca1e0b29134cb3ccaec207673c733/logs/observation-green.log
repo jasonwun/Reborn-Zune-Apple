@@ -1,0 +1,42 @@
+Building for debugging...
+[1 / 1]
+[2 / 12] RebornZuneCore
+[4 / 14] RebornZuneCore
+[17 / 27] RebornZuneCore
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/MiniPlayer.swift:56:62: warning: call to main actor-isolated static method 'formatTime' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 53 |     }
+ 54 |
+ 55 |     public static func timeColumnWidth(duration: TimeInterval) -> CGFloat {
+    |                        `- note: add '@MainActor' to make static method 'timeColumnWidth(duration:)' part of global actor 'MainActor'
+ 56 |         max(minimumTimeColumnWidth, CGFloat(ResonantScrubber.formatTime(duration).count) * 8)
+    |                                                              `- warning: call to main actor-isolated static method 'formatTime' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 57 |     }
+ 58 |
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantScrubber.swift:195:24: note: calls to static method 'formatTime' from outside of its actor context are implicitly asynchronous
+193 |     }
+194 |
+195 |     public static func formatTime(_ seconds: TimeInterval) -> String {
+    |                        |- note: calls to static method 'formatTime' from outside of its actor context are implicitly asynchronous
+    |                        `- note: main actor isolation inferred from conformance to protocol 'View'
+196 |         guard seconds.isFinite, seconds >= 0 else { return "0:00" }
+197 |         let total = Int(seconds.rounded(.down))
+
+[#ActorIsolatedCall]: <https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call>
+[23 / 31] RebornZuneCore
+[25 / 30] RebornZuneCoreTests-product
+[36 / 41] RebornZuneCoreTests-product
+[38 / 41] RebornZuneCoreTests-product
+[40 / 44] RebornZuneCoreTests-product
+Build complete! (5.93 sec)
+Test Suite 'Selected tests' started at 2026-12-20 15:45:23.288.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-20 15:45:23.289.
+Test Suite 'PlaybackEngineTests' started at 2026-12-20 15:45:23.289.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testCurrentIndexChangeIsObservableBetweenDuplicateTracks]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testCurrentIndexChangeIsObservableBetweenDuplicateTracks]' passed (0.013 seconds).
+Test Suite 'PlaybackEngineTests' passed at 2026-12-20 15:45:23.302.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.013 (0.013) seconds
+Test Suite 'RebornZuneCoreTests.xctest' passed at 2026-12-20 15:45:23.302.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.013 (0.013) seconds
+Test Suite 'Selected tests' passed at 2026-12-20 15:45:23.302.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.013 (0.014) seconds

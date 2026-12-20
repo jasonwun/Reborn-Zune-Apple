@@ -1,0 +1,26 @@
+Building for debugging...
+[1 / 1]
+[2 / 12] RebornZuneCore
+[4 / 14] RebornZuneCore
+[9 / 17] RebornZuneCore
+[11 / 12] RebornZuneCoreTests-product
+Build complete! (3.31 sec)
+Test Suite 'Selected tests' started at 2026-12-20 15:19:14.399.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-20 15:19:14.400.
+Test Suite 'ResonantDemoLibraryTests' started at 2026-12-20 15:19:14.400.
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testDebugMediaDirectoryOverridesOnlyDemoTrackURLRoot]' started.
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testDebugMediaDirectoryOverridesOnlyDemoTrackURLRoot]' passed (0.194 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testDemoLibraryProducesNoBlackTiles]' started.
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testDemoLibraryProducesNoBlackTiles]' passed (0.072 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testDirectPlaybackIsLimitedToTheDebugMediaDirectory]' started.
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testDirectPlaybackIsLimitedToTheDebugMediaDirectory]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testEveryDemoTrackHasDecodableArtwork]' started.
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testEveryDemoTrackHasDecodableArtwork]' passed (0.069 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testSynthesizedArtworkVariesPerAlbum]' started.
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testSynthesizedArtworkVariesPerAlbum]' passed (0.004 seconds).
+Test Suite 'ResonantDemoLibraryTests' passed at 2026-12-20 15:19:14.738.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.338 (0.338) seconds
+Test Suite 'RebornZuneCoreTests.xctest' passed at 2026-12-20 15:19:14.738.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.338 (0.338) seconds
+Test Suite 'Selected tests' passed at 2026-12-20 15:19:14.738.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.338 (0.339) seconds

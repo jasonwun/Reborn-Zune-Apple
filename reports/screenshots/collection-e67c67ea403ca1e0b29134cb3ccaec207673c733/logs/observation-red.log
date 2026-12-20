@@ -1,0 +1,21 @@
+Building for debugging...
+[1 / 1]
+[2 / 7] RebornZuneCoreTests-product
+[4 / 9] RebornZuneCoreTests-product
+[8 / 11] RebornZuneCoreTests-product
+[10 / 14] RebornZuneCoreTests-product
+Build complete! (1.79 sec)
+Test Suite 'Selected tests' started at 2026-12-20 15:44:37.188.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-20 15:44:37.189.
+Test Suite 'PlaybackEngineTests' started at 2026-12-20 15:44:37.189.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testCurrentIndexChangeIsObservableBetweenDuplicateTracks]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Tests/RebornZuneCoreTests/PlaybackEngineTests.swift:371: error: -[RebornZuneCoreTests.PlaybackEngineTests testCurrentIndexChangeIsObservableBetweenDuplicateTracks] : Asynchronous wait failed: Exceeded timeout of 0.1 seconds, with unfulfilled expectations: "Current queue index published".
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testCurrentIndexChangeIsObservableBetweenDuplicateTracks]' failed (0.428 seconds).
+Test Suite 'PlaybackEngineTests' failed at 2026-12-20 15:44:37.618.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.428 (0.429) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-20 15:44:37.618.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.428 (0.429) seconds
+Test Suite 'Selected tests' failed at 2026-12-20 15:44:37.618.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.428 (0.430) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)

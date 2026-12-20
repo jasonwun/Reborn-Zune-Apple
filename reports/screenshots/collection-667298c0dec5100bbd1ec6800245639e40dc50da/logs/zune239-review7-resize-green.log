@@ -1,0 +1,40 @@
+Building for debugging...
+[1 / 1]
+[1 / 7] RebornZuneCoreTests-product
+[2 / 12] RebornZuneCore
+[5 / 15] RebornZuneCore
+[6 / 16] RebornZuneCore
+[12 / 20] RebornZuneCore
+[14 / 19] RebornZuneCoreTests-product
+[16 / 21] RebornZuneCoreTests-product
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Tests/RebornZuneCoreTests/CollectionDetailSpecTests.swift:348:15: warning: result of call to 'finish(phase:onCancel:onEnd:)' is unused [#NoUsage]
+346 |         XCTAssertFalse(state.canBegin)
+347 |
+348 |         state.finish(phase: .ended, onCancel: {}, onEnd: { _ in })
+    |               `- warning: result of call to 'finish(phase:onCancel:onEnd:)' is unused [#NoUsage]
+349 |         XCTAssertTrue(state.canBegin)
+350 |         state.begin(excluded: false, start: .songs)
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Tests/RebornZuneCoreTests/CollectionDetailSpecTests.swift:373:15: warning: result of call to 'finish(phase:onCancel:onEnd:)' is unused [#NoUsage]
+371 |
+372 |         input.updateWindowSize(CGSize(width: 1440, height: 900)) { state.reset() }
+373 |         state.finish(phase: .ended, onCancel: {}, onEnd: { staleTarget = $0 })
+    |               `- warning: result of call to 'finish(phase:onCancel:onEnd:)' is unused [#NoUsage]
+374 |
+375 |         XCTAssertNil(staleTarget)
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+[22 / 26] RebornZuneCoreTests-product
+[24 / 26] RebornZuneCoreTests-product
+Build complete! (8.36 sec)
+Test Suite 'Selected tests' started at 2026-12-20 15:03:08.722.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-20 15:03:08.723.
+Test Suite 'CollectionDetailSpecTests' started at 2026-12-20 15:03:08.723.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistResizePreventsStaleEndedFromCommittingOldGesture]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistResizePreventsStaleEndedFromCommittingOldGesture]' passed (0.001 seconds).
+Test Suite 'CollectionDetailSpecTests' passed at 2026-12-20 15:03:08.725.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'RebornZuneCoreTests.xctest' passed at 2026-12-20 15:03:08.725.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'Selected tests' passed at 2026-12-20 15:03:08.725.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.003) seconds

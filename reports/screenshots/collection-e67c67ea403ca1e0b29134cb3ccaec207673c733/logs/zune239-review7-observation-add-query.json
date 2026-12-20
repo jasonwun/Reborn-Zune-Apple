@@ -1,0 +1,54 @@
+{
+  "id": "2709e07d-db71-4640-a2de-ddcf6e6b8da3",
+  "ok": true,
+  "result": {
+    "screenshotStatus": {
+      "reason": "no_screenshot_flag",
+      "state": "skipped"
+    },
+    "snapshot": {
+      "id": "9ECD3589-6101-4F2A-B513-F18E1702273D",
+      "window": {
+        "title": "Reborn Zune",
+        "isOffscreen": false,
+        "x": 0,
+        "isMinimized": false,
+        "y": 33,
+        "platform": {
+          "layer": 0
+        },
+        "height": 700,
+        "width": 1100,
+        "screenIndex": 0,
+        "id": 67976
+      },
+      "coordinateSpace": "window",
+      "disabledElementIndexes": [
+        17,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "truncation": {
+        "maxNodes": 1200,
+        "maxDepthReached": false,
+        "maxDepth": 64,
+        "truncated": false
+      },
+      "elementCount": 55,
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 27080)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n1 of 55 elements match \"add to queue\"; showing them with their ancestors.\n0 standard window Reborn Zune\n\t32 scroll area, Secondary Actions: scroll up, scroll down\n\t\t33 list, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t38 button add to queue\n\nThe focused UI element is 1 button home.",
+      "focusedElementId": 1,
+      "app": {
+        "pid": 27080,
+        "name": "Reborn Zune",
+        "bundleId": "dev.yjd.rebornzune.macos"
+      }
+    },
+    "screenshot": null
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

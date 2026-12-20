@@ -1,0 +1,58 @@
+{
+  "id": "eb21f410-2f24-45be-bce6-2c27506e6c5e",
+  "ok": true,
+  "result": {
+    "snapshot": {
+      "coordinateSpace": "window",
+      "elementCount": 55,
+      "disabledElementIndexes": [],
+      "window": {
+        "isOffscreen": false,
+        "x": 0,
+        "height": 700,
+        "title": "Reborn Zune",
+        "width": 1100,
+        "screenIndex": 0,
+        "isMinimized": false,
+        "y": 33,
+        "platform": {
+          "layer": 0
+        },
+        "id": 67881
+      },
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 90279)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n0 standard window Reborn Zune\n\t1 button home\n\t2 button albums\n\t3 button playlists\n\t4 button artists\n\t5 button search\n\t6 button Settings\n\t31 button Back to playlists\n\t32 scroll area, Secondary Actions: scroll up, scroll down\n\t\t33 list, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t34 text 夜航电台\n\t\t\t35 text 3 songs · 12 min\n\t\t\t36 button play playlist\n\t\t\t37 button add songs\n\t\t\t38 button add to queue\n\t\t\t39 button Edit playlist\n\t\t\t40 image Playlist cover\n\t\t\t41 container Slow Year, Wayne Holloway, 3:51\n\t\t\t\t43 image\n\t\t\t\t44 button Play Slow Year\n\t\t\t\t45 text Wayne Holloway\n\t\t\t\t46 text Long Island City\n\t\t\t\t47 text 3:51\n\t\t\t48 container See You at the Bridge, Wayne Holloway, 3:51\n\t\t\t\t49 text 02\n\t\t\t\t50 image\n\t\t\t\t51 button Play See You at the Bridge\n\t\t\t\t52 text Wayne Holloway\n\t\t\t\t53 text Long Island City\n\t\t\t\t54 text 3:51\n\t\t\t55 container See You at the Bridge, Wayne Holloway, 3:51\n\t\t\t\t56 text 03\n\t\t\t\t57 image\n\t\t\t\t58 button Play See You at the Bridge\n\t\t\t\t59 text Wayne Holloway\n\t\t\t\t60 text Long Island City\n\t\t\t\t61 text 3:51\n\t62 button Open Now Playing\n\t16 button Slow Year\n\t15 text 0:00\n\t17 container Playback position 0:00 / 3:50, Secondary Actions: increment, decrement\n\t18 text 3:50\n\t63 text Wayne Holloway\n\t19 button Shuffle\n\t20 button Back\n\t21 button Play\n\t22 button Forward\n\t23 button Repeat 1\n\t24 image Volume High\n\t25 slider (settable) Volume, Value: 100, Secondary Actions: increment, decrement\n\t\t26 value indicator\n\t27 button Up Next\n\t28 close button\n\t29 full screen button, Secondary Actions: zoom the window\n\t30 minimize button\n\nThe focused UI element is 1 button home.",
+      "focusedElementId": 1,
+      "truncation": {
+        "maxNodes": 1200,
+        "maxDepthReached": false,
+        "maxDepth": 64,
+        "truncated": false
+      },
+      "id": "44556D70-6887-44D2-A763-B28A94246B0D",
+      "app": {
+        "name": "Reborn Zune",
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "pid": 90279
+      }
+    },
+    "screenshot": {
+      "height": 700,
+      "format": "png",
+      "width": 1100,
+      "scale": 1,
+      "path": "/var/folders/dh/lx1cgsl14wnd8z1178xmzd680000gn/T/orca-computer-use/eb21f410-2f24-45be-bce6-2c27506e6c5e-screenshot.png",
+      "dataOmitted": true,
+      "expiresAt": "2026-12-21T23:21:57.557Z"
+    },
+    "screenshotStatus": {
+      "state": "captured",
+      "metadata": {
+        "engine": "screenCaptureKit",
+        "windowId": 67881
+      }
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}
