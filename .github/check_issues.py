@@ -63,8 +63,10 @@ def has_section(lines, heading):
         if re.match(r"^#{1,2}(?:\s|$)", line):
             inside = line.lower() == "## " + heading
         elif inside and not re.match(r"^#{3,6}\s", line):
-            content = re.sub(r"^[-*+] +\[[ xX]\]", "", line)
-            if re.match(rf"^\s*(?:Part of |Blocked by:|Spec:|{TICKET}\s+(?:#|https://))", content, re.I):
+            content = re.sub(r"^(?:[-*+]|\d+[.)])(?:\s+|$)", "", line)
+            content = re.sub(r"^\[[ xX]\]\s*", "", content)
+            declaration = rf"(?:Part of|Blocked by:|Spec:|{TICKET})\s+{ISSUE}(?:,\s*{ISSUE})*\.?"
+            if re.fullmatch(declaration, content, re.I):
                 continue
             if re.search(r"\w", content):
                 return True
