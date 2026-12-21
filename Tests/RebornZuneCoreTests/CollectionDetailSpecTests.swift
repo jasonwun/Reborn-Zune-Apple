@@ -208,6 +208,10 @@ final class CollectionDetailSpecTests: XCTestCase {
 
         router.go(.playlists)
         router.go(.playlist("playlist"))
+        let newVisit = router.playlistDetailState(for: "playlist")
+        XCTAssertEqual(newVisit.scrollOffset, 0)
+        XCTAssertTrue(newVisit.trackInteraction.selectedTrackIDs.isEmpty)
+        XCTAssertNil(newVisit.focusedTarget)
         var secondInteraction = ResonantTrackInteractionState()
         secondInteraction.handle(.singleClick, trackID: "entry-9")
         router.updatePlaylistDetailState(for: "playlist") {

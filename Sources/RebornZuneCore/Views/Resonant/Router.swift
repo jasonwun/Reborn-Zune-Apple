@@ -174,6 +174,9 @@ public final class ResonantRouter {
         if case .artist(let name) = next {
             artistDetailStates[name] = ArtistDetailState()
         }
+        if case .playlist(let id) = next {
+            playlistDetailStates[id] = PlaylistDetailState()
+        }
         PerfProbe.mark("route.go.\(next.label)")
         history.append(current)
         if history.count > historyMax {
