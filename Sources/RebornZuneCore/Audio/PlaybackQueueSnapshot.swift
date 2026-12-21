@@ -10,6 +10,8 @@ public struct PlaybackQueueSnapshot: Equatable, Sendable {
     /// Per-entry identities preserve duplicate Track occurrences across edits and relaunch.
     public var originalEntryIDs: [UUID]
     public var activeEntryIDs: [UUID]
+    /// Source identities for active entries; empty for legacy snapshots.
+    public var activeSourceEntryIDs: [UUID]
 
     public init(
         originalTrackIDs: [UUID],
@@ -18,7 +20,8 @@ public struct PlaybackQueueSnapshot: Equatable, Sendable {
         position: TimeInterval,
         isShuffling: Bool,
         originalEntryIDs: [UUID] = [],
-        activeEntryIDs: [UUID] = []
+        activeEntryIDs: [UUID] = [],
+        activeSourceEntryIDs: [UUID] = []
     ) {
         self.originalTrackIDs = originalTrackIDs
         self.activeTrackIDs = activeTrackIDs
@@ -27,5 +30,6 @@ public struct PlaybackQueueSnapshot: Equatable, Sendable {
         self.isShuffling = isShuffling
         self.originalEntryIDs = originalEntryIDs
         self.activeEntryIDs = activeEntryIDs
+        self.activeSourceEntryIDs = activeSourceEntryIDs
     }
 }

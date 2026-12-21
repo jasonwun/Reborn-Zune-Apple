@@ -355,6 +355,34 @@ final class PlaybackEngineTests: XCTestCase {
         XCTAssertNil(engine.currentSourceEntryID)
     }
 
+    func testRestorePreservesSourcesForInsertedDuplicateEntries() throws {
+        let engine = PlaybackEngine()
+        let track = makeUUIDMusic("restore-duplicate")
+        let firstSource = UUID(), secondSource = UUID()
+        engine.setQueue([track], sourceEntryIDs: [UUID()])
+        engine.playNext(track, sourceEntryID: firstSource)
+        engine.playLater(track, sourceEntryID: secondSource)
+        engine.next()
+        let firstQueueEntry = try XCTUnwrap(engine.currentEntryID)
+        engine.next()
+        let secondQueueEntry = try XCTUnwrap(engine.currentEntryID)
+        let snapshot = engine.persistenceSnapshot
+
+        let restored = PlaybackEngine()
+        restored.restoreQueue(snapshot) { id in
+            id.uuidString == track.id ? track : nil
+        }
+
+        XCTAssertEqual(restored.currentIndex, 2)
+        XCTAssertEqual(restored.currentEntryID, secondQueueEntry)
+        XCTAssertEqual(restored.currentSourceEntryID, secondSource)
+        XCTAssertNotEqual(firstQueueEntry, secondQueueEntry)
+        XCTAssertNotEqual(secondQueueEntry, secondSource)
+        restored.previous()
+        XCTAssertEqual(restored.currentEntryID, firstQueueEntry)
+        XCTAssertEqual(restored.currentSourceEntryID, firstSource)
+    }
+
     func testCurrentIndexChangeIsObservableBetweenDuplicateTracks() {
         let engine = PlaybackEngine()
         let track = makeMusic("duplicate")

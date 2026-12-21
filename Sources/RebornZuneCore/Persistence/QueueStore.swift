@@ -11,6 +11,7 @@ public final class StoredQueueState {
     public var isShuffling: Bool
     public var originalEntryIDs: [UUID]?
     public var activeEntryIDs: [UUID]?
+    public var activeSourceEntryIDs: [UUID]?
 
     public init(
         originalTrackIDs: [UUID] = [],
@@ -19,7 +20,8 @@ public final class StoredQueueState {
         position: TimeInterval = 0,
         isShuffling: Bool = false,
         originalEntryIDs: [UUID]? = nil,
-        activeEntryIDs: [UUID]? = nil
+        activeEntryIDs: [UUID]? = nil,
+        activeSourceEntryIDs: [UUID]? = nil
     ) {
         self.originalTrackIDs = originalTrackIDs
         self.activeTrackIDs = activeTrackIDs
@@ -28,6 +30,7 @@ public final class StoredQueueState {
         self.isShuffling = isShuffling
         self.originalEntryIDs = originalEntryIDs
         self.activeEntryIDs = activeEntryIDs
+        self.activeSourceEntryIDs = activeSourceEntryIDs
     }
 }
 
@@ -50,7 +53,8 @@ public final class QueueStore {
             position: state.position,
             isShuffling: state.isShuffling,
             originalEntryIDs: state.originalEntryIDs ?? [],
-            activeEntryIDs: state.activeEntryIDs ?? []
+            activeEntryIDs: state.activeEntryIDs ?? [],
+            activeSourceEntryIDs: state.activeSourceEntryIDs ?? []
         )
     }
 
@@ -64,6 +68,7 @@ public final class QueueStore {
         state.isShuffling = snapshot.isShuffling
         state.originalEntryIDs = snapshot.originalEntryIDs
         state.activeEntryIDs = snapshot.activeEntryIDs
+        state.activeSourceEntryIDs = snapshot.activeSourceEntryIDs
         try context.save()
     }
 }

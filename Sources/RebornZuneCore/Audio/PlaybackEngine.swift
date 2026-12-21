@@ -33,7 +33,8 @@ public final class PlaybackEngine {
             position: currentTime,
             isShuffling: isShuffling,
             originalEntryIDs: originalEntryIDs,
-            activeEntryIDs: activeEntryIDs
+            activeEntryIDs: activeEntryIDs,
+            activeSourceEntryIDs: activeEntryIDs.map { sourceEntryIDsByQueueEntryID[$0] ?? $0 }
         )
     }
     /// Active seconds observed for the current start event; never persisted continuously.
@@ -244,6 +245,14 @@ public final class PlaybackEngine {
                 return id
             }
             return persistedID ?? UUID()
+        }
+        if snapshot.activeSourceEntryIDs.count == snapshot.activeEntryIDs.count {
+            let restoredActiveIDs = Set(activeEntryIDs)
+            for (entryID, sourceEntryID) in zip(
+                snapshot.activeEntryIDs, snapshot.activeSourceEntryIDs
+            ) where entryID != sourceEntryID && restoredActiveIDs.contains(entryID) {
+                sourceEntryIDsByQueueEntryID[entryID] = sourceEntryID
+            }
         }
         currentIndex = snapshot.currentIndex.flatMap { savedIndex in
             resolvedActive.firstIndex { $0.sourceIndex == savedIndex }
