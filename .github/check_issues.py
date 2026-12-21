@@ -9,7 +9,7 @@ import sys
 
 REPO = os.environ.get("GH_REPO", "jasonwun/Reborn-Zune-Apple")
 ISSUE = rf"(?:#|https://github\.com/{re.escape(REPO)}/issues/)([1-9][0-9]*)"
-TICKET = r"(?:Implements:|Closes|Fixes|Resolves)"
+TICKET = r"(?:Implements:|Close[sd]?|Fix(?:es|ed)?|Resolve[sd]?)"
 
 
 def api(path, pages=False):
@@ -30,22 +30,44 @@ def parse_issue_number(value):
 def plain_lines(body):
     """Read top-level declarations, skipping template comments and code samples."""
     fence = None
-    for line in re.sub(r"<!--.*?(?:-->|\Z)", "", body or "", flags=re.S).splitlines():
+    in_comment = False
+    for line in (body or "").splitlines():
         if fence:
-            if re.fullmatch(rf"{fence[0]}{{{len(fence)},}}", line.strip()):
+            if re.fullmatch(rf" {{0,3}}{fence[0]}{{{len(fence)},}}[ \t]*", line):
                 fence = None
             continue
-        opening = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
-        if opening:
-            fence = opening[1]
-        elif line.strip() and not line.startswith(("    ", "\t")) and not line.lstrip().startswith(">"):
+        if not in_comment:
+            opening = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+            if opening:
+                fence = opening[1]
+                continue
+            if line.startswith(("    ", "\t")) or line.lstrip().startswith(">"):
+                continue
+        if in_comment:
+            _, end, line = line.partition("-->")
+            in_comment = not end
+        while "<!--" in line:
+            before, _, rest = line.partition("<!--")
+            _, end, after = rest.partition("-->")
+            in_comment = not end
+            line = before + " " + after
+        if line.strip():
             yield line.strip()
+    if fence or in_comment:
+        raise ValueError("Unclosed comment or code fence in ticket declarations.")
 
 
 def has_section(lines, heading):
-    for title, content in zip(lines, lines[1:]):
-        if title.lower() == "## " + heading and not re.match(r"^#+\s", content):
-            return True
+    inside = False
+    for line in lines:
+        if re.match(r"^#{1,2}(?:\s|$)", line):
+            inside = line.lower() == "## " + heading
+        elif inside and not re.match(r"^#{3,6}\s", line):
+            content = re.sub(r"^[-*+] +\[[ xX]\]", "", line)
+            if re.match(rf"^\s*(?:Part of |Blocked by:|Spec:|{TICKET}\s+(?:#|https://))", content, re.I):
+                continue
+            if re.search(r"\w", content):
+                return True
     return False
 
 

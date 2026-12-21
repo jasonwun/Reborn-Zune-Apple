@@ -94,7 +94,7 @@ python3 .github/check_issues.py --pr NUMBER
 
 Use a single open spec (title beginning `Spec:` or a populated
 `## Problem Statement` section). Each open child must have a populated `## Acceptance criteria`
-section and a matching native parent. Where sub-issues are unavailable,
+section and a matching native parent. Put the behavior in plain text or\na checklist. Comments, fenced examples, empty checkboxes and dependency\ndeclarations alone do not count. Where sub-issues are unavailable,
 put `Part of #<parent>` on the first line. Do not repeat it. The check reads all pages of
 native blockers and also honors `Blocked by: #<n>, #<n>` lines. Omit that
 line when no blockers exist. Resolve API errors or a mismatch between the
