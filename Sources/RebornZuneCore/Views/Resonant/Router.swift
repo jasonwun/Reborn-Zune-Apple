@@ -106,6 +106,7 @@ public final class ResonantRouter {
     private struct HistoryEntry {
         let route: Route
         let artistState: ArtistDetailState?
+        let playlistState: PlaylistDetailState?
     }
     private var history: [HistoryEntry] = []
     private var forwardHistory: [HistoryEntry] = []
@@ -232,14 +233,25 @@ public final class ResonantRouter {
     }
 
     private func historyEntry(for route: Route) -> HistoryEntry {
-        guard case .artist(let name) = route else { return HistoryEntry(route: route, artistState: nil) }
-        return HistoryEntry(route: route, artistState: artistDetailState(for: name))
+        switch route {
+        case .artist(let name):
+            return HistoryEntry(
+                route: route, artistState: artistDetailState(for: name), playlistState: nil)
+        case .playlist(let id):
+            return HistoryEntry(
+                route: route, artistState: nil, playlistState: playlistDetailState(for: id))
+        default:
+            return HistoryEntry(route: route, artistState: nil, playlistState: nil)
+        }
     }
 
     private func restore(_ entry: HistoryEntry) {
         route = entry.route
         if case .artist(let name) = entry.route, let state = entry.artistState {
             artistDetailStates[name] = state
+        }
+        if case .playlist(let id) = entry.route, let state = entry.playlistState {
+            playlistDetailStates[id] = state
         }
     }
 

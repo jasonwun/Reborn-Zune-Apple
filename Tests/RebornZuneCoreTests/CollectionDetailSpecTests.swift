@@ -195,6 +195,42 @@ final class CollectionDetailSpecTests: XCTestCase {
         XCTAssertEqual(restored.focusedTarget, .options("entry-2"))
     }
 
+    func testNestedVisitsToSamePlaylistRestoreBackAndForwardState() {
+        let router = ResonantRouter(initial: .playlists)
+        router.go(.playlist("playlist"))
+        var firstInteraction = ResonantTrackInteractionState()
+        firstInteraction.handle(.singleClick, trackID: "entry-2")
+        router.updatePlaylistDetailState(for: "playlist") {
+            $0.scrollOffset = 448
+            $0.trackInteraction = firstInteraction
+            $0.focusedTarget = .options("entry-2")
+        }
+
+        router.go(.playlists)
+        router.go(.playlist("playlist"))
+        var secondInteraction = ResonantTrackInteractionState()
+        secondInteraction.handle(.singleClick, trackID: "entry-9")
+        router.updatePlaylistDetailState(for: "playlist") {
+            $0.scrollOffset = 96
+            $0.trackInteraction = secondInteraction
+            $0.focusedTarget = .track("entry-9")
+        }
+
+        router.back()
+        router.back()
+        var restored = router.playlistDetailState(for: "playlist")
+        XCTAssertEqual(restored.scrollOffset, 448)
+        XCTAssertEqual(restored.trackInteraction.selectedTrackIDs, ["entry-2"])
+        XCTAssertEqual(restored.focusedTarget, .options("entry-2"))
+
+        router.forward()
+        router.forward()
+        restored = router.playlistDetailState(for: "playlist")
+        XCTAssertEqual(restored.scrollOffset, 96)
+        XCTAssertEqual(restored.trackInteraction.selectedTrackIDs, ["entry-9"])
+        XCTAssertEqual(restored.focusedTarget, .track("entry-9"))
+    }
+
     func testArtistReturnRestoresTrackSelectionAndFocus() {
         let router = ResonantRouter(initial: .artist("Artist"))
         var interaction = ResonantTrackInteractionState()
