@@ -1,0 +1,65 @@
+{
+  "id": "5ff0f3b8-93ec-4c08-a129-f64f06539962",
+  "ok": true,
+  "result": {
+    "screenshot": null,
+    "action": {
+      "actionName": null,
+      "targetWindowId": 67857,
+      "fallbackReason": null,
+      "delivery": "background",
+      "path": "synthetic",
+      "verification": {
+        "state": "unverified",
+        "reason": "synthetic_input"
+      }
+    },
+    "snapshot": {
+      "window": {
+        "isMinimized": false,
+        "width": 1440,
+        "platform": {
+          "layer": 0
+        },
+        "isOffscreen": false,
+        "screenIndex": 0,
+        "x": 0,
+        "height": 900,
+        "id": 67857,
+        "title": "Reborn Zune",
+        "y": 33
+      },
+      "elementCount": 35,
+      "truncation": {
+        "truncated": false,
+        "maxNodes": 1200,
+        "maxDepth": 64,
+        "maxDepthReached": false
+      },
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 60462)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n0 standard window Reborn Zune\n\t1 button home\n\t2 button albums\n\t3 button playlists\n\t4 button artists\n\t5 button search\n\t6 button Settings\n\t7 button Back to artists\n\t8 scroll area, Secondary Actions: scroll up, scroll down\n\t\t9 list, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t94 text Wayne Holloway\n\t\t\t95 text 1 album · 11 songs\n\t\t\t96 button Show songs by Wayne Holloway\n\t\t\t97 button (selected) Show albums by Wayne Holloway\n\t\t\t98 button shuffle\n\t\t\t99 image Cover of the newest available release by Wayne Holloway\n\t\t\t100 collection, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t\t101 button Open album Long Island City\n\t77 button Open Now Playing\n\t78 text 0:00\n\t79 button —\n\t80 container (disabled) Playback position 0:00 / 0:00, Secondary Actions: increment, decrement\n\t81 text 0:00\n\t82 button (disabled) Shuffle\n\t83 button (disabled) Back\n\t84 button (disabled) Play\n\t85 button (disabled) Forward\n\t86 button (disabled) Repeat 1\n\t87 image Volume High\n\t88 slider (settable) Volume, Value: 100, Secondary Actions: increment, decrement\n\t\t89 value indicator\n\t90 button Up Next\n\t91 close button\n\t92 full screen button, Secondary Actions: zoom the window\n\t93 minimize button\n\nThe focused UI element is 1 button home.",
+      "focusedElementId": 1,
+      "app": {
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "name": "Reborn Zune",
+        "pid": 60462
+      },
+      "coordinateSpace": "window",
+      "disabledElementIndexes": [
+        80,
+        82,
+        83,
+        84,
+        85,
+        86
+      ],
+      "id": "C9BAF57C-0BA5-4CBE-9BA4-670130C165DC"
+    },
+    "screenshotStatus": {
+      "state": "skipped",
+      "reason": "no_screenshot_flag"
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

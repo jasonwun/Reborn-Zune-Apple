@@ -1,0 +1,65 @@
+{
+  "id": "e11e1e5c-ab0e-4c15-b928-e9f8993f726b",
+  "ok": true,
+  "result": {
+    "snapshot": {
+      "disabledElementIndexes": [
+        93,
+        95,
+        96,
+        97,
+        98,
+        99
+      ],
+      "truncation": {
+        "maxDepthReached": false,
+        "maxDepth": 64,
+        "maxNodes": 1200,
+        "truncated": false
+      },
+      "app": {
+        "name": "Reborn Zune",
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "pid": 60688
+      },
+      "coordinateSpace": "window",
+      "id": "90639A42-E0CA-494D-9B87-E0F1A6D045E9",
+      "elementCount": 107,
+      "window": {
+        "isOffscreen": false,
+        "width": 1440,
+        "x": 0,
+        "screenIndex": 0,
+        "title": "Reborn Zune",
+        "y": 33,
+        "isMinimized": false,
+        "height": 900,
+        "platform": {
+          "layer": 0
+        },
+        "id": 67340
+      },
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 60688)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n0 standard window Reborn Zune\n\t1 button home\n\t2 button albums\n\t3 button playlists\n\t4 button artists\n\t5 button search\n\t6 button Settings\n\t7 button Back to artists\n\t8 scroll area, Secondary Actions: scroll up, scroll down\n\t\t9 list, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t206 text Wayne Holloway\n\t\t\t207 text 1 album · 11 songs\n\t\t\t208 button (selected) Show songs by Wayne Holloway\n\t\t\t209 button Show albums by Wayne Holloway\n\t\t\t210 button shuffle\n\t\t\t211 image Cover of the newest available release by Wayne Holloway\n\t\t\t212 list, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t\t213 container After Hours, Wayne Holloway, 3:51\n\t\t\t\t\t214 text 01\n\t\t\t\t\t215 image\n\t\t\t\t\t216 button Play After Hours\n\t\t\t\t\t217 text Long Island City\n\t\t\t\t\t218 text 3:51\n\t\t\t\t219 container Cathode, Wayne Holloway, 3:51\n\t\t\t\t\t220 text 02\n\t\t\t\t\t221 image\n\t\t\t\t\t222 button Play Cathode\n\t\t\t\t\t223 text Long Island City\n\t\t\t\t\t224 text 3:51\n\t\t\t\t225 container Glass House, Wayne Holloway, 3:51\n\t\t\t\t\t226 text 03\n\t\t\t\t\t227 image\n\t\t\t\t\t228 button Play Glass House\n\t\t\t\t\t229 text Long Island City\n\t\t\t\t\t230 text 3:51\n\t\t\t\t231 container Hold, Wayne Holloway, 3:51\n\t\t\t\t\t232 text 04\n\t\t\t\t\t233 image\n\t\t\t\t\t234 button Play Hold\n\t\t\t\t\t235 text Long Island City\n\t\t\t\t\t236 text 3:51\n\t\t\t\t237 container Hold, Wayne Holloway, 3:51\n\t\t\t\t\t238 text 05\n\t\t\t\t\t239 image\n\t\t\t\t\t240 button Play Hold\n\t\t\t\t\t241 text Long Island City\n\t\t\t\t\t242 text 3:51\n\t\t\t\t243 container Late Light, Wayne Holloway, 3:51\n\t\t\t\t\t244 text 06\n\t\t\t\t\t245 image\n\t\t\t\t\t246 button Play Late Light\n\t\t\t\t\t247 text Long Island City\n\t\t\t\t\t280 button Song options for Late Light\n\t\t\t\t\t248 text 3:51\n\t\t\t\t249 container Loop, Wayne Holloway, 3:51\n\t\t\t\t\t250 text 07\n\t\t\t\t\t251 image\n\t\t\t\t\t252 button Play Loop\n\t\t\t\t\t253 text Long Island City\n\t\t\t\t\t254 text 3:51\n\t\t\t\t255 container Mile Marker, Wayne Holloway, 3:51\n\t\t\t\t\t256 text 08\n\t\t\t\t\t257 image\n\t\t\t\t\t258 button Play Mile Marker\n\t\t\t\t\t259 text Long Island City\n\t\t\t\t\t260 text 3:51\n\t\t\t\t261 container Roosevelt, Wayne Holloway, 3:51\n\t\t\t\t\t262 text 09\n\t\t\t\t\t263 image\n\t\t\t\t\t264 button Play Roosevelt\n\t\t\t\t\t265 text Long Island City\n\t\t\t\t\t267 text 3:51\n\t\t\t\t268 container See You at the Bridge, Wayne Holloway, 3:51\n\t\t\t\t\t269 text 10\n\t\t\t\t\t270 image\n\t\t\t\t\t271 button Play See You at the Bridge\n\t\t\t\t\t272 text Long Island City\n\t\t\t\t\t273 text 3:51\n\t\t\t\t274 container Slow Burn, Wayne Holloway, 3:51\n\t\t\t\t\t275 text 11\n\t\t\t\t\t276 image\n\t\t\t\t\t277 button Play Slow Burn\n\t\t\t\t\t278 text Long Island City\n\t\t\t\t\t279 text 3:51\n\t\t84 scroll bar 1\n\t\t\t85 value indicator 1\n\t\t\t86 increment arrow button\n\t\t\t87 decrement arrow button\n\t\t\t88 increment page button\n\t\t\t89 decrement page button\n\t90 button Open Now Playing\n\t91 text 0:00\n\t92 button —\n\t93 container (disabled) Playback position 0:00 / 0:00, Secondary Actions: increment, decrement\n\t94 text 0:00\n\t95 button (disabled) Shuffle\n\t96 button (disabled) Back\n\t97 button (disabled) Play\n\t98 button (disabled) Forward\n\t99 button (disabled) Repeat 1\n\t100 image Volume High\n\t101 slider (settable) Volume, Value: 100, Secondary Actions: increment, decrement\n\t\t102 value indicator\n\t103 button Up Next\n\t104 close button\n\t105 full screen button, Secondary Actions: zoom the window\n\t106 minimize button\n\nThe focused UI element is 280 button Song options for Late Light.",
+      "focusedElementId": 280
+    },
+    "screenshotStatus": {
+      "metadata": {
+        "windowId": 67340,
+        "engine": "screenCaptureKit"
+      },
+      "state": "captured"
+    },
+    "screenshot": {
+      "scale": 1,
+      "width": 1440,
+      "format": "png",
+      "height": 900,
+      "path": "/var/folders/dh/lx1cgsl14wnd8z1178xmzd680000gn/T/orca-computer-use/e11e1e5c-ab0e-4c15-b928-e9f8993f726b-screenshot.png",
+      "dataOmitted": true,
+      "expiresAt": "2026-12-21T21:31:26.268Z"
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

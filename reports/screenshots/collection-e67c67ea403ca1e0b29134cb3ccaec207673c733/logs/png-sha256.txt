@@ -1,0 +1,2 @@
+d04e9875a0318621bbc9ca913797ae80deb1fdd19b2a07ef97a1199355d08014  reports/screenshots/collection-e67c67ea403ca1e0b29134cb3ccaec207673c733/queue-second-playable-1100.png
+f294e534e7f5bd55b97f9fcbc5a67889487f3ba9acf7f890c77e37c207992057  reports/screenshots/collection-e67c67ea403ca1e0b29134cb3ccaec207673c733/queue-third-playable-1100.png

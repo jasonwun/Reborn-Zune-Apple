@@ -1,0 +1,57 @@
+2026-12-20 14:19:21.811 Reborn Zune[17084:204456898] artist mouseDown allowed=false point={nan, nan} local={nan, nan} bounds={{0, 0}, {900, 408}} regions=25 hit=Optional<NSView>
+2026-12-20 14:19:21.851 Reborn Zune[17084:204456898] artist mouseDown allowed=true point={45, 300} local={45, 228} bounds={{0, 0}, {900, 408}} regions=25 hit=Optional<NSView>
+2026-12-20 14:19:21.880 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={-35, 0} axis=nil width=836.000000
+2026-12-20 14:19:21.922 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={-140, 0} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.horizontal) width=836.000000
+2026-12-20 14:19:21.955 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={-245, 0} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.horizontal) width=836.000000
+2026-12-20 14:19:21.986 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={-315, 0} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.horizontal) width=836.000000
+2026-12-20 14:19:22.020 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={-350, 0} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.horizontal) width=836.000000
+2026-12-20 14:19:22.020 Reborn Zune[17084:204456898] artist drag ended axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.horizontal) width=836.000000
+2026-12-20 14:19:22.858 Reborn Zune[17084:204456898] artist mouseDown allowed=false point={nan, nan} local={nan, nan} bounds={{0, 0}, {900, 408}} regions=4 hit=Optional<NSView>
+2026-12-20 14:19:22.912 Reborn Zune[17084:204456898] artist mouseDown allowed=true point={500, 200} local={500, 128} bounds={{0, 0}, {900, 408}} regions=4 hit=Optional<NSView>
+2026-12-20 14:19:22.939 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={0, 8} axis=nil width=836.000000
+2026-12-20 14:19:22.952 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={0, 16} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.vertical) width=836.000000
+2026-12-20 14:19:22.963 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={0, 24} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.vertical) width=836.000000
+2026-12-20 14:19:22.975 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={0, 32} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.vertical) width=836.000000
+2026-12-20 14:19:22.985 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={0, 40} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.vertical) width=836.000000
+2026-12-20 14:19:22.997 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={0, 48} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.vertical) width=836.000000
+2026-12-20 14:19:23.010 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={0, 56} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.vertical) width=836.000000
+2026-12-20 14:19:23.020 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={0, 64} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.vertical) width=836.000000
+2026-12-20 14:19:23.034 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={0, 72} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.vertical) width=836.000000
+2026-12-20 14:19:23.044 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={0, 80} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.vertical) width=836.000000
+2026-12-20 14:19:23.056 Reborn Zune[17084:204456898] artist drag ended axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.vertical) width=836.000000
+2026-12-20 14:19:23.316 Reborn Zune[17084:204456898] artist mouseDown allowed=false point={nan, nan} local={nan, nan} bounds={{0, 0}, {900, 408}} regions=4 hit=Optional<NSView>
+2026-12-20 14:19:23.372 Reborn Zune[17084:204456898] artist mouseDown allowed=true point={850, 100} local={850, 28} bounds={{0, 0}, {900, 408}} regions=4 hit=Optional<NSView>
+2026-12-20 14:19:23.405 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={35, 0} axis=nil width=836.000000
+2026-12-20 14:19:23.475 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={210, 0} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.horizontal) width=836.000000
+2026-12-20 14:19:23.506 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={315, 0} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.horizontal) width=836.000000
+2026-12-20 14:19:23.538 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={350, 0} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.horizontal) width=836.000000
+2026-12-20 14:19:23.538 Reborn Zune[17084:204456898] artist drag ended axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.horizontal) width=836.000000
+2026-12-20 14:19:56.671 Reborn Zune[17084:204456898] artist mouseDown allowed=false point={nan, nan} local={nan, nan} bounds={{0, 0}, {1100, 480}} regions=25 hit=Optional<NSView>
+2026-12-20 14:19:56.719 Reborn Zune[17084:204456898] artist mouseDown allowed=true point={45, 400} local={45, 328} bounds={{0, 0}, {1100, 480}} regions=25 hit=Optional<NSView>
+2026-12-20 14:19:56.752 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={-39.5, 0} axis=nil width=1020.000000
+2026-12-20 14:19:56.796 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={-197.5, 0} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.horizontal) width=1020.000000
+2026-12-20 14:19:56.829 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={-276.5, 0} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.horizontal) width=1020.000000
+2026-12-20 14:19:56.859 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={-395, 0} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.horizontal) width=1020.000000
+2026-12-20 14:19:56.889 Reborn Zune[17084:204456898] artist drag ended axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.horizontal) width=1020.000000
+2026-12-20 14:19:57.660 Reborn Zune[17084:204456898] artist mouseDown allowed=false point={nan, nan} local={nan, nan} bounds={{0, 0}, {1100, 480}} regions=4 hit=Optional<NSView>
+2026-12-20 14:19:57.715 Reborn Zune[17084:204456898] artist mouseDown allowed=true point={600, 300} local={600, 228} bounds={{0, 0}, {1100, 480}} regions=4 hit=Optional<NSView>
+2026-12-20 14:19:57.743 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={0, 8} axis=nil width=1020.000000
+2026-12-20 14:19:57.763 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={0, 16} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.vertical) width=1020.000000
+2026-12-20 14:19:57.771 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={0, 24} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.vertical) width=1020.000000
+2026-12-20 14:19:57.780 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={0, 32} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.vertical) width=1020.000000
+2026-12-20 14:19:57.792 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={0, 40} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.vertical) width=1020.000000
+2026-12-20 14:19:57.805 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={0, 48} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.vertical) width=1020.000000
+2026-12-20 14:19:57.817 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={0, 56} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.vertical) width=1020.000000
+2026-12-20 14:19:57.830 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={0, 64} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.vertical) width=1020.000000
+2026-12-20 14:19:57.842 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={0, 72} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.vertical) width=1020.000000
+2026-12-20 14:19:57.855 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={0, 80} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.vertical) width=1020.000000
+2026-12-20 14:19:57.867 Reborn Zune[17084:204456898] artist drag ended axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.vertical) width=1020.000000
+2026-12-20 14:19:58.084 Reborn Zune[17084:204456898] artist mouseDown allowed=false point={nan, nan} local={nan, nan} bounds={{0, 0}, {1100, 480}} regions=4 hit=Optional<NSView>
+2026-12-20 14:19:58.138 Reborn Zune[17084:204456898] artist mouseDown allowed=true point={950, 200} local={950, 128} bounds={{0, 0}, {1100, 480}} regions=4 hit=Optional<NSView>
+2026-12-20 14:19:58.171 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={40, 0} axis=nil width=1020.000000
+2026-12-20 14:19:58.241 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={240, 0} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.horizontal) width=1020.000000
+2026-12-20 14:19:58.272 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={360, 0} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.horizontal) width=1020.000000
+2026-12-20 14:19:58.304 Reborn Zune[17084:204456898] artist drag changed excluded=false translation={400, 0} axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.horizontal) width=1020.000000
+2026-12-20 14:19:58.305 Reborn Zune[17084:204456898] artist drag ended axis=Optional(RebornZuneCore.ArtistPivotGesture.Axis.horizontal) width=1020.000000
+2026-12-20 14:20:31.900 Reborn Zune[17084:204456898] artist mouseDown allowed=false point={nan, nan} local={nan, nan} bounds={{0, 0}, {1440, 680}} regions=21 hit=Optional<NSView>
+2026-12-20 14:20:31.955 Reborn Zune[17084:204456898] artist mouseDown allowed=true point={45, 600} local={45, 528} bounds={{0, 0}, {1440, 680}} regions=21 hit=Optional<NSView>

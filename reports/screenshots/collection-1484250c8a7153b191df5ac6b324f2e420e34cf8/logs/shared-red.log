@@ -1,0 +1,40 @@
+Building for debugging...
+[1 / 1]
+[2 / 7] RebornZuneCoreTests-product
+[4 / 9] RebornZuneCoreTests-product
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Tests/RebornZuneCoreTests/CollectionDetailSpecTests.swift:405:15: warning: result of call to 'finish(phase:onCancel:onEnd:)' is unused [#NoUsage]
+403 |         XCTAssertFalse(state.canBegin)
+404 |
+405 |         state.finish(phase: .ended, onCancel: {}, onEnd: { _ in })
+    |               `- warning: result of call to 'finish(phase:onCancel:onEnd:)' is unused [#NoUsage]
+406 |         XCTAssertTrue(state.canBegin)
+407 |         state.begin(excluded: false, start: .songs)
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Tests/RebornZuneCoreTests/CollectionDetailSpecTests.swift:438:15: warning: result of call to 'finish(phase:onCancel:onEnd:)' is unused [#NoUsage]
+436 |         }
+437 |         XCTAssertNil(state.gesture)
+438 |         state.finish(phase: .ended, onCancel: {}, onEnd: { staleTarget = $0 })
+    |               `- warning: result of call to 'finish(phase:onCancel:onEnd:)' is unused [#NoUsage]
+439 |         XCTAssertNil(staleTarget)
+440 |
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+[10 / 14] RebornZuneCoreTests-product
+Build complete! (1.66 sec)
+Test Suite 'Selected tests' started at 2026-12-20 16:35:03.632.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-20 16:35:03.633.
+Test Suite 'CollectionDetailSpecTests' started at 2026-12-20 16:35:03.633.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testPlaylistRowsShareResolvedEntriesAndPlayingMarker]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Tests/RebornZuneCoreTests/CollectionDetailSpecTests.swift:249: error: -[RebornZuneCoreTests.CollectionDetailSpecTests testPlaylistRowsShareResolvedEntriesAndPlayingMarker] : XCTAssertTrue failed
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Tests/RebornZuneCoreTests/CollectionDetailSpecTests.swift:250: error: -[RebornZuneCoreTests.CollectionDetailSpecTests testPlaylistRowsShareResolvedEntriesAndPlayingMarker] : XCTAssertTrue failed
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Tests/RebornZuneCoreTests/CollectionDetailSpecTests.swift:251: error: -[RebornZuneCoreTests.CollectionDetailSpecTests testPlaylistRowsShareResolvedEntriesAndPlayingMarker] : XCTAssertTrue failed
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Tests/RebornZuneCoreTests/CollectionDetailSpecTests.swift:252: error: -[RebornZuneCoreTests.CollectionDetailSpecTests testPlaylistRowsShareResolvedEntriesAndPlayingMarker] : XCTAssertFalse failed
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testPlaylistRowsShareResolvedEntriesAndPlayingMarker]' failed (0.204 seconds).
+Test Suite 'CollectionDetailSpecTests' failed at 2026-12-20 16:35:03.836.
+	 Executed 1 test, with 4 failures (0 unexpected) in 0.204 (0.204) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-20 16:35:03.836.
+	 Executed 1 test, with 4 failures (0 unexpected) in 0.204 (0.204) seconds
+Test Suite 'Selected tests' failed at 2026-12-20 16:35:03.836.
+	 Executed 1 test, with 4 failures (0 unexpected) in 0.204 (0.205) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)

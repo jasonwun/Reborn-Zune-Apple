@@ -1,0 +1,18 @@
+Building for debugging...
+[1 / 1]
+[2 / 11] RebornZuneCore
+[4 / 13] RebornZuneCore
+[9 / 18] RebornZuneCore
+[11 / 12] RebornZuneCoreTests-product
+Build complete! (4.08 sec)
+Test Suite 'Selected tests' started at 2026-12-20 16:26:09.376.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-20 16:26:09.377.
+Test Suite 'PlaybackEngineTests' started at 2026-12-20 16:26:09.377.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRestorePreservesSourcesForInsertedDuplicateEntries]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRestorePreservesSourcesForInsertedDuplicateEntries]' passed (0.019 seconds).
+Test Suite 'PlaybackEngineTests' passed at 2026-12-20 16:26:09.396.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.019 (0.019) seconds
+Test Suite 'RebornZuneCoreTests.xctest' passed at 2026-12-20 16:26:09.396.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.019 (0.019) seconds
+Test Suite 'Selected tests' passed at 2026-12-20 16:26:09.396.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.019 (0.020) seconds

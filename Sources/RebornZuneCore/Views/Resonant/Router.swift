@@ -100,9 +100,16 @@ public final class ResonantRouter {
     public var albumsScrollPosition = ScrollPosition()
     public var albumsScrollOffset: CGFloat = 0
     private var albumsRestorationOffset: CGFloat?
+    private var artistDetailStates: [String: ArtistDetailState] = [:]
+    private var playlistDetailStates: [String: PlaylistDetailState] = [:]
     @ObservationIgnored public weak var searchController: LibrarySearchController?
-    private var history: [Route] = []
-    private var forwardHistory: [Route] = []
+    private struct HistoryEntry {
+        let route: Route
+        let artistState: ArtistDetailState?
+        let playlistState: PlaylistDetailState?
+    }
+    private var history: [HistoryEntry] = []
+    private var forwardHistory: [HistoryEntry] = []
     private let historyMax = 50
     private var navigationRevision: UInt = 0
     private var detailRequestSerial: UInt = 0
@@ -156,15 +163,22 @@ public final class ResonantRouter {
         if route == .search, searchController?.mode != .grouped, searchController != nil {
             return "Search Results"
         }
-        return history.last?.label
+        return history.last?.route.label
     }
-    public var forwardLabel: String? { forwardHistory.last?.label }
+    public var forwardLabel: String? { forwardHistory.last?.route.label }
     public var activePivot: Route? { route.pivot }
 
     public func go(_ next: Route) {
         guard next != route else { return }
+        let current = historyEntry(for: route)
+        if case .artist(let name) = next {
+            artistDetailStates[name] = ArtistDetailState()
+        }
+        if case .playlist(let id) = next {
+            playlistDetailStates[id] = PlaylistDetailState()
+        }
         PerfProbe.mark("route.go.\(next.label)")
-        history.append(route)
+        history.append(current)
         if history.count > historyMax {
             history.removeFirst(history.count - historyMax)
         }
@@ -198,11 +212,11 @@ public final class ResonantRouter {
             return
         }
         if let prev = history.popLast() {
-            forwardHistory.append(route)
+            forwardHistory.append(historyEntry(for: route))
             if forwardHistory.count > historyMax {
                 forwardHistory.removeFirst(forwardHistory.count - historyMax)
             }
-            route = prev
+            restore(prev)
             if route == .home { requestHomeFocus() }
             navigationRevision &+= 1
         } else if route == .nowPlaying {
@@ -213,18 +227,67 @@ public final class ResonantRouter {
 
     public func forward() {
         guard let next = forwardHistory.popLast() else { return }
-        history.append(route)
+        history.append(historyEntry(for: route))
         if history.count > historyMax {
             history.removeFirst(history.count - historyMax)
         }
-        route = next
+        restore(next)
         navigationRevision &+= 1
+    }
+
+    private func historyEntry(for route: Route) -> HistoryEntry {
+        switch route {
+        case .artist(let name):
+            return HistoryEntry(
+                route: route, artistState: artistDetailState(for: name), playlistState: nil)
+        case .playlist(let id):
+            return HistoryEntry(
+                route: route, artistState: nil, playlistState: playlistDetailState(for: id))
+        default:
+            return HistoryEntry(route: route, artistState: nil, playlistState: nil)
+        }
+    }
+
+    private func restore(_ entry: HistoryEntry) {
+        route = entry.route
+        if case .artist(let name) = entry.route, let state = entry.artistState {
+            artistDetailStates[name] = state
+        }
+        if case .playlist(let id) = entry.route, let state = entry.playlistState {
+            playlistDetailStates[id] = state
+        }
     }
 
     public func beginDetailNavigation() -> DetailNavigationRequest {
         detailRequestSerial &+= 1
         return DetailNavigationRequest(
             serial: detailRequestSerial, navigationRevision: navigationRevision)
+    }
+
+    public func artistDetailState(for artistName: String) -> ArtistDetailState {
+        artistDetailStates[artistName] ?? ArtistDetailState()
+    }
+
+    public func updateArtistDetailState(
+        for artistName: String,
+        update: (inout ArtistDetailState) -> Void
+    ) {
+        var state = artistDetailState(for: artistName)
+        update(&state)
+        artistDetailStates[artistName] = state
+    }
+
+    public func playlistDetailState(for playlistID: String) -> PlaylistDetailState {
+        playlistDetailStates[playlistID] ?? PlaylistDetailState()
+    }
+
+    public func updatePlaylistDetailState(
+        for playlistID: String,
+        update: (inout PlaylistDetailState) -> Void
+    ) {
+        var state = playlistDetailState(for: playlistID)
+        update(&state)
+        playlistDetailStates[playlistID] = state
     }
 
     public func preserveAlbumsScrollPosition() {

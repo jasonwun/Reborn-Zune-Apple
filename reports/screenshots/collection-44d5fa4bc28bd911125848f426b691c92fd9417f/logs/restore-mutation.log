@@ -1,0 +1,22 @@
+Building for debugging...
+[1 / 1]
+[2 / 11] RebornZuneCore
+[4 / 13] RebornZuneCore
+[9 / 18] RebornZuneCoreTests-product
+[11 / 12] RebornZuneCoreTests-product
+Build complete! (3.59 sec)
+Test Suite 'Selected tests' started at 2026-12-20 16:25:44.759.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-20 16:25:44.760.
+Test Suite 'PlaybackEngineTests' started at 2026-12-20 16:25:44.760.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRestorePreservesSourcesForInsertedDuplicateEntries]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Tests/RebornZuneCoreTests/PlaybackEngineTests.swift:378: error: -[RebornZuneCoreTests.PlaybackEngineTests testRestorePreservesSourcesForInsertedDuplicateEntries] : XCTAssertEqual failed: ("Optional(29ED1D44-68F4-470E-92DC-8764F71DEC4F)") is not equal to ("Optional(D4B8C334-1B06-464E-9B63-42E692249F67)")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Tests/RebornZuneCoreTests/PlaybackEngineTests.swift:383: error: -[RebornZuneCoreTests.PlaybackEngineTests testRestorePreservesSourcesForInsertedDuplicateEntries] : XCTAssertEqual failed: ("Optional(AC60F969-011C-47CE-B0BF-EC60BDFCA7DC)") is not equal to ("Optional(650314F6-5EC7-4DBA-B404-F0346B62AE69)")
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRestorePreservesSourcesForInsertedDuplicateEntries]' failed (0.240 seconds).
+Test Suite 'PlaybackEngineTests' failed at 2026-12-20 16:25:45.000.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.240 (0.240) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-20 16:25:45.000.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.240 (0.240) seconds
+Test Suite 'Selected tests' failed at 2026-12-20 16:25:45.000.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.240 (0.241) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)

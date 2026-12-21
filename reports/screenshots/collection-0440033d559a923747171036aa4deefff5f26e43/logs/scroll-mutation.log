@@ -1,0 +1,24 @@
+Building for debugging...
+[1 / 1]
+[2 / 12] RebornZuneCore
+[4 / 14] RebornZuneCore
+[9 / 17] RebornZuneCore
+[11 / 12] RebornZuneCoreTests-product
+Build complete! (4.07 sec)
+Test Suite 'Selected tests' started at 2026-12-20 16:00:54.168.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-20 16:00:54.170.
+Test Suite 'CollectionDetailSpecTests' started at 2026-12-20 16:00:54.170.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistResizePreventsStaleChangedAndEndedFromRestartingOldGesture]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Tests/RebornZuneCoreTests/CollectionDetailSpecTests.swift:375: error: -[RebornZuneCoreTests.CollectionDetailSpecTests testArtistResizePreventsStaleChangedAndEndedFromRestartingOldGesture] : XCTAssertFalse failed
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Tests/RebornZuneCoreTests/CollectionDetailSpecTests.swift:378: error: -[RebornZuneCoreTests.CollectionDetailSpecTests testArtistResizePreventsStaleChangedAndEndedFromRestartingOldGesture] : failed - Stale changed must not restart the transition
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Tests/RebornZuneCoreTests/CollectionDetailSpecTests.swift:380: error: -[RebornZuneCoreTests.CollectionDetailSpecTests testArtistResizePreventsStaleChangedAndEndedFromRestartingOldGesture] : XCTAssertNil failed: "ArtistPivotGesture(start: RebornZuneCore.ArtistDetailPivot.songs, axis: RebornZuneCore.ArtistPivotGesture.Axis.horizontal, position: 0.29239766081871343)"
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Tests/RebornZuneCoreTests/CollectionDetailSpecTests.swift:382: error: -[RebornZuneCoreTests.CollectionDetailSpecTests testArtistResizePreventsStaleChangedAndEndedFromRestartingOldGesture] : XCTAssertNil failed: "albums"
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistResizePreventsStaleChangedAndEndedFromRestartingOldGesture]' failed (0.287 seconds).
+Test Suite 'CollectionDetailSpecTests' failed at 2026-12-20 16:00:54.458.
+	 Executed 1 test, with 4 failures (0 unexpected) in 0.287 (0.288) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-20 16:00:54.458.
+	 Executed 1 test, with 4 failures (0 unexpected) in 0.287 (0.288) seconds
+Test Suite 'Selected tests' failed at 2026-12-20 16:00:54.458.
+	 Executed 1 test, with 4 failures (0 unexpected) in 0.287 (0.289) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)

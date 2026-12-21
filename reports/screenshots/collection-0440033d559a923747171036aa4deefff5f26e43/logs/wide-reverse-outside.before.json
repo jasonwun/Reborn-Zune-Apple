@@ -1,0 +1,54 @@
+{
+  "id": "90216dd6-b305-4dc9-aecc-c9f1f929fe21",
+  "ok": true,
+  "result": {
+    "screenshot": null,
+    "screenshotStatus": {
+      "reason": "no_screenshot_flag",
+      "state": "skipped"
+    },
+    "snapshot": {
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 44187)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n0 standard window Reborn Zune\n\t63 button home\n\t64 button albums\n\t65 button playlists\n\t66 button artists\n\t67 button search\n\t68 button Settings\n\t123 button Back to artists\n\t124 scroll area, Secondary Actions: scroll up, scroll down\n\t\t125 list, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t139 text Rich Brian\n\t\t\t140 text 1 album · 1 song\n\t\t\t141 button Show songs by Rich Brian\n\t\t\t142 button (selected) Show albums by Rich Brian\n\t\t\t143 button shuffle\n\t\t\t144 image Cover of the newest available release by Rich Brian\n\t\t\t145 collection, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t\t146 button Open album Dat Stick\n\t46 button Open Now Playing\n\t47 text 0:00\n\t48 button —\n\t49 container (disabled) Playback position 0:00 / 0:00, Secondary Actions: increment, decrement\n\t50 text 0:00\n\t51 button (disabled) Shuffle\n\t52 button (disabled) Back\n\t53 button (disabled) Play\n\t54 button (disabled) Forward\n\t55 button (disabled) Repeat 1\n\t56 image Volume High\n\t57 slider (settable) Volume, Value: 100, Secondary Actions: increment, decrement\n\t\t58 value indicator\n\t59 button Up Next\n\t60 close button\n\t61 full screen button, Secondary Actions: zoom the window\n\t62 minimize button\n\nThe focused UI element is 59 button Up Next.",
+      "disabledElementIndexes": [
+        49,
+        51,
+        52,
+        53,
+        54,
+        55
+      ],
+      "window": {
+        "isOffscreen": false,
+        "x": 0,
+        "screenIndex": 0,
+        "platform": {
+          "layer": 0
+        },
+        "y": 33,
+        "height": 900,
+        "title": "Reborn Zune",
+        "id": 68070,
+        "width": 1440,
+        "isMinimized": false
+      },
+      "truncation": {
+        "truncated": false,
+        "maxNodes": 1200,
+        "maxDepth": 64,
+        "maxDepthReached": false
+      },
+      "coordinateSpace": "window",
+      "elementCount": 35,
+      "app": {
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "pid": 44187,
+        "name": "Reborn Zune"
+      },
+      "id": "99E9ECF9-90D5-4BC6-8547-6C2D49389169",
+      "focusedElementId": 59
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

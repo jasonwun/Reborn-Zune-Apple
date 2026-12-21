@@ -1,0 +1,18 @@
+Building for debugging...
+[1 / 1]
+[2 / 12] RebornZuneCore
+[4 / 14] RebornZuneCore
+[11 / 12] RebornZuneCore-product
+[11 / 12] RebornZuneCoreTests-product
+Build complete! (3.18 sec)
+Test Suite 'Selected tests' started at 2026-12-20 16:13:10.815.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-20 16:13:10.815.
+Test Suite 'ResonantDemoLibraryTests' started at 2026-12-20 16:13:10.815.
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testDirectPlaybackRequiresDebugDemoLibraryAndContainedMedia]' started.
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testDirectPlaybackRequiresDebugDemoLibraryAndContainedMedia]' passed (0.001 seconds).
+Test Suite 'ResonantDemoLibraryTests' passed at 2026-12-20 16:13:10.816.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'RebornZuneCoreTests.xctest' passed at 2026-12-20 16:13:10.816.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'Selected tests' passed at 2026-12-20 16:13:10.816.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.002) seconds

@@ -1,0 +1,54 @@
+{
+  "id": "14a33682-4513-4710-874b-edd35a50326e",
+  "ok": true,
+  "result": {
+    "snapshot": {
+      "id": "F1A6FB28-2B81-4369-B344-3280D8EBDD08",
+      "truncation": {
+        "truncated": false,
+        "maxDepthReached": false,
+        "maxNodes": 1200,
+        "maxDepth": 64
+      },
+      "coordinateSpace": "window",
+      "app": {
+        "pid": 70275,
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "name": "Reborn Zune"
+      },
+      "window": {
+        "height": 900,
+        "title": "Reborn Zune",
+        "x": 0,
+        "isMinimized": false,
+        "id": 67438,
+        "width": 1440,
+        "screenIndex": 0,
+        "y": 33,
+        "isOffscreen": false,
+        "platform": {
+          "layer": 0
+        }
+      },
+      "focusedElementId": null,
+      "disabledElementIndexes": [
+        80,
+        82,
+        83,
+        84,
+        85,
+        86
+      ],
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 70275)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n0 standard window Reborn Zune\n\t105 button home\n\t106 button albums\n\t107 button playlists\n\t108 button artists\n\t109 button search\n\t110 button Settings\n\t111 button Back to artist\n\t77 button Open Now Playing\n\t78 text 0:00\n\t79 button —\n\t80 container (disabled) Playback position 0:00 / 0:00, Secondary Actions: increment, decrement\n\t81 text 0:00\n\t82 button (disabled) Shuffle\n\t83 button (disabled) Back\n\t84 button (disabled) Play\n\t85 button (disabled) Forward\n\t86 button (disabled) Repeat 1\n\t87 image Volume High\n\t88 slider (settable) Volume, Value: 100, Secondary Actions: increment, decrement\n\t\t89 value indicator\n\t90 button Up Next\n\t112 scroll area, Secondary Actions: scroll up, scroll down\n\t\t113 list, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t114 image\n\t\t\t115 text long island city\n\t\t\t116 button Wayne Holloway\n\t\t\t117 text 2024, 11 tracks, 42:18\n\t\t\t118 button play album\n\t\t\t119 button shuffle\n\t\t\t120 button Add album to playlist\n\t\t\t121 button More album actions\n\t\t\t122 text Anchor, Wayne Holloway, 3:51\n\t\t\t123 text Borrowed Window, Wayne Holloway, 3:51\n\t\t\t124 text Bridge Hours, Wayne Holloway, 3:51\n\t\t\t125 text Drift, Wayne Holloway, 3:51\n\t\t\t126 text East River, 4 AM, Wayne Holloway, 3:51\n\t\t\t127 text Heliotrope, Wayne Holloway, 3:51\n\t\t\t128 text Hold, Wayne Holloway, 3:51\n\t\t\t129 text Inland, Wayne Holloway, 3:51\n\t\t\t130 text Pin Lights, Wayne Holloway, 3:51\n\t\t\t131 text See You at the Bridge, Wayne Holloway, 3:51\n\t\t\t132 text Time and Space, Wayne Holloway, 3:51\n\t\t133 scroll bar 0\n\t\t\t134 value indicator 0\n\t\t\t135 increment arrow button\n\t\t\t136 decrement arrow button\n\t\t\t137 increment page button\n\t\t\t138 decrement page button\n\t91 close button\n\t92 full screen button, Secondary Actions: zoom the window\n\t93 minimize button\n\nNo UI element is currently focused.",
+      "elementCount": 52
+    },
+    "screenshot": null,
+    "screenshotStatus": {
+      "reason": "no_screenshot_flag",
+      "state": "skipped"
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

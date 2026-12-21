@@ -1,0 +1,4 @@
+currentIndex -1
+activeEntryIDs [[]]
+activeTrackIDs [[]]
+activeSourceEntryIDs [[]]

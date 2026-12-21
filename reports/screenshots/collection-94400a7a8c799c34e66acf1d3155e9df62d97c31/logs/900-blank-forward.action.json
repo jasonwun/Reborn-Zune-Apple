@@ -1,0 +1,65 @@
+{
+  "id": "a327f2dd-8d0d-4f10-b057-8992245225b9",
+  "ok": true,
+  "result": {
+    "action": {
+      "actionName": null,
+      "delivery": "background",
+      "fallbackReason": null,
+      "targetWindowId": 67814,
+      "path": "synthetic",
+      "verification": {
+        "state": "unverified",
+        "reason": "synthetic_input"
+      }
+    },
+    "screenshot": null,
+    "snapshot": {
+      "window": {
+        "height": 600,
+        "id": 67814,
+        "screenIndex": 0,
+        "platform": {
+          "layer": 0
+        },
+        "isOffscreen": false,
+        "width": 900,
+        "isMinimized": false,
+        "x": 0,
+        "title": "Reborn Zune",
+        "y": 33
+      },
+      "elementCount": 38,
+      "truncation": {
+        "maxDepthReached": false,
+        "maxNodes": 1200,
+        "truncated": false,
+        "maxDepth": 64
+      },
+      "focusedElementId": 1,
+      "disabledElementIndexes": [
+        92,
+        94,
+        95,
+        96,
+        97,
+        98
+      ],
+      "id": "831A2291-07C4-45BC-A139-9399B3674B4D",
+      "coordinateSpace": "window",
+      "app": {
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "pid": 55598,
+        "name": "Reborn Zune"
+      },
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 55598)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n0 standard window Reborn Zune\n\t1 button home\n\t2 button albums\n\t3 button playlists\n\t4 button artists\n\t5 button search\n\t6 button Settings\n\t7 button Back to artists\n\t8 scroll area, Secondary Actions: scroll up, scroll down\n\t\t9 list, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t106 text Wayne Holloway\n\t\t\t107 text 1 album · 11 songs\n\t\t\t108 image Cover of the newest available release by Wayne Holloway\n\t\t\t109 collection, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t\t110 button Open album Long Island City\n\t\t83 scroll bar 0\n\t\t\t84 value indicator 0\n\t\t\t85 increment arrow button\n\t\t\t86 decrement arrow button\n\t\t\t87 increment page button\n\t\t\t88 decrement page button\n\t89 button Open Now Playing\n\t90 text 0:00\n\t91 button —\n\t92 container (disabled) Playback position 0:00 / 0:00, Secondary Actions: increment, decrement\n\t93 text 0:00\n\t94 button (disabled) Shuffle\n\t95 button (disabled) Back\n\t96 button (disabled) Play\n\t97 button (disabled) Forward\n\t98 button (disabled) Repeat 1\n\t99 image Volume High\n\t100 slider (settable) Volume, Value: 100, Secondary Actions: increment, decrement\n\t\t101 value indicator\n\t102 button Up Next\n\t103 close button\n\t104 full screen button, Secondary Actions: zoom the window\n\t105 minimize button\n\nThe focused UI element is 1 button home."
+    },
+    "screenshotStatus": {
+      "state": "skipped",
+      "reason": "no_screenshot_flag"
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

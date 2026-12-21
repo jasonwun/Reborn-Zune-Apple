@@ -1,4 +1,5 @@
 import XCTest
+import AVFoundation
 import MediaPlayer
 
 @testable import RebornZuneCore
@@ -68,6 +69,14 @@ final class PlaybackEngineTests: XCTestCase {
             timeSource: now,
             nowPlaying: center
         )
+    }
+
+    private func waitForPlayback(_ condition: () -> Bool) -> Bool {
+        for _ in 0..<80 {
+            if condition() { return true }
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
+        }
+        return condition()
     }
 
     private func makeUUIDMusic(_ name: String) -> Music {
@@ -258,6 +267,136 @@ final class PlaybackEngineTests: XCTestCase {
         XCTAssertEqual(engine.queue, [a, next, b, c, later])
         XCTAssertEqual(engine.currentItem, a)
         XCTAssertEqual(engine.upNext, [next, b, c, later])
+    }
+
+    func testInsertedTrackKeepsQueueIdentityAndReportsPlaylistSource() {
+        let engine = PlaybackEngine()
+        let a = makeMusic("a"), b = makeMusic("b"), inserted = makeMusic("inserted")
+        let first = UUID(), second = UUID(), insertedSource = UUID()
+        engine.setQueue([a, b], sourceEntryIDs: [first, second])
+
+        engine.playNext(inserted, sourceEntryID: insertedSource)
+        engine.next()
+
+        XCTAssertEqual(engine.currentItem, inserted)
+        XCTAssertNotEqual(engine.currentEntryID, insertedSource)
+        XCTAssertEqual(engine.currentSourceEntryID, insertedSource)
+    }
+
+    func testRepeatedPlayLaterKeepsDistinctQueueEntriesWithSharedPlaylistSource() throws {
+        let engine = PlaybackEngine()
+        let track = makeMusic("duplicate")
+        let initialSource = UUID(), duplicateSource = UUID()
+        engine.setQueue([track], sourceEntryIDs: [initialSource])
+        engine.playLater(track, sourceEntryID: duplicateSource)
+        engine.playLater(track, sourceEntryID: duplicateSource)
+
+        engine.next()
+        let firstQueueEntry = try XCTUnwrap(engine.currentEntryID)
+        XCTAssertEqual(engine.currentSourceEntryID, duplicateSource)
+        engine.next()
+        let secondQueueEntry = try XCTUnwrap(engine.currentEntryID)
+
+        XCTAssertNotEqual(firstQueueEntry, secondQueueEntry)
+        XCTAssertNotEqual(firstQueueEntry, duplicateSource)
+        XCTAssertNotEqual(secondQueueEntry, duplicateSource)
+        XCTAssertEqual(engine.currentSourceEntryID, duplicateSource)
+    }
+
+    func testBatchInsertionPreservesSourcesAndPrunesTheirQueueMappings() throws {
+        let engine = PlaybackEngine()
+        let initial = makeMusic("initial")
+        let duplicate = makeMusic("duplicate")
+        let other = makeMusic("other")
+        let initialSource = UUID(), duplicateSource = UUID(), otherSource = UUID()
+        engine.setQueue([initial], sourceEntryIDs: [initialSource])
+
+        engine.playLater(
+            [duplicate, duplicate, other],
+            sourceEntryIDs: [duplicateSource, duplicateSource, otherSource])
+        XCTAssertEqual(engine.sourceEntryMappingCount, 3)
+
+        engine.next()
+        let firstQueueEntry = try XCTUnwrap(engine.currentEntryID)
+        XCTAssertEqual(engine.currentSourceEntryID, duplicateSource)
+        engine.next()
+        let secondQueueEntry = try XCTUnwrap(engine.currentEntryID)
+        XCTAssertNotEqual(firstQueueEntry, secondQueueEntry)
+        XCTAssertEqual(engine.currentSourceEntryID, duplicateSource)
+        engine.previous()
+        engine.previous()
+
+        engine.removeUpNext(at: 1)
+        XCTAssertEqual(engine.sourceEntryMappingCount, 2)
+        engine.clearUpNext()
+        XCTAssertEqual(engine.sourceEntryMappingCount, 0)
+    }
+
+    func testBatchQueueAdvancesFromFirstDuplicateToSecondDuplicate() throws {
+        let engine = PlaybackEngine()
+        let initial = makeMusic("initial")
+        let duplicate = makeMusic("duplicate")
+        let firstSource = UUID(), secondSource = UUID()
+        engine.playLater(
+            [initial, duplicate, duplicate],
+            sourceEntryIDs: [UUID(), firstSource, secondSource])
+
+        engine.next()
+        XCTAssertEqual(engine.currentSourceEntryID, firstSource)
+        let firstDuplicateQueueEntry = try XCTUnwrap(engine.currentEntryID)
+        engine.next()
+        let secondDuplicateQueueEntry = try XCTUnwrap(engine.currentEntryID)
+
+        XCTAssertEqual(engine.currentSourceEntryID, secondSource)
+        XCTAssertEqual(engine.currentIndex, 2)
+        XCTAssertNotEqual(firstDuplicateQueueEntry, secondDuplicateQueueEntry)
+        engine.next()
+        XCTAssertEqual(engine.state, .stopped)
+        XCTAssertNil(engine.currentSourceEntryID)
+    }
+
+    func testRestorePreservesSourcesForInsertedDuplicateEntries() throws {
+        let engine = PlaybackEngine()
+        let track = makeUUIDMusic("restore-duplicate")
+        let firstSource = UUID(), secondSource = UUID()
+        engine.setQueue([track], sourceEntryIDs: [UUID()])
+        engine.playNext(track, sourceEntryID: firstSource)
+        engine.playLater(track, sourceEntryID: secondSource)
+        engine.next()
+        let firstQueueEntry = try XCTUnwrap(engine.currentEntryID)
+        engine.next()
+        let secondQueueEntry = try XCTUnwrap(engine.currentEntryID)
+        let snapshot = engine.persistenceSnapshot
+
+        let restored = PlaybackEngine()
+        restored.restoreQueue(snapshot) { id in
+            id.uuidString == track.id ? track : nil
+        }
+
+        XCTAssertEqual(restored.currentIndex, 2)
+        XCTAssertEqual(restored.currentEntryID, secondQueueEntry)
+        XCTAssertEqual(restored.currentSourceEntryID, secondSource)
+        XCTAssertNotEqual(firstQueueEntry, secondQueueEntry)
+        XCTAssertNotEqual(secondQueueEntry, secondSource)
+        restored.previous()
+        XCTAssertEqual(restored.currentEntryID, firstQueueEntry)
+        XCTAssertEqual(restored.currentSourceEntryID, firstSource)
+    }
+
+    func testCurrentIndexChangeIsObservableBetweenDuplicateTracks() {
+        let engine = PlaybackEngine()
+        let track = makeMusic("duplicate")
+        engine.setQueue([track, track], sourceEntryIDs: [UUID(), UUID()])
+        let publication = XCTestExpectation(description: "Current queue index published")
+        withObservationTracking {
+            _ = engine.currentIndex
+        } onChange: {
+            publication.fulfill()
+        }
+
+        engine.next()
+
+        wait(for: [publication], timeout: 0.1)
     }
 
     func testUpNextReorderDeleteAndClearRetainCurrentTrack() {
@@ -761,6 +900,134 @@ final class PlaybackEngineTests: XCTestCase {
         info = MPNowPlayingInfoCenter.default().nowPlayingInfo
         XCTAssertEqual(engine.state, .buffering)
         XCTAssertEqual(info?[MPNowPlayingInfoPropertyPlaybackRate] as? Double, 0)
+    }
+
+    func testPlaybackFailurePublishesErrorAndClearsOnNewQueue() {
+        let player = FakeQueuePlayer()
+        let engine = makeEngine(player: player)
+        engine.setQueue([makeMusic("broken", duration: 100)])
+        engine.play()
+
+        player.onPlaybackStatusChange?(QueuePlaybackStatus(
+            position: 0, rate: 0, isBuffering: false,
+            failureDescription: "The audio data could not be decoded."))
+
+        XCTAssertEqual(engine.playbackError, "The audio data could not be decoded.")
+        XCTAssertEqual(engine.state, .paused)
+
+        engine.setQueue([makeMusic("valid", duration: 100)])
+        XCTAssertNil(engine.playbackError)
+    }
+
+    func testRealPlayerPublishesDecodeFailure() throws {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("broken-\(UUID().uuidString).wav")
+        try Data("not audio".utf8).write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let adapter = AVQueuePlayerAdapter()
+        let engine = PlaybackEngine(
+            playerFactory: { adapter }, nowPlaying: FakeNowPlayingCenter())
+        let track = Music(
+            id: "broken-real", url: url, title: "Broken", artist: nil,
+            albumArtist: nil, albumTitle: nil, year: nil, duration: 1, artworkData: nil)
+        engine.setQueue([track])
+        engine.play()
+
+        for _ in 0..<80 {
+            if engine.playbackError != nil { break }
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
+        }
+
+        XCTAssertNotNil(engine.playbackError)
+        adapter.invalidate()
+    }
+
+    func testMissingFirstItemReportsAndAllowsRetryThenNextWithoutChangingIdentity() {
+        let missing = makeMusic("missing-first-\(UUID().uuidString)")
+        let valid = makeSilenceTrack("valid-after-missing")
+        let engine = PlaybackEngine()
+        engine.setQueue([missing, valid])
+        engine.play()
+
+        XCTAssertTrue(waitForPlayback { engine.playbackError != nil })
+        XCTAssertEqual(engine.currentItem?.id, missing.id)
+
+        engine.play()
+        XCTAssertEqual(engine.currentItem?.id, missing.id)
+        XCTAssertTrue(waitForPlayback { engine.playbackError != nil })
+
+        engine.next()
+        XCTAssertEqual(engine.currentItem?.id, valid.id)
+        engine.play()
+        XCTAssertTrue(waitForPlayback {
+            engine.currentItem?.id == valid.id && engine.state == .playing && engine.playbackError == nil
+        })
+    }
+
+    func testAllUnavailableItemsFailAtTheirOwnIndex() {
+        let first = makeMusic("unavailable-first-\(UUID().uuidString)")
+        let second = makeMusic("unavailable-second-\(UUID().uuidString)")
+        let engine = PlaybackEngine()
+        engine.setQueue([first, second])
+        engine.play()
+        XCTAssertTrue(waitForPlayback { engine.playbackError != nil })
+        XCTAssertEqual(engine.currentItem?.id, first.id)
+
+        engine.next()
+        engine.play()
+        XCTAssertTrue(waitForPlayback { engine.playbackError != nil })
+        XCTAssertEqual(engine.currentItem?.id, second.id)
+        XCTAssertNil(engine.upNext.first)
+    }
+
+    func testMiddleMissingItemDoesNotPlayFollowingValidTrackUnderWrongIdentity() {
+        let first = makeSilenceTrack("valid-before")
+        let missing = makeMusic("missing-middle-\(UUID().uuidString)")
+        let last = makeSilenceTrack("valid-after")
+        let engine = PlaybackEngine()
+        engine.setQueue([first, missing, last])
+        engine.play()
+        XCTAssertTrue(waitForPlayback { engine.state == .playing && engine.playbackError == nil })
+        XCTAssertEqual(engine.currentItem?.id, first.id)
+
+        engine.next()
+        engine.play()
+        XCTAssertTrue(waitForPlayback { engine.playbackError != nil })
+        XCTAssertEqual(engine.currentItem?.id, missing.id)
+
+        engine.next()
+        engine.play()
+        XCTAssertTrue(waitForPlayback {
+            engine.currentItem?.id == last.id && engine.state == .playing && engine.playbackError == nil
+        })
+    }
+
+    func testFailureIdentityRejectsPreloadedAndStaleItemsEvenForDuplicateURLs() {
+        let url = URL(fileURLWithPath: "/tmp/duplicate.wav")
+        let current = AVPlayerItem(url: url)
+        let preloaded = AVPlayerItem(url: url)
+
+        XCTAssertTrue(QueueItemFailurePolicy.allows(
+            item: current, expectedItem: current, generation: 2, currentGeneration: 2))
+        XCTAssertFalse(QueueItemFailurePolicy.allows(
+            item: preloaded, expectedItem: current, generation: 2, currentGeneration: 2))
+        XCTAssertFalse(QueueItemFailurePolicy.allows(
+            item: current, expectedItem: current, generation: 1, currentGeneration: 2))
+    }
+
+    func testReplacingQueueStopsOldBookmarkSessionsAndInvalidateStopsCurrent() {
+        var stopped: [String] = []
+        let adapter = AVQueuePlayerAdapter(fileAccess: { url in
+            FakeBookmarkSession(url: url, refreshedBookmark: nil) {
+                stopped.append(url.lastPathComponent)
+            }
+        })
+        adapter.replaceItems(with: [URL(fileURLWithPath: "/tmp/first.wav")])
+        adapter.replaceItems(with: [URL(fileURLWithPath: "/tmp/second.wav")])
+        XCTAssertEqual(stopped, ["first.wav"])
+
+        adapter.invalidate()
+        XCTAssertEqual(stopped, ["first.wav", "second.wav"])
     }
 
     func testPeriodicTimeUpdatesDoNotRepublishNowPlayingProgress() {

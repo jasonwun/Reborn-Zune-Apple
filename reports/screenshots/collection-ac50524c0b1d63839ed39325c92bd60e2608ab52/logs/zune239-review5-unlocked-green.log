@@ -1,0 +1,28 @@
+Building for debugging...
+[2 / 12] RebornZuneCore
+[5 / 15] RebornZuneCore
+[13 / 18] RebornZuneCore-product
+[13 / 18] RebornZuneCoreTests-product
+[15 / 20] RebornZuneCoreTests-product
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Tests/RebornZuneCoreTests/CollectionDetailSpecTests.swift:348:15: warning: result of call to 'finish(phase:onCancel:onEnd:)' is unused [#NoUsage]
+346 |         XCTAssertFalse(state.canBegin)
+347 |
+348 |         state.finish(phase: .ended, onCancel: {}, onEnd: { _ in })
+    |               `- warning: result of call to 'finish(phase:onCancel:onEnd:)' is unused [#NoUsage]
+349 |         XCTAssertTrue(state.canBegin)
+350 |         state.begin(excluded: false, start: .songs)
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+[21 / 25] RebornZuneCoreTests-product
+Build complete! (4.07 sec)
+Test Suite 'Selected tests' started at 2026-12-20 13:59:29.122.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-20 13:59:29.123.
+Test Suite 'CollectionDetailSpecTests' started at 2026-12-20 13:59:29.123.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testUnlockedArtistDragRestoresPivotAndAllowsHorizontalHandoff]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testUnlockedArtistDragRestoresPivotAndAllowsHorizontalHandoff]' passed (0.000 seconds).
+Test Suite 'CollectionDetailSpecTests' passed at 2026-12-20 13:59:29.123.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'RebornZuneCoreTests.xctest' passed at 2026-12-20 13:59:29.123.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'Selected tests' passed at 2026-12-20 13:59:29.123.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.001) seconds

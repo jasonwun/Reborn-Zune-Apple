@@ -1,0 +1,59 @@
+{
+  "id": "7e2d4e6a-d2ec-4ef4-a4d2-a2d80085977f",
+  "ok": true,
+  "result": {
+    "screenshot": null,
+    "snapshot": {
+      "coordinateSpace": "window",
+      "window": {
+        "screenIndex": 0,
+        "width": 1100,
+        "y": 33,
+        "platform": {
+          "layer": 0
+        },
+        "title": "Reborn Zune",
+        "x": 0,
+        "isMinimized": false,
+        "isOffscreen": false,
+        "id": 67976,
+        "height": 700
+      },
+      "elementCount": 31,
+      "disabledElementIndexes": [
+        17,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "id": "B4E48344-1A46-4FE5-B09B-BA4884C92262",
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 27080)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n1 of 31 elements match \"3 TRACKS\"; showing them with their ancestors.\n0 standard window Reborn Zune\n\t9 scroll area, Secondary Actions: scroll up, scroll down\n\t\t10 collection, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t12 button 夜航电台, 3 TRACKS · 11:32\n\nNo UI element is currently focused.",
+      "focusedElementId": null,
+      "app": {
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "name": "Reborn Zune",
+        "pid": 27080
+      },
+      "truncation": {
+        "maxNodes": 1200,
+        "maxDepthReached": false,
+        "maxDepth": 64,
+        "truncated": false
+      }
+    },
+    "screenshotStatus": {
+      "state": "skipped",
+      "reason": "no_screenshot_flag"
+    },
+    "wait": {
+      "kind": "text",
+      "value": "3 TRACKS",
+      "elapsedMs": 97
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

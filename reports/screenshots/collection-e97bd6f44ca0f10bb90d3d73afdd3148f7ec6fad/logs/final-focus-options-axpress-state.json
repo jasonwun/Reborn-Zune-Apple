@@ -1,0 +1,49 @@
+{
+  "id": "8f1ff6a3-21be-44f1-86c3-81ccd4709dd4",
+  "ok": true,
+  "result": {
+    "screenshot": null,
+    "screenshotStatus": {
+      "reason": "no_screenshot_flag",
+      "state": "skipped"
+    },
+    "snapshot": {
+      "disabledElementIndexes": [
+        417
+      ],
+      "coordinateSpace": "window",
+      "id": "303D5C02-B777-4814-8CB7-17D07DCA441B",
+      "elementCount": 68,
+      "focusedElementId": 407,
+      "app": {
+        "name": "Reborn Zune",
+        "pid": 39943,
+        "bundleId": "dev.yjd.rebornzune.macos"
+      },
+      "truncation": {
+        "maxDepth": 64,
+        "maxNodes": 1200,
+        "truncated": false,
+        "maxDepthReached": false
+      },
+      "window": {
+        "height": 700,
+        "platform": {
+          "layer": 0
+        },
+        "title": "Reborn Zune",
+        "x": 0,
+        "id": 67080,
+        "width": 1100,
+        "isMinimized": false,
+        "y": 33,
+        "isOffscreen": false,
+        "screenIndex": 0
+      },
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 39943)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n0 standard window Reborn Zune\n\t408 container, Secondary Actions: increment, decrement, delete, cancel\n\t409 container, Secondary Actions: increment, decrement, delete, cancel\n\t\t1 button home, Secondary Actions: increment, decrement, delete, cancel\n\t\t2 button albums, Secondary Actions: increment, decrement, delete, cancel\n\t\t3 button playlists, Secondary Actions: increment, decrement, delete, cancel\n\t\t4 button artists, Secondary Actions: increment, decrement, delete, cancel\n\t\t5 button search, Secondary Actions: increment, decrement, delete, cancel\n\t\t6 button Settings, Secondary Actions: increment, decrement, delete, cancel\n\t376 button Back to playlists, Secondary Actions: increment, decrement, delete, cancel\n\t377 scroll area, Secondary Actions: scroll up, scroll down\n\t\t378 list, Secondary Actions: scroll to top, scroll to bottom, increment, decrement, delete, cancel\n\t\t\t379 text 夜航电台, Secondary Actions: increment, decrement, delete, cancel\n\t\t\t380 text 3 songs · 12 min, Secondary Actions: increment, decrement, delete, cancel\n\t\t\t381 button play playlist, Secondary Actions: increment, decrement, delete, cancel\n\t\t\t382 button add songs, Secondary Actions: increment, decrement, delete, cancel\n\t\t\t383 button add to queue, Secondary Actions: increment, decrement, delete, cancel\n\t\t\t384 button Edit playlist, Secondary Actions: increment, decrement, delete, cancel\n\t\t\t385 image Playlist cover, Secondary Actions: increment, decrement, delete, cancel\n\t\t\t386 container Garage Days, Wayne Holloway, 3:51, Secondary Actions: increment, decrement, delete, cancel\n\t\t\t\t387 text 01, Secondary Actions: increment, decrement, delete, cancel\n\t\t\t\t388 image, Secondary Actions: increment, decrement, delete, cancel\n\t\t\t\t389 button Play Garage Days, Secondary Actions: increment, decrement, delete, cancel\n\t\t\t\t390 text Wayne Holloway, Secondary Actions: increment, decrement, delete, cancel\n\t\t\t\t391 text Long Island City, Secondary Actions: increment, decrement, delete, cancel\n\t\t\t\t392 text 3:51, Secondary Actions: increment, decrement, delete, cancel\n\t\t\t393 container Quiet Storm, Wayne Holloway, 3:51, Secondary Actions: increment, decrement, delete, cancel\n\t\t\t\t394 text 02, Secondary Actions: increment, decrement, delete, cancel\n\t\t\t\t395 image, Secondary Actions: increment, decrement, delete, cancel\n\t\t\t\t396 button Play Quiet Storm, Secondary Actions: increment, decrement, delete, cancel\n\t\t\t\t397 text Wayne Holloway, Secondary Actions: increment, decrement, delete, cancel\n\t\t\t\t398 text Long Island City, Secondary Actions: increment, decrement, delete, cancel\n\t\t\t\t399 text 3:51, Secondary Actions: increment, decrement, delete, cancel\n\t\t\t400 container (selected) Quiet Storm, Wayne Holloway, 3:51, Secondary Actions: increment, decrement, delete, cancel\n\t\t\t\t401 text 03, Secondary Actions: increment, decrement, delete, cancel\n\t\t\t\t402 image, Secondary Actions: increment, decrement, delete, cancel\n\t\t\t\t403 button Play Quiet Storm, Secondary Actions: increment, decrement, delete, cancel\n\t\t\t\t404 text Wayne Holloway, Secondary Actions: increment, decrement, delete, cancel\n\t\t\t\t405 text Long Island City, Secondary Actions: increment, decrement, delete, cancel\n\t\t\t\t407 button Song options for Quiet Storm, Secondary Actions: increment, decrement, delete, cancel\n\t\t\t\t406 text 3:51, Secondary Actions: increment, decrement, delete, cancel\n\t\t\t\t410 menu\n\t\t\t\t\t411 menu item (selected) Play Now\n\t\t\t\t\t412 menu item Play Next\n\t\t\t\t\t413 menu item Add to Queue\n\t\t\t\t\t414 menu item Add to Playlist\n\t\t\t\t\t415 menu item Go to Album\n\t\t\t\t\t416 menu item Go to Artist\n\t\t\t\t\t417 menu item (disabled)\n\t\t\t\t\t418 menu item Remove from Playlist\n\t98 button Open Now Playing, Secondary Actions: increment, decrement, delete, cancel\n\t79 button Cadence, Secondary Actions: increment, decrement, delete, cancel\n\t78 text 0:00, Secondary Actions: increment, decrement, delete, cancel\n\t80 container Playback position 0:00 / 3:50, Secondary Actions: increment, decrement, delete, cancel\n\t81 text 3:50, Secondary Actions: increment, decrement, delete, cancel\n\t102 text Wayne Holloway, Secondary Actions: increment, decrement, delete, cancel\n\t82 button Shuffle, Secondary Actions: increment, decrement, delete, cancel\n\t83 button Back, Secondary Actions: increment, decrement, delete, cancel\n\t84 button Play, Secondary Actions: increment, decrement, delete, cancel\n\t85 button Forward, Secondary Actions: increment, decrement, delete, cancel\n\t86 button Repeat 1, Secondary Actions: increment, decrement, delete, cancel\n\t87 image Volume High, Secondary Actions: increment, decrement, delete, cancel\n\t88 slider (settable) Volume, Value: 100, Secondary Actions: increment, decrement, delete, cancel\n\t\t89 value indicator, Secondary Actions: increment, decrement, delete, cancel\n\t90 button Up Next, Secondary Actions: increment, decrement, delete, cancel\n\t91 close button\n\t92 full screen button, Secondary Actions: zoom the window\n\t93 minimize button\n\nThe focused UI element is 407 button Song options for Quiet Storm, Secondary Actions: increment, decrement, delete, cancel."
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

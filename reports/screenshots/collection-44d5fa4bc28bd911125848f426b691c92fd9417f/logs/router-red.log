@@ -1,0 +1,38 @@
+Building for debugging...
+[2 / 7] RebornZuneCoreTests-product
+[4 / 9] RebornZuneCoreTests-product
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Tests/RebornZuneCoreTests/CollectionDetailSpecTests.swift:384:15: warning: result of call to 'finish(phase:onCancel:onEnd:)' is unused [#NoUsage]
+382 |         XCTAssertFalse(state.canBegin)
+383 |
+384 |         state.finish(phase: .ended, onCancel: {}, onEnd: { _ in })
+    |               `- warning: result of call to 'finish(phase:onCancel:onEnd:)' is unused [#NoUsage]
+385 |         XCTAssertTrue(state.canBegin)
+386 |         state.begin(excluded: false, start: .songs)
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Tests/RebornZuneCoreTests/CollectionDetailSpecTests.swift:417:15: warning: result of call to 'finish(phase:onCancel:onEnd:)' is unused [#NoUsage]
+415 |         }
+416 |         XCTAssertNil(state.gesture)
+417 |         state.finish(phase: .ended, onCancel: {}, onEnd: { staleTarget = $0 })
+    |               `- warning: result of call to 'finish(phase:onCancel:onEnd:)' is unused [#NoUsage]
+418 |         XCTAssertNil(staleTarget)
+419 |
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+[10 / 14] RebornZuneCoreTests-product
+Build complete! (1.91 sec)
+Test Suite 'Selected tests' started at 2026-12-20 16:19:08.018.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-20 16:19:08.019.
+Test Suite 'CollectionDetailSpecTests' started at 2026-12-20 16:19:08.019.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testNestedVisitsToSamePlaylistRestoreBackAndForwardState]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Tests/RebornZuneCoreTests/CollectionDetailSpecTests.swift:222: error: -[RebornZuneCoreTests.CollectionDetailSpecTests testNestedVisitsToSamePlaylistRestoreBackAndForwardState] : XCTAssertEqual failed: ("96.0") is not equal to ("448.0")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Tests/RebornZuneCoreTests/CollectionDetailSpecTests.swift:223: error: -[RebornZuneCoreTests.CollectionDetailSpecTests testNestedVisitsToSamePlaylistRestoreBackAndForwardState] : XCTAssertEqual failed: ("["entry-9"]") is not equal to ("["entry-2"]")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Tests/RebornZuneCoreTests/CollectionDetailSpecTests.swift:224: error: -[RebornZuneCoreTests.CollectionDetailSpecTests testNestedVisitsToSamePlaylistRestoreBackAndForwardState] : XCTAssertEqual failed: ("Optional(RebornZuneCore.DetailFocusTarget.track("entry-9"))") is not equal to ("Optional(RebornZuneCore.DetailFocusTarget.options("entry-2"))")
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testNestedVisitsToSamePlaylistRestoreBackAndForwardState]' failed (0.260 seconds).
+Test Suite 'CollectionDetailSpecTests' failed at 2026-12-20 16:19:08.279.
+	 Executed 1 test, with 3 failures (0 unexpected) in 0.260 (0.260) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-20 16:19:08.279.
+	 Executed 1 test, with 3 failures (0 unexpected) in 0.260 (0.260) seconds
+Test Suite 'Selected tests' failed at 2026-12-20 16:19:08.279.
+	 Executed 1 test, with 3 failures (0 unexpected) in 0.260 (0.261) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)

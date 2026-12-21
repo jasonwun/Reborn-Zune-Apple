@@ -1,0 +1,4 @@
+active=false
+focusStatus=0
+focused role=AXButton title=nil id=mini-player-up-next-open enabled=Optional(true)
+menu role=AXMenu title=nil id=nil enabled=Optional(true)

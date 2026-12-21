@@ -17,7 +17,8 @@ final class QueuePersistenceTests: XCTestCase {
             position: 12.5,
             isShuffling: true,
             originalEntryIDs: entryIDs,
-            activeEntryIDs: [entryIDs[2], entryIDs[0], entryIDs[1]]
+            activeEntryIDs: [entryIDs[2], entryIDs[0], entryIDs[1]],
+            activeSourceEntryIDs: [entryIDs[2], UUID(), UUID()]
         )
 
         let firstContainer = try RebornZunePersistence.makePersistentContainer(at: url)

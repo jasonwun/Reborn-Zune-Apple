@@ -1,0 +1,42 @@
+{
+  "id": "334c0cee-e4fd-49e3-a2f0-2d300a03fa21",
+  "ok": true,
+  "result": {
+    "app": {
+      "accessory": false,
+      "useCount": null,
+      "lastUsedAt": null,
+      "bundleId": "dev.yjd.rebornzune.macos",
+      "pid": 55598,
+      "name": "Reborn Zune",
+      "isRunning": true
+    },
+    "windows": [
+      {
+        "app": {
+          "name": "Reborn Zune",
+          "bundleId": "dev.yjd.rebornzune.macos",
+          "pid": 55598
+        },
+        "title": "Reborn Zune",
+        "isOffscreen": false,
+        "height": 600,
+        "index": 0,
+        "screenIndex": 0,
+        "platform": {
+          "layer": 0,
+          "alpha": 1
+        },
+        "y": 33,
+        "isMain": null,
+        "x": 0,
+        "isMinimized": false,
+        "width": 900,
+        "id": 67814
+      }
+    ]
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

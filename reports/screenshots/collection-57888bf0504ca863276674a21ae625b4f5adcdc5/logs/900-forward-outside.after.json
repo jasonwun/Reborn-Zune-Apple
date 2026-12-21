@@ -1,0 +1,65 @@
+{
+  "id": "39fb4703-3c44-4a74-9d52-9f10b75e45e1",
+  "ok": true,
+  "result": {
+    "snapshot": {
+      "coordinateSpace": "window",
+      "id": "7B4F80EC-45A5-4282-84E5-CDD89FCBC687",
+      "focusedElementId": 0,
+      "app": {
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "pid": 60688,
+        "name": "Reborn Zune"
+      },
+      "elementCount": 41,
+      "disabledElementIndexes": [
+        93,
+        95,
+        96,
+        97,
+        98,
+        99
+      ],
+      "window": {
+        "y": 33,
+        "x": 0,
+        "width": 900,
+        "height": 600,
+        "platform": {
+          "layer": 0
+        },
+        "isMinimized": false,
+        "id": 67340,
+        "title": "Reborn Zune",
+        "screenIndex": 0,
+        "isOffscreen": false
+      },
+      "truncation": {
+        "maxNodes": 1200,
+        "maxDepth": 64,
+        "maxDepthReached": false,
+        "truncated": false
+      },
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 60688)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n0 standard window Reborn Zune\n\t1 button home\n\t2 button albums\n\t3 button playlists\n\t4 button artists\n\t5 button search\n\t6 button Settings\n\t7 button Back to artists\n\t8 scroll area, Secondary Actions: scroll up, scroll down\n\t\t9 list, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t112 text Wayne Holloway\n\t\t\t113 text 1 album · 11 songs\n\t\t\t120 button Show songs by Wayne Holloway\n\t\t\t121 button (selected) Show albums by Wayne Holloway\n\t\t\t122 button shuffle\n\t\t\t117 image Cover of the newest available release by Wayne Holloway\n\t\t\t118 collection, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t\t119 button Open album Long Island City\n\t\t84 scroll bar 0\n\t\t\t85 value indicator 0\n\t\t\t86 increment arrow button\n\t\t\t87 decrement arrow button\n\t\t\t88 increment page button\n\t\t\t89 decrement page button\n\t90 button Open Now Playing\n\t91 text 0:00\n\t92 button —\n\t93 container (disabled) Playback position 0:00 / 0:00, Secondary Actions: increment, decrement\n\t94 text 0:00\n\t95 button (disabled) Shuffle\n\t96 button (disabled) Back\n\t97 button (disabled) Play\n\t98 button (disabled) Forward\n\t99 button (disabled) Repeat 1\n\t100 image Volume High\n\t101 slider (settable) Volume, Value: 100, Secondary Actions: increment, decrement\n\t\t102 value indicator\n\t103 button Up Next\n\t104 close button\n\t105 full screen button, Secondary Actions: zoom the window\n\t106 minimize button\n\nThe focused UI element is 0 standard window Reborn Zune."
+    },
+    "screenshot": {
+      "format": "png",
+      "height": 600,
+      "width": 900,
+      "scale": 1,
+      "path": "/var/folders/dh/lx1cgsl14wnd8z1178xmzd680000gn/T/orca-computer-use/39fb4703-3c44-4a74-9d52-9f10b75e45e1-screenshot.png",
+      "dataOmitted": true,
+      "expiresAt": "2026-12-21T21:27:26.933Z"
+    },
+    "screenshotStatus": {
+      "state": "captured",
+      "metadata": {
+        "engine": "screenCaptureKit",
+        "windowId": 67340
+      }
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

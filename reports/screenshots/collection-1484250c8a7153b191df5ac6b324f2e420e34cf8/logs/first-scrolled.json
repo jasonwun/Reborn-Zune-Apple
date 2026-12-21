@@ -1,0 +1,74 @@
+{
+  "id": "b2eefecc-29f3-45bf-8ded-12a86d198624",
+  "ok": true,
+  "result": {
+    "screenshot": {
+      "height": 700,
+      "scale": 1,
+      "format": "png",
+      "width": 1100,
+      "path": "/var/folders/dh/lx1cgsl14wnd8z1178xmzd680000gn/T/orca-computer-use/b2eefecc-29f3-45bf-8ded-12a86d198624-screenshot.png",
+      "dataOmitted": true,
+      "expiresAt": "2026-12-22T00:39:55.971Z"
+    },
+    "screenshotStatus": {
+      "metadata": {
+        "engine": "screenCaptureKit",
+        "windowId": 68247
+      },
+      "state": "captured"
+    },
+    "snapshot": {
+      "disabledElementIndexes": [],
+      "id": "812A0F19-B0E7-4136-B51F-B20535CD9EDF",
+      "app": {
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "pid": 24026,
+        "name": "Reborn Zune"
+      },
+      "coordinateSpace": "window",
+      "window": {
+        "height": 700,
+        "y": 33,
+        "isMinimized": false,
+        "id": 68247,
+        "isOffscreen": false,
+        "width": 1100,
+        "screenIndex": 0,
+        "platform": {
+          "layer": 0
+        },
+        "title": "Reborn Zune",
+        "x": 0
+      },
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 24026)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n0 standard window Reborn Zune\n\t1 button home\n\t2 button albums\n\t3 button playlists\n\t4 button artists\n\t5 button search\n\t6 button Settings\n\t31 button Back to playlists\n\t32 scroll area, Secondary Actions: scroll up, scroll down\n\t\t33 list, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t34 text 夜航电台\n\t\t\t35 text 12 songs · 46 min\n\t\t\t36 button play playlist\n\t\t\t37 button add songs\n\t\t\t38 button add to queue\n\t\t\t39 button Edit playlist\n\t\t\t40 image Playlist cover\n\t\t\t41 image Playlist cover\n\t\t\t42 container (selected) Bridge Hours, Wayne Holloway, 3:51\n\t\t\t\t133 text 01\n\t\t\t\t44 image\n\t\t\t\t45 button Play Bridge Hours\n\t\t\t\t46 text Wayne Holloway\n\t\t\t\t47 text Long Island City\n\t\t\t\t132 button Song options for Bridge Hours\n\t\t\t\t48 text 3:51\n\t\t\t49 container In Too Deep, Wayne Holloway, 3:51\n\t\t\t\t134 text 02\n\t\t\t\t51 image\n\t\t\t\t52 button Play In Too Deep\n\t\t\t\t53 text Wayne Holloway\n\t\t\t\t54 text Long Island City\n\t\t\t\t55 text 3:51\n\t\t\t56 container Inland, Wayne Holloway, 3:51\n\t\t\t\t135 text 03\n\t\t\t\t58 image\n\t\t\t\t59 button Play Inland\n\t\t\t\t60 text Wayne Holloway\n\t\t\t\t61 text Long Island City\n\t\t\t\t62 text 3:51\n\t\t\t63 container East River, 4 AM, Wayne Holloway, 3:51\n\t\t\t\t138 text 04\n\t\t\t\t65 image\n\t\t\t\t66 button Play East River, 4 AM\n\t\t\t\t67 text Wayne Holloway\n\t\t\t\t68 text Long Island City\n\t\t\t\t69 text 3:51\n\t\t\t70 container Pin Lights, Wayne Holloway, 3:51\n\t\t\t\t139 text 05\n\t\t\t\t72 image\n\t\t\t\t73 button Play Pin Lights\n\t\t\t\t74 text Wayne Holloway\n\t\t\t\t75 text Long Island City\n\t\t\t\t76 text 3:51\n\t\t\t77 container Wanted, Wayne Holloway, 3:51\n\t\t\t\t140 text 06\n\t\t\t\t79 image\n\t\t\t\t80 button Play Wanted\n\t\t\t\t81 text Wayne Holloway\n\t\t\t\t82 text Long Island City\n\t\t\t\t83 text 3:51\n\t\t\t84 container Holiday, Wayne Holloway, 3:51\n\t\t\t\t141 text 07\n\t\t\t\t86 image\n\t\t\t\t87 button Play Holiday\n\t\t\t\t88 text Wayne Holloway\n\t\t\t\t89 text Long Island City\n\t\t\t\t90 text 3:51\n\t\t\t91 container Open Door, Wayne Holloway, 3:51\n\t\t\t\t142 text 08\n\t\t\t\t93 image\n\t\t\t\t94 button Play Open Door\n\t\t\t\t95 text Wayne Holloway\n\t\t\t\t96 text Long Island City\n\t\t\t\t97 text 3:51\n\t\t\t98 container Threshold, Wayne Holloway, 3:51\n\t\t\t\t100 image\n\t\t\t\t101 button Play Threshold\n\t\t\t\t102 text Wayne Holloway\n\t\t\t\t103 text Long Island City\n\t\t\t\t104 text 3:51\n\t\t\t105 container Mandala, Wayne Holloway, 3:51\n\t\t\t\t106 text 10\n\t\t\t\t107 image\n\t\t\t\t108 button Play Mandala\n\t\t\t\t109 text Wayne Holloway\n\t\t\t\t110 text Long Island City\n\t\t\t\t111 text 3:51\n\t\t\t112 container Tape Hiss, Wayne Holloway, 3:51\n\t\t\t\t113 text 11\n\t\t\t\t114 image\n\t\t\t\t115 button Play Tape Hiss\n\t\t\t\t116 text Wayne Holloway\n\t\t\t\t117 text Long Island City\n\t\t\t\t118 text 3:51\n\t\t\t119 container Late Light, Nori Aoki, 4:00\n\t\t\t\t120 text 12\n\t\t\t\t121 image\n\t\t\t\t122 button Play Late Light\n\t\t\t\t123 text Nori Aoki\n\t\t\t\t124 text Slow Year\n\t\t\t\t125 text 4:00\n\t\t126 scroll bar 0.2727272727272727\n\t\t\t127 value indicator 0.2727272727272727\n\t\t\t128 increment arrow button\n\t\t\t129 decrement arrow button\n\t\t\t130 increment page button\n\t\t\t131 decrement page button\n\t136 button Open Now Playing\n\t16 button Threshold\n\t15 text 0:04\n\t17 container Playback position 0:04 / 0:05, Secondary Actions: increment, decrement\n\t18 text 0:05\n\t137 text Wayne Holloway\n\t19 button Shuffle\n\t20 button Back\n\t21 button Pause\n\t22 button Forward\n\t23 button Repeat 1\n\t24 image Volume High\n\t25 slider (settable) Volume, Value: 100, Secondary Actions: increment, decrement\n\t\t26 value indicator\n\t27 button Up Next\n\t28 close button\n\t29 full screen button, Secondary Actions: zoom the window\n\t30 minimize button\n\nThe focused UI element is 132 button Song options for Bridge Hours.",
+      "focusedElementId": 132,
+      "truncation": {
+        "maxNodes": 1200,
+        "maxDepthReached": false,
+        "maxDepth": 64,
+        "truncated": false
+      },
+      "elementCount": 126
+    },
+    "action": {
+      "path": "synthetic",
+      "targetWindowId": 68247,
+      "fallbackReason": "actionUnsupported",
+      "scrollPosition": {
+        "before": 0,
+        "after": 0.2727272727272727,
+        "axis": "vertical"
+      },
+      "verification": {
+        "property": "scrollPosition",
+        "state": "verified"
+      },
+      "actionName": null,
+      "delivery": "background"
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

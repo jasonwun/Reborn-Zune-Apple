@@ -43,6 +43,53 @@ final class PlaylistInteractionTests: XCTestCase {
         XCTAssertEqual(router.route, .playlists)
     }
 
+    func testDuplicateTrackOptionsUseDistinctEntryIdentity() {
+        let track = Music(
+            id: "same-track", url: URL(fileURLWithPath: "/tmp/same.m4a"), title: "Same",
+            artist: nil, albumArtist: nil, albumTitle: nil, year: nil,
+            duration: 1, artworkData: nil)
+        let first = PlaylistResolvedEntry(
+            entry: StoredPlaylistEntry(orderIndex: 0, musicID: track.id), track: track)
+        let second = PlaylistResolvedEntry(
+            entry: StoredPlaylistEntry(orderIndex: 1, musicID: track.id), track: track)
+        let focusedID = second.id.uuidString
+
+        XCTAssertFalse(PlaylistEntryFocus.matches(focusedID, entry: first))
+        XCTAssertTrue(PlaylistEntryFocus.matches(focusedID, entry: second))
+        XCTAssertEqual(
+            PlaylistEntryFocus.entry(withID: focusedID, entries: [first, second])?.id,
+            second.id)
+        XCTAssertFalse(PlaylistEntryFocus.shouldClearOptions(
+            focusedEntryID: second.id.uuidString, focusedOptionsEntryID: focusedID))
+        XCTAssertTrue(PlaylistEntryFocus.shouldClearOptions(
+            focusedEntryID: first.id.uuidString, focusedOptionsEntryID: focusedID))
+    }
+
+    func testModifiedSelectionTakesOverReorderFocus() {
+        let oldEntry = "F0412F71-B170-444E-9B25-62EA9BAF976C"
+        let newEntry = "618A434B-0000-4000-8000-000000000003"
+        var state = PlaylistDetailState()
+        state.focusedTarget = .options(oldEntry)
+        state.trackInteraction.handle(.singleClick, trackID: oldEntry)
+        state.trackInteraction.handle(
+            .shiftClick, trackID: newEntry, orderedTrackIDs: [oldEntry, newEntry])
+
+        state.takeSelectionFocus(newEntry)
+
+        XCTAssertEqual(state.focusedTarget, .track(newEntry))
+        XCTAssertEqual(state.trackInteraction.selectedTrackIDs, [oldEntry, newEntry])
+    }
+
+    func testCreationFeedbackDistinguishesEmptyCreationFromAddingTracks() {
+        let state = PlaylistInteractionState()
+
+        state.showCreationFeedback(to: "夜航电台", trackCount: 0)
+        XCTAssertEqual(state.feedback?.message, "Created 夜航电台")
+
+        state.showCreationFeedback(to: "夜航电台", trackCount: 2)
+        XCTAssertEqual(state.feedback?.message, "Added to 夜航电台")
+    }
+
     func testAddingShowsNamedNonmodalFeedback() {
         let state = PlaylistInteractionState()
         state.showAddedFeedback(to: "Late Night")

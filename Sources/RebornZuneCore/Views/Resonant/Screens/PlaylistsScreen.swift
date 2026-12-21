@@ -125,6 +125,17 @@ enum PlaylistTrackResolution {
         let tracksByID = Dictionary(availableTracks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         return entryIDs.compactMap { tracksByID[$0] }
     }
+
+    static func resolvedEntries(
+        entries: [StoredPlaylistEntry],
+        availableTracks: [Music]
+    ) -> [PlaylistResolvedEntry] {
+        let tracksByID = Dictionary(availableTracks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return PlaylistEntryOrdering.sorted(entries).compactMap { entry in
+            guard let track = tracksByID[entry.resolvedTrackID] else { return nil }
+            return PlaylistResolvedEntry(entry: entry, track: track)
+        }
+    }
 }
 
 struct PlaylistTile: View {

@@ -1,0 +1,52 @@
+Building for debugging...
+[1 / 10] RebornZuneCore
+Build complete! (0.24 sec)
+Test Suite 'Selected tests' started at 2026-12-20 13:56:22.416.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-20 13:56:22.417.
+Test Suite 'PlaylistStoreTests' started at 2026-12-20 13:56:22.417.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testAddNormalizesMalformedLegacyOrderWithDeterministicTieBreakers]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testAddNormalizesMalformedLegacyOrderWithDeterministicTieBreakers]' passed (0.015 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testAddTracksAppendsIndependentDuplicateEntriesWithStableIdentity]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testAddTracksAppendsIndependentDuplicateEntriesWithStableIdentity]' passed (0.004 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testAlbumAndSourcePlaylistGroupsAppendInTheirDisplayOrder]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testAlbumAndSourcePlaylistGroupsAppendInTheirDisplayOrder]' passed (0.008 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testAllUnresolvedEntriesProduceTheEmptyPlaylistPresentation]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testAllUnresolvedEntriesProduceTheEmptyPlaylistPresentation]' passed (0.004 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testCardPlaybackResolutionFiltersUnresolvedAndPreservesDuplicateEntryIDs]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testCardPlaybackResolutionFiltersUnresolvedAndPreservesDuplicateEntryIDs]' passed (0.014 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testCreateRejectsWhitespaceOnlyNameWithoutSaving]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testCreateRejectsWhitespaceOnlyNameWithoutSaving]' passed (0.003 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testCreateTrimsNameAndAllowsDuplicateNames]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testCreateTrimsNameAndAllowsDuplicateNames]' passed (0.004 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testDeletedPlaylistSnapshotRestoresIdentityEntriesAndOrder]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testDeletedPlaylistSnapshotRestoresIdentityEntriesAndOrder]' passed (0.006 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testFilteredPlaylistBatchQueuePreservesResolvedEntryIDs]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testFilteredPlaylistBatchQueuePreservesResolvedEntryIDs]' passed (0.005 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testLegacyEntryWithoutIDMigratesAndReceivesStableBackfilledID]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testLegacyEntryWithoutIDMigratesAndReceivesStableBackfilledID]' passed (0.133 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testPlaylistCardResolutionPreservesDuplicateTrackEntries]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testPlaylistCardResolutionPreservesDuplicateTrackEntries]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testPlaylistPlaybackMarkerUsesSourceEntryIdentityForDuplicates]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testPlaylistPlaybackMarkerUsesSourceEntryIdentityForDuplicates]' passed (0.005 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testPlaylistPlaybackSnapshotsManualOrderAndSurvivesLaterEdits]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testPlaylistPlaybackSnapshotsManualOrderAndSurvivesLaterEdits]' passed (0.006 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testRemovedEntrySnapshotRestoresDuplicateRowAtOriginalPosition]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testRemovedEntrySnapshotRestoresDuplicateRowAtOriginalPosition]' passed (0.005 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testRemovingOneDuplicateEntryNormalizesOrder]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testRemovingOneDuplicateEntryNormalizesOrder]' passed (0.004 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testRenameTrimsAndDeleteCascadesOnlyItsEntries]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testRenameTrimsAndDeleteCascadesOnlyItsEntries]' passed (0.005 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testReorderUsesEntryIdentityAndNormalizesOrder]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testReorderUsesEntryIdentityAndNormalizesOrder]' passed (0.004 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testResolvedEntriesPreserveDuplicateRowsAndOmitMissingTracks]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testResolvedEntriesPreserveDuplicateRowsAndOmitMissingTracks]' passed (0.004 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testStableEntryAndTrackReferencesSurviveRelaunch]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testStableEntryAndTrackReferencesSurviveRelaunch]' passed (0.010 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testVisibleMoveAfterUnresolvedEntryPersistsStorageOrder]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testVisibleMoveAfterUnresolvedEntryPersistsStorageOrder]' passed (0.010 seconds).
+Test Suite 'PlaylistStoreTests' passed at 2026-12-20 13:56:22.667.
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.249 (0.250) seconds
+Test Suite 'RebornZuneCoreTests.xctest' passed at 2026-12-20 13:56:22.667.
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.249 (0.250) seconds
+Test Suite 'Selected tests' passed at 2026-12-20 13:56:22.667.
+	 Executed 20 tests, with 0 failures (0 unexpected) in 0.249 (0.251) seconds

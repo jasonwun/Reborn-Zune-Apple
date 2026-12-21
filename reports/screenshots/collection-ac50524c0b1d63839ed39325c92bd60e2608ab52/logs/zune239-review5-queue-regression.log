@@ -1,0 +1,130 @@
+Building for debugging...
+[1 / 9] RebornZuneCore
+Build complete! (0.24 sec)
+Test Suite 'Selected tests' started at 2026-12-20 13:55:18.803.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-20 13:55:18.804.
+Test Suite 'PlaybackEngineTests' started at 2026-12-20 13:55:18.804.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testActivePlaybackAccumulatesOnlyWhilePlaying]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testActivePlaybackAccumulatesOnlyWhilePlaying]' passed (0.002 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testActivePlaybackSignalExcludesSeekJumpsAndHandlesUnknownDuration]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testActivePlaybackSignalExcludesSeekJumpsAndHandlesUnknownDuration]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testAllUnavailableItemsFailAtTheirOwnIndex]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testAllUnavailableItemsFailAtTheirOwnIndex]' passed (0.115 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testBatchInsertionPreservesSourcesAndPrunesTheirQueueMappings]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testBatchInsertionPreservesSourcesAndPrunesTheirQueueMappings]' passed (0.005 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testEmptySetQueueResetsState]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testEmptySetQueueResetsState]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testFailureIdentityRejectsPreloadedAndStaleItemsEvenForDuplicateURLs]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testFailureIdentityRejectsPreloadedAndStaleItemsEvenForDuplicateURLs]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testInitialStateIsStoppedNoItem]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testInitialStateIsStoppedNoItem]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testInsertedTrackKeepsQueueIdentityAndReportsPlaylistSource]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testInsertedTrackKeepsQueueIdentityAndReportsPlaylistSource]' passed (0.002 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testLargeQueueMaterializesOnlyCurrentPlusTwoPlayerItems]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testLargeQueueMaterializesOnlyCurrentPlusTwoPlayerItems]' passed (1.576 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testLegacySnapshotRebuildsSharedDuplicateEntryIdentities]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testLegacySnapshotRebuildsSharedDuplicateEntryIdentities]' passed (0.003 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testLoadStartResumeAndSeekHaveDistinctSignals]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testLoadStartResumeAndSeekHaveDistinctSignals]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testMiddleMissingItemDoesNotPlayFollowingValidTrackUnderWrongIdentity]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testMiddleMissingItemDoesNotPlayFollowingValidTrackUnderWrongIdentity]' passed (0.056 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testMissingFirstItemReportsAndAllowsRetryThenNextWithoutChangingIdentity]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testMissingFirstItemReportsAndAllowsRetryThenNextWithoutChangingIdentity]' passed (0.106 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testNextAdvancesQueue]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testNextAdvancesQueue]' passed (0.002 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testNextAtEndStopsWithRepeatOff]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testNextAtEndStopsWithRepeatOff]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testNextAtEndWrapsWithRepeatAll]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testNextAtEndWrapsWithRepeatAll]' passed (0.002 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPausedRealItemDoesNotEnterBuffering]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPausedRealItemDoesNotEnterBuffering]' passed (0.522 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPausePublishesExactPlayerPositionAtZeroRate]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPausePublishesExactPlayerPositionAtZeroRate]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPeriodicTimeUpdatesDoNotRepublishNowPlayingProgress]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPeriodicTimeUpdatesDoNotRepublishNowPlayingProgress]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPlaybackBalancesSecurityScopesAcrossAdvanceAndTrackRemoval]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPlaybackBalancesSecurityScopesAcrossAdvanceAndTrackRemoval]' passed (0.006 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPlaybackFailurePublishesErrorAndClearsOnNewQueue]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPlaybackFailurePublishesErrorAndClearsOnNewQueue]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPlayerRateAndBufferingChangesPublishImmediately]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPlayerRateAndBufferingChangesPublishImmediately]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPlayerWindowContainsCurrentPlusTwoAndRefillsInActiveOrder]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPlayerWindowContainsCurrentPlusTwoAndRefillsInActiveOrder]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPlayHistoryQualificationIgnoresPausedTimeAndSeekJumps]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPlayHistoryQualificationIgnoresPausedTimeAndSeekJumps]' passed (0.028 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPlayHistoryRecordsOnlyActualStartsAcrossTransportActions]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPlayHistoryRecordsOnlyActualStartsAcrossTransportActions]' passed (0.009 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPlayNextAndPlayLaterEditUpcomingOrder]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPlayNextAndPlayLaterEditUpcomingOrder]' passed (0.004 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPreviousRepeatAndNaturalEndUseDisplayedOrderAndCurrentPlusTwo]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPreviousRepeatAndNaturalEndUseDisplayedOrderAndCurrentPlusTwo]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPreviousReverses]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPreviousReverses]' passed (0.002 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testQueueChangesPublishPersistableSnapshots]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testQueueChangesPublishPersistableSnapshots]' passed (0.002 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRealAudioNaturallyAdvancesToDisplayedNextTrack]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRealAudioNaturallyAdvancesToDisplayedNextTrack]' passed (5.324 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRealAudioPlaybackAdvancesTime]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRealAudioPlaybackAdvancesTime]' passed (0.739 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRealPlayerPublishesDecodeFailure]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRealPlayerPublishesDecodeFailure]' passed (0.060 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRelativeSkipsMoveFifteenSecondsWithinTrackBounds]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRelativeSkipsMoveFifteenSecondsWithinTrackBounds]' passed (0.002 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRemoteSeekShuffleAndRepeatDrivePublicPlaybackState]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRemoteSeekShuffleAndRepeatDrivePublicPlaybackState]' passed (0.002 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRemovingCurrentTrackStopsAndPreservesUnrelatedQueueEntries]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRemovingCurrentTrackStopsAndPreservesUnrelatedQueueEntries]' passed (0.016 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRemovingOtherTrackKeepsCurrentPlaybackAndQueueOrder]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRemovingOtherTrackKeepsCurrentPlaybackAndQueueOrder]' passed (0.003 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRepeatedPlayDoesNotDiscardUnobservedActivePlayback]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRepeatedPlayDoesNotDiscardUnobservedActivePlayback]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRepeatedPlayLaterKeepsDistinctQueueEntriesWithSharedPlaylistSource]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRepeatedPlayLaterKeepsDistinctQueueEntriesWithSharedPlaylistSource]' passed (0.004 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRepeatOneStaysOnTrack]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRepeatOneStaysOnTrack]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testReplacingQueueStopsOldBookmarkSessionsAndInvalidateStopsCurrent]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testReplacingQueueStopsOldBookmarkSessionsAndInvalidateStopsCurrent]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRestoreDropsUnresolvedReferencesAndRestoresPausedWindowAndPosition]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRestoreDropsUnresolvedReferencesAndRestoresPausedWindowAndPosition]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRestoreKeepsPersistedIndexWhenCurrentTrackIsDuplicated]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRestoreKeepsPersistedIndexWhenCurrentTrackIsDuplicated]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testScrubberCancelAndReleaseCannotSeekReplacementTrack]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testScrubberCancelAndReleaseCannotSeekReplacementTrack]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testScrubberCancelRestoresStartTimeAfterPlayingAdvancesWithoutSecondCommit]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testScrubberCancelRestoresStartTimeAfterPlayingAdvancesWithoutSecondCommit]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testScrubberCancelRestoresStartTimeAndPreservesPausedState]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testScrubberCancelRestoresStartTimeAndPreservesPausedState]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testSeekClampsToZero]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testSeekClampsToZero]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testSetQueueAdvancesToFirstTrack]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testSetQueueAdvancesToFirstTrack]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testSetQueueWithStartingAt]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testSetQueueWithStartingAt]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testShuffleArtistPlaysWholeArtistQueueInShuffledOrder]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testShuffleArtistPlaysWholeArtistQueueInShuffledOrder]' passed (0.002 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testShuffleEditsReconcilePlayerAndToggleOffRestoresOriginalOrder]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testShuffleEditsReconcilePlayerAndToggleOffRestoresOriginalOrder]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testShuffleProducesQueuePermutation]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testShuffleProducesQueuePermutation]' passed (0.003 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testShuffleRemovalTargetsDuplicateEntryAndKeepsCurrentAnchor]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testShuffleRemovalTargetsDuplicateEntryAndKeepsCurrentAnchor]' passed (0.005 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testSkipToInQueue]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testSkipToInQueue]' passed (0.002 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testSkipToOutOfQueueIsNoOp]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testSkipToOutOfQueueIsNoOp]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testTogglePlayPauseFromPaused]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testTogglePlayPauseFromPaused]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testTrackChangesAndRestartsEmitExplicitStartReasons]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testTrackChangesAndRestartsEmitExplicitStartReasons]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testUpNextReorderDeleteAndClearRetainCurrentTrack]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testUpNextReorderDeleteAndClearRetainCurrentTrack]' passed (0.004 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testVolumeCommandsChangeFivePercentAndClampAtEndpoints]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testVolumeCommandsChangeFivePercentAndClampAtEndpoints]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testVolumeIsClampedAndAppliedToPlayer]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testVolumeIsClampedAndAppliedToPlayer]' passed (0.000 seconds).
+Test Suite 'PlaybackEngineTests' passed at 2026-12-20 13:55:27.438.
+	 Executed 59 tests, with 0 failures (0 unexpected) in 8.628 (8.635) seconds
+Test Suite 'RebornZuneCoreTests.xctest' passed at 2026-12-20 13:55:27.438.
+	 Executed 59 tests, with 0 failures (0 unexpected) in 8.628 (8.635) seconds
+Test Suite 'Selected tests' passed at 2026-12-20 13:55:27.438.
+	 Executed 59 tests, with 0 failures (0 unexpected) in 8.628 (8.636) seconds

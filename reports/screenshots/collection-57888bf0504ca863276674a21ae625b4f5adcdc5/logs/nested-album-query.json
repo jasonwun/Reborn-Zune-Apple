@@ -1,0 +1,54 @@
+{
+  "id": "73123584-7a67-440c-b92a-b325afa0fab7",
+  "ok": true,
+  "result": {
+    "snapshot": {
+      "coordinateSpace": "window",
+      "id": "E5CD6D19-5504-4443-9A60-6E379FB21DC4",
+      "focusedElementId": 1,
+      "app": {
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "name": "Reborn Zune",
+        "pid": 70275
+      },
+      "elementCount": 35,
+      "disabledElementIndexes": [
+        80,
+        82,
+        83,
+        84,
+        85,
+        86
+      ],
+      "window": {
+        "isOffscreen": false,
+        "width": 1440,
+        "x": 0,
+        "screenIndex": 0,
+        "title": "Reborn Zune",
+        "y": 33,
+        "isMinimized": false,
+        "height": 900,
+        "platform": {
+          "layer": 0
+        },
+        "id": 67438
+      },
+      "truncation": {
+        "maxNodes": 1200,
+        "maxDepth": 64,
+        "maxDepthReached": false,
+        "truncated": false
+      },
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 70275)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n1 of 35 elements match \"Open album\"; showing them with their ancestors.\n0 standard window Reborn Zune\n\t8 scroll area, Secondary Actions: scroll up, scroll down\n\t\t9 list, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t100 collection, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t\t101 button Open album Long Island City\n\nThe focused UI element is 1 button home."
+    },
+    "screenshot": null,
+    "screenshotStatus": {
+      "state": "skipped",
+      "reason": "no_screenshot_flag"
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

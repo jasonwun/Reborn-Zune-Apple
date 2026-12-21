@@ -7,6 +7,9 @@ import XCTest
 @MainActor
 final class ResonantButtonKeyboardTests: XCTestCase {
     private var window: NSWindow?
+    private var unexpectedMenu = false
+    private var originalMenuPopupImplementation: IMP?
+    private var replacementMenuPopupImplementation: IMP?
 
     override func tearDown() async throws {
         window?.orderOut(nil)
@@ -89,13 +92,27 @@ final class ResonantButtonKeyboardTests: XCTestCase {
             artist: "Artist", albumArtist: "Artist", albumTitle: "Album", year: nil,
             duration: 60, artworkData: nil
         )
-        host(ResonantTrackRow(variant: .playlist, track: track, onPlay: { activationCount += 1 }))
-        focusButton()
+        var titleFocused = false
+        var optionsFocused = false
+        host(ResonantTrackRow(
+            variant: .playlist, track: track, onPlay: { activationCount += 1 },
+            onOptionsFocusChange: { optionsFocused = $0 },
+            onRowFocusChange: { titleFocused = $0 }))
+        for _ in 0..<4 where !titleFocused { focusButton() }
+        guard titleFocused else {
+            XCTFail("Could not focus the track title; optionsFocused=\(optionsFocused)")
+            return
+        }
+        unexpectedMenu = false
+        guard installMenuCancellationGuard() else { return }
+        defer { restoreMenuPopup() }
 
-        sendKey(keyCode: 49, characters: " ")
+        sendKeyAndWaitForMainQueue(keyCode: 49, characters: " ")
+        XCTAssertFalse(unexpectedMenu, "Space on the title must not open the options menu")
         XCTAssertEqual(activationCount, 0)
-        sendKey(keyCode: 36, characters: "\r")
+        sendKeyAndWaitForMainQueue(keyCode: 36, characters: "\r")
         XCTAssertEqual(activationCount, 1)
+        XCTAssertFalse(unexpectedMenu, "Return on the title must not open the options menu")
     }
 
     func testUpNextRemoveButtonActivatesOnceOnSpaceAndReturn() {
@@ -218,22 +235,6 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         sendKey(keyCode: 36, characters: "\r")
 
         XCTAssertEqual(activationCount, 1)
-    }
-
-    func testPlaylistTabMonitorHandlesFocusedForwardTab() {
-        var requestCount = 0
-        host(
-            Text("Playlist")
-                .background(PlaylistTabMonitor(focus: .play) { backward in
-                    XCTAssertFalse(backward)
-                    requestCount += 1
-                    return true
-                })
-        )
-
-        sendKey(keyCode: 48, characters: "\t")
-
-        XCTAssertEqual(requestCount, 1)
     }
 
     func testScrubberTabPassesThroughOutsidePlaylistDetail() async {
@@ -735,6 +736,48 @@ final class ResonantButtonKeyboardTests: XCTestCase {
             if let match = findScrubberInput(in: subview) { return match }
         }
         return nil
+    }
+
+    private func installMenuCancellationGuard() -> Bool {
+        let selector = NSSelectorFromString(
+            "popUpMenuPositioningItem:atLocation:inView:")
+        guard let method = class_getInstanceMethod(NSMenu.self, selector) else {
+            XCTFail("NSMenu popup interception is unavailable")
+            return false
+        }
+        let replacement: @convention(block) (
+            NSMenu, NSMenuItem?, CGPoint, NSView?
+        ) -> Bool = { menu, _, _, _ in
+            self.unexpectedMenu = true
+            menu.cancelTracking()
+            return false
+        }
+        let replacementImplementation = imp_implementationWithBlock(replacement)
+        replacementMenuPopupImplementation = replacementImplementation
+        originalMenuPopupImplementation = method_setImplementation(
+            method, replacementImplementation)
+        return true
+    }
+
+    private func restoreMenuPopup() {
+        guard let originalMenuPopupImplementation else { return }
+        let selector = NSSelectorFromString(
+            "popUpMenuPositioningItem:atLocation:inView:")
+        if let method = class_getInstanceMethod(NSMenu.self, selector) {
+            method_setImplementation(method, originalMenuPopupImplementation)
+        }
+        self.originalMenuPopupImplementation = nil
+        if let replacementMenuPopupImplementation {
+            imp_removeBlock(replacementMenuPopupImplementation)
+        }
+        self.replacementMenuPopupImplementation = nil
+    }
+
+    private func sendKeyAndWaitForMainQueue(keyCode: UInt16, characters: String) {
+        sendKey(keyCode: keyCode, characters: characters)
+        let processed = expectation(description: "Main queue processed key event")
+        DispatchQueue.main.async { processed.fulfill() }
+        XCTAssertEqual(XCTWaiter.wait(for: [processed], timeout: 1), .completed)
     }
 
     private func focusButton() {

@@ -1,0 +1,21 @@
+Building for debugging...
+[1 / 1]
+[2 / 11] RebornZuneCore
+[4 / 13] RebornZuneCore
+[5 / 14] RebornZuneCore
+[11 / 20] RebornZuneCore
+[13 / 18] RebornZuneCoreTests-product
+[16 / 21] RebornZuneCoreTests-product
+[21 / 25] RebornZuneCoreTests-product
+Build complete! (4.31 sec)
+Test Suite 'Selected tests' started at 2026-12-20 16:22:20.548.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-20 16:22:20.549.
+Test Suite 'PlaylistStoreTests' started at 2026-12-20 16:22:20.549.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testPlaylistPlaybackMarkerFallsBackOnlyForUniqueTrack]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testPlaylistPlaybackMarkerFallsBackOnlyForUniqueTrack]' passed (0.030 seconds).
+Test Suite 'PlaylistStoreTests' passed at 2026-12-20 16:22:20.579.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.030 (0.030) seconds
+Test Suite 'RebornZuneCoreTests.xctest' passed at 2026-12-20 16:22:20.579.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.030 (0.030) seconds
+Test Suite 'Selected tests' passed at 2026-12-20 16:22:20.579.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.030 (0.031) seconds

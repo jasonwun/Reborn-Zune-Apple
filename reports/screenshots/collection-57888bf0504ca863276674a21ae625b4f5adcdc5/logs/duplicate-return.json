@@ -1,0 +1,60 @@
+{
+  "id": "85110cc7-bfaa-4f63-a361-466ee22a5dff",
+  "ok": true,
+  "result": {
+    "snapshot": {
+      "window": {
+        "platform": {
+          "layer": 0
+        },
+        "y": 33,
+        "id": 67470,
+        "width": 1100,
+        "title": "Reborn Zune",
+        "x": 0,
+        "isMinimized": false,
+        "height": 700,
+        "isOffscreen": false,
+        "screenIndex": 0
+      },
+      "elementCount": 65,
+      "id": "11567F99-D66B-4D66-A898-1BEC8CD313EC",
+      "app": {
+        "name": "Reborn Zune",
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "pid": 74123
+      },
+      "coordinateSpace": "window",
+      "truncation": {
+        "truncated": false,
+        "maxNodes": 1200,
+        "maxDepth": 64,
+        "maxDepthReached": false
+      },
+      "focusedElementId": 62,
+      "disabledElementIndexes": [
+        17,
+        19,
+        20,
+        21,
+        22,
+        23,
+        70
+      ],
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 74123)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n1 of 65 elements match \"Play Now\"; showing them with their ancestors.\n0 standard window Reborn Zune\n\t32 scroll area, Secondary Actions: scroll up, scroll down\n\t\t33 list, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t55 container (selected) Drift, Wayne Holloway, 3:51\n\t\t\t\t63 menu\n\t\t\t\t\t64 menu item (selected) Play Now\n\nThe focused UI element is 62 button Song options for Drift."
+    },
+    "screenshotStatus": {
+      "reason": "no_screenshot_flag",
+      "state": "skipped"
+    },
+    "screenshot": null,
+    "wait": {
+      "kind": "text",
+      "value": "Play Now",
+      "elapsedMs": 53
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

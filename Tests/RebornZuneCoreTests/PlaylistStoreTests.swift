@@ -156,6 +156,72 @@ final class PlaylistStoreTests: XCTestCase {
         XCTAssertEqual(resolved.map(\.track), [track, track])
     }
 
+    func testVisibleMoveAfterUnresolvedEntryPersistsStorageOrder() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("playlist-visible-move-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let storeURL = directory.appendingPathComponent("test.store")
+        let unresolvedID = UUID()
+        let aID = UUID()
+        let bID = UUID()
+        let playlistID = UUID()
+        let entryIDs = [UUID(), UUID(), UUID()]
+
+        do {
+            let container = try RebornZunePersistence.makePersistentContainer(at: storeURL)
+            let context = ModelContext(container)
+            let store = PlaylistStore(modelContext: context)
+            let playlist = StoredPlaylist(id: playlistID, name: "Filtered order")
+            context.insert(playlist)
+            for (index, trackID) in [unresolvedID, aID, bID].enumerated() {
+                context.insert(StoredPlaylistEntry(
+                    id: entryIDs[index], orderIndex: index, musicID: trackID.uuidString,
+                    trackID: trackID, playlist: playlist))
+            }
+            try context.save()
+            let tracks = [aID, bID].map { id in
+                Music(id: id.uuidString, url: URL(fileURLWithPath: "/tmp/\(id).m4a"),
+                      title: id.uuidString, artist: nil, albumArtist: nil, albumTitle: nil,
+                      year: nil, duration: 60, artworkData: nil)
+            }
+            let resolved = store.resolvedEntries(for: playlist, tracks: tracks)
+            let visibleDestination = try XCTUnwrap(PlaylistInsertionPolicy.keyboardDestination(
+                sourceIndex: 0, itemCount: resolved.count, offset: 1))
+            let storageDestination = try XCTUnwrap(PlaylistInsertionPolicy.storageDestination(
+                visibleDestination: visibleDestination,
+                visibleEntries: resolved,
+                orderedEntries: store.orderedEntries(for: playlist)))
+
+            try store.moveEntry(resolved[0].entry, to: storageDestination, in: playlist)
+
+            XCTAssertEqual(store.orderedEntries(for: playlist).map(\.entryID),
+                           [entryIDs[0], entryIDs[2], entryIDs[1]])
+        }
+
+        let reopened = try RebornZunePersistence.makePersistentContainer(at: storeURL)
+        let context = ModelContext(reopened)
+        let playlist = try XCTUnwrap(context.fetch(FetchDescriptor<StoredPlaylist>()).first)
+        XCTAssertEqual(PlaylistStore(modelContext: context).orderedEntries(for: playlist).map(\.entryID),
+                       [entryIDs[0], entryIDs[2], entryIDs[1]])
+        XCTAssertTrue(FileManager.default.fileExists(atPath: storeURL.path))
+    }
+
+    func testAllUnresolvedEntriesProduceTheEmptyPlaylistPresentation() throws {
+        let (store, _) = try makeStore()
+        let playlist = try store.createPlaylist(named: "Unresolved")
+        try store.addTracks([UUID().uuidString, UUID().uuidString], to: playlist)
+
+        let resolved = store.resolvedEntries(for: playlist, tracks: [])
+
+        XCTAssertTrue(resolved.isEmpty)
+        XCTAssertNil(CollectionDetailPresentation.playlistMetadata(
+            durations: resolved.map { $0.track.duration }))
+        XCTAssertEqual(
+            CollectionDetailPresentation.emptyPlaylistSentence,
+            "Choose the first song for this playlist.")
+    }
+
     func testPlaylistCardResolutionPreservesDuplicateTrackEntries() {
         let first = Music(id: "first", url: URL(fileURLWithPath: "/tmp/first.m4a"),
                           title: "First", artist: nil, albumArtist: nil, albumTitle: nil,
@@ -190,6 +256,115 @@ final class PlaylistStoreTests: XCTestCase {
         XCTAssertEqual(engine.currentItem?.id, ids[2].uuidString)
         XCTAssertEqual(engine.queue.map(\.id),
                        [ids[0].uuidString, ids[1].uuidString, ids[2].uuidString, ids[0].uuidString])
+    }
+
+    func testCardPlaybackResolutionFiltersUnresolvedAndPreservesDuplicateEntryIDs() throws {
+        let (store, _) = try makeStore()
+        let playlist = try store.createPlaylist(named: "Card playback")
+        let trackID = UUID()
+        let entries = try store.addTracks(
+            [UUID().uuidString, trackID.uuidString, trackID.uuidString], to: playlist)
+        let track = Music(
+            id: trackID.uuidString, url: URL(fileURLWithPath: "/tmp/card.m4a"), title: "Card",
+            artist: nil, albumArtist: nil, albumTitle: nil, year: nil,
+            duration: 60, artworkData: nil)
+
+        let resolved = PlaylistTrackResolution.resolvedEntries(
+            entries: store.orderedEntries(for: playlist), availableTracks: [track])
+
+        XCTAssertEqual(resolved.map(\.id), [entries[1].entryID, entries[2].entryID])
+        let engine = PlaybackEngine()
+        engine.setQueue(
+            resolved.map(\.track), startingAt: 1, sourceEntryIDs: resolved.map(\.id))
+        XCTAssertEqual(engine.currentEntryID, entries[2].entryID)
+    }
+
+    func testFilteredPlaylistBatchQueuePreservesResolvedEntryIDs() throws {
+        let (store, _) = try makeStore()
+        let playlist = try store.createPlaylist(named: "Filtered batch")
+        let trackID = UUID()
+        let entries = try store.addTracks(
+            [UUID().uuidString, trackID.uuidString, trackID.uuidString], to: playlist)
+        let track = Music(
+            id: trackID.uuidString, url: URL(fileURLWithPath: "/tmp/batch.m4a"), title: "Batch",
+            artist: nil, albumArtist: nil, albumTitle: nil, year: nil,
+            duration: 60, artworkData: nil)
+        let resolved = PlaylistTrackResolution.resolvedEntries(
+            entries: store.orderedEntries(for: playlist), availableTracks: [track])
+        let engine = PlaybackEngine()
+
+        engine.playLater(resolved.map(\.track), sourceEntryIDs: resolved.map(\.id))
+
+        XCTAssertEqual(resolved.map(\.id), [entries[1].entryID, entries[2].entryID])
+        XCTAssertEqual(engine.currentSourceEntryID, entries[1].entryID)
+        let firstQueueEntry = engine.currentEntryID
+        engine.next()
+        XCTAssertEqual(engine.currentSourceEntryID, entries[2].entryID)
+        XCTAssertNotEqual(engine.currentEntryID, firstQueueEntry)
+    }
+
+    func testPlaylistPlaybackMarkerUsesSourceEntryIdentityForDuplicates() throws {
+        let (store, _) = try makeStore()
+        let playlist = try store.createPlaylist(named: "Playing duplicates")
+        let trackID = UUID()
+        let entries = try store.addTracks([trackID.uuidString, trackID.uuidString], to: playlist)
+        let track = Music(
+            id: trackID.uuidString, url: URL(fileURLWithPath: "/tmp/duplicate.m4a"),
+            title: "Same", artist: nil, albumArtist: nil, albumTitle: nil,
+            year: nil, duration: 60, artworkData: nil)
+        let engine = PlaybackEngine()
+
+        engine.setQueue(
+            [track, track], startingAt: 1, sourceEntryIDs: entries.map(\.entryID))
+
+        XCTAssertEqual(engine.currentEntryID, entries[1].entryID)
+        XCTAssertEqual(entries.map { engine.currentEntryID == $0.entryID }, [false, true])
+        engine.isShuffling = true
+        XCTAssertEqual(engine.currentEntryID, entries[1].entryID)
+        engine.isShuffling = false
+        engine.previous()
+        XCTAssertEqual(engine.currentEntryID, entries[0].entryID)
+        XCTAssertEqual(entries.map { engine.currentEntryID == $0.entryID }, [true, false])
+    }
+
+    func testPlaylistPlaybackMarkerFallsBackOnlyForUniqueTrack() throws {
+        let (store, _) = try makeStore()
+        let trackID = UUID()
+        let track = Music(
+            id: trackID.uuidString, url: URL(fileURLWithPath: "/tmp/artist.m4a"),
+            title: "Artist playback", artist: "Artist", albumArtist: "Artist", albumTitle: "Album",
+            year: nil, duration: 60, artworkData: nil)
+        let unique = try store.createPlaylist(named: "Unique")
+        try store.addTracks([trackID.uuidString], to: unique)
+        let uniqueEntries = store.resolvedEntries(for: unique, tracks: [track])
+        let engine = PlaybackEngine()
+        engine.setQueue([track])
+
+        XCTAssertEqual(uniqueEntries.map {
+            PlaylistPlaybackMarker.playingEntryID(
+                entries: uniqueEntries,
+                currentSourceEntryID: engine.currentSourceEntryID,
+                currentTrackID: engine.currentItem?.id) == $0.id
+        }, [true])
+
+        let duplicates = try store.createPlaylist(named: "Duplicates")
+        try store.addTracks([trackID.uuidString, trackID.uuidString], to: duplicates)
+        let duplicateEntries = store.resolvedEntries(for: duplicates, tracks: [track])
+        XCTAssertEqual(duplicateEntries.map {
+            PlaylistPlaybackMarker.playingEntryID(
+                entries: duplicateEntries,
+                currentSourceEntryID: engine.currentSourceEntryID,
+                currentTrackID: engine.currentItem?.id) == $0.id
+        }, [false, false])
+
+        engine.setQueue(
+            [track, track], startingAt: 1, sourceEntryIDs: duplicateEntries.map(\.id))
+        XCTAssertEqual(duplicateEntries.map {
+            PlaylistPlaybackMarker.playingEntryID(
+                entries: duplicateEntries,
+                currentSourceEntryID: engine.currentSourceEntryID,
+                currentTrackID: engine.currentItem?.id) == $0.id
+        }, [false, true])
     }
 
     func testAlbumAndSourcePlaylistGroupsAppendInTheirDisplayOrder() throws {

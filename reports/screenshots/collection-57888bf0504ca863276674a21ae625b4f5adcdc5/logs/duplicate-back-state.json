@@ -1,0 +1,54 @@
+{
+  "id": "ee2ae466-11e3-45e2-8931-e75556ee4d2b",
+  "ok": true,
+  "result": {
+    "snapshot": {
+      "elementCount": 56,
+      "window": {
+        "width": 1100,
+        "title": "Reborn Zune",
+        "x": 0,
+        "y": 33,
+        "height": 700,
+        "id": 67470,
+        "isMinimized": false,
+        "screenIndex": 0,
+        "platform": {
+          "layer": 0
+        },
+        "isOffscreen": false
+      },
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 74123)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n0 standard window Reborn Zune\n\t1 button home\n\t2 button albums\n\t3 button playlists\n\t4 button artists\n\t5 button search\n\t6 button Settings\n\t31 button Back to playlists\n\t153 scroll area, Secondary Actions: scroll up, scroll down\n\t\t154 list, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t155 text 夜航电台\n\t\t\t156 text 3 songs · 12 min\n\t\t\t157 button play playlist\n\t\t\t158 button add songs\n\t\t\t159 button add to queue\n\t\t\t160 button Edit playlist\n\t\t\t161 image Playlist cover\n\t\t\t162 container Anchor, Wayne Holloway, 3:51\n\t\t\t\t163 text 01\n\t\t\t\t164 image\n\t\t\t\t165 button Play Anchor\n\t\t\t\t166 text Wayne Holloway\n\t\t\t\t167 text Long Island City\n\t\t\t\t168 text 3:51\n\t\t\t169 container Drift, Wayne Holloway, 3:51\n\t\t\t\t170 text 02\n\t\t\t\t171 image\n\t\t\t\t172 button Play Drift\n\t\t\t\t173 text Wayne Holloway\n\t\t\t\t174 text Long Island City\n\t\t\t\t175 text 3:51\n\t\t\t176 container (selected) Drift, Wayne Holloway, 3:51\n\t\t\t\t177 text 03\n\t\t\t\t178 image\n\t\t\t\t179 button Play Drift\n\t\t\t\t180 text Wayne Holloway\n\t\t\t\t181 text Long Island City\n\t\t\t\t182 button Song options for Drift\n\t\t\t\t183 text 3:51\n\t14 button Open Now Playing\n\t15 text 0:00\n\t16 button —\n\t17 container (disabled) Playback position 0:00 / 0:00, Secondary Actions: increment, decrement\n\t18 text 0:00\n\t19 button (disabled) Shuffle\n\t20 button (disabled) Back\n\t21 button (disabled) Play\n\t22 button (disabled) Forward\n\t23 button (disabled) Repeat 1\n\t24 image Volume High\n\t25 slider (settable) Volume, Value: 100, Secondary Actions: increment, decrement\n\t\t26 value indicator\n\t27 button Up Next\n\t28 close button\n\t29 full screen button, Secondary Actions: zoom the window\n\t30 minimize button\n\nThe focused UI element is 182 button Song options for Drift.",
+      "disabledElementIndexes": [
+        17,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "truncation": {
+        "maxNodes": 1200,
+        "maxDepth": 64,
+        "truncated": false,
+        "maxDepthReached": false
+      },
+      "app": {
+        "pid": 74123,
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "name": "Reborn Zune"
+      },
+      "coordinateSpace": "window",
+      "focusedElementId": 182,
+      "id": "70C6759D-C7A7-4E89-9809-0FC43D91B811"
+    },
+    "screenshot": null,
+    "screenshotStatus": {
+      "state": "skipped",
+      "reason": "no_screenshot_flag"
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

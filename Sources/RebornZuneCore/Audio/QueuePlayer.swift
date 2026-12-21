@@ -6,6 +6,30 @@ struct QueuePlaybackStatus: Equatable {
     let position: TimeInterval
     let rate: Double
     let isBuffering: Bool
+    let failureDescription: String?
+
+    init(
+        position: TimeInterval,
+        rate: Double,
+        isBuffering: Bool,
+        failureDescription: String? = nil
+    ) {
+        self.position = position
+        self.rate = rate
+        self.isBuffering = isBuffering
+        self.failureDescription = failureDescription
+    }
+}
+
+enum QueueItemFailurePolicy {
+    static func allows(
+        item: AVPlayerItem,
+        expectedItem: AVPlayerItem?,
+        generation: UInt,
+        currentGeneration: UInt
+    ) -> Bool {
+        generation == currentGeneration && item === expectedItem
+    }
 }
 
 /// Minimal player seam used by PlaybackEngine. Tests can observe playback
@@ -43,6 +67,8 @@ final class AVQueuePlayerAdapter: QueuePlayer {
     private let player = AVQueuePlayer()
     private var playerObservations: [NSKeyValueObservation] = []
     private var itemObservations: [NSKeyValueObservation] = []
+    private var expectedItem: AVPlayerItem?
+    private var queueGeneration: UInt = 0
     private var lastPlaybackStatus: QueuePlaybackStatus?
     private var timeObserverToken: Any?
     private var endObserver: NSObjectProtocol?
@@ -79,7 +105,7 @@ final class AVQueuePlayerAdapter: QueuePlayer {
             },
             player.observe(\.currentItem) { [weak self] _, _ in
                 Task { @MainActor in
-                    self?.observeCurrentItem()
+                    if let current = self?.player.currentItem { self?.expectedItem = current }
                     self?.publishPlaybackStatus()
                 }
             }
@@ -87,44 +113,69 @@ final class AVQueuePlayerAdapter: QueuePlayer {
     }
 
     func replaceItems(with urls: [URL]) {
+        queueGeneration &+= 1
         player.pause()
         player.removeAllItems()
+        itemObservations.removeAll()
+        expectedItem = nil
+        lastPlaybackStatus = nil
+        let previousSessions = fileAccessSessions
+        fileAccessSessions.removeAll()
+        for session in previousSessions { session.stop() }
+        var firstItem: AVPlayerItem?
         for url in urls {
             do {
-                let session = try fileAccess?(url)
-                // Validate only after starting access: without the security
-                // scope, Sandbox can make an authorized file look absent.
-                guard !url.isFileURL || FileManager.default.fileExists(atPath: url.path) else {
-                    session?.stop()
-                    logger.error("Skipping unreachable item: \(url.lastPathComponent, privacy: .public)")
-                    continue
-                }
-                if let session { fileAccessSessions.append(session) }
-                player.insert(AVPlayerItem(url: url), after: nil)
+                if let session = try fileAccess?(url) { fileAccessSessions.append(session) }
             } catch {
-                logger.error("Skipping inaccessible item: \(url.lastPathComponent, privacy: .public)")
+                logger.error("Inaccessible item will report playback failure: \(url.lastPathComponent, privacy: .public)")
             }
+            let item = AVPlayerItem(url: url)
+            if firstItem == nil { firstItem = item }
+            observe(item, generation: queueGeneration)
+            player.insert(item, after: nil)
         }
+        expectedItem = firstItem
     }
 
     func play() { player.play() }
     func pause() { player.pause() }
 
-    private func observeCurrentItem() {
-        itemObservations.removeAll()
-        guard let item = player.currentItem else { return }
-        itemObservations = [
+    private func observe(_ item: AVPlayerItem, generation: UInt) {
+        itemObservations.append(contentsOf: [
             item.observe(\.isPlaybackBufferEmpty) { [weak self] _, _ in
-                Task { @MainActor in self?.publishPlaybackStatus() }
+                Task { @MainActor in
+                    guard let self, self.queueGeneration == generation,
+                          self.player.currentItem === item else { return }
+                    self.publishPlaybackStatus()
+                }
             },
             item.observe(\.isPlaybackLikelyToKeepUp) { [weak self] _, _ in
-                Task { @MainActor in self?.publishPlaybackStatus() }
+                Task { @MainActor in
+                    guard let self, self.queueGeneration == generation,
+                          self.player.currentItem === item else { return }
+                    self.publishPlaybackStatus()
+                }
+            },
+            item.observe(\.status, options: [.initial, .new]) { [weak self] _, _ in
+                Task { @MainActor in
+                    guard let self, self.queueGeneration == generation else { return }
+                    if item.status == .failed {
+                        guard QueueItemFailurePolicy.allows(
+                            item: item, expectedItem: self.expectedItem,
+                            generation: generation, currentGeneration: self.queueGeneration)
+                        else { return }
+                        self.player.pause()
+                        self.publishPlaybackStatus(failedItem: item)
+                    } else if self.player.currentItem === item {
+                        self.publishPlaybackStatus()
+                    }
+                }
             }
-        ]
+        ])
     }
 
-    private func publishPlaybackStatus() {
-        let item = player.currentItem
+    private func publishPlaybackStatus(failedItem: AVPlayerItem? = nil) {
+        let item = failedItem ?? player.currentItem
         let isBuffering = player.timeControlStatus == .waitingToPlayAtSpecifiedRate
             || (player.timeControlStatus == .playing
                 && item?.isPlaybackBufferEmpty == true
@@ -132,11 +183,13 @@ final class AVQueuePlayerAdapter: QueuePlayer {
         let status = QueuePlaybackStatus(
             position: currentTime,
             rate: Double(player.rate),
-            isBuffering: isBuffering
+            isBuffering: isBuffering,
+            failureDescription: item?.status == .failed ? item?.error?.localizedDescription : nil
         )
-        // Position is deliberately excluded: only rate/buffering transitions publish.
+        // Position is deliberately excluded; rate, buffering, and failures publish.
         guard lastPlaybackStatus?.rate != status.rate
-            || lastPlaybackStatus?.isBuffering != status.isBuffering else { return }
+            || lastPlaybackStatus?.isBuffering != status.isBuffering
+            || lastPlaybackStatus?.failureDescription != status.failureDescription else { return }
         lastPlaybackStatus = status
         onPlaybackStatusChange?(status)
     }
@@ -150,6 +203,8 @@ final class AVQueuePlayerAdapter: QueuePlayer {
     }
 
     func invalidate() {
+        queueGeneration &+= 1
+        expectedItem = nil
         if let timeObserverToken { player.removeTimeObserver(timeObserverToken) }
         timeObserverToken = nil
         if let endObserver { NotificationCenter.default.removeObserver(endObserver) }

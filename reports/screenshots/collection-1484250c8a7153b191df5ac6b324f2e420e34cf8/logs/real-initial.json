@@ -1,0 +1,65 @@
+{
+  "id": "2f05ef4c-1415-43a7-8008-3efdece20446",
+  "ok": true,
+  "result": {
+    "screenshot": {
+      "width": 1100,
+      "format": "png",
+      "height": 700,
+      "scale": 1,
+      "path": "/var/folders/dh/lx1cgsl14wnd8z1178xmzd680000gn/T/orca-computer-use/2f05ef4c-1415-43a7-8008-3efdece20446-screenshot.png",
+      "dataOmitted": true,
+      "expiresAt": "2026-12-22T01:26:34.852Z"
+    },
+    "snapshot": {
+      "id": "6A5CD89E-B6C4-453D-A718-ED272BF388EC",
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 60135)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n0 standard window Reborn Zune\n\t1 button home\n\t2 button albums\n\t3 button playlists\n\t4 button artists\n\t5 button search\n\t6 button Settings\n\t7 scroll area, Secondary Actions: scroll up, scroll down\n\t\t8 text RESONANT · SCAN FAILED\n\t\t9 text couldn’t read your library\n\t\t10 text Reborn Zune could not access /Users/yjd/Library/Containers/dev.yjd.rebornzune.macos/Data/tmp/zune98-review-real-restart/audio. Your Library is unchanged. Check the folder permission and retry.\n\t\t11 button RETRY\n\t\t12 button GRANT ACCESS…\n\t\t13 scroll bar 0\n\t\t\t14 value indicator 0\n\t\t\t15 increment arrow button\n\t\t\t16 decrement arrow button\n\t\t\t17 increment page button\n\t\t\t18 decrement page button\n\t19 button Open Now Playing\n\t20 text 0:00\n\t21 button —\n\t22 container (disabled) Playback position 0:00 / 0:00, Secondary Actions: increment, decrement\n\t23 text 0:00\n\t24 button (disabled) Shuffle\n\t25 button (disabled) Back\n\t26 button (disabled) Play\n\t27 button (disabled) Forward\n\t28 button (disabled) Repeat 1\n\t29 image Volume High\n\t30 slider (settable) Volume, Value: 100, Secondary Actions: increment, decrement\n\t\t31 value indicator\n\t32 button Up Next\n\t33 close button\n\t34 full screen button, Secondary Actions: zoom the window\n\t35 minimize button\n\nNo UI element is currently focused.",
+      "focusedElementId": null,
+      "window": {
+        "title": "Reborn Zune",
+        "height": 700,
+        "isMinimized": false,
+        "width": 1100,
+        "id": 68485,
+        "y": 33,
+        "screenIndex": 0,
+        "x": 0,
+        "platform": {
+          "layer": 0
+        },
+        "isOffscreen": false
+      },
+      "disabledElementIndexes": [
+        22,
+        24,
+        25,
+        26,
+        27,
+        28
+      ],
+      "truncation": {
+        "maxNodes": 1200,
+        "truncated": false,
+        "maxDepth": 64,
+        "maxDepthReached": false
+      },
+      "coordinateSpace": "window",
+      "app": {
+        "name": "Reborn Zune",
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "pid": 60135
+      },
+      "elementCount": 36
+    },
+    "screenshotStatus": {
+      "metadata": {
+        "engine": "screenCaptureKit",
+        "windowId": 68485
+      },
+      "state": "captured"
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

@@ -11,6 +11,19 @@ import ImageIO
 /// scoped bookmark. Set `REBORN_ZUNE_DEBUG_DEMO_LIBRARY=1` in the app's
 /// environment to use this in place of the user's library.
 public enum ResonantDemoLibrary {
+    public static func allowsDirectPlayback(of url: URL) -> Bool {
+        #if DEBUG
+        guard ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_DEMO_LIBRARY"] == "1",
+              let directory = ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_MEDIA_DIRECTORY"],
+              !directory.isEmpty else { return false }
+        let root = URL(fileURLWithPath: directory).standardizedFileURL.path
+        let path = url.standardizedFileURL.path
+        return path == root || path.hasPrefix(root + "/")
+        #else
+        return false
+        #endif
+    }
+
     private struct AlbumSeed {
         let id: String
         let title: String
@@ -59,6 +72,8 @@ public enum ResonantDemoLibrary {
         let flatCovers = ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_FLAT_COVERS"] == "1"
         let seeds = ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_HOME_STRESS"] == "1"
             ? stressSeeds : Self.seeds
+        let mediaDirectory = ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_MEDIA_DIRECTORY"]
+            ?? "/dev/null/demo"
         var out: [Music] = []
         for (albumIndex, seed) in seeds.enumerated() {
             // M16 follow-up: every album gets a synthesized cover so the
@@ -74,18 +89,26 @@ public enum ResonantDemoLibrary {
             // REBORN_ZUNE_DEBUG_FLAT_COVERS=1 for the old flat fills
             // (pure lighting evaluation without per-tile luminance
             // structure).
-            let artwork = flatCovers
-                ? synthesizedArtwork(albumIndex: albumIndex)
-                : renderedArtwork(title: seed.title, artist: seed.artist)
-                    ?? synthesizedArtwork(albumIndex: albumIndex)
+            let artwork = ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_NO_ARTWORK"] == "1"
+                ? nil
+                : flatCovers
+                    ? synthesizedArtwork(albumIndex: albumIndex)
+                    : renderedArtwork(title: seed.title, artist: seed.artist)
+                        ?? synthesizedArtwork(albumIndex: albumIndex)
             let perTrack = seed.runtimeSec / Double(seed.trackCount)
             for n in 0..<seed.trackCount {
                 let titleIdx = (abs(seed.id.hashValue) &+ n * 31) % trackPool.count
-                let track = trackPool[(titleIdx + trackPool.count) % trackPool.count]
+                let isNavigationFixture = ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_NAVIGATION_FIXTURE"] == "1"
+                let track = isNavigationFixture && seed.id == "a01" && n == 2
+                    ? "Hold"
+                    : isNavigationFixture && seed.id == "a01" && n == 7
+                        ? "See You at the Bridge"
+                        : trackPool[(titleIdx + trackPool.count) % trackPool.count]
                 let id = "\(seed.id)-\(String(format: "%02d", n + 1))"
+                let mediaFilename = mediaDirectory == "/dev/null/demo" ? id : "\(id).wav"
                 out.append(Music(
                     id: id,
-                    url: URL(fileURLWithPath: "/dev/null/demo/\(id)"),
+                    url: URL(fileURLWithPath: mediaDirectory).appendingPathComponent(mediaFilename),
                     title: track,
                     artist: seed.artist,
                     albumArtist: seed.artist,

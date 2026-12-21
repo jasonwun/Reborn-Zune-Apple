@@ -1,0 +1,20 @@
+Building for debugging...
+[1 / 1]
+Build complete! (0.48 sec)
+Test Suite 'Selected tests' started at 2026-12-20 15:07:01.845.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-20 15:07:01.846.
+Test Suite 'ResonantDemoLibraryTests' started at 2026-12-20 15:07:01.846.
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testDebugMediaDirectoryOverridesOnlyDemoTrackURLRoot]' started.
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testDebugMediaDirectoryOverridesOnlyDemoTrackURLRoot]' passed (0.234 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testDemoLibraryProducesNoBlackTiles]' started.
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testDemoLibraryProducesNoBlackTiles]' passed (0.083 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testEveryDemoTrackHasDecodableArtwork]' started.
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testEveryDemoTrackHasDecodableArtwork]' passed (0.085 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testSynthesizedArtworkVariesPerAlbum]' started.
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testSynthesizedArtworkVariesPerAlbum]' passed (0.004 seconds).
+Test Suite 'ResonantDemoLibraryTests' passed at 2026-12-20 15:07:02.252.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.406 (0.406) seconds
+Test Suite 'RebornZuneCoreTests.xctest' passed at 2026-12-20 15:07:02.253.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.406 (0.406) seconds
+Test Suite 'Selected tests' passed at 2026-12-20 15:07:02.253.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.406 (0.407) seconds

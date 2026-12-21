@@ -1,0 +1,65 @@
+{
+  "id": "d1909a3b-d947-487c-a991-0020548f712b",
+  "ok": true,
+  "result": {
+    "screenshotStatus": {
+      "state": "captured",
+      "metadata": {
+        "engine": "screenCaptureKit",
+        "windowId": 67340
+      }
+    },
+    "snapshot": {
+      "focusedElementId": 14,
+      "app": {
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "name": "Reborn Zune",
+        "pid": 60688
+      },
+      "elementCount": 107,
+      "id": "C53423B1-3DA0-4718-9F4B-846CDCC0E652",
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 60688)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n0 standard window Reborn Zune\n\t1 button home\n\t2 button albums\n\t3 button playlists\n\t4 button artists\n\t5 button search\n\t6 button Settings\n\t7 button Back to artists\n\t8 scroll area, Secondary Actions: scroll up, scroll down\n\t\t9 list, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t10 text Wayne Holloway\n\t\t\t11 text 1 album · 11 songs\n\t\t\t12 button (selected) Show songs by Wayne Holloway\n\t\t\t13 button Show albums by Wayne Holloway\n\t\t\t14 button shuffle\n\t\t\t15 image Cover of the newest available release by Wayne Holloway\n\t\t\t16 list, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t\t17 container After Hours, Wayne Holloway, 3:51\n\t\t\t\t\t18 text 01\n\t\t\t\t\t19 image\n\t\t\t\t\t20 button Play After Hours\n\t\t\t\t\t21 text Long Island City\n\t\t\t\t\t22 text 3:51\n\t\t\t\t23 container Cathode, Wayne Holloway, 3:51\n\t\t\t\t\t24 text 02\n\t\t\t\t\t25 image\n\t\t\t\t\t26 button Play Cathode\n\t\t\t\t\t27 text Long Island City\n\t\t\t\t\t28 text 3:51\n\t\t\t\t29 container Glass House, Wayne Holloway, 3:51\n\t\t\t\t\t30 text 03\n\t\t\t\t\t31 image\n\t\t\t\t\t32 button Play Glass House\n\t\t\t\t\t33 text Long Island City\n\t\t\t\t\t34 text 3:51\n\t\t\t\t35 container Hold, Wayne Holloway, 3:51\n\t\t\t\t\t36 text 04\n\t\t\t\t\t37 image\n\t\t\t\t\t38 button Play Hold\n\t\t\t\t\t39 text Long Island City\n\t\t\t\t\t41 text 3:51\n\t\t\t\t42 container Hold, Wayne Holloway, 3:51\n\t\t\t\t\t43 text 05\n\t\t\t\t\t44 image\n\t\t\t\t\t45 button Play Hold\n\t\t\t\t\t46 text Long Island City\n\t\t\t\t\t47 text 3:51\n\t\t\t\t48 container Late Light, Wayne Holloway, 3:51\n\t\t\t\t\t49 text 06\n\t\t\t\t\t50 image\n\t\t\t\t\t51 button Play Late Light\n\t\t\t\t\t52 text Long Island City\n\t\t\t\t\t53 text 3:51\n\t\t\t\t54 container Loop, Wayne Holloway, 3:51\n\t\t\t\t\t55 text 07\n\t\t\t\t\t56 image\n\t\t\t\t\t57 button Play Loop\n\t\t\t\t\t58 text Long Island City\n\t\t\t\t\t59 text 3:51\n\t\t\t\t60 container Mile Marker, Wayne Holloway, 3:51\n\t\t\t\t\t61 text 08\n\t\t\t\t\t62 image\n\t\t\t\t\t63 button Play Mile Marker\n\t\t\t\t\t64 text Long Island City\n\t\t\t\t\t65 text 3:51\n\t\t\t\t66 container Roosevelt, Wayne Holloway, 3:51\n\t\t\t\t\t67 text 09\n\t\t\t\t\t68 image\n\t\t\t\t\t69 button Play Roosevelt\n\t\t\t\t\t70 text Long Island City\n\t\t\t\t\t71 text 3:51\n\t\t\t\t72 container See You at the Bridge, Wayne Holloway, 3:51\n\t\t\t\t\t73 text 10\n\t\t\t\t\t74 image\n\t\t\t\t\t75 button Play See You at the Bridge\n\t\t\t\t\t76 text Long Island City\n\t\t\t\t\t111 button Song options for See You at the Bridge\n\t\t\t\t\t77 text 3:51\n\t\t\t\t78 container Slow Burn, Wayne Holloway, 3:51\n\t\t\t\t\t79 text 11\n\t\t\t\t\t80 image\n\t\t\t\t\t81 button Play Slow Burn\n\t\t\t\t\t82 text Long Island City\n\t\t\t\t\t83 text 3:51\n\t\t84 scroll bar 0.7971014492753623\n\t\t\t85 value indicator 0.7971014492753623\n\t\t\t86 increment arrow button\n\t\t\t87 decrement arrow button\n\t\t\t88 increment page button\n\t\t\t89 decrement page button\n\t90 button Open Now Playing\n\t91 text 0:00\n\t92 button —\n\t93 container (disabled) Playback position 0:00 / 0:00, Secondary Actions: increment, decrement\n\t94 text 0:00\n\t95 button (disabled) Shuffle\n\t96 button (disabled) Back\n\t97 button (disabled) Play\n\t98 button (disabled) Forward\n\t99 button (disabled) Repeat 1\n\t100 image Volume High\n\t101 slider (settable) Volume, Value: 100, Secondary Actions: increment, decrement\n\t\t102 value indicator\n\t103 button Up Next\n\t104 close button\n\t105 full screen button, Secondary Actions: zoom the window\n\t106 minimize button\n\nThe focused UI element is 14 button shuffle.",
+      "coordinateSpace": "window",
+      "disabledElementIndexes": [
+        93,
+        95,
+        96,
+        97,
+        98,
+        99
+      ],
+      "window": {
+        "id": 67340,
+        "height": 600,
+        "isMinimized": false,
+        "width": 900,
+        "y": 33,
+        "title": "Reborn Zune",
+        "x": 0,
+        "isOffscreen": false,
+        "platform": {
+          "layer": 0
+        },
+        "screenIndex": 0
+      },
+      "truncation": {
+        "maxNodes": 1200,
+        "maxDepth": 64,
+        "maxDepthReached": false,
+        "truncated": false
+      }
+    },
+    "screenshot": {
+      "format": "png",
+      "height": 600,
+      "width": 900,
+      "scale": 1,
+      "path": "/var/folders/dh/lx1cgsl14wnd8z1178xmzd680000gn/T/orca-computer-use/d1909a3b-d947-487c-a991-0020548f712b-screenshot.png",
+      "dataOmitted": true,
+      "expiresAt": "2026-12-21T21:26:09.329Z"
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

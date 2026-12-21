@@ -6,12 +6,19 @@ struct AlbumMenuEntry {
     let action: (() -> Void)?
     let children: [AlbumMenuEntry]
     let isDivider: Bool
+    let isEnabled: Bool
 
-    init(title: String, action: (() -> Void)? = nil, children: [AlbumMenuEntry] = []) {
+    init(
+        title: String,
+        action: (() -> Void)? = nil,
+        children: [AlbumMenuEntry] = [],
+        isEnabled: Bool = true
+    ) {
         self.title = title
         self.action = action
         self.children = children
         self.isDivider = false
+        self.isEnabled = isEnabled
     }
 
     private init() {
@@ -19,6 +26,7 @@ struct AlbumMenuEntry {
         self.action = nil
         self.children = []
         self.isDivider = true
+        self.isEnabled = true
     }
 
     static func divider() -> AlbumMenuEntry { AlbumMenuEntry() }
@@ -55,9 +63,14 @@ final class AlbumMenuPresentationState {
 }
 
 private final class AlbumMenuCloseDelegate: NSObject, NSMenuDelegate {
+    var onDismiss: () -> Void = {}
+
     func menuDidClose(_ menu: NSMenu) {
         MainActor.assumeIsolated {
             AlbumMenuPresentationState.shared.closeAfterDismissal()
+            let externalClick = [NSEvent.EventType.leftMouseDown, .rightMouseDown, .otherMouseDown]
+                .contains(NSApp.currentEvent?.type ?? .leftMouseUp)
+            if !externalClick { onDismiss() }
         }
     }
 }
@@ -81,17 +94,55 @@ private final class AlbumMenuTarget: NSObject {
     }
 }
 
+private final class AlbumMenuAnchorNSView: NSView {
+    var onReady: () -> Void = {}
+    var handledFocusRequest: UInt = 0
+
+    var isReadyForFocus: Bool {
+        guard window != nil, !isHiddenOrHasHiddenAncestor,
+              bounds.width > 0, bounds.height > 0 else { return false }
+        let visible = visibleRect.intersection(bounds)
+        return !visible.isNull && visible.width > 0 && visible.height > 0
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        notifyReady()
+    }
+
+    override func layout() {
+        super.layout()
+        notifyReady()
+    }
+
+    func notifyReady() {
+        guard isReadyForFocus else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self, isReadyForFocus else { return }
+            onReady()
+        }
+    }
+}
+
 private struct AlbumMenuAnchorView: NSViewRepresentable {
     let anchor: AlbumMenuAnchor
+    var onDismiss: () -> Void = {}
+    var onReady: () -> Void = {}
 
     func makeNSView(context: Context) -> NSView {
-        let view = NSView()
+        let view = AlbumMenuAnchorNSView()
+        view.onReady = onReady
         anchor.view = view
+        anchor.delegate.onDismiss = onDismiss
+        view.notifyReady()
         return view
     }
 
     func updateNSView(_ nsView: NSView, context: Context) {
         anchor.view = nsView
+        anchor.delegate.onDismiss = onDismiss
+        (nsView as? AlbumMenuAnchorNSView)?.onReady = onReady
+        (nsView as? AlbumMenuAnchorNSView)?.notifyReady()
     }
 }
 
@@ -153,26 +204,34 @@ struct AlbumActionMenu: View {
     }
 
     private func presentMenu() {
-        guard let view = anchor.view else { return }
-        anchor.targets = []
-        let menu = makeMenu(title: label, entries: entries)
+        anchor.present(title: label, entries: entries)
+    }
+}
+
+private extension AlbumMenuAnchor {
+    func present(title: String, entries: [AlbumMenuEntry]) {
+        guard let view else { return }
+        targets = []
+        let menu = makeMenu(title: title, entries: entries)
         menu.appearance = NSAppearance(named: .darkAqua)
-        menu.delegate = anchor.delegate
+        menu.delegate = delegate
         AlbumMenuPresentationState.shared.isOpen = true
         menu.popUp(positioning: menu.items.first, at: NSPoint(x: 0, y: -4), in: view)
     }
 
-    private func makeMenu(title: String, entries: [AlbumMenuEntry]) -> NSMenu {
+    func makeMenu(title: String, entries: [AlbumMenuEntry]) -> NSMenu {
         let menu = NSMenu(title: title)
+        if entries.contains(where: { !$0.isEnabled }) { menu.autoenablesItems = false }
         for entry in entries {
             if entry.isDivider {
                 menu.addItem(.separator())
                 continue
             }
             let item = NSMenuItem(title: entry.title, action: nil, keyEquivalent: "")
+            item.isEnabled = entry.isEnabled
             if let action = entry.action {
                 let target = AlbumMenuTarget(action: action)
-                anchor.targets.append(target)
+                targets.append(target)
                 item.target = target
                 item.action = #selector(AlbumMenuTarget.invoke)
             }
@@ -182,5 +241,109 @@ struct AlbumActionMenu: View {
             menu.addItem(item)
         }
         return menu
+    }
+}
+
+struct AlbumTextMenu: View {
+    let title: String
+    let accessibilityLabel: String
+    let accessibilityID: String
+    let fontSize: CGFloat
+    let width: CGFloat
+    let height: CGFloat
+    let entries: [AlbumMenuEntry]
+    let rowFocused: Bool
+    var focusRequest: UInt = 0
+    var onFocusChange: (Bool) -> Void = { _ in }
+
+    @State private var anchor = AlbumMenuAnchor()
+    @State private var hovering = false
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        Button(title, action: openMenu)
+            .buttonStyle(.plain)
+            .font(ResonantFont.display(fontSize, weight: .regular))
+            .foregroundColor(hovering ? ResonantColors.ink : CollectionTrackRowLayout.secondaryColor.color)
+            .frame(width: width, height: height)
+            .contentShape(Rectangle())
+            .onHover { hovering = $0 }
+            .background(AlbumMenuAnchorView(
+                anchor: anchor,
+                onDismiss: { focused = true },
+                onReady: restoreFocusAfterMount))
+            .background(AlbumTextMenuKeyMonitor(rowFocused: rowFocused || focused, action: openMenu))
+            .resonantFocusable(focused: $focused)
+            .resonantKeyboardActivation(action: openMenu)
+            .onAppear {
+                if focusRequest > 0 { restoreFocusAfterMount() }
+            }
+            .onChange(of: focusRequest) { _, request in
+                if request > 0 { restoreFocusAfterMount() }
+            }
+            .onChange(of: focused) { _, value in onFocusChange(value) }
+            .accessibilityLabel(accessibilityLabel)
+            .accessibilityIdentifier(accessibilityID)
+            .help("\(accessibilityLabel) (Shift+F10)")
+    }
+
+    private func restoreFocusAfterMount() {
+        guard focusRequest > 0,
+              let view = anchor.view as? AlbumMenuAnchorNSView,
+              view.isReadyForFocus, view.handledFocusRequest != focusRequest else { return }
+        view.handledFocusRequest = focusRequest
+        focused = true
+    }
+
+    private func openMenu() {
+        focused = true
+        if NSApp.currentEvent?.type == .keyDown {
+            DispatchQueue.main.async { anchor.present(title: title, entries: entries) }
+        } else {
+            anchor.present(title: title, entries: entries)
+        }
+    }
+}
+
+private struct AlbumTextMenuKeyMonitor: NSViewRepresentable {
+    let rowFocused: Bool
+    let action: () -> Void
+
+    final class Coordinator {
+        var monitor: Any?
+        weak var view: NSView?
+        var rowFocused = false
+        var action: (() -> Void)?
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        context.coordinator.view = view
+        install(context.coordinator)
+        return view
+    }
+
+    func updateNSView(_ view: NSView, context: Context) {
+        context.coordinator.view = view
+        context.coordinator.rowFocused = rowFocused
+        context.coordinator.action = action
+    }
+
+    private func install(_ coordinator: Coordinator) {
+        coordinator.monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            guard coordinator.rowFocused,
+                  event.keyCode == 109,
+                  event.modifierFlags.contains(.shift),
+                  let window = coordinator.view?.window,
+                  event.window == window else { return event }
+            MainActor.assumeIsolated { coordinator.action?() }
+            return nil
+        }
+    }
+
+    static func dismantleNSView(_ view: NSView, coordinator: Coordinator) {
+        if let monitor = coordinator.monitor { NSEvent.removeMonitor(monitor) }
     }
 }

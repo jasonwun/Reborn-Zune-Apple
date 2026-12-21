@@ -23,6 +23,7 @@ public final class PlaybackEngine {
     }
     public private(set) var currentTime: TimeInterval = 0
     public private(set) var duration: TimeInterval = 0
+    public private(set) var playbackError: String?
     public private(set) var seekRevision: UInt = 0
     public var persistenceSnapshot: PlaybackQueueSnapshot {
         PlaybackQueueSnapshot(
@@ -32,7 +33,8 @@ public final class PlaybackEngine {
             position: currentTime,
             isShuffling: isShuffling,
             originalEntryIDs: originalEntryIDs,
-            activeEntryIDs: activeEntryIDs
+            activeEntryIDs: activeEntryIDs,
+            activeSourceEntryIDs: activeEntryIDs.map { sourceEntryIDsByQueueEntryID[$0] ?? $0 }
         )
     }
     /// Active seconds observed for the current start event; never persisted continuously.
@@ -70,10 +72,24 @@ public final class PlaybackEngine {
     @ObservationIgnored
     private var activeEntryIDs: [UUID] = []
 
+    @ObservationIgnored
+    private var sourceEntryIDsByQueueEntryID: [UUID: UUID] = [:]
+
     /// Index in `queue` of the track currently playing (or about to play).
     /// `nil` means stopped / queue empty.
-    @ObservationIgnored
     public private(set) var currentIndex: Int?
+
+    public var currentEntryID: UUID? {
+        guard currentItem != nil, let currentIndex, activeEntryIDs.indices.contains(currentIndex)
+        else { return nil }
+        return activeEntryIDs[currentIndex]
+    }
+
+    public var currentSourceEntryID: UUID? {
+        currentEntryID.map { sourceEntryIDsByQueueEntryID[$0] ?? $0 }
+    }
+
+    var sourceEntryMappingCount: Int { sourceEntryIDsByQueueEntryID.count }
 
     @ObservationIgnored
     private var player: QueuePlayer?
@@ -139,9 +155,20 @@ public final class PlaybackEngine {
     /// to begin playback from; if `isShuffling` is true the position is
     /// preserved relative to the shuffled order (the item at the requested
     /// unshuffled index becomes the first item in the shuffled queue).
-    public func setQueue(_ items: [Music], startingAt index: Int = 0) {
+    /// Source entry IDs distinguish duplicate occurrences from their originating list.
+    public func setQueue(
+        _ items: [Music],
+        startingAt index: Int = 0,
+        sourceEntryIDs: [UUID]? = nil
+    ) {
+        playbackError = nil
+        sourceEntryIDsByQueueEntryID = [:]
         originalQueue = items
-        originalEntryIDs = items.map { _ in UUID() }
+        if let sourceEntryIDs, sourceEntryIDs.count == items.count {
+            originalEntryIDs = sourceEntryIDs
+        } else {
+            originalEntryIDs = items.map { _ in UUID() }
+        }
         activeEntryIDs = originalEntryIDs
         if items.isEmpty {
             queue = []
@@ -177,6 +204,7 @@ public final class PlaybackEngine {
     /// Restores resolved Tracks in their persisted active order, paused at the saved position.
     public func restoreQueue(_ snapshot: PlaybackQueueSnapshot, resolving resolve: (UUID) -> Music?) {
         tearDownPlayer()
+        sourceEntryIDsByQueueEntryID = [:]
         originalQueue = []
         originalEntryIDs = []
         queue = []
@@ -218,6 +246,14 @@ public final class PlaybackEngine {
             }
             return persistedID ?? UUID()
         }
+        if snapshot.activeSourceEntryIDs.count == snapshot.activeEntryIDs.count {
+            let restoredActiveIDs = Set(activeEntryIDs)
+            for (entryID, sourceEntryID) in zip(
+                snapshot.activeEntryIDs, snapshot.activeSourceEntryIDs
+            ) where entryID != sourceEntryID && restoredActiveIDs.contains(entryID) {
+                sourceEntryIDsByQueueEntryID[entryID] = sourceEntryID
+            }
+        }
         currentIndex = snapshot.currentIndex.flatMap { savedIndex in
             resolvedActive.firstIndex { $0.sourceIndex == savedIndex }
         }
@@ -236,30 +272,35 @@ public final class PlaybackEngine {
     }
 
     /// Inserts a Track immediately after the current Track without changing playback.
-    public func playNext(_ item: Music) {
-        playNext([item])
+    public func playNext(_ item: Music, sourceEntryID: UUID? = nil) {
+        insert([item], afterCurrent: true, sourceEntryIDs: sourceEntryID.map { [$0] })
     }
 
     /// Inserts a snapshot of Tracks immediately after the current Track.
-    public func playNext(_ items: [Music]) {
-        insert(items, afterCurrent: true)
+    public func playNext(_ items: [Music], sourceEntryIDs: [UUID]? = nil) {
+        insert(items, afterCurrent: true, sourceEntryIDs: sourceEntryIDs)
     }
 
     /// Appends a Track to the logical Queue without changing playback.
-    public func playLater(_ item: Music) {
-        playLater([item])
+    public func playLater(_ item: Music, sourceEntryID: UUID? = nil) {
+        insert([item], afterCurrent: false, sourceEntryIDs: sourceEntryID.map { [$0] })
     }
 
     /// Appends a snapshot of Tracks to the logical Queue.
-    public func playLater(_ items: [Music]) {
-        insert(items, afterCurrent: false)
+    public func playLater(_ items: [Music], sourceEntryIDs: [UUID]? = nil) {
+        insert(items, afterCurrent: false, sourceEntryIDs: sourceEntryIDs)
     }
 
-    private func insert(_ items: [Music], afterCurrent: Bool) {
+    private func insert(_ items: [Music], afterCurrent: Bool, sourceEntryIDs: [UUID]? = nil) {
         guard !items.isEmpty else { return }
         let currentEntryID = currentIndex.map { activeEntryIDs[$0] }
         let activeIndex = afterCurrent ? (currentIndex.map { $0 + 1 } ?? 0) : queue.count
         let entryIDs = items.map { _ in UUID() }
+        if let sourceEntryIDs, sourceEntryIDs.count == items.count {
+            for (entryID, sourceEntryID) in zip(entryIDs, sourceEntryIDs) {
+                sourceEntryIDsByQueueEntryID[entryID] = sourceEntryID
+            }
+        }
         queue.insert(contentsOf: items, at: activeIndex)
         activeEntryIDs.insert(contentsOf: entryIDs, at: activeIndex)
 
@@ -320,6 +361,7 @@ public final class PlaybackEngine {
         guard let currentIndex, offset >= 0, currentIndex + 1 + offset < queue.count else { return }
         queue.remove(at: currentIndex + 1 + offset)
         let removedEntryID = activeEntryIDs.remove(at: currentIndex + 1 + offset)
+        sourceEntryIDsByQueueEntryID.removeValue(forKey: removedEntryID)
         if isShuffling {
             removeOriginalEntry(withID: removedEntryID)
         } else {
@@ -335,6 +377,7 @@ public final class PlaybackEngine {
         queue.removeSubrange((currentIndex + 1)...)
         let removedEntryIDs = activeEntryIDs[(currentIndex + 1)...]
         activeEntryIDs.removeSubrange((currentIndex + 1)...)
+        for id in removedEntryIDs { sourceEntryIDsByQueueEntryID.removeValue(forKey: id) }
         if isShuffling {
             for id in removedEntryIDs { removeOriginalEntry(withID: id) }
         } else {
@@ -362,6 +405,10 @@ public final class PlaybackEngine {
         let retainedActive = zip(queue, activeEntryIDs).filter { !ids.contains($0.0.id) }
         queue = retainedActive.map(\.0)
         activeEntryIDs = retainedActive.map(\.1)
+        let retainedEntryIDs = Set(activeEntryIDs)
+        sourceEntryIDsByQueueEntryID = sourceEntryIDsByQueueEntryID.filter {
+            retainedEntryIDs.contains($0.key)
+        }
 
         if removesCurrent {
             currentIndex = nil
@@ -378,7 +425,11 @@ public final class PlaybackEngine {
     // MARK: - Transport
 
     public func play() {
-        if player == nil {
+        let retryFailedItem = playbackError != nil
+        playbackError = nil
+        if retryFailedItem, let currentIndex {
+            rebuildPlayer(startingAt: currentIndex)
+        } else if player == nil {
             // No player but we have a queue and an index — rebuild and play.
             guard !queue.isEmpty, let i = currentIndex else { return }
             rebuildPlayer(startingAt: i)
@@ -629,6 +680,7 @@ public final class PlaybackEngine {
         }
         player.onPlaybackStatusChange = { [weak self] status in
             guard let self else { return }
+            if let failure = status.failureDescription { self.playbackError = failure }
             if self.state == .playing && (status.isBuffering || status.rate == 0) {
                 self.accumulateActivePlayback()
                 self.lastActiveObservation = nil

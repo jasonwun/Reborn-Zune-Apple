@@ -1,0 +1,836 @@
+2026-12-20 12:43:13.665 xcodebuild[39744:203630394] [MT] DVTPlugInLoading: Failed to load code for plug-in com.apple.dt.DVTCoreDeviceCore (/Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework), error = Error Domain=NSCocoaErrorDomain Code=3588 "dlopen(/Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework/DVTCoreDeviceCore, 0x0109): Symbol not found: _$s10CoreDevice0aB5ErrorV0aB9UtilitiesE14deviceNotFoundACvgZ
+  Referenced from: <BED33EC9-B054-3652-B767-6AA187115C9A> /Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework/Versions/A/DVTCoreDeviceCore
+  Expected in:     <F6F8AD2B-437C-36B8-8514-0932E2C5709A> /Library/Developer/PrivateFrameworks/CoreDevice.framework/Versions/A/CoreDevice" UserInfo={NSLocalizedFailureReason=The bundle couldn’t be loaded., NSLocalizedRecoverySuggestion=Try reinstalling the bundle., NSFilePath=/Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework/DVTCoreDeviceCore, NSDebugDescription=dlopen(/Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework/DVTCoreDeviceCore, 0x0109): Symbol not found: _$s10CoreDevice0aB5ErrorV0aB9UtilitiesE14deviceNotFoundACvgZ
+  Referenced from: <BED33EC9-B054-3652-B767-6AA187115C9A> /Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework/Versions/A/DVTCoreDeviceCore
+  Expected in:     <F6F8AD2B-437C-36B8-8514-0932E2C5709A> /Library/Developer/PrivateFrameworks/CoreDevice.framework/Versions/A/CoreDevice, NSBundlePath=/Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework, NSLocalizedDescription=The bundle “DVTCoreDeviceCore” couldn’t be loaded.}, dyldError = dlopen(/Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework/DVTCoreDeviceCore, 0x0000): Symbol not found: _$s10CoreDevice0aB5ErrorV0aB9UtilitiesE14deviceNotFoundACvgZ
+  Referenced from: <BED33EC9-B054-3652-B767-6AA187115C9A> /Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework/Versions/A/DVTCoreDeviceCore
+  Expected in:     <F6F8AD2B-437C-36B8-8514-0932E2C5709A> /Library/Developer/PrivateFrameworks/CoreDevice.framework/Versions/A/CoreDevice
+2026-12-20 12:43:13.665 xcodebuild[39744:203630394] [MT] DVTPlugInExtensionFaulting: Failed to fire fault for extension Xcode.Device.CoreDevice: Error Domain=DVTPlugInErrorDomain Code=2 "Loading a plug-in failed." UserInfo={DVTPlugInIdentifierErrorKey=com.apple.dt.DVTCoreDeviceCore, DVTPlugInExecutablePathErrorKey=/Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework/DVTCoreDeviceCore, NSLocalizedRecoverySuggestion=The plug-in or one of its prerequisite plug-ins may be missing or damaged and may need to be reinstalled., DVTPlugInDYLDErrorMessageErrorKey=dlopen(/Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework/DVTCoreDeviceCore, 0x0000): Symbol not found: _$s10CoreDevice0aB5ErrorV0aB9UtilitiesE14deviceNotFoundACvgZ
+  Referenced from: <BED33EC9-B054-3652-B767-6AA187115C9A> /Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework/Versions/A/DVTCoreDeviceCore
+  Expected in:     <F6F8AD2B-437C-36B8-8514-0932E2C5709A> /Library/Developer/PrivateFrameworks/CoreDevice.framework/Versions/A/CoreDevice, NSLocalizedDescription=Loading a plug-in failed., NSFilePath=/Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework, NSLocalizedFailureReason=The plug-in “com.apple.dt.DVTCoreDeviceCore” at path “/Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework” could not be loaded.  The plug-in or one of its prerequisite plug-ins may be missing or damaged., NSUnderlyingError=0x7b532654d0 {Error Domain=NSCocoaErrorDomain Code=3588 "dlopen(/Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework/DVTCoreDeviceCore, 0x0109): Symbol not found: _$s10CoreDevice0aB5ErrorV0aB9UtilitiesE14deviceNotFoundACvgZ
+  Referenced from: <BED33EC9-B054-3652-B767-6AA187115C9A> /Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework/Versions/A/DVTCoreDeviceCore
+  Expected in:     <F6F8AD2B-437C-36B8-8514-0932E2C5709A> /Library/Developer/PrivateFrameworks/CoreDevice.framework/Versions/A/CoreDevice" UserInfo={NSLocalizedFailureReason=The bundle couldn’t be loaded., NSLocalizedRecoverySuggestion=Try reinstalling the bundle., NSFilePath=/Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework/DVTCoreDeviceCore, NSDebugDescription=dlopen(/Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework/DVTCoreDeviceCore, 0x0109): Symbol not found: _$s10CoreDevice0aB5ErrorV0aB9UtilitiesE14deviceNotFoundACvgZ
+  Referenced from: <BED33EC9-B054-3652-B767-6AA187115C9A> /Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework/Versions/A/DVTCoreDeviceCore
+  Expected in:     <F6F8AD2B-437C-36B8-8514-0932E2C5709A> /Library/Developer/PrivateFrameworks/CoreDevice.framework/Versions/A/CoreDevice, NSBundlePath=/Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework, NSLocalizedDescription=The bundle “DVTCoreDeviceCore” couldn’t be loaded.}}}
+2026-12-20 12:43:13.666 xcodebuild[39744:203630394] [MT] DVTAssertions: Warning in DVTFrameworks/DVTFoundation/Devices/DVTDevice.m:381
+Details:  No locator class for device extension 'Xcode.Device.CoreDevice', error: Error Domain=DVTPlugInErrorDomain Code=2 "Loading a plug-in failed." UserInfo={DVTPlugInIdentifierErrorKey=com.apple.dt.DVTCoreDeviceCore, DVTPlugInExecutablePathErrorKey=/Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework/DVTCoreDeviceCore, NSLocalizedRecoverySuggestion=The plug-in or one of its prerequisite plug-ins may be missing or damaged and may need to be reinstalled., DVTPlugInDYLDErrorMessageErrorKey=dlopen(/Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework/DVTCoreDeviceCore, 0x0000): Symbol not found: _$s10CoreDevice0aB5ErrorV0aB9UtilitiesE14deviceNotFoundACvgZ
+  Referenced from: <BED33EC9-B054-3652-B767-6AA187115C9A> /Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework/Versions/A/DVTCoreDeviceCore
+  Expected in:     <F6F8AD2B-437C-36B8-8514-0932E2C5709A> /Library/Developer/PrivateFrameworks/CoreDevice.framework/Versions/A/CoreDevice, NSLocalizedDescription=Loading a plug-in failed., NSFilePath=/Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework, NSLocalizedFailureReason=The plug-in “com.apple.dt.DVTCoreDeviceCore” at path “/Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework” could not be loaded.  The plug-in or one of its prerequisite plug-ins may be missing or damaged., NSUnderlyingError=0x7b532654d0 {Error Domain=NSCocoaErrorDomain Code=3588 "dlopen(/Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework/DVTCoreDeviceCore, 0x0109): Symbol not found: _$s10CoreDevice0aB5ErrorV0aB9UtilitiesE14deviceNotFoundACvgZ
+  Referenced from: <BED33EC9-B054-3652-B767-6AA187115C9A> /Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework/Versions/A/DVTCoreDeviceCore
+  Expected in:     <F6F8AD2B-437C-36B8-8514-0932E2C5709A> /Library/Developer/PrivateFrameworks/CoreDevice.framework/Versions/A/CoreDevice" UserInfo={NSLocalizedFailureReason=The bundle couldn’t be loaded., NSLocalizedRecoverySuggestion=Try reinstalling the bundle., NSFilePath=/Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework/DVTCoreDeviceCore, NSDebugDescription=dlopen(/Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework/DVTCoreDeviceCore, 0x0109): Symbol not found: _$s10CoreDevice0aB5ErrorV0aB9UtilitiesE14deviceNotFoundACvgZ
+  Referenced from: <BED33EC9-B054-3652-B767-6AA187115C9A> /Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework/Versions/A/DVTCoreDeviceCore
+  Expected in:     <F6F8AD2B-437C-36B8-8514-0932E2C5709A> /Library/Developer/PrivateFrameworks/CoreDevice.framework/Versions/A/CoreDevice, NSBundlePath=/Applications/Xcode.app/Contents/SharedFrameworks/DVTCoreDeviceCore.framework, NSLocalizedDescription=The bundle “DVTCoreDeviceCore” couldn’t be loaded.}}}
+Object:   <DVTDevice>
+Method:   +_knownDeviceLocators
+Thread:   <_NSMainThread: 0x100e6d8f0>{number = 1, name = main}
+Please file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.
+Command line invocation:
+    2026-12-20 12:43:13.671 xcodebuild[39744:203630432]  DVTErrorPresenter: Unable to load simulator devices.
+Domain: DVTCoreSimulatorAdditionsErrorDomain
+Code: 3
+Failure Reason: The version of the CoreSimulator framework installed on this Mac is out-of-date and not supported by this version of Xcode.
+Recovery Suggestion: Please ensure that you have installed all available updates to your Mac's software, and that you are running the most recent version of Xcode supported by macOS.
+--
+CoreSimulator is out of date. Current version (1174.21.0) is older than build version (1215.3.0).
+Domain: DVTCoreSimulatorAdditionsErrorDomain
+Code: 3
+--
+
+2026-12-20 12:43:13.671 xcodebuild[39744:203630432]  iOSSimulator: [SimServiceContext sharedServiceContextForDeveloperDir:error:] returned nil (Error Domain=DVTCoreSimulatorAdditionsErrorDomain Code=3 "CoreSimulator is out of date. Current version (1174.21.0) is older than build version (1215.3.0)." UserInfo={NSLocalizedDescription=CoreSimulator is out of date. Current version (1174.21.0) is older than build version (1215.3.0).}). Simulator device support disabled.
+/Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project RebornZune.xcodeproj -scheme RebornZune-macOS -destination platform=macOS build
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  RebornZuneCore: /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15
+
+2026-12-20 12:43:14.092 xcodebuild[39744:203630394] [MT] IDERunDestination: Supported platforms for the buildables in the current scheme is empty.
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+Compile plug-in “MetalCompilerPlugin” in package “zune-collection-15”
+[debug]: Compiling plugin to executable at /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/PluginExecutables/MetalCompilerPlugin
+[debug]: Using compiler /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc
+[debug]: Plugin compilation output directory '/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/PluginExecutables'
+[debug]: Computed hash of plugin compilation inputs: 0fd528b06a9c9dc479b128d3d73393c150dbc578f0c8d06d435d030d42c4617b
+
+
+Apply build tool plug-in “MetalCompilerPlugin” to target “RebornZuneCore” in package “zune-collection-15”
+
+Process build tool plug-in results
+package: <IDESwiftPackageCore.IDESwiftPackage:0x7b53db5800 path:'/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15'>
+    target: RebornZuneCore
+        prebuildCommandOutputPaths: []
+        buildCommands: [SwiftPM.SPMCustomBuildCommand(displayName: Optional("Metal compile LightingShader.metal"), executable: "/bin/sh", arguments: ["/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/BuildToolPluginIntermediates/zune-collection-15.output/RebornZuneCore/MetalCompilerPlugin/metal_compile.sh", "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/LightingShader.metal", "/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/BuildToolPluginIntermediates/zune-collection-15.output/RebornZuneCore/MetalCompilerPlugin/air/LightingShader.air"], environment: [:], workingDir: nil, inputPaths: [SwiftPM.SPMAbsolutePath(absolutePath: <AbsolutePath:"/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/LightingShader.metal">)], outputPaths: ["/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/BuildToolPluginIntermediates/zune-collection-15.output/RebornZuneCore/MetalCompilerPlugin/air/LightingShader.air"], pluginOutputDir: SwiftPM.SPMAbsolutePath(absolutePath: <AbsolutePath:"/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/BuildToolPluginIntermediates/zune-collection-15.output/RebornZuneCore/MetalCompilerPlugin">), sandboxProfile: Optional(SwiftPM.SPMSandboxProfile(strictness: Basics.Sandbox.Strictness.writableTemporaryDirectory, writableDirectories: [<AbsolutePath:"/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/BuildToolPluginIntermediates/zune-collection-15.output/RebornZuneCore/MetalCompilerPlugin">], readOnlyDirectories: [<AbsolutePath:"/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15">]))), SwiftPM.SPMCustomBuildCommand(displayName: Optional("Metal link default.metallib"), executable: "/bin/sh", arguments: ["/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/BuildToolPluginIntermediates/zune-collection-15.output/RebornZuneCore/MetalCompilerPlugin/metal_link.sh", "/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/BuildToolPluginIntermediates/zune-collection-15.output/RebornZuneCore/MetalCompilerPlugin/default.metallib", "/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/BuildToolPluginIntermediates/zune-collection-15.output/RebornZuneCore/MetalCompilerPlugin/air/LightingShader.air"], environment: [:], workingDir: nil, inputPaths: [SwiftPM.SPMAbsolutePath(absolutePath: <AbsolutePath:"/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/BuildToolPluginIntermediates/zune-collection-15.output/RebornZuneCore/MetalCompilerPlugin/air/LightingShader.air">)], outputPaths: ["/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/BuildToolPluginIntermediates/zune-collection-15.output/RebornZuneCore/MetalCompilerPlugin/default.metallib"], pluginOutputDir: SwiftPM.SPMAbsolutePath(absolutePath: <AbsolutePath:"/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/BuildToolPluginIntermediates/zune-collection-15.output/RebornZuneCore/MetalCompilerPlugin">), sandboxProfile: Optional(SwiftPM.SPMSandboxProfile(strictness: Basics.Sandbox.Strictness.writableTemporaryDirectory, writableDirectories: [<AbsolutePath:"/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/BuildToolPluginIntermediates/zune-collection-15.output/RebornZuneCore/MetalCompilerPlugin">], readOnlyDirectories: [<AbsolutePath:"/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15">])))]
+        allDerivedOutputPaths: [SwiftPM.SPMAbsolutePath(absolutePath: <AbsolutePath:"/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/BuildToolPluginIntermediates/zune-collection-15.output/RebornZuneCore/MetalCompilerPlugin/air/LightingShader.air">), SwiftPM.SPMAbsolutePath(absolutePath: <AbsolutePath:"/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/BuildToolPluginIntermediates/zune-collection-15.output/RebornZuneCore/MetalCompilerPlugin/default.metallib">)]
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (5 targets)
+    Target 'RebornZune-macOS' in project 'RebornZune'
+        ➜ Explicit dependency on target 'RebornZuneCore-product' in project 'RebornZuneCore'
+    Target 'RebornZuneCore-product' in project 'RebornZuneCore'
+        ➜ Explicit dependency on target 'RebornZuneCore' in project 'RebornZuneCore'
+        ➜ Explicit dependency on target 'RebornZuneCore_RebornZuneCore' in project 'RebornZuneCore'
+        ➜ Explicit dependency on target 'MetalCompilerPlugin' in project 'RebornZuneCore'
+    Target 'RebornZuneCore' in project 'RebornZuneCore'
+        ➜ Explicit dependency on target 'RebornZuneCore_RebornZuneCore' in project 'RebornZuneCore'
+        ➜ Explicit dependency on target 'MetalCompilerPlugin' in project 'RebornZuneCore'
+    Target 'RebornZuneCore_RebornZuneCore' in project 'RebornZuneCore'
+        ➜ Explicit dependency on target 'MetalCompilerPlugin' in project 'RebornZuneCore'
+    Target 'MetalCompilerPlugin' in project 'RebornZuneCore' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ClangStatCache /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk /Users/yjd/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/macosx27.3-26C57-9839732bbbaeb55941afa31d70fd75ba60bbb079a850423d2fe444141f48ebf6.sdkstatcache
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -o /Users/yjd/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/macosx27.3-26C57-9839732bbbaeb55941afa31d70fd75ba60bbb079a850423d2fe444141f48ebf6.sdkstatcache
+
+SwiftDriver RebornZuneCore normal arm64 com.apple.xcode.tools.swift.compiler (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -parse-as-library -module-name RebornZuneCore -Onone @/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DSWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE -DXcode -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -target arm64-apple-macos27.0 -g -module-cache-path /Users/yjd/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 6 -I /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug -F /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -c -j16 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/yjd/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/macosx27.3-26C57-9839732bbbaeb55941afa31d70fd75ba60bbb079a850423d2fe444141f48ebf6.sdkstatcache -output-file-map /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/yjd/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/yjd/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/yjd/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -package-name zune_collection_15 -emit-const-values -const-gather-protocols-list /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore_const_extract_protocols.json -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/include -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/DerivedSources-normal/arm64 -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/DerivedSources/arm64 -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore-Swift.h -working-directory /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj -experimental-emit-module-separately -disable-cmo
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ RebornZuneCore (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftCompile normal arm64 (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for RebornZuneCore (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftDriver\ Compilation\ Requirements RebornZuneCore normal arm64 com.apple.xcode.tools.swift.compiler (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -parse-as-library -module-name RebornZuneCore -Onone @/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DSWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE -DXcode -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -target arm64-apple-macos27.0 -g -module-cache-path /Users/yjd/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 6 -I /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug -F /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -c -j16 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/yjd/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/macosx27.3-26C57-9839732bbbaeb55941afa31d70fd75ba60bbb079a850423d2fe444141f48ebf6.sdkstatcache -output-file-map /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/yjd/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/yjd/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/yjd/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -package-name zune_collection_15 -emit-const-values -const-gather-protocols-list /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore_const_extract_protocols.json -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/include -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/DerivedSources-normal/arm64 -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/DerivedSources/arm64 -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore-Swift.h -working-directory /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj -experimental-emit-module-separately -disable-cmo
+
+Copy /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/RebornZuneCore.swiftmodule/Project/arm64-apple-macos.swiftsourceinfo /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore.swiftsourceinfo (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore.swiftsourceinfo /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/RebornZuneCore.swiftmodule/Project/arm64-apple-macos.swiftsourceinfo
+
+Copy /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/RebornZuneCore.swiftmodule/arm64-apple-macos.abi.json /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore.abi.json (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore.abi.json /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/RebornZuneCore.swiftmodule/arm64-apple-macos.abi.json
+
+Copy /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/RebornZuneCore.swiftmodule/arm64-apple-macos.swiftmodule /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore.swiftmodule (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore.swiftmodule /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/RebornZuneCore.swiftmodule/arm64-apple-macos.swiftmodule
+
+note: Disabling hardened runtime with ad-hoc codesigning. (in target 'RebornZune-macOS' from project 'RebornZune')
+SwiftDriver RebornZune-macOS normal arm64 com.apple.xcode.tools.swift.compiler (in target 'RebornZune-macOS' from project 'RebornZune')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15
+    builtin-SwiftDriver -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Reborn_Zune -Onone @/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Objects-normal/arm64/Reborn\ Zune.SwiftFileList -DDEBUG -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -target arm64-apple-macos27.0 -g -module-cache-path /Users/yjd/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 6 -I /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug -F /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/PackageFrameworks -F /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug -c -j16 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/yjd/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/macosx27.3-26C57-9839732bbbaeb55941afa31d70fd75ba60bbb079a850423d2fe444141f48ebf6.sdkstatcache -output-file-map /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Objects-normal/arm64/RebornZune-macOS-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/yjd/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/yjd/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Objects-normal/arm64/Reborn_Zune.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Objects-normal/arm64/Reborn_Zune-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/yjd/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Objects-normal/arm64/RebornZune-macOS_const_extract_protocols.json -Xcc -iquote -Xcc /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Reborn\ Zune-generated-files.hmap -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Reborn\ Zune-own-target-headers.hmap -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Reborn\ Zune-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-124473db02beccfb8a05723ba6a3382b-VFS/all-product-headers.yaml -Xcc -iquote -Xcc /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Reborn\ Zune-project-headers.hmap -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/include -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/DerivedSources-normal/arm64 -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/DerivedSources/arm64 -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Objects-normal/arm64/Reborn_Zune-Swift.h -working-directory /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15 -experimental-emit-module-separately -disable-cmo
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ Reborn_Zune (in target 'RebornZune-macOS' from project 'RebornZune')
+
+SwiftCompile normal arm64 (in target 'RebornZune-macOS' from project 'RebornZune')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15
+
+
+SwiftCompile normal arm64 Compiling\ RebornZuneMacApp.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Apps/macOS/RebornZuneMacApp.swift (in target 'RebornZune-macOS' from project 'RebornZune')
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Apps/macOS/RebornZuneMacApp.swift (in target 'RebornZune-macOS' from project 'RebornZune')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15
+    builtin-SwiftPerFileCompile RebornZuneMacApp.swift
+
+SwiftCompile normal arm64 Compiling\ MacSystemCommands.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Apps/macOS/MacSystemCommands.swift (in target 'RebornZune-macOS' from project 'RebornZune')
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Apps/macOS/MacSystemCommands.swift (in target 'RebornZune-macOS' from project 'RebornZune')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15
+    builtin-SwiftPerFileCompile MacSystemCommands.swift
+
+SwiftCompile normal arm64 Compiling\ LibrarySourcesSettingsView.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Apps/macOS/LibrarySourcesSettingsView.swift (in target 'RebornZune-macOS' from project 'RebornZune')
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Apps/macOS/LibrarySourcesSettingsView.swift (in target 'RebornZune-macOS' from project 'RebornZune')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15
+    builtin-SwiftPerFileCompile LibrarySourcesSettingsView.swift
+
+SwiftCompile normal arm64 Compiling\ ContentView.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Apps/macOS/ContentView.swift (in target 'RebornZune-macOS' from project 'RebornZune')
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Apps/macOS/ContentView.swift (in target 'RebornZune-macOS' from project 'RebornZune')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15
+    builtin-SwiftPerFileCompile ContentView.swift
+
+SwiftCompile normal arm64 Compiling\ MacLibraryAuthorization.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Apps/macOS/MacLibraryAuthorization.swift (in target 'RebornZune-macOS' from project 'RebornZune')
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Apps/macOS/MacLibraryAuthorization.swift (in target 'RebornZune-macOS' from project 'RebornZune')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15
+    builtin-SwiftPerFileCompile MacLibraryAuthorization.swift
+
+SwiftDriverJobDiscovery normal arm64 Compiling MacLibraryAuthorization.swift (in target 'RebornZune-macOS' from project 'RebornZune')
+
+SwiftDriverJobDiscovery normal arm64 Compiling MacSystemCommands.swift (in target 'RebornZune-macOS' from project 'RebornZune')
+
+SwiftDriverJobDiscovery normal arm64 Compiling RebornZuneMacApp.swift (in target 'RebornZune-macOS' from project 'RebornZune')
+
+SwiftDriverJobDiscovery normal arm64 Compiling LibrarySourcesSettingsView.swift (in target 'RebornZune-macOS' from project 'RebornZune')
+
+SwiftDriverJobDiscovery normal arm64 Compiling ContentView.swift (in target 'RebornZune-macOS' from project 'RebornZune')
+
+SwiftDriver\ Compilation RebornZune-macOS normal arm64 com.apple.xcode.tools.swift.compiler (in target 'RebornZune-macOS' from project 'RebornZune')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Reborn_Zune -Onone @/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Objects-normal/arm64/Reborn\ Zune.SwiftFileList -DDEBUG -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -target arm64-apple-macos27.0 -g -module-cache-path /Users/yjd/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 6 -I /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug -F /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/PackageFrameworks -F /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug -c -j16 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/yjd/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/macosx27.3-26C57-9839732bbbaeb55941afa31d70fd75ba60bbb079a850423d2fe444141f48ebf6.sdkstatcache -output-file-map /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Objects-normal/arm64/RebornZune-macOS-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/yjd/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/yjd/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Objects-normal/arm64/Reborn_Zune.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Objects-normal/arm64/Reborn_Zune-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/yjd/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Objects-normal/arm64/RebornZune-macOS_const_extract_protocols.json -Xcc -iquote -Xcc /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Reborn\ Zune-generated-files.hmap -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Reborn\ Zune-own-target-headers.hmap -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Reborn\ Zune-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-124473db02beccfb8a05723ba6a3382b-VFS/all-product-headers.yaml -Xcc -iquote -Xcc /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Reborn\ Zune-project-headers.hmap -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/include -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/DerivedSources-normal/arm64 -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/DerivedSources/arm64 -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Objects-normal/arm64/Reborn_Zune-Swift.h -working-directory /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15 -experimental-emit-module-separately -disable-cmo
+
+SwiftCompile normal arm64 Compiling\ MacArtistScreen.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/MacArtistScreen.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/MacArtistScreen.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile MacArtistScreen.swift
+
+SwiftCompile normal arm64 Compiling\ ResonantApp.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantApp.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantApp.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile ResonantApp.swift
+
+SwiftCompile normal arm64 Compiling\ ArtistPivotMotion.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/ArtistPivotMotion.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/ArtistPivotMotion.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile ArtistPivotMotion.swift
+
+SwiftCompile normal arm64 Compiling\ Router.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Router.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Router.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile Router.swift
+
+SwiftCompile normal arm64 Compiling\ PlaylistStore.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Persistence/PlaylistStore.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Persistence/PlaylistStore.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile PlaylistStore.swift
+
+SwiftCompile normal arm64 Compiling\ ResonantTrackRow.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantTrackRow.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantTrackRow.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile ResonantTrackRow.swift
+
+SwiftCompile normal arm64 Compiling\ PlaylistsScreen.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/PlaylistsScreen.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/PlaylistsScreen.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile PlaylistsScreen.swift
+
+SwiftDriverJobDiscovery normal arm64 Compiling ArtistPivotMotion.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftDriverJobDiscovery normal arm64 Compiling PlaylistStore.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftCompile normal arm64 Compiling\ ResonantButtonStyle.swift,\ ResonantColors.swift,\ ResonantElevation.swift,\ ResonantFonts.swift,\ ResonantIconButton.swift,\ ResonantLayout.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Design/ResonantButtonStyle.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Design/ResonantColors.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Design/ResonantElevation.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Design/ResonantFonts.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Design/ResonantIconButton.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Design/ResonantLayout.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Design/ResonantButtonStyle.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile ResonantButtonStyle.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Design/ResonantColors.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile ResonantColors.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Design/ResonantElevation.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile ResonantElevation.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Design/ResonantFonts.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile ResonantFonts.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Design/ResonantIconButton.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile ResonantIconButton.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Design/ResonantLayout.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile ResonantLayout.swift
+
+SwiftCompile normal arm64 Compiling\ resource_bundle_accessor.swift,\ MacDockMenu.swift,\ PlaybackEngine.swift,\ PlaybackQueueSnapshot.swift,\ PlaybackState.swift,\ QueuePlayer.swift,\ PerfProbe.swift /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/DerivedSources/resource_bundle_accessor.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Audio/MacDockMenu.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Audio/PlaybackEngine.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Audio/PlaybackQueueSnapshot.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Audio/PlaybackState.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Audio/QueuePlayer.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Design/PerfProbe.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Audio/QueuePlayer.swift:93:23: warning: 'AVPlayerItemDidPlayToEndTime' was deprecated in macOS 27.0: Use AVPlayerItem.didPlayToEndTimeNotification instead. [#DeprecatedDeclaration]
+ 91 |         }
+ 92 |         endObserver = NotificationCenter.default.addObserver(
+ 93 |             forName: .AVPlayerItemDidPlayToEndTime,
+    |                       `- warning: 'AVPlayerItemDidPlayToEndTime' was deprecated in macOS 27.0: Use AVPlayerItem.didPlayToEndTimeNotification instead. [#DeprecatedDeclaration]
+ 94 |             object: nil,
+ 95 |             queue: .main
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+
+SwiftCompile normal arm64 /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/DerivedSources/resource_bundle_accessor.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile resource_bundle_accessor.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Audio/MacDockMenu.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile MacDockMenu.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Audio/PlaybackEngine.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile PlaybackEngine.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Audio/PlaybackQueueSnapshot.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile PlaybackQueueSnapshot.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Audio/PlaybackState.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile PlaybackState.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Audio/QueuePlayer.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile QueuePlayer.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Design/PerfProbe.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile PerfProbe.swift
+
+SwiftCompile normal arm64 Compiling\ MetadataExtractor.swift,\ Album.swift,\ Artist.swift,\ LibraryGrouping.swift,\ Music.swift,\ RealLibraryPresentation.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Library/MetadataExtractor.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Models/Album.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Models/Artist.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Models/LibraryGrouping.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Models/Music.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Models/RealLibraryPresentation.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Library/MetadataExtractor.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile MetadataExtractor.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Models/Album.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile Album.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Models/Artist.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile Artist.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Models/LibraryGrouping.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile LibraryGrouping.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Models/Music.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile Music.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Models/RealLibraryPresentation.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile RealLibraryPresentation.swift
+
+SwiftCompile normal arm64 Compiling\ AlbumStripOverflow.swift,\ ArtistInitialsAvatar.swift,\ ArtistMonogram.swift,\ CoverArt.swift,\ CoverMosaic.swift,\ FilterChipRow.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/AlbumStripOverflow.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ArtistInitialsAvatar.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ArtistMonogram.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/CoverArt.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/CoverMosaic.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/FilterChipRow.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/AlbumStripOverflow.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile AlbumStripOverflow.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ArtistInitialsAvatar.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile ArtistInitialsAvatar.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ArtistMonogram.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile ArtistMonogram.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/CoverArt.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile CoverArt.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/CoverMosaic.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile CoverMosaic.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/FilterChipRow.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile FilterChipRow.swift
+
+SwiftCompile normal arm64 Compiling\ LibrarySearch.swift,\ LibrarySearchController.swift,\ LibrarySearchNavigation.swift,\ LibrarySource.swift,\ LibrarySources.swift,\ LibraryStore.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Library/LibrarySearch.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Library/LibrarySearchController.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Library/LibrarySearchNavigation.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Library/LibrarySource.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Library/LibrarySources.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Library/LibraryStore.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Library/LibrarySearch.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile LibrarySearch.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Library/LibrarySearchController.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile LibrarySearchController.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Library/LibrarySearchNavigation.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile LibrarySearchNavigation.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Library/LibrarySource.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile LibrarySource.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Library/LibrarySources.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile LibrarySources.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Library/LibraryStore.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile LibraryStore.swift
+
+SwiftCompile normal arm64 Compiling\ StoredTrack.swift,\ CanvasTileWallView.swift,\ GrayscaleImage.swift,\ LightingKeyframes.swift,\ LightingModifier.swift,\ LightingParameters.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Persistence/StoredTrack.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/CanvasTileWallView.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/GrayscaleImage.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/LightingKeyframes.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/LightingModifier.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/LightingParameters.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Persistence/StoredTrack.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile StoredTrack.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/CanvasTileWallView.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile CanvasTileWallView.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/GrayscaleImage.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile GrayscaleImage.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/LightingKeyframes.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile LightingKeyframes.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/LightingModifier.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile LightingModifier.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/LightingParameters.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile LightingParameters.swift
+
+SwiftCompile normal arm64 Compiling\ ResonantBackLink.swift,\ ResonantDemoLibrary.swift,\ ResonantDetailHeader.swift,\ ResonantFocus.swift,\ ResonantHeroButton.swift,\ ResonantKeycap.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantBackLink.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantDemoLibrary.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantDetailHeader.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantFocus.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantHeroButton.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantKeycap.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantBackLink.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile ResonantBackLink.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantDemoLibrary.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile ResonantDemoLibrary.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantDetailHeader.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile ResonantDetailHeader.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantFocus.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile ResonantFocus.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantHeroButton.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile ResonantHeroButton.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantKeycap.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile ResonantKeycap.swift
+
+SwiftCompile normal arm64 Compiling\ MacPlaylistSheets.swift,\ MacSearchScreen.swift,\ NowPlayingScreen.swift,\ PlaylistActions.swift,\ PlaylistInteractionState.swift,\ PlaylistScreen.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/MacPlaylistSheets.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/MacSearchScreen.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/NowPlayingScreen.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/PlaylistActions.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/PlaylistInteractionState.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/PlaylistScreen.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/MacPlaylistSheets.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile MacPlaylistSheets.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/MacSearchScreen.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile MacSearchScreen.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/NowPlayingScreen.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile NowPlayingScreen.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/PlaylistActions.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile PlaylistActions.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/PlaylistInteractionState.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile PlaylistInteractionState.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/PlaylistScreen.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile PlaylistScreen.swift
+
+SwiftCompile normal arm64 Compiling\ HomePanoramaMotion.swift,\ HomePanoramaState.swift,\ HomeScreen.swift,\ HomeTitleLayout.swift,\ MacArtistsScreen.swift,\ MacGenreResultsScreen.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/HomePanoramaMotion.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/HomePanoramaState.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/HomeScreen.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/HomeTitleLayout.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/MacArtistsScreen.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/MacGenreResultsScreen.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/HomePanoramaMotion.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile HomePanoramaMotion.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/HomePanoramaState.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile HomePanoramaState.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/HomeScreen.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile HomeScreen.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/HomeTitleLayout.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile HomeTitleLayout.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/MacArtistsScreen.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile MacArtistsScreen.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/MacGenreResultsScreen.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile MacGenreResultsScreen.swift
+
+SwiftCompile normal arm64 Compiling\ AlbumsScreen.swift,\ CollectionDetailComponents.swift,\ CollectionDetailLayout.swift,\ CollectionDetailPresentation.swift,\ HomeHeroMotion.swift,\ HomeHeroVisuals.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/AlbumsScreen.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/CollectionDetailComponents.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/CollectionDetailLayout.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/CollectionDetailPresentation.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/HomeHeroMotion.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/HomeHeroVisuals.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/AlbumsScreen.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile AlbumsScreen.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/CollectionDetailComponents.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile CollectionDetailComponents.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/CollectionDetailLayout.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile CollectionDetailLayout.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/CollectionDetailPresentation.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile CollectionDetailPresentation.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/HomeHeroMotion.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile HomeHeroMotion.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/HomeHeroVisuals.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile HomeHeroVisuals.swift
+
+SwiftCompile normal arm64 Compiling\ PersistenceModels.swift,\ PlayHistory.swift,\ QueueStore.swift,\ StoredLibrarySource.swift,\ StoredPlayHistory.swift,\ StoredSearchRecords.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Persistence/PersistenceModels.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Persistence/PlayHistory.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Persistence/QueueStore.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Persistence/StoredLibrarySource.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Persistence/StoredPlayHistory.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Persistence/StoredSearchRecords.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Persistence/PersistenceModels.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile PersistenceModels.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Persistence/PlayHistory.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile PlayHistory.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Persistence/QueueStore.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile QueueStore.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Persistence/StoredLibrarySource.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile StoredLibrarySource.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Persistence/StoredPlayHistory.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile StoredPlayHistory.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Persistence/StoredSearchRecords.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile StoredSearchRecords.swift
+
+SwiftCompile normal arm64 Compiling\ SearchScreen.swift,\ UpNextInteractionState.swift,\ ScreenAnchorContainer.swift,\ SnapshotHarness.swift,\ TileEntryAnimation.swift,\ TileFlipCoordinator.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/SearchScreen.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/UpNextInteractionState.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/ScreenAnchorContainer.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/SnapshotHarness.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/TileEntryAnimation.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/TileFlipCoordinator.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/ScreenAnchorContainer.swift:226:49: warning: capture of non-Sendable type 'Content.Type' in an isolated closure [#SendableMetatypes]
+224 |                 ) { [weak self] _ in
+225 |                     guard Thread.isMainThread else {
+226 |                         Task { @MainActor [weak self] in self?.reposition() }
+    |                                                 `- warning: capture of non-Sendable type 'Content.Type' in an isolated closure [#SendableMetatypes]
+227 |                         return
+228 |                     }
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/ScreenAnchorContainer.swift:387:23: warning: value 'screen' was defined but never used; consider replacing with boolean test [#NoUsage]
+385 |             if ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_NO_ANCHOR"] == "1" { return }
+386 |             #endif
+387 |             guard let screen = window.screen ?? NSScreen.main else { return }
+    |                       `- warning: value 'screen' was defined but never used; consider replacing with boolean test [#NoUsage]
+388 |             // Desired wall origin (bottom-left, y UP) in window base
+389 |             // coordinates: content top plus the y-down offset, minus the
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+[#SendableMetatypes]: <https://docs.swift.org/compiler/documentation/diagnostics/sendable-metatypes>
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/SearchScreen.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile SearchScreen.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/UpNextInteractionState.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile UpNextInteractionState.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/ScreenAnchorContainer.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile ScreenAnchorContainer.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/SnapshotHarness.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile SnapshotHarness.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/TileEntryAnimation.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile TileEntryAnimation.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/TileFlipCoordinator.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile TileFlipCoordinator.swift
+
+SwiftDriverJobDiscovery normal arm64 Compiling Router.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftCompile normal arm64 Compiling\ InlineVolumeControl.swift,\ MacCommands.swift,\ MiniPlayer.swift,\ PivotNav.swift,\ QueueActionMenus.swift,\ ResonantArtistButton.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/InlineVolumeControl.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/MacCommands.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/MiniPlayer.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/PivotNav.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/QueueActionMenus.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantArtistButton.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/MiniPlayer.swift:56:62: warning: call to main actor-isolated static method 'formatTime' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 53 |     }
+ 54 |
+ 55 |     public static func timeColumnWidth(duration: TimeInterval) -> CGFloat {
+    |                        `- note: add '@MainActor' to make static method 'timeColumnWidth(duration:)' part of global actor 'MainActor'
+ 56 |         max(minimumTimeColumnWidth, CGFloat(ResonantScrubber.formatTime(duration).count) * 8)
+    |                                                              `- warning: call to main actor-isolated static method 'formatTime' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 57 |     }
+ 58 |
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantScrubber.swift:195:24: note: calls to static method 'formatTime' from outside of its actor context are implicitly asynchronous
+193 |     }
+194 |
+195 |     public static func formatTime(_ seconds: TimeInterval) -> String {
+    |                        |- note: calls to static method 'formatTime' from outside of its actor context are implicitly asynchronous
+    |                        `- note: main actor isolation inferred from conformance to protocol 'View'
+196 |         guard seconds.isFinite, seconds >= 0 else { return "0:00" }
+197 |         let total = Int(seconds.rounded(.down))
+
+[#ActorIsolatedCall]: <https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call>
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/InlineVolumeControl.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile InlineVolumeControl.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/MacCommands.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile MacCommands.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/MiniPlayer.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile MiniPlayer.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/PivotNav.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile PivotNav.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/QueueActionMenus.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile QueueActionMenus.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantArtistButton.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile ResonantArtistButton.swift
+
+SwiftDriverJobDiscovery normal arm64 Compiling PlaylistsScreen.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftCompile normal arm64 Compiling\ ResonantSpacing.swift,\ ResonantStack.swift,\ FolderLibrarySource.swift,\ LibraryCoordinator.swift,\ LibraryReconciler.swift,\ LibraryScanning.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Design/ResonantSpacing.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Design/ResonantStack.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Library/FolderLibrarySource.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Library/LibraryCoordinator.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Library/LibraryReconciler.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Library/LibraryScanning.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Design/ResonantSpacing.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile ResonantSpacing.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Design/ResonantStack.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile ResonantStack.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Library/FolderLibrarySource.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile FolderLibrarySource.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Library/LibraryCoordinator.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile LibraryCoordinator.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Library/LibraryReconciler.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile LibraryReconciler.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Library/LibraryScanning.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile LibraryScanning.swift
+
+SwiftDriverJobDiscovery normal arm64 Compiling MetadataExtractor.swift, Album.swift, Artist.swift, LibraryGrouping.swift, Music.swift, RealLibraryPresentation.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftCompile normal arm64 Compiling\ TileSpan.swift,\ TileSpanLayoutKey.swift,\ TileView.swift,\ TileWallView.swift,\ VariableSpanLayout.swift,\ _DebugTileWall.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/TileSpan.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/TileSpanLayoutKey.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/TileView.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/TileWallView.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/VariableSpanLayout.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/_DebugTileWall.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/TileWallView.swift:548:37: warning: call to main actor-isolated static method 'expanded(source:forPanelSize:unitSize:seed:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+181 |     /// `panelSize` at `unitSize`. Caps the source list at a hard maximum to
+182 |     /// avoid pathological cases (empty source, tiny unit size).
+183 |     static func expanded(
+    |                 |- note: calls to static method 'expanded(source:forPanelSize:unitSize:seed:)' from outside of its actor context are implicitly asynchronous
+    |                 `- note: main actor isolation inferred from conformance to protocol 'View'
+184 |         source: [TileWallEntry],
+185 |         forPanelSize panelSize: CGSize,
+    :
+524 |     private(set) var placements: [(row: Int, col: Int, span: TileSpan)] = []
+525 |
+526 |     func tiles(
+    |          `- note: add '@MainActor' to make instance method 'tiles(source:forPanelSize:unitSize:seed:)' part of global actor 'MainActor'
+527 |         source: [TileWallEntry],
+528 |         forPanelSize panelSize: CGSize,
+    :
+546 |         }
+547 |         let t = PerfProbe.tic()
+548 |         let expanded = TileWallView.expanded(
+    |                                     `- warning: call to main actor-isolated static method 'expanded(source:forPanelSize:unitSize:seed:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+549 |             source: source,
+550 |             forPanelSize: panelSize,
+
+[#ActorIsolatedCall]: <https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call>
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/TileSpan.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile TileSpan.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/TileSpanLayoutKey.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile TileSpanLayoutKey.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/TileView.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile TileView.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/TileWallView.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile TileWallView.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/VariableSpanLayout.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile VariableSpanLayout.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/_DebugTileWall.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile _DebugTileWall.swift
+
+SwiftDriverJobDiscovery normal arm64 Compiling ResonantBackLink.swift, ResonantDemoLibrary.swift, ResonantDetailHeader.swift, ResonantFocus.swift, ResonantHeroButton.swift, ResonantKeycap.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftCompile normal arm64 Compiling\ ResonantLibrary.swift,\ ResonantMarquee.swift,\ ResonantNotFoundView.swift,\ ResonantScrubber.swift,\ AlbumActionMenu.swift,\ AlbumScreen.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantLibrary.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantMarquee.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantNotFoundView.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantScrubber.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/AlbumActionMenu.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/AlbumScreen.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantLibrary.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile ResonantLibrary.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantMarquee.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile ResonantMarquee.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantNotFoundView.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile ResonantNotFoundView.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantScrubber.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile ResonantScrubber.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/AlbumActionMenu.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile AlbumActionMenu.swift
+
+SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/Screens/AlbumScreen.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-SwiftPerFileCompile AlbumScreen.swift
+
+SwiftDriverJobDiscovery normal arm64 Compiling ResonantButtonStyle.swift, ResonantColors.swift, ResonantElevation.swift, ResonantFonts.swift, ResonantIconButton.swift, ResonantLayout.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftDriverJobDiscovery normal arm64 Compiling AlbumStripOverflow.swift, ArtistInitialsAvatar.swift, ArtistMonogram.swift, CoverArt.swift, CoverMosaic.swift, FilterChipRow.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftDriverJobDiscovery normal arm64 Compiling resource_bundle_accessor.swift, MacDockMenu.swift, PlaybackEngine.swift, PlaybackQueueSnapshot.swift, PlaybackState.swift, QueuePlayer.swift, PerfProbe.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftDriverJobDiscovery normal arm64 Compiling AlbumsScreen.swift, CollectionDetailComponents.swift, CollectionDetailLayout.swift, CollectionDetailPresentation.swift, HomeHeroMotion.swift, HomeHeroVisuals.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftDriverJobDiscovery normal arm64 Compiling SearchScreen.swift, UpNextInteractionState.swift, ScreenAnchorContainer.swift, SnapshotHarness.swift, TileEntryAnimation.swift, TileFlipCoordinator.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftDriverJobDiscovery normal arm64 Compiling PersistenceModels.swift, PlayHistory.swift, QueueStore.swift, StoredLibrarySource.swift, StoredPlayHistory.swift, StoredSearchRecords.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftDriverJobDiscovery normal arm64 Compiling InlineVolumeControl.swift, MacCommands.swift, MiniPlayer.swift, PivotNav.swift, QueueActionMenus.swift, ResonantArtistButton.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftDriverJobDiscovery normal arm64 Compiling StoredTrack.swift, CanvasTileWallView.swift, GrayscaleImage.swift, LightingKeyframes.swift, LightingModifier.swift, LightingParameters.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftDriverJobDiscovery normal arm64 Compiling ResonantSpacing.swift, ResonantStack.swift, FolderLibrarySource.swift, LibraryCoordinator.swift, LibraryReconciler.swift, LibraryScanning.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftDriverJobDiscovery normal arm64 Compiling ResonantApp.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftDriverJobDiscovery normal arm64 Compiling ResonantTrackRow.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftDriverJobDiscovery normal arm64 Compiling TileSpan.swift, TileSpanLayoutKey.swift, TileView.swift, TileWallView.swift, VariableSpanLayout.swift, _DebugTileWall.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftDriverJobDiscovery normal arm64 Compiling HomePanoramaMotion.swift, HomePanoramaState.swift, HomeScreen.swift, HomeTitleLayout.swift, MacArtistsScreen.swift, MacGenreResultsScreen.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftDriverJobDiscovery normal arm64 Compiling MacArtistScreen.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftDriverJobDiscovery normal arm64 Compiling LibrarySearch.swift, LibrarySearchController.swift, LibrarySearchNavigation.swift, LibrarySource.swift, LibrarySources.swift, LibraryStore.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftDriverJobDiscovery normal arm64 Compiling ResonantLibrary.swift, ResonantMarquee.swift, ResonantNotFoundView.swift, ResonantScrubber.swift, AlbumActionMenu.swift, AlbumScreen.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftDriverJobDiscovery normal arm64 Compiling MacPlaylistSheets.swift, MacSearchScreen.swift, NowPlayingScreen.swift, PlaylistActions.swift, PlaylistInteractionState.swift, PlaylistScreen.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+
+SwiftDriver\ Compilation RebornZuneCore normal arm64 com.apple.xcode.tools.swift.compiler (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj
+    builtin-Swift-Compilation -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -parse-as-library -module-name RebornZuneCore -Onone @/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DSWIFT_MODULE_RESOURCE_BUNDLE_AVAILABLE -DXcode -plugin-path /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -target arm64-apple-macos27.0 -g -module-cache-path /Users/yjd/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 6 -I /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug -Isystem /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib -F /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug -F /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -c -j16 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/yjd/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/macosx27.3-26C57-9839732bbbaeb55941afa31d70fd75ba60bbb079a850423d2fe444141f48ebf6.sdkstatcache -output-file-map /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/yjd/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/yjd/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/yjd/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -package-name zune_collection_15 -emit-const-values -const-gather-protocols-list /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore_const_extract_protocols.json -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/include -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/DerivedSources-normal/arm64 -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/DerivedSources/arm64 -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore-Swift.h -working-directory /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/RebornZune.xcodeproj -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/RebornZuneCore.o normal (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-macos27.0 -r -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -F/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/EagerLinkingTBDs/Debug -F/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug -iframework /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/Library/Frameworks -filelist /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore.LinkFileList -nostdlib -Xlinker -object_path_lto -Xlinker /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore_lto.o -Xlinker -no_deduplicate -Xlinker -dependency_info -Xlinker /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/macosx -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore.swiftmodule -o /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/RebornZuneCore.o
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for Reborn_Zune (in target 'RebornZune-macOS' from project 'RebornZune')
+
+SwiftDriver\ Compilation\ Requirements RebornZune-macOS normal arm64 com.apple.xcode.tools.swift.compiler (in target 'RebornZune-macOS' from project 'RebornZune')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Reborn_Zune -Onone @/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Objects-normal/arm64/Reborn\ Zune.SwiftFileList -DDEBUG -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -target arm64-apple-macos27.0 -g -module-cache-path /Users/yjd/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 6 -I /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug -F /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/PackageFrameworks -F /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug -c -j16 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/yjd/Library/Developer/Xcode/DerivedData/SDKStatCaches.noindex/macosx27.3-26C57-9839732bbbaeb55941afa31d70fd75ba60bbb079a850423d2fe444141f48ebf6.sdkstatcache -output-file-map /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Objects-normal/arm64/RebornZune-macOS-OutputFileMap.json -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/yjd/Library/Developer/Xcode/DerivedData/ModuleCache.noindex -sdk-module-cache-path /Users/yjd/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules -emit-dependencies -emit-module -emit-module-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Objects-normal/arm64/Reborn_Zune.swiftmodule -serialize-diagnostics -dependency-scan-serialize-diagnostics-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Objects-normal/arm64/Reborn_Zune-dependency-scan.dia -validate-clang-modules-once -clang-build-session-file /Users/yjd/Library/Developer/Xcode/DerivedData/ModuleCache.noindex/Session.modulevalidation -Xcc -fmodules-prune-interval\=86400 -Xcc -fmodules-prune-after\=345600 -emit-const-values -const-gather-protocols-list /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Objects-normal/arm64/RebornZune-macOS_const_extract_protocols.json -Xcc -iquote -Xcc /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Reborn\ Zune-generated-files.hmap -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Reborn\ Zune-own-target-headers.hmap -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Reborn\ Zune-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-124473db02beccfb8a05723ba6a3382b-VFS/all-product-headers.yaml -Xcc -iquote -Xcc /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Reborn\ Zune-project-headers.hmap -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/include -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/DerivedSources-normal/arm64 -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/DerivedSources/arm64 -Xcc -I/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Objects-normal/arm64/Reborn_Zune-Swift.h -working-directory /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15 -experimental-emit-module-separately -disable-cmo
+
+ExtractAppIntentsMetadata (in target 'RebornZuneCore' from project 'RebornZuneCore')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.3.47.0.z3LZ0z/Metal.xctoolchain --module-name RebornZuneCore --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk --xcode-version 27C47 --platform-family macOS --deployment-target 27.0 --bundle-identifier zune-collection-15.RebornZuneCore --output /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/RebornZuneCore.appintents --target-triple arm64-apple-macos27.0 --binary-file /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/RebornZuneCore.o --dependency-file /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore_dependency_info.dat --stringsdata-file /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore.SwiftFileList --metadata-file-list /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/RebornZuneCore.DependencyMetadataFileList --static-metadata-file-list /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/RebornZuneCore.DependencyStaticMetadataFileList --swift-const-vals-list /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZuneCore.build/Debug/RebornZuneCore-t.build/Objects-normal/arm64/RebornZuneCore.SwiftConstValuesFileList --force --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-20 12:43:22.080 appintentsmetadataprocessor[39840:203630964] Starting App Intents metadata extraction
+2026-12-20 12:43:22.139 appintentsmetadataprocessor[39840:203630964] Extracted no relevant App Intents symbols, skipping writing output
+
+Ld /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn\ Zune.app/Contents/MacOS/Reborn\ Zune.debug.dylib normal (in target 'RebornZune-macOS' from project 'RebornZune')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-macos27.0 -dynamiclib -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/EagerLinkingTBDs/Debug -L/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug -F/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/EagerLinkingTBDs/Debug -F/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/PackageFrameworks -F/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug -filelist /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Objects-normal/arm64/Reborn\ Zune.LinkFileList -install_name @rpath/Reborn\ Zune.debug.dylib -Xlinker -rpath -Xlinker @loader_path -Xlinker -rpath -Xlinker /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/PackageFrameworks -Xlinker -rpath -Xlinker @executable_path/../Frameworks -Xlinker -object_path_lto -Xlinker /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Objects-normal/arm64/Reborn\ Zune_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -dependency_info -Xlinker /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Objects-normal/arm64/Reborn\ Zune_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/macosx -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Objects-normal/arm64/Reborn_Zune.swiftmodule -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -Xlinker -no_adhoc_codesign -o /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn\ Zune.app/Contents/MacOS/Reborn\ Zune.debug.dylib
+
+ConstructStubExecutorLinkFileList /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Reborn\ Zune-ExecutorLinkFileList-normal-arm64.txt (in target 'RebornZune-macOS' from project 'RebornZune')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15
+    construct-stub-executor-link-file-list /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn\ Zune.app/Contents/MacOS/Reborn\ Zune.debug.dylib /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Reborn\ Zune-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'RebornZune-macOS' from project 'RebornZune')
+
+Copy /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn_Zune.swiftmodule/arm64-apple-macos.abi.json /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Objects-normal/arm64/Reborn_Zune.abi.json (in target 'RebornZune-macOS' from project 'RebornZune')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Objects-normal/arm64/Reborn_Zune.abi.json /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn_Zune.swiftmodule/arm64-apple-macos.abi.json
+
+Ld /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn\ Zune.app/Contents/MacOS/Reborn\ Zune normal (in target 'RebornZune-macOS' from project 'RebornZune')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-macos27.0 -isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk -O0 -Xlinker -no_warn_duplicate_libraries -L/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug -F/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/PackageFrameworks -F/Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker @loader_path -Xlinker -rpath -Xlinker /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/PackageFrameworks -Xlinker -rpath -Xlinker @executable_path/../Frameworks -rdynamic -Xlinker -no_deduplicate -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Reborn\ Zune-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Reborn\ Zune-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Reborn\ Zune-ExecutorLinkFileList-normal-arm64.txt /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn\ Zune.app/Contents/MacOS/Reborn\ Zune.debug.dylib -Xlinker -no_adhoc_codesign -o /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn\ Zune.app/Contents/MacOS/Reborn\ Zune
+
+ExtractAppIntentsMetadata (in target 'RebornZune-macOS' from project 'RebornZune')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15
+    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.3.47.0.z3LZ0z/Metal.xctoolchain --module-name Reborn_Zune --sdk-root /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX27.3.sdk --xcode-version 27C47 --platform-family macOS --deployment-target 27.0 --bundle-identifier dev.yjd.rebornzune.macos --output /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn\ Zune.app/Contents/Resources --target-triple arm64-apple-macos27.0 --binary-file /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn\ Zune.app/Contents/MacOS/Reborn\ Zune --dependency-file /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Objects-normal/arm64/Reborn\ Zune_dependency_info.dat --stringsdata-file /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Objects-normal/arm64/Reborn\ Zune.SwiftFileList --metadata-file-list /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Reborn\ Zune.DependencyMetadataFileList --static-metadata-file-list /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Reborn\ Zune.DependencyStaticMetadataFileList --swift-const-vals-list /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Objects-normal/arm64/Reborn\ Zune.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --no-app-shortcuts-localization
+2026-12-20 12:43:22.424 appintentsmetadataprocessor[39845:203631005] Starting App Intents metadata extraction
+2026-12-20 12:43:22.425 appintentsmetadataprocessor[39845:203631005] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+
+CopySwiftLibs /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn\ Zune.app (in target 'RebornZune-macOS' from project 'RebornZune')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn\ Zune.app/Contents/MacOS/Reborn\ Zune.debug.dylib --scan-folder /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn\ Zune.app/Contents/Frameworks --scan-folder /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn\ Zune.app/Contents/PlugIns --scan-folder /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn\ Zune.app/Contents/Library/SystemExtensions --scan-folder /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn\ Zune.app/Contents/Extensions --platform macosx --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v27.3.47.0.z3LZ0z/Metal.xctoolchain --toolchain /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn\ Zune.app/Contents/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+CodeSign /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn\ Zune.app/Contents/MacOS/Reborn\ Zune.debug.dylib (in target 'RebornZune-macOS' from project 'RebornZune')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15
+
+    Signing Identity:     "Sign to Run Locally"
+
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der --strip-disallowed-xattrs /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn\ Zune.app/Contents/MacOS/Reborn\ Zune.debug.dylib
+
+CodeSign /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn\ Zune.app (in target 'RebornZune-macOS' from project 'RebornZune')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15
+
+    Signing Identity:     "Sign to Run Locally"
+
+    /usr/bin/codesign --force --sign - --entitlements /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/RebornZune.build/Debug/RebornZune-macOS.build/Reborn\ Zune.app.xcent --timestamp\=none --generate-entitlement-der --strip-disallowed-xattrs /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn\ Zune.app
+
+Validate /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn\ Zune.app (in target 'RebornZune-macOS' from project 'RebornZune')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15
+    builtin-validationUtility /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn\ Zune.app -no-validate-extension -infoplist-subpath Contents/Info.plist
+
+RegisterWithLaunchServices /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn\ Zune.app (in target 'RebornZune-macOS' from project 'RebornZune')
+    cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15
+    builtin-lsregisterurl --record-path /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/XCBuildData/registered-launchservices.txt -- /System/Library/Frameworks/CoreServices.framework/Versions/Current/Frameworks/LaunchServices.framework/Versions/Current/Support/lsregister -f -R -trusted /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Products/Debug/Reborn\ Zune.app
+
+PruneExplicitPrecompiledModules /Users/yjd/Library/Developer/Xcode/DerivedData/SDKExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-ambkkeuihlfxbzdpqfhwhbjgcubo/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+** BUILD SUCCEEDED **

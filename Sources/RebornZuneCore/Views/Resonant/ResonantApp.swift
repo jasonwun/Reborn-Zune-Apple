@@ -48,6 +48,7 @@ public struct ResonantApp: View {
     let resolveArtist: (Artist) async -> Artist?
     let resolveTracks: (([String]) async -> [Music])?
     let resolveTrackPickerTracks: ((String) async -> [Music])?
+    let trackAvailability: ((Music) async -> TrackAvailability)?
     let searchClient: LibrarySearchClient?
     let committedRevision: Int
     let isScanning: Bool
@@ -85,6 +86,7 @@ public struct ResonantApp: View {
                 resolveArtist: @escaping (Artist) async -> Artist? = { $0 },
                 resolveTracks: (([String]) async -> [Music])? = nil,
                 resolveTrackPickerTracks: ((String) async -> [Music])? = nil,
+                trackAvailability: ((Music) async -> TrackAvailability)? = nil,
                 searchClient: LibrarySearchClient? = nil,
                 committedRevision: Int = 0,
                 isScanning: Bool = false) {
@@ -122,6 +124,7 @@ public struct ResonantApp: View {
         self.resolveArtist = resolveArtist
         self.resolveTracks = resolveTracks
         self.resolveTrackPickerTracks = resolveTrackPickerTracks
+        self.trackAvailability = trackAvailability
         self.searchClient = searchClient
         self.committedRevision = committedRevision
         self.isScanning = isScanning
@@ -169,16 +172,18 @@ public struct ResonantApp: View {
 
     private func playPlaylist(_ playlist: StoredPlaylist) {
         Task {
-            let entryIDs = PlaylistEntryOrdering.sorted(playlist.entries).map(\.resolvedTrackID)
+            let orderedEntries = playlistStore.orderedEntries(for: playlist)
             let tracks: [Music]
             if let resolveTracks {
-                tracks = await resolveTracks(entryIDs)
+                tracks = await resolveTracks(orderedEntries.map(\.resolvedTrackID))
             } else {
-                tracks = playlistStore.resolvedEntries(
-                    for: playlist, tracks: library.albums.flatMap(\.tracks)).map(\.track)
+                tracks = library.albums.flatMap(\.tracks)
             }
-            guard !tracks.isEmpty else { return }
-            engine.setQueue(tracks)
+            let resolved = PlaylistTrackResolution.resolvedEntries(
+                entries: orderedEntries, availableTracks: tracks)
+            guard !resolved.isEmpty else { return }
+            engine.setQueue(
+                resolved.map(\.track), sourceEntryIDs: resolved.map(\.id))
             engine.play()
         }
     }
@@ -224,6 +229,11 @@ public struct ResonantApp: View {
                 MiniPlayerTabPolicy.action(for: router.route) { router.requestPlaylistFocus() }
             )
             .onAppear { router.searchController = searchController }
+            .onChange(of: engine.playbackError) { _, error in
+                if let error {
+                    playlistInteraction.showError("Couldn’t play the current song. \(error)")
+                }
+            }
             .task { await runAutoNav() }
             .task {
                 #if DEBUG
@@ -411,7 +421,8 @@ public struct ResonantApp: View {
                             try playlistStore.addTracks(request.trackIDs, to: playlist)
                         }
                         playlistInteraction.completeCreation(with: playlist.id, router: router)
-                        playlistInteraction.showAddedFeedback(to: playlist.name)
+                        playlistInteraction.showCreationFeedback(
+                            to: playlist.name, trackCount: request.trackIDs.count)
                     } catch {
                         reportPlaylistError("Couldn’t create the Playlist", error: error)
                     }
@@ -573,7 +584,9 @@ public struct ResonantApp: View {
                     library: library,
                     spacing: spacing,
                     engine: engine,
+                    router: router,
                     focusRequestID: router.playlistFocusRequestID,
+                    isPresentingSheet: playlistInteraction.isPresentingSheet,
                     resolveTracks: resolveTracks,
                     playlistActions: playlistActions,
                     onBack: { goBack(to: .playlists) },
@@ -605,7 +618,10 @@ public struct ResonantApp: View {
                         } catch {
                             reportPlaylistError("Couldn’t save the new track order", error: error)
                         }
-                    })
+                    },
+                    onOpenAlbum: openAlbum,
+                    onOpenArtist: openArtist(named:),
+                    trackAvailability: trackAvailability)
             case .artists:
                 MacArtistsScreen(library: library, spacing: spacing,
                                  hasMoreTracks: hasMoreTracks,
@@ -616,9 +632,10 @@ public struct ResonantApp: View {
                 if let artist = ResonantDetailRouteResolver.artist(
                     name: name, resolved: resolvedArtists, library: library) {
                     MacArtistScreen(artist: artist, library: library, spacing: spacing, engine: engine,
+                                    router: router,
                                     onAlbum: openAlbum,
-                                    onArtist: openArtist,
-                                    playlistActions: playlistActions)
+                                    playlistActions: playlistActions,
+                                    trackAvailability: trackAvailability)
                 } else {
                     ResonantNotFoundView(
                         entity: .artist,
@@ -705,7 +722,9 @@ private struct PlaylistByIDScreen: View {
     let library: ResonantLibrary
     let spacing: ResonantSpacing
     let engine: PlaybackEngine
+    let router: ResonantRouter
     let focusRequestID: UInt
+    let isPresentingSheet: Bool
     let resolveTracks: (([String]) async -> [Music])?
     let playlistActions: PlaylistActions?
     let onBack: () -> Void
@@ -715,6 +734,9 @@ private struct PlaylistByIDScreen: View {
     let onDelete: (StoredPlaylist) -> Void
     let onRemoveEntry: (StoredPlaylist, StoredPlaylistEntry) -> Void
     let onMoveEntry: (StoredPlaylist, StoredPlaylistEntry, Int) -> Void
+    let onOpenAlbum: (Album) -> Void
+    let onOpenArtist: (String) -> Void
+    let trackAvailability: ((Music) async -> TrackAvailability)?
     @Query var playlists: [StoredPlaylist]
     @State private var resolvedLibrary: ResonantLibrary?
     @State private var resolvedEntryIDs: [String]?
@@ -731,13 +753,18 @@ private struct PlaylistByIDScreen: View {
                             : resolvedLibrary ?? ResonantLibrary(albums: [], artists: []),
                         spacing: spacing,
                         engine: engine,
+                        router: router,
                         focusRequestID: focusRequestID,
+                        isPresentingSheet: isPresentingSheet,
                         playlistActions: playlistActions,
                         onAddTracks: onAddTracks,
                         onRename: { onRename(playlist) },
                         onDelete: { onDelete(playlist) },
                         onRemoveEntry: onRemoveEntry,
-                        onMoveEntry: onMoveEntry
+                        onMoveEntry: onMoveEntry,
+                        onOpenAlbum: onOpenAlbum,
+                        onOpenArtist: onOpenArtist,
+                        trackAvailability: trackAvailability
                     )
                 } else {
                     ProgressView()

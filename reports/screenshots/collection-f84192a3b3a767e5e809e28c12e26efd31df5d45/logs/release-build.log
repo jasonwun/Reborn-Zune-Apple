@@ -1,0 +1,92 @@
+Building for production...
+[Planning deferred tasks]
+[27 / 38] RebornZuneCore_RebornZuneCore
+[31 / 39] RebornZuneCore
+[43 / 116]
+[49 / 116]
+[54 / 116]
+[56 / 116]
+[62 / 116]
+[65 / 116]
+[74 / 116]
+[77 / 116]
+[79 / 116]
+[80 / 116]
+[94 / 116]
+[96 / 116]
+[100 / 116]
+[105 / 116]
+[106 / 116]
+[108 / 116]
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Audio/QueuePlayer.swift:93:23: warning: 'AVPlayerItemDidPlayToEndTime' was deprecated in macOS 27.0: Use AVPlayerItem.didPlayToEndTimeNotification instead. [#DeprecatedDeclaration]
+ 91 |         }
+ 92 |         endObserver = NotificationCenter.default.addObserver(
+ 93 |             forName: .AVPlayerItemDidPlayToEndTime,
+    |                       `- warning: 'AVPlayerItemDidPlayToEndTime' was deprecated in macOS 27.0: Use AVPlayerItem.didPlayToEndTimeNotification instead. [#DeprecatedDeclaration]
+ 94 |             object: nil,
+ 95 |             queue: .main
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/MiniPlayer.swift:56:62: warning: call to main actor-isolated static method 'formatTime' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 53 |     }
+ 54 |
+ 55 |     public static func timeColumnWidth(duration: TimeInterval) -> CGFloat {
+    |                        `- note: add '@MainActor' to make static method 'timeColumnWidth(duration:)' part of global actor 'MainActor'
+ 56 |         max(minimumTimeColumnWidth, CGFloat(ResonantScrubber.formatTime(duration).count) * 8)
+    |                                                              `- warning: call to main actor-isolated static method 'formatTime' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 57 |     }
+ 58 |
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/ResonantScrubber.swift:195:24: note: calls to static method 'formatTime' from outside of its actor context are implicitly asynchronous
+193 |     }
+194 |
+195 |     public static func formatTime(_ seconds: TimeInterval) -> String {
+    |                        |- note: calls to static method 'formatTime' from outside of its actor context are implicitly asynchronous
+    |                        `- note: main actor isolation inferred from conformance to protocol 'View'
+196 |         guard seconds.isFinite, seconds >= 0 else { return "0:00" }
+197 |         let total = Int(seconds.rounded(.down))
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/ScreenAnchorContainer.swift:226:49: warning: capture of non-Sendable type 'Content.Type' in an isolated closure [#SendableMetatypes]
+224 |                 ) { [weak self] _ in
+225 |                     guard Thread.isMainThread else {
+226 |                         Task { @MainActor [weak self] in self?.reposition() }
+    |                                                 `- warning: capture of non-Sendable type 'Content.Type' in an isolated closure [#SendableMetatypes]
+227 |                         return
+228 |                     }
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/ScreenAnchorContainer.swift:387:23: warning: value 'screen' was defined but never used; consider replacing with boolean test [#NoUsage]
+385 |             if ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_NO_ANCHOR"] == "1" { return }
+386 |             #endif
+387 |             guard let screen = window.screen ?? NSScreen.main else { return }
+    |                       `- warning: value 'screen' was defined but never used; consider replacing with boolean test [#NoUsage]
+388 |             // Desired wall origin (bottom-left, y UP) in window base
+389 |             // coordinates: content top plus the y-down offset, minus the
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/TileWallView.swift:548:37: warning: call to main actor-isolated static method 'expanded(source:forPanelSize:unitSize:seed:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+181 |     /// `panelSize` at `unitSize`. Caps the source list at a hard maximum to
+182 |     /// avoid pathological cases (empty source, tiny unit size).
+183 |     static func expanded(
+    |                 |- note: calls to static method 'expanded(source:forPanelSize:unitSize:seed:)' from outside of its actor context are implicitly asynchronous
+    |                 `- note: main actor isolation inferred from conformance to protocol 'View'
+184 |         source: [TileWallEntry],
+185 |         forPanelSize panelSize: CGSize,
+    :
+524 |     private(set) var placements: [(row: Int, col: Int, span: TileSpan)] = []
+525 |
+526 |     func tiles(
+    |          `- note: add '@MainActor' to make instance method 'tiles(source:forPanelSize:unitSize:seed:)' part of global actor 'MainActor'
+527 |         source: [TileWallEntry],
+528 |         forPanelSize panelSize: CGSize,
+    :
+546 |         }
+547 |         let t = PerfProbe.tic()
+548 |         let expanded = TileWallView.expanded(
+    |                                     `- warning: call to main actor-isolated static method 'expanded(source:forPanelSize:unitSize:seed:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+549 |  [109 / 116] RebornZuneCore
+           source: source,
+550 |             forPanelSize: panelSize,
+
+[#ActorIsolatedCall]: <https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call>
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+[#SendableMetatypes]: <https://docs.swift.org/compiler/documentation/diagnostics/sendable-metatypes>
+Build complete! (30.37 sec)

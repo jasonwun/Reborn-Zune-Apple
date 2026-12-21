@@ -1,0 +1,1397 @@
+Building for debugging...
+[1 / 1]
+[2 / 12] RebornZuneCore
+[4 / 14] RebornZuneCore
+Build complete! (6.06 sec)
+Test Suite 'All tests' started at 2026-12-20 14:38:51.212.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-20 14:38:51.216.
+Test Suite 'BitMatrixTests' started at 2026-12-20 14:38:51.216.
+Test Case '-[RebornZuneCoreTests.BitMatrixTests testEmptyMatrixFindsTopLeft]' started.
+Test Case '-[RebornZuneCoreTests.BitMatrixTests testEmptyMatrixFindsTopLeft]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.BitMatrixTests testEmptyMatrixHasZeroFilledRowCount]' started.
+Test Case '-[RebornZuneCoreTests.BitMatrixTests testEmptyMatrixHasZeroFilledRowCount]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.BitMatrixTests testFilledRowCountAfterMixedPlacement]' started.
+Test Case '-[RebornZuneCoreTests.BitMatrixTests testFilledRowCountAfterMixedPlacement]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.BitMatrixTests testFindRegionRejectsInvalidArguments]' started.
+Test Case '-[RebornZuneCoreTests.BitMatrixTests testFindRegionRejectsInvalidArguments]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.BitMatrixTests testLargeOverflowsWidth]' started.
+Test Case '-[RebornZuneCoreTests.BitMatrixTests testLargeOverflowsWidth]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.BitMatrixTests testMediumPushesFollowingUnits]' started.
+Test Case '-[RebornZuneCoreTests.BitMatrixTests testMediumPushesFollowingUnits]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.BitMatrixTests testSequentialUnitsFillRow]' started.
+Test Case '-[RebornZuneCoreTests.BitMatrixTests testSequentialUnitsFillRow]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.BitMatrixTests testWrapToNextRow]' started.
+Test Case '-[RebornZuneCoreTests.BitMatrixTests testWrapToNextRow]' passed (0.000 seconds).
+Test Suite 'BitMatrixTests' passed at 2026-12-20 14:38:51.218.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'BrowseDetailSpecAlignmentTests' started at 2026-12-20 14:38:51.218.
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testAlbumDetailUsesSquareActionsAndOmitsGenreFromAlbumRows]' started.
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testAlbumDetailUsesSquareActionsAndOmitsGenreFromAlbumRows]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testArtistRowsUseSharedLowercaseInitialsAndUpToFourRealCovers]' started.
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testArtistRowsUseSharedLowercaseInitialsAndUpToFourRealCovers]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testArtistsHeaderCountsArtistsWithSingularAndPlural]' started.
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testArtistsHeaderCountsArtistsWithSingularAndPlural]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testArtistsIndexFindsOnlyAvailableLetterGroups]' started.
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testArtistsIndexFindsOnlyAvailableLetterGroups]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testEmptyPlaylistsHideDuplicateHeaderAndUseDashedPlaceholder]' started.
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testEmptyPlaylistsHideDuplicateHeaderAndUseDashedPlaceholder]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testNotFoundCopyAndCollectionActionAreContextual]' started.
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testNotFoundCopyAndCollectionActionAreContextual]' passed (0.000 seconds).
+Test Suite 'BrowseDetailSpecAlignmentTests' passed at 2026-12-20 14:38:51.219.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'CanvasTileWallTests' started at 2026-12-20 14:38:51.219.
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testEntryBeforeDelayIsHidden]' started.
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testEntryBeforeDelayIsHidden]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testEntryCompletesToFull]' started.
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testEntryCompletesToFull]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testEntryEaseOutFrontLoadsProgress]' started.
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testEntryEaseOutFrontLoadsProgress]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testEntryIsMonotonic]' started.
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testEntryIsMonotonic]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testFlipBeforeFadeDelayIsFullyOpaque]' started.
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testFlipBeforeFadeDelayIsFullyOpaque]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testFlipCompletesAtTotalDuration]' started.
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testFlipCompletesAtTotalDuration]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testFlipMidwayOpacityAndScale]' started.
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testFlipMidwayOpacityAndScale]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testFlipScaleXDecreasesMonotonicallyToZero]' started.
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testFlipScaleXDecreasesMonotonicallyToZero]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testFlipSingleImageIsIdentity]' started.
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testFlipSingleImageIsIdentity]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testFlipSwapsImageAtHalfSecond]' started.
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testFlipSwapsImageAtHalfSecond]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testFlipWrapsImageIndex]' started.
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testFlipWrapsImageIndex]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testMembershipAfterEntryIsSettled]' started.
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testMembershipAfterEntryIsSettled]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testMembershipBeforeWaveIsHidden]' started.
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testMembershipBeforeWaveIsHidden]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testMembershipDuringEntryIsAnimated]' started.
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testMembershipDuringEntryIsAnimated]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testMembershipFlippingBeforeEntryIsNotSettled]' started.
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testMembershipFlippingBeforeEntryIsNotSettled]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testMembershipFlippingOverridesSettled]' started.
+Test Case '-[RebornZuneCoreTests.CanvasTileWallTests testMembershipFlippingOverridesSettled]' passed (0.000 seconds).
+Test Suite 'CanvasTileWallTests' passed at 2026-12-20 14:38:51.221.
+	 Executed 16 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'CollectionDetailSpecTests' started at 2026-12-20 14:38:51.221.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistAlbumsRestartAtTopAfterReturningToSongs]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistAlbumsRestartAtTopAfterReturningToSongs]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistControlRegionsUseTopLeftCoordinates]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistControlRegionsUseTopLeftCoordinates]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistGestureConvertsWindowPointsIntoLocalControlRegions]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistGestureConvertsWindowPointsIntoLocalControlRegions]' passed (0.068 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistGestureExcludesControlsAndTextAtSequenceStart]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistGestureExcludesControlsAndTextAtSequenceStart]' passed (0.012 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistGestureExcludesSwiftUIControlAtSequenceStart]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistGestureExcludesSwiftUIControlAtSequenceStart]' passed (0.017 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistGestureLocksAxisAndCommitsOnlyPastTwentySixPercent]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistGestureLocksAxisAndCommitsOnlyPastTwentySixPercent]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistPanelsUseIndependentOffsetsFromTheFirstFrame]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistPanelsUseIndependentOffsetsFromTheFirstFrame]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistPivotCompletionPreservesOriginUnlessActuallyEnteringAlbums]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistPivotCompletionPreservesOriginUnlessActuallyEnteringAlbums]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistPivotStartsOnSongsAndSurvivesChildNavigation]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistPivotStartsOnSongsAndSurvivesChildNavigation]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistPivotThresholdTracksScaledPanelTravel]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistPivotThresholdTracksScaledPanelTravel]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistPivotTransitionKeepsVisibleOffsetAndReverseRestorationState]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistPivotTransitionKeepsVisibleOffsetAndReverseRestorationState]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistReturnRestoresTrackSelectionAndFocus]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistReturnRestoresTrackSelectionAndFocus]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistScrollPhaseFinishesHorizontalGestureAndCancellation]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistScrollPhaseFinishesHorizontalGestureAndCancellation]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistScrollUsesLatestPanelWidthAfterResize]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistScrollUsesLatestPanelWidthAfterResize]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistSelectionTakesOverKeyboardTarget]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistSelectionTakesOverKeyboardTarget]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistSettlingUsesSpecifiedCurveAndReducedMotionCanSkipIt]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistSettlingUsesSpecifiedCurveAndReducedMotionCanSkipIt]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistShuffleFocusSurvivesChildNavigation]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistShuffleFocusSurvivesChildNavigation]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistTransitionCapturesOriginBeforeMouseDrag]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistTransitionCapturesOriginBeforeMouseDrag]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistUsesNewestUsableReleaseWithoutCatalogueTag]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistUsesNewestUsableReleaseWithoutCatalogueTag]' passed (0.020 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testCollectionContextMenuUsesOptionsActionOrder]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testCollectionContextMenuUsesOptionsActionOrder]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testCollectionHeadersMatchThreeWindowSizes]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testCollectionHeadersMatchThreeWindowSizes]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testCollectionTrackRowsUseSpecifiedTypeAndReservedOptionsColumn]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testCollectionTrackRowsUseSpecifiedTypeAndReservedOptionsColumn]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testExcludedArtistGestureCannotRestartUntilPhaseEnds]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testExcludedArtistGestureCannotRestartUntilPhaseEnds]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testMissingTrackDisablesPlaybackEntriesButKeepsSafeActionsEnabled]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testMissingTrackDisablesPlaybackEntriesButKeepsSafeActionsEnabled]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testModifiedTrackSelectionSupportsCommandAndShiftWithoutLosingSelection]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testModifiedTrackSelectionSupportsCommandAndShiftWithoutLosingSelection]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testNestedVisitsToSameArtistRestoreTheirOwnNavigationState]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testNestedVisitsToSameArtistRestoreTheirOwnNavigationState]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testOpeningArtistAgainStartsOnSongsWhileBackRestoresAlbums]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testOpeningArtistAgainStartsOnSongsWhileBackRestoresAlbums]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testPendingOptionsRequestRevealsUnselectedRowAction]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testPendingOptionsRequestRevealsUnselectedRowAction]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testPlaylistKeyboardReorderMovesWithinBounds]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testPlaylistKeyboardReorderMovesWithinBounds]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testPlaylistMetadataHasOneCountAndOmitsUnknownRuntime]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testPlaylistMetadataHasOneCountAndOmitsUnknownRuntime]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testPlaylistReturnRestoresScrollSelectionAndOptionsFocus]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testPlaylistReturnRestoresScrollSelectionAndOptionsFocus]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testSharedRowHintsOnlyAdvertiseAvailableShortcuts]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testSharedRowHintsOnlyAdvertiseAvailableShortcuts]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testShortWideWindowProtectsFourCompleteSongRows]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testShortWideWindowProtectsFourCompleteSongRows]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testTitleClickSuppressesDuplicateRowSelectionUntilMouseUp]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testTitleClickSuppressesDuplicateRowSelectionUntilMouseUp]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testTitleDragCancelsClickAndResetsForOrdinaryClick]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testTitleDragCancelsClickAndResetsForOrdinaryClick]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testTitleMeasuresGlyphsAndStepsDownBeforeTruncating]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testTitleMeasuresGlyphsAndStepsDownBeforeTruncating]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testUnlockedArtistDragRestoresPivotAndAllowsHorizontalHandoff]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testUnlockedArtistDragRestoresPivotAndAllowsHorizontalHandoff]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testVerticalArtistScrollNeverBeginsHorizontalTransition]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testVerticalArtistScrollNeverBeginsHorizontalTransition]' passed (0.000 seconds).
+Test Suite 'CollectionDetailSpecTests' passed at 2026-12-20 14:38:51.344.
+	 Executed 38 tests, with 0 failures (0 unexpected) in 0.121 (0.123) seconds
+Test Suite 'CoverMosaicRenderingTests' started at 2026-12-20 14:38:51.344.
+Test Case '-[RebornZuneCoreTests.CoverMosaicRenderingTests testRenderedMosaicReachesAllFourCornersForEveryCoverCount]' started.
+Test Case '-[RebornZuneCoreTests.CoverMosaicRenderingTests testRenderedMosaicReachesAllFourCornersForEveryCoverCount]' passed (0.017 seconds).
+Test Suite 'CoverMosaicRenderingTests' passed at 2026-12-20 14:38:51.361.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.017 (0.017) seconds
+Test Suite 'FolderFileSourceIdentityTests' started at 2026-12-20 14:38:51.361.
+Test Case '-[RebornZuneCoreTests.FolderFileSourceIdentityTests testDiscoversNewFormatsButNotOggOrStandaloneOpus]' started.
+Test Case '-[RebornZuneCoreTests.FolderFileSourceIdentityTests testDiscoversNewFormatsButNotOggOrStandaloneOpus]' passed (0.003 seconds).
+Test Case '-[RebornZuneCoreTests.FolderFileSourceIdentityTests testDiscoversRecursivelyWithFingerprintAndIdentity]' started.
+Test Case '-[RebornZuneCoreTests.FolderFileSourceIdentityTests testDiscoversRecursivelyWithFingerprintAndIdentity]' passed (0.002 seconds).
+Test Case '-[RebornZuneCoreTests.FolderFileSourceIdentityTests testEmptyRootIsEmptyNotAnError]' started.
+Test Case '-[RebornZuneCoreTests.FolderFileSourceIdentityTests testEmptyRootIsEmptyNotAnError]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.FolderFileSourceIdentityTests testMissingRootThrowsInsteadOfReportingEmpty]' started.
+Test Case '-[RebornZuneCoreTests.FolderFileSourceIdentityTests testMissingRootThrowsInsteadOfReportingEmpty]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.FolderFileSourceIdentityTests testPermissionFailureIsNotSourceUnavailable]' started.
+Test Case '-[RebornZuneCoreTests.FolderFileSourceIdentityTests testPermissionFailureIsNotSourceUnavailable]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.FolderFileSourceIdentityTests testRenameKeepsIdentityHardLinkAndCopyDiffer]' started.
+Test Case '-[RebornZuneCoreTests.FolderFileSourceIdentityTests testRenameKeepsIdentityHardLinkAndCopyDiffer]' passed (0.002 seconds).
+Test Suite 'FolderFileSourceIdentityTests' passed at 2026-12-20 14:38:51.370.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.008 (0.009) seconds
+Test Suite 'FolderLibrarySourceTests' started at 2026-12-20 14:38:51.370.
+Test Case '-[RebornZuneCoreTests.FolderLibrarySourceTests testEmptyFolderReturnsEmpty]' started.
+Test Case '-[RebornZuneCoreTests.FolderLibrarySourceTests testEmptyFolderReturnsEmpty]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.FolderLibrarySourceTests testNonAudioFilesAreIgnored]' started.
+Test Case '-[RebornZuneCoreTests.FolderLibrarySourceTests testNonAudioFilesAreIgnored]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.FolderLibrarySourceTests testNonExistentFolderThrows]' started.
+Test Case '-[RebornZuneCoreTests.FolderLibrarySourceTests testNonExistentFolderThrows]' passed (0.000 seconds).
+Test Suite 'FolderLibrarySourceTests' passed at 2026-12-20 14:38:51.372.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'HomeHeroMotionTests' started at 2026-12-20 14:38:51.372.
+Test Case '-[RebornZuneCoreTests.HomeHeroMotionTests testLayeredMotionMatchesPrototypeDistancesAndStagger]' started.
+Test Case '-[RebornZuneCoreTests.HomeHeroMotionTests testLayeredMotionMatchesPrototypeDistancesAndStagger]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeHeroMotionTests testReduceMotionRemovesLayerOffsets]' started.
+Test Case '-[RebornZuneCoreTests.HomeHeroMotionTests testReduceMotionRemovesLayerOffsets]' passed (0.000 seconds).
+Test Suite 'HomeHeroMotionTests' passed at 2026-12-20 14:38:51.372.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'HomeHeroRenderingTests' started at 2026-12-20 14:38:51.372.
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testBackgroundLayoutFootprintMatchesWindowInsteadOfOversizedArtwork]' started.
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testBackgroundLayoutFootprintMatchesWindowInsteadOfOversizedArtwork]' passed (0.032 seconds).
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testBottomControlExclusionUsesActualScrubberFrameAtItsTrueUpperEdge]' started.
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testBottomControlExclusionUsesActualScrubberFrameAtItsTrueUpperEdge]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testCompactFirstLineInkStartsAt104]' started.
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testCompactFirstLineInkStartsAt104]' passed (0.016 seconds).
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testCompactTitleDescenderHasTwelvePointClearanceAboveActions]' started.
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testCompactTitleDescenderHasTwelvePointClearanceAboveActions]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testPagerHitRegionUsesActualWidthAndSharedOffset]' started.
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testPagerHitRegionUsesActualWidthAndSharedOffset]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testPreviewClickPolicyHandlesSamePointAndCrossBoundaryWithoutControlsOrDrags]' started.
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testPreviewClickPolicyHandlesSamePointAndCrossBoundaryWithoutControlsOrDrags]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testPreviewClickSessionCancelsPermanentlyAtEuclideanDragThreshold]' started.
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testPreviewClickSessionCancelsPermanentlyAtEuclideanDragThreshold]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testPreviewHitRegionCoversExposedTitleAndCoverWithoutNavigationPagerOrPlayer]' started.
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testPreviewHitRegionCoversExposedTitleAndCoverWithoutNavigationPagerOrPlayer]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testPreviewHitRegionUsesStrictExposedContentBoundaryAtAllLayouts]' started.
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testPreviewHitRegionUsesStrictExposedContentBoundaryAtAllLayouts]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testWideFirstLineInkStartsAt156]' started.
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testWideFirstLineInkStartsAt156]' passed (0.026 seconds).
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testWideTwoLineAlbumTitleWithEditionAlignsActionsToCoverBottom]' started.
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testWideTwoLineAlbumTitleWithEditionAlignsActionsToCoverBottom]' passed (0.001 seconds).
+Test Suite 'HomeHeroRenderingTests' passed at 2026-12-20 14:38:51.450.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.077 (0.077) seconds
+Test Suite 'HomePanoramaMotionTests' started at 2026-12-20 14:38:51.450.
+Test Case '-[RebornZuneCoreTests.HomePanoramaMotionTests testCancelledMouseDragDoesNotRestartBeforeRelease]' started.
+Test Case '-[RebornZuneCoreTests.HomePanoramaMotionTests testCancelledMouseDragDoesNotRestartBeforeRelease]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomePanoramaMotionTests testCriticalSpringMatchesDesignProgressAndSettlesByNineHundredMilliseconds]' started.
+Test Case '-[RebornZuneCoreTests.HomePanoramaMotionTests testCriticalSpringMatchesDesignProgressAndSettlesByNineHundredMilliseconds]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomePanoramaMotionTests testGestureReleaseUsesDistanceVelocityAndSettledTime]' started.
+Test Case '-[RebornZuneCoreTests.HomePanoramaMotionTests testGestureReleaseUsesDistanceVelocityAndSettledTime]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomePanoramaMotionTests testReducedMotionKeepsGestureAtBaseThenCommitsImmediately]' started.
+Test Case '-[RebornZuneCoreTests.HomePanoramaMotionTests testReducedMotionKeepsGestureAtBaseThenCommitsImmediately]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomePanoramaMotionTests testRepeatedReleaseSamplePreservesVelocityButStationaryTimeoutStillWins]' started.
+Test Case '-[RebornZuneCoreTests.HomePanoramaMotionTests testRepeatedReleaseSamplePreservesVelocityButStationaryTimeoutStillWins]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomePanoramaMotionTests testRetargetPreservesCurrentPositionAndVelocity]' started.
+Test Case '-[RebornZuneCoreTests.HomePanoramaMotionTests testRetargetPreservesCurrentPositionAndVelocity]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomePanoramaMotionTests testScrollStatePassesVerticalAndFiltersMomentumTail]' started.
+Test Case '-[RebornZuneCoreTests.HomePanoramaMotionTests testScrollStatePassesVerticalAndFiltersMomentumTail]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomePanoramaMotionTests testTerminalMovementIsStillSampled]' started.
+Test Case '-[RebornZuneCoreTests.HomePanoramaMotionTests testTerminalMovementIsStillSampled]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomePanoramaMotionTests testTrackpadScrollRequiresHorizontalDominanceAndUsesPointSixTwoPanelDistance]' started.
+Test Case '-[RebornZuneCoreTests.HomePanoramaMotionTests testTrackpadScrollRequiresHorizontalDominanceAndUsesPointSixTwoPanelDistance]' passed (0.000 seconds).
+Test Suite 'HomePanoramaMotionTests' passed at 2026-12-20 14:38:51.451.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'HomeTitleLayoutTests' started at 2026-12-20 14:38:51.451.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testBracketedEditionsMoveToSubtitle]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testBracketedEditionsMoveToSubtitle]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testBundledFontMeasurementsKeepPrototypeStressTitlesInsideTheirColumns]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testBundledFontMeasurementsKeepPrototypeStressTitlesInsideTheirColumns]' passed (0.007 seconds).
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testCompactAlbumDetailWithEditionUsesHeightSafeSmallestStep]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testCompactAlbumDetailWithEditionUsesHeightSafeSmallestStep]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testEnglishFallbackWrapsAtWordBoundariesAndPreservesSpacesOnLastLine]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testEnglishFallbackWrapsAtWordBoundariesAndPreservesSpacesOnLastLine]' passed (0.002 seconds).
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testExtraLargeWindowKeepsWideHeroWithinAvailableHeight]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testExtraLargeWindowKeepsWideHeroWithinAvailableHeight]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testFallbackLineCountRespectsRemainingHeightAndEdition]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testFallbackLineCountRespectsRemainingHeightAndEdition]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testHomeTrackRowsShowFiveThenMoreAtWideAndTwoThenMoreAtCompact]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testHomeTrackRowsShowFiveThenMoreAtWideAndTwoThenMoreAtCompact]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testIntermediateHeightUsesCompactHeroButWidthBasedGutter]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testIntermediateHeightUsesCompactHeroButWidthBasedGutter]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testLongCJKTitleUsesCompactArtboardStepWithoutOrphanCharacter]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testLongCJKTitleUsesCompactArtboardStepWithoutOrphanCharacter]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testLongEnglishTitleUsesArtboardStepAndLines]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testLongEnglishTitleUsesArtboardStepAndLines]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testSingleOversizedWordMayUseCharacterFallback]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testSingleOversizedWordMayUseCharacterFallback]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testSmallestStepTruncatesOnlyAsLastResortWithinThreeLines]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testSmallestStepTruncatesOnlyAsLastResortWithinThreeLines]' passed (0.009 seconds).
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testTitleTopUsesWidthAndHeightRules]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testTitleTopUsesWidthAndHeightRules]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testVeryLongCompactAlbumTitleStepsDownBeforeTruncating]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testVeryLongCompactAlbumTitleStepsDownBeforeTruncating]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testWindowMetricsMatchWideAndCompactArtboards]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testWindowMetricsMatchWideAndCompactArtboards]' passed (0.000 seconds).
+Test Suite 'HomeTitleLayoutTests' passed at 2026-12-20 14:38:51.472.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.020 (0.021) seconds
+Test Suite 'LibraryCoordinatorTests' started at 2026-12-20 14:38:51.472.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testAlbumDetailLoadsTracksBeyondTheBrowsingPage]' started.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testAlbumDetailLoadsTracksBeyondTheBrowsingPage]' passed (0.111 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testArtistDetailLoadsTracksBeyondTheBrowsingPage]' started.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testArtistDetailLoadsTracksBeyondTheBrowsingPage]' passed (0.043 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testArtistReferenceOutsideLoadedPageResolvesAgainstFullStore]' started.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testArtistReferenceOutsideLoadedPageResolvesAgainstFullStore]' passed (0.023 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testArtworkIsNotInTrackFetchAndLoadsOnDemand]' started.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testArtworkIsNotInTrackFetchAndLoadsOnDemand]' passed (0.011 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testBrowsingUsesStorePredicateInsteadOfFilteringLoadedPage]' started.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testBrowsingUsesStorePredicateInsteadOfFilteringLoadedPage]' passed (0.037 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testCancelledScanCommitsNothing]' started.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testCancelledScanCommitsNothing]' passed (0.092 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testCommittedIdentityLookupOnlyReturnsRequestedExistingTracks]' started.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testCommittedIdentityLookupOnlyReturnsRequestedExistingTracks]' passed (0.012 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testConfirmedMissingDeletesHistoryAndStatsButFailedScanPreservesThem]' started.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testConfirmedMissingDeletesHistoryAndStatsButFailedScanPreservesThem]' passed (0.021 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testConfirmedMissingDeletesTrackAndItsPlaylistReferencesOnly]' started.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testConfirmedMissingDeletesTrackAndItsPlaylistReferencesOnly]' passed (0.018 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testEmptyScanIsEmptyNotFailedAndNeverDemo]' started.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testEmptyScanIsEmptyNotFailedAndNeverDemo]' passed (0.010 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testFailedExtractionOfExistingFileKeepsTrackAndRetries]' started.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testFailedExtractionOfExistingFileKeepsTrackAndRetries]' passed (0.012 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testFailedFirstScanIsFailedWithRetry]' started.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testFailedFirstScanIsFailedWithRetry]' passed (0.011 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testFailedScanLeavesLegacyEntriesUntouched]' started.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testFailedScanLeavesLegacyEntriesUntouched]' passed (0.010 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testFailureAfterImportPreservesLibraryAndSkipsCleanup]' started.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testFailureAfterImportPreservesLibraryAndSkipsCleanup]' passed (0.011 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testImportPersistsAcrossRelaunchWithSameIdentitiesBeforeRefresh]' started.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testImportPersistsAcrossRelaunchWithSameIdentitiesBeforeRefresh]' passed (0.014 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testIncrementalScanSkipsUnchangedExtraction]' started.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testIncrementalScanSkipsUnchangedExtraction]' passed (0.015 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testInitialImportPersistsTrackDiscAndGenreAcrossRelaunch]' started.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testInitialImportPersistsTrackDiscAndGenreAcrossRelaunch]' passed (0.012 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testLaunchPublishesOnePageAndLoadsMoreOnDemand]' started.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testLaunchPublishesOnePageAndLoadsMoreOnDemand]' passed (0.037 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testLegacyEntryForUnextractableCurrentFileIsNotRekeyedToGhostOrDeleted]' started.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testLegacyEntryForUnextractableCurrentFileIsNotRekeyedToGhostOrDeleted]' passed (0.016 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testLegacyHashEntriesRekeyOnExactPathMatchOnly]' started.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testLegacyHashEntriesRekeyOnExactPathMatchOnly]' passed (0.014 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testMetadataVersionBackfillsOnceThenReturnsToIncrementalScanning]' started.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testMetadataVersionBackfillsOnceThenReturnsToIncrementalScanning]' passed (0.015 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testMoveKeepsIdentityAndCopyGetsNewOne]' started.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testMoveKeepsIdentityAndCopyGetsNewOne]' passed (0.015 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testNewerBrowseQueryDoesNotAcceptOlderPageResults]' started.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testNewerBrowseQueryDoesNotAcceptOlderPageResults]' passed (0.039 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testPlaylistTracksLoadByIdentityOutsideTheBrowsingPage]' started.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testPlaylistTracksLoadByIdentityOutsideTheBrowsingPage]' passed (0.041 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testUnknownAlbumDetailUsesTheSameFallbackGroupingRules]' started.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testUnknownAlbumDetailUsesTheSameFallbackGroupingRules]' passed (0.011 seconds).
+Test Suite 'LibraryCoordinatorTests' passed at 2026-12-20 14:38:52.123.
+	 Executed 25 tests, with 0 failures (0 unexpected) in 0.649 (0.651) seconds
+Test Suite 'LibraryGroupingTests' started at 2026-12-20 14:38:52.123.
+Test Case '-[RebornZuneCoreTests.LibraryGroupingTests testAlbumGenreIsMostCommonRealTrackGenre]' started.
+Test Case '-[RebornZuneCoreTests.LibraryGroupingTests testAlbumGenreIsMostCommonRealTrackGenre]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryGroupingTests testAlbumGroupingByAlbumAndArtist]' started.
+Test Case '-[RebornZuneCoreTests.LibraryGroupingTests testAlbumGroupingByAlbumAndArtist]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryGroupingTests testAlbumPresentationAddsOnlyMultiDiscHeadingsAndUsesPositionalFallback]' started.
+Test Case '-[RebornZuneCoreTests.LibraryGroupingTests testAlbumPresentationAddsOnlyMultiDiscHeadingsAndUsesPositionalFallback]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryGroupingTests testArtistsGroupAlbumsByAlbumArtist]' started.
+Test Case '-[RebornZuneCoreTests.LibraryGroupingTests testArtistsGroupAlbumsByAlbumArtist]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryGroupingTests testEarliestYearWins]' started.
+Test Case '-[RebornZuneCoreTests.LibraryGroupingTests testEarliestYearWins]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryGroupingTests testEmptyInput]' started.
+Test Case '-[RebornZuneCoreTests.LibraryGroupingTests testEmptyInput]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryGroupingTests testMissingAlbumTitleBecomesUnknownAlbum]' started.
+Test Case '-[RebornZuneCoreTests.LibraryGroupingTests testMissingAlbumTitleBecomesUnknownAlbum]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryGroupingTests testPrivilegedArtistRule]' started.
+Test Case '-[RebornZuneCoreTests.LibraryGroupingTests testPrivilegedArtistRule]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryGroupingTests testTrackOrdering]' started.
+Test Case '-[RebornZuneCoreTests.LibraryGroupingTests testTrackOrdering]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryGroupingTests testTrackOrderingUsesDiscTrackThenTitleForUnnumbered]' started.
+Test Case '-[RebornZuneCoreTests.LibraryGroupingTests testTrackOrderingUsesDiscTrackThenTitleForUnnumbered]' passed (0.000 seconds).
+Test Suite 'LibraryGroupingTests' passed at 2026-12-20 14:38:52.126.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'LibraryReconcilerTests' started at 2026-12-20 14:38:52.126.
+Test Case '-[RebornZuneCoreTests.LibraryReconcilerTests testAmbiguousMoveIsNotGuessed]' started.
+Test Case '-[RebornZuneCoreTests.LibraryReconcilerTests testAmbiguousMoveIsNotGuessed]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryReconcilerTests testChangedFingerprintReextractsButKeepsIdentity]' started.
+Test Case '-[RebornZuneCoreTests.LibraryReconcilerTests testChangedFingerprintReextractsButKeepsIdentity]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryReconcilerTests testCopyAtDifferentPathIsDistinct]' started.
+Test Case '-[RebornZuneCoreTests.LibraryReconcilerTests testCopyAtDifferentPathIsDistinct]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryReconcilerTests testCrossVolumeMoveDoesNotTransferIdentity]' started.
+Test Case '-[RebornZuneCoreTests.LibraryReconcilerTests testCrossVolumeMoveDoesNotTransferIdentity]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryReconcilerTests testDuplicateNormalizedPathsAreDeduplicated]' started.
+Test Case '-[RebornZuneCoreTests.LibraryReconcilerTests testDuplicateNormalizedPathsAreDeduplicated]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryReconcilerTests testHardLinkPathWhileOriginalRemainsGetsNewUUID]' started.
+Test Case '-[RebornZuneCoreTests.LibraryReconcilerTests testHardLinkPathWhileOriginalRemainsGetsNewUUID]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryReconcilerTests testSamePathReplacementWithNewFileIdentityRetainsUUID]' started.
+Test Case '-[RebornZuneCoreTests.LibraryReconcilerTests testSamePathReplacementWithNewFileIdentityRetainsUUID]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryReconcilerTests testSamePathRetainsIdentityAndSkipsExtractionWhenUnchanged]' started.
+Test Case '-[RebornZuneCoreTests.LibraryReconcilerTests testSamePathRetainsIdentityAndSkipsExtractionWhenUnchanged]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryReconcilerTests testSameVolumeMoveRetainsIdentity]' started.
+Test Case '-[RebornZuneCoreTests.LibraryReconcilerTests testSameVolumeMoveRetainsIdentity]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryReconcilerTests testStaleMetadataVersionForcesReextraction]' started.
+Test Case '-[RebornZuneCoreTests.LibraryReconcilerTests testStaleMetadataVersionForcesReextraction]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryReconcilerTests testTwoDisappearedOneNewIsNotGuessed]' started.
+Test Case '-[RebornZuneCoreTests.LibraryReconcilerTests testTwoDisappearedOneNewIsNotGuessed]' passed (0.000 seconds).
+Test Suite 'LibraryReconcilerTests' passed at 2026-12-20 14:38:52.128.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'LibraryScaleBenchmarkTests' started at 2026-12-20 14:38:52.128.
+Test Case '-[RebornZuneCoreTests.LibraryScaleBenchmarkTests testLaunchToBrowsableAt50000Tracks]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Tests/RebornZuneCoreTests/LibraryScaleBenchmarkTests.swift:54: -[RebornZuneCoreTests.LibraryScaleBenchmarkTests testLaunchToBrowsableAt50000Tracks] : Test skipped
+Test Case '-[RebornZuneCoreTests.LibraryScaleBenchmarkTests testLaunchToBrowsableAt50000Tracks]' skipped (0.001 seconds).
+Test Suite 'LibraryScaleBenchmarkTests' passed at 2026-12-20 14:38:52.128.
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'LibrarySearchCoordinatorTests' started at 2026-12-20 14:38:52.128.
+Test Case '-[RebornZuneCoreTests.LibrarySearchCoordinatorTests testCommittedLibraryUpdateRerunsAgainstFreshNormalizedRecords]' started.
+Test Case '-[RebornZuneCoreTests.LibrarySearchCoordinatorTests testCommittedLibraryUpdateRerunsAgainstFreshNormalizedRecords]' passed (0.012 seconds).
+Test Suite 'LibrarySearchCoordinatorTests' passed at 2026-12-20 14:38:52.141.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.012 (0.013) seconds
+Test Suite 'LibrarySearchInteractionTests' started at 2026-12-20 14:38:52.141.
+Test Case '-[RebornZuneCoreTests.LibrarySearchInteractionTests testEscapeFromShowAllReturnsToResultsBeforeClearingQuery]' started.
+Test Case '-[RebornZuneCoreTests.LibrarySearchInteractionTests testEscapeFromShowAllReturnsToResultsBeforeClearingQuery]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LibrarySearchInteractionTests testKeyboardNavigationFollowsGroupedRowsAndCardGrids]' started.
+Test Case '-[RebornZuneCoreTests.LibrarySearchInteractionTests testKeyboardNavigationFollowsGroupedRowsAndCardGrids]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LibrarySearchInteractionTests testLoadingIndicatorAppearsOnlyAfter150MillisecondsOfIncompleteQuery]' started.
+Test Case '-[RebornZuneCoreTests.LibrarySearchInteractionTests testLoadingIndicatorAppearsOnlyAfter150MillisecondsOfIncompleteQuery]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LibrarySearchInteractionTests testQueryChangeFromShowAllReturnsToGroupedResults]' started.
+Test Case '-[RebornZuneCoreTests.LibrarySearchInteractionTests testQueryChangeFromShowAllReturnsToGroupedResults]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LibrarySearchInteractionTests testRepeatedDownNavigationWalksEveryShowAllResult]' started.
+Test Case '-[RebornZuneCoreTests.LibrarySearchInteractionTests testRepeatedDownNavigationWalksEveryShowAllResult]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LibrarySearchInteractionTests testSelectionPublishesChangesToSwiftUIObservation]' started.
+Test Case '-[RebornZuneCoreTests.LibrarySearchInteractionTests testSelectionPublishesChangesToSwiftUIObservation]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LibrarySearchInteractionTests testShowAllRetainsQueryAndLibraryRefreshPreservesOnlyStableSelection]' started.
+Test Case '-[RebornZuneCoreTests.LibrarySearchInteractionTests testShowAllRetainsQueryAndLibraryRefreshPreservesOnlyStableSelection]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LibrarySearchInteractionTests testTextChangeClearsVisibleResultsAndDiscardsSupersededGeneration]' started.
+Test Case '-[RebornZuneCoreTests.LibrarySearchInteractionTests testTextChangeClearsVisibleResultsAndDiscardsSupersededGeneration]' passed (0.000 seconds).
+Test Suite 'LibrarySearchInteractionTests' passed at 2026-12-20 14:38:52.144.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'LibrarySearchScaleBenchmarkTests' started at 2026-12-20 14:38:52.144.
+Test Case '-[RebornZuneCoreTests.LibrarySearchScaleBenchmarkTests testReleaseSearchAndPlaybackAt50000Tracks]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Tests/RebornZuneCoreTests/LibrarySearchScaleBenchmarkTests.swift:66: -[RebornZuneCoreTests.LibrarySearchScaleBenchmarkTests testReleaseSearchAndPlaybackAt50000Tracks] : Test skipped
+Test Case '-[RebornZuneCoreTests.LibrarySearchScaleBenchmarkTests testReleaseSearchAndPlaybackAt50000Tracks]' skipped (0.000 seconds).
+Test Suite 'LibrarySearchScaleBenchmarkTests' passed at 2026-12-20 14:38:52.144.
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'LibrarySearchStoreTests' started at 2026-12-20 14:38:52.144.
+Test Case '-[RebornZuneCoreTests.LibrarySearchStoreTests testArtistAndAlbumSearchUsesOwnedAlbumsAndAggregateRealFields]' started.
+Test Case '-[RebornZuneCoreTests.LibrarySearchStoreTests testArtistAndAlbumSearchUsesOwnedAlbumsAndAggregateRealFields]' passed (0.007 seconds).
+Test Case '-[RebornZuneCoreTests.LibrarySearchStoreTests testGenreDiscoveryIncludesAlbumCountsAndRepresentativeArtwork]' started.
+Test Case '-[RebornZuneCoreTests.LibrarySearchStoreTests testGenreDiscoveryIncludesAlbumCountsAndRepresentativeArtwork]' passed (0.007 seconds).
+Test Case '-[RebornZuneCoreTests.LibrarySearchStoreTests testGenreDiscoveryUsesRealTrackCountsAndLimit]' started.
+Test Case '-[RebornZuneCoreTests.LibrarySearchStoreTests testGenreDiscoveryUsesRealTrackCountsAndLimit]' passed (0.014 seconds).
+Test Case '-[RebornZuneCoreTests.LibrarySearchStoreTests testGenreResultsMatchOnlyExactNormalizedGenreAndIncludeOwnedAlbums]' started.
+Test Case '-[RebornZuneCoreTests.LibrarySearchStoreTests testGenreResultsMatchOnlyExactNormalizedGenreAndIncludeOwnedAlbums]' passed (0.007 seconds).
+Test Case '-[RebornZuneCoreTests.LibrarySearchStoreTests testMoreThanOneBatchReturnsEverySongWithoutRepeating]' started.
+Test Case '-[RebornZuneCoreTests.LibrarySearchStoreTests testMoreThanOneBatchReturnsEverySongWithoutRepeating]' passed (0.334 seconds).
+Test Case '-[RebornZuneCoreTests.LibrarySearchStoreTests testMultiSourceBatchesReturnEverySongWithoutRepeating]' started.
+Test Case '-[RebornZuneCoreTests.LibrarySearchStoreTests testMultiSourceBatchesReturnEverySongWithoutRepeating]' passed (1.895 seconds).
+Test Case '-[RebornZuneCoreTests.LibrarySearchStoreTests testSearchReturnsCompleteRankedSnapshotBeyondOverviewCaps]' started.
+Test Case '-[RebornZuneCoreTests.LibrarySearchStoreTests testSearchReturnsCompleteRankedSnapshotBeyondOverviewCaps]' passed (0.012 seconds).
+Test Case '-[RebornZuneCoreTests.LibrarySearchStoreTests testSongRankingUsesMinimumScoreSumAndLocalizedTieBreakers]' started.
+Test Case '-[RebornZuneCoreTests.LibrarySearchStoreTests testSongRankingUsesMinimumScoreSumAndLocalizedTieBreakers]' passed (0.008 seconds).
+Test Case '-[RebornZuneCoreTests.LibrarySearchStoreTests testSongSearchMatchesRealFieldsAcrossTokenOrderAndDiacritics]' started.
+Test Case '-[RebornZuneCoreTests.LibrarySearchStoreTests testSongSearchMatchesRealFieldsAcrossTokenOrderAndDiacritics]' passed (0.007 seconds).
+Test Suite 'LibrarySearchStoreTests' passed at 2026-12-20 14:38:54.436.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 2.291 (2.292) seconds
+Test Suite 'LibraryStorePagingTests' started at 2026-12-20 14:38:54.436.
+Test Case '-[RebornZuneCoreTests.LibraryStorePagingTests testAlbumOrderingUsesAlbumTitleInsteadOfTrackTitle]' started.
+Test Case '-[RebornZuneCoreTests.LibraryStorePagingTests testAlbumOrderingUsesAlbumTitleInsteadOfTrackTitle]' passed (0.010 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryStorePagingTests testPagedFetchAppliesRequestedArtistAndYearOrdering]' started.
+Test Case '-[RebornZuneCoreTests.LibraryStorePagingTests testPagedFetchAppliesRequestedArtistAndYearOrdering]' passed (0.010 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryStorePagingTests testPagedFetchUsesStableTitleOrderAndReportsFilteredCount]' started.
+Test Case '-[RebornZuneCoreTests.LibraryStorePagingTests testPagedFetchUsesStableTitleOrderAndReportsFilteredCount]' passed (0.010 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryStorePagingTests testScanSnapshotsAreLimitedToTheirLibrarySource]' started.
+Test Case '-[RebornZuneCoreTests.LibraryStorePagingTests testScanSnapshotsAreLimitedToTheirLibrarySource]' passed (0.010 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryStorePagingTests testSearchMatchesEverySupportedMetadataFieldCaseInsensitively]' started.
+Test Case '-[RebornZuneCoreTests.LibraryStorePagingTests testSearchMatchesEverySupportedMetadataFieldCaseInsensitively]' passed (0.012 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryStorePagingTests testZeroLimitDoesNotTurnIntoAnUnboundedFetch]' started.
+Test Case '-[RebornZuneCoreTests.LibraryStorePagingTests testZeroLimitDoesNotTurnIntoAnUnboundedFetch]' passed (0.009 seconds).
+Test Suite 'LibraryStorePagingTests' passed at 2026-12-20 14:38:54.496.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.060 (0.060) seconds
+Test Suite 'LightKeyframesTests' started at 2026-12-20 14:38:54.496.
+Test Case '-[RebornZuneCoreTests.LightKeyframesTests testColorInterpolation]' started.
+Test Case '-[RebornZuneCoreTests.LightKeyframesTests testColorInterpolation]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LightKeyframesTests testCoolPaletteCount]' started.
+Test Case '-[RebornZuneCoreTests.LightKeyframesTests testCoolPaletteCount]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LightKeyframesTests testCoolPalettePositionsNormalized]' started.
+Test Case '-[RebornZuneCoreTests.LightKeyframesTests testCoolPalettePositionsNormalized]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LightKeyframesTests testCoolPaletteValues]' started.
+Test Case '-[RebornZuneCoreTests.LightKeyframesTests testCoolPaletteValues]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LightKeyframesTests testInterpolationClampsOutOfRange]' started.
+Test Case '-[RebornZuneCoreTests.LightKeyframesTests testInterpolationClampsOutOfRange]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LightKeyframesTests testInterpolationMidpoint]' started.
+Test Case '-[RebornZuneCoreTests.LightKeyframesTests testInterpolationMidpoint]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LightKeyframesTests testKeyframeProgressBoundaries]' started.
+Test Case '-[RebornZuneCoreTests.LightKeyframesTests testKeyframeProgressBoundaries]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LightKeyframesTests testWarmPaletteCount]' started.
+Test Case '-[RebornZuneCoreTests.LightKeyframesTests testWarmPaletteCount]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LightKeyframesTests testWarmPalettePositionAtSecondKeyframe]' started.
+Test Case '-[RebornZuneCoreTests.LightKeyframesTests testWarmPalettePositionAtSecondKeyframe]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LightKeyframesTests testWarmPalettePositionsNormalized]' started.
+Test Case '-[RebornZuneCoreTests.LightKeyframesTests testWarmPalettePositionsNormalized]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LightKeyframesTests testWarmPaletteValues]' started.
+Test Case '-[RebornZuneCoreTests.LightKeyframesTests testWarmPaletteValues]' passed (0.000 seconds).
+Test Suite 'LightKeyframesTests' passed at 2026-12-20 14:38:54.498.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'LightingAnimatorTests' started at 2026-12-20 14:38:54.498.
+Test Case '-[RebornZuneCoreTests.LightingAnimatorTests testCyclesAtCycleDuration]' started.
+Test Case '-[RebornZuneCoreTests.LightingAnimatorTests testCyclesAtCycleDuration]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LightingAnimatorTests testCyclicProgressHelper]' started.
+Test Case '-[RebornZuneCoreTests.LightingAnimatorTests testCyclicProgressHelper]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LightingAnimatorTests testDefaultIntensityAndAmbient]' started.
+Test Case '-[RebornZuneCoreTests.LightingAnimatorTests testDefaultIntensityAndAmbient]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LightingAnimatorTests testKeyframesScaleWithPanelSize]' started.
+Test Case '-[RebornZuneCoreTests.LightingAnimatorTests testKeyframesScaleWithPanelSize]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LightingAnimatorTests testKeyframesStayOnScreen]' started.
+Test Case '-[RebornZuneCoreTests.LightingAnimatorTests testKeyframesStayOnScreen]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LightingAnimatorTests testPanelSizePropagates]' started.
+Test Case '-[RebornZuneCoreTests.LightingAnimatorTests testPanelSizePropagates]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LightingAnimatorTests testParametersAtStartDelayBoundary]' started.
+Test Case '-[RebornZuneCoreTests.LightingAnimatorTests testParametersAtStartDelayBoundary]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LightingAnimatorTests testParametersAtTimeZero]' started.
+Test Case '-[RebornZuneCoreTests.LightingAnimatorTests testParametersAtTimeZero]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LightingAnimatorTests testProgressClampHelper]' started.
+Test Case '-[RebornZuneCoreTests.LightingAnimatorTests testProgressClampHelper]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LightingAnimatorTests testStartCorners]' started.
+Test Case '-[RebornZuneCoreTests.LightingAnimatorTests testStartCorners]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LightingAnimatorTests testStartDelayHoldsBothLights]' started.
+Test Case '-[RebornZuneCoreTests.LightingAnimatorTests testStartDelayHoldsBothLights]' passed (0.000 seconds).
+Test Suite 'LightingAnimatorTests' passed at 2026-12-20 14:38:54.499.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'LightingShaderCompilationTest' started at 2026-12-20 14:38:54.499.
+Test Case '-[RebornZuneCoreTests.LightingShaderCompilationTest testZuneLightingFunctionExistsInModuleMetalLibrary]' started.
+Test Case '-[RebornZuneCoreTests.LightingShaderCompilationTest testZuneLightingFunctionExistsInModuleMetalLibrary]' passed (0.001 seconds).
+Test Suite 'LightingShaderCompilationTest' passed at 2026-12-20 14:38:54.500.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'LightingShaderTests' started at 2026-12-20 14:38:54.500.
+Test Case '-[RebornZuneCoreTests.LightingShaderTests testCustomIntensityAndAmbientArePreserved]' started.
+Test Case '-[RebornZuneCoreTests.LightingShaderTests testCustomIntensityAndAmbientArePreserved]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LightingShaderTests testParametersDefaultsMatchSelectedLighting]' started.
+Test Case '-[RebornZuneCoreTests.LightingShaderTests testParametersDefaultsMatchSelectedLighting]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LightingShaderTests testParametersStoredFieldCount]' started.
+Test Case '-[RebornZuneCoreTests.LightingShaderTests testParametersStoredFieldCount]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.LightingShaderTests testShaderUsesSelectedFalloff]' started.
+Test Case '-[RebornZuneCoreTests.LightingShaderTests testShaderUsesSelectedFalloff]' passed (0.001 seconds).
+Test Suite 'LightingShaderTests' passed at 2026-12-20 14:38:54.502.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'MacCommandTests' started at 2026-12-20 14:38:54.502.
+Test Case '-[RebornZuneCoreTests.MacCommandTests testFocusingSearchNavigatesAndRequestsFieldFocusEachTime]' started.
+Test Case '-[RebornZuneCoreTests.MacCommandTests testFocusingSearchNavigatesAndRequestsFieldFocusEachTime]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.MacCommandTests testNavigationCommandsSelectPivotsNowPlayingAndBack]' started.
+Test Case '-[RebornZuneCoreTests.MacCommandTests testNavigationCommandsSelectPivotsNowPlayingAndBack]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.MacCommandTests testPlaybackShortcutDoesNotFireWhileEditingText]' started.
+Test Case '-[RebornZuneCoreTests.MacCommandTests testPlaybackShortcutDoesNotFireWhileEditingText]' passed (0.012 seconds).
+Test Case '-[RebornZuneCoreTests.MacCommandTests testSearchCommandFocusOverridesRestoredResultFocusOnlyWhilePending]' started.
+Test Case '-[RebornZuneCoreTests.MacCommandTests testSearchCommandFocusOverridesRestoredResultFocusOnlyWhilePending]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.MacCommandTests testSearchFocusRequestIsConsumedBeforeDetailRoundTrip]' started.
+Test Case '-[RebornZuneCoreTests.MacCommandTests testSearchFocusRequestIsConsumedBeforeDetailRoundTrip]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.MacCommandTests testSearchHeaderPolicyIsStableAcrossQueryAndFilterModes]' started.
+Test Case '-[RebornZuneCoreTests.MacCommandTests testSearchHeaderPolicyIsStableAcrossQueryAndFilterModes]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.MacCommandTests testTransportCommandsRouteThroughPublicPlaybackBehavior]' started.
+Test Case '-[RebornZuneCoreTests.MacCommandTests testTransportCommandsRouteThroughPublicPlaybackBehavior]' passed (0.003 seconds).
+Test Suite 'MacCommandTests' passed at 2026-12-20 14:38:54.519.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.017 (0.017) seconds
+Test Suite 'MacDockMenuTests' started at 2026-12-20 14:38:54.519.
+Test Case '-[RebornZuneCoreTests.MacDockMenuTests testDockTransportUsesCurrentPublicPlaybackState]' started.
+Test Case '-[RebornZuneCoreTests.MacDockMenuTests testDockTransportUsesCurrentPublicPlaybackState]' passed (0.005 seconds).
+Test Case '-[RebornZuneCoreTests.MacDockMenuTests testRecentSelectionPlaysTrackAndEmptyHistoryIsDisabled]' started.
+Test Case '-[RebornZuneCoreTests.MacDockMenuTests testRecentSelectionPlaysTrackAndEmptyHistoryIsDisabled]' passed (0.014 seconds).
+Test Suite 'MacDockMenuTests' passed at 2026-12-20 14:38:54.538.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.019 (0.019) seconds
+Test Suite 'MetadataExtractorTests' started at 2026-12-20 14:38:54.538.
+Test Case '-[RebornZuneCoreTests.MetadataExtractorTests testAIFFReadsID3Metadata]' started.
+Test Case '-[RebornZuneCoreTests.MetadataExtractorTests testAIFFReadsID3Metadata]' passed (0.012 seconds).
+Test Case '-[RebornZuneCoreTests.MetadataExtractorTests testFLACReadsVorbisNumbersAndFirstGenre]' started.
+Test Case '-[RebornZuneCoreTests.MetadataExtractorTests testFLACReadsVorbisNumbersAndFirstGenre]' passed (0.006 seconds).
+Test Case '-[RebornZuneCoreTests.MetadataExtractorTests testM4AReadsBinaryITunesTrackDiscAndGenre]' started.
+Test Case '-[RebornZuneCoreTests.MetadataExtractorTests testM4AReadsBinaryITunesTrackDiscAndGenre]' passed (0.004 seconds).
+Test Case '-[RebornZuneCoreTests.MetadataExtractorTests testMissingFieldsStayNilAndTitleFallsBackToFilename]' started.
+Test Case '-[RebornZuneCoreTests.MetadataExtractorTests testMissingFieldsStayNilAndTitleFallsBackToFilename]' passed (0.004 seconds).
+Test Case '-[RebornZuneCoreTests.MetadataExtractorTests testMP3ReadsID3TrackDiscAndGenre]' started.
+Test Case '-[RebornZuneCoreTests.MetadataExtractorTests testMP3ReadsID3TrackDiscAndGenre]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.MetadataExtractorTests testWAVReadsCoreAudioMetadata]' started.
+Test Case '-[RebornZuneCoreTests.MetadataExtractorTests testWAVReadsCoreAudioMetadata]' passed (0.001 seconds).
+Test Suite 'MetadataExtractorTests' passed at 2026-12-20 14:38:54.565.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.027 (0.027) seconds
+Test Suite 'MultipleLibrarySourcesTests' started at 2026-12-20 14:38:54.565.
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testAddingRejectsDuplicateAncestorAndDescendantUsingPathComponents]' started.
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testAddingRejectsDuplicateAncestorAndDescendantUsingPathComponents]' passed (0.015 seconds).
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testAddingRejectsRealDirectoryOfExistingSymlinkSource]' started.
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testAddingRejectsRealDirectoryOfExistingSymlinkSource]' passed (0.011 seconds).
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testAddingSourcePersistsBookmarkAndImmediatelyScansIntoUnion]' started.
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testAddingSourcePersistsBookmarkAndImmediatelyScansIntoUnion]' passed (0.017 seconds).
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testBookmarksAreIndependentRefreshedAndBalancedOnSuccessFailureAndCancellation]' started.
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testBookmarksAreIndependentRefreshedAndBalancedOnSuccessFailureAndCancellation]' passed (0.068 seconds).
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testCancellationKeepsOldUnionAndCommittedCountsVisible]' started.
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testCancellationKeepsOldUnionAndCommittedCountsVisible]' passed (0.067 seconds).
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testDefaultSourceWithoutUserSelectionRequiresGrantInsteadOfAutomaticBookmark]' started.
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testDefaultSourceWithoutUserSelectionRequiresGrantInsteadOfAutomaticBookmark]' passed (0.010 seconds).
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testDeniedBookmarkMarksSourceForGrantAndSuccessfulGrantClearsIt]' started.
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testDeniedBookmarkMarksSourceForGrantAndSuccessfulGrantClearsIt]' passed (0.015 seconds).
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testFailedScanPreservesPlaylistEntriesAndOrder]' started.
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testFailedScanPreservesPlaylistEntriesAndOrder]' passed (0.015 seconds).
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testFailedSourcePreservesWholePreviousUnionAndCountsForRetry]' started.
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testFailedSourcePreservesWholePreviousUnionAndCountsForRetry]' passed (0.013 seconds).
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testInitialAuthorizationRequestIsConsumedOnceAcrossRelaunch]' started.
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testInitialAuthorizationRequestIsConsumedOnceAcrossRelaunch]' passed (0.011 seconds).
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testInitialAuthorizationRequestSkipsSavedBookmarks]' started.
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testInitialAuthorizationRequestSkipsSavedBookmarks]' passed (0.010 seconds).
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testMissingVolumeDuringBookmarkResolutionUsesUnavailableCleanup]' started.
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testMissingVolumeDuringBookmarkResolutionUsesUnavailableCleanup]' passed (0.012 seconds).
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testOpenPanelGrantMatchesRealDirectoryToStoredSymlinkPath]' started.
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testOpenPanelGrantMatchesRealDirectoryToStoredSymlinkPath]' passed (0.012 seconds).
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testOpenPanelGrantPersistsPerSourceBookmarkAcrossRelaunch]' started.
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testOpenPanelGrantPersistsPerSourceBookmarkAcrossRelaunch]' passed (0.014 seconds).
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testPlaybackAccessResolvesTheOwningSourceBookmark]' started.
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testPlaybackAccessResolvesTheOwningSourceBookmark]' passed (0.011 seconds).
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testPlaylistPickerLoadsBeyondBrowsePageAndSearchesStore]' started.
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testPlaylistPickerLoadsBeyondBrowsePageAndSearchesStore]' passed (0.033 seconds).
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testPlaylistTrackResolutionRestoresEveryRequestedIDInManualOrder]' started.
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testPlaylistTrackResolutionRestoresEveryRequestedIDInManualOrder]' passed (0.031 seconds).
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testProgressCountsUniqueNormalizedURLsAcrossSources]' started.
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testProgressCountsUniqueNormalizedURLsAcrossSources]' passed (0.011 seconds).
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testRemovingSourceDeletesOnlyItsTracksAndLinkedData]' started.
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testRemovingSourceDeletesOnlyItsTracksAndLinkedData]' passed (0.016 seconds).
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testScanBuildsUnionWithCommittedCountsForEverySource]' started.
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testScanBuildsUnionWithCommittedCountsForEverySource]' passed (0.012 seconds).
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testSeededFolderSourceStoresResolvedSymlinkPath]' started.
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testSeededFolderSourceStoresResolvedSymlinkPath]' passed (0.010 seconds).
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testSuccessfulScanDeletesMissingPlaylistEntriesAndNormalizesRemainingOrder]' started.
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testSuccessfulScanDeletesMissingPlaylistEntriesAndNormalizesRemainingOrder]' passed (0.016 seconds).
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testSystemBookmarkSessionResolvesSymlinkToRealDirectory]' started.
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testSystemBookmarkSessionResolvesSymlinkToRealDirectory]' passed (0.003 seconds).
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testUnavailableRootRetainsConfigurationClearsOnlyThatSourceAndRecoversWithNewIdentity]' started.
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testUnavailableRootRetainsConfigurationClearsOnlyThatSourceAndRecoversWithNewIdentity]' passed (0.019 seconds).
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testUnreadableDefaultSourceAlsoOffersOpenPanelGrant]' started.
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testUnreadableDefaultSourceAlsoOffersOpenPanelGrant]' passed (0.015 seconds).
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testZeroSourcesSurvivesRelaunchWithoutResurrectingDefault]' started.
+Test Case '-[RebornZuneCoreTests.MultipleLibrarySourcesTests testZeroSourcesSurvivesRelaunchWithoutResurrectingDefault]' passed (0.015 seconds).
+Test Suite 'MultipleLibrarySourcesTests' passed at 2026-12-20 14:38:55.050.
+	 Executed 26 tests, with 0 failures (0 unexpected) in 0.482 (0.484) seconds
+Test Suite 'MusicTests' started at 2026-12-20 14:38:55.050.
+Test Case '-[RebornZuneCoreTests.MusicTests testHashableEquality]' started.
+Test Case '-[RebornZuneCoreTests.MusicTests testHashableEquality]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.MusicTests testIDIsDerivedFromURL]' started.
+Test Case '-[RebornZuneCoreTests.MusicTests testIDIsDerivedFromURL]' passed (0.000 seconds).
+Test Suite 'MusicTests' passed at 2026-12-20 14:38:55.050.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'NowPlayingCenterTests' started at 2026-12-20 14:38:55.050.
+Test Case '-[RebornZuneCoreTests.NowPlayingCenterTests testRegisterEnablesAllSupportedRemoteCommands]' started.
+Test Case '-[RebornZuneCoreTests.NowPlayingCenterTests testRegisterEnablesAllSupportedRemoteCommands]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.NowPlayingCenterTests testUpdateProducesExpectedKeys]' started.
+Test Case '-[RebornZuneCoreTests.NowPlayingCenterTests testUpdateProducesExpectedKeys]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.NowPlayingCenterTests testUpdateWithNilClearsInfo]' started.
+Test Case '-[RebornZuneCoreTests.NowPlayingCenterTests testUpdateWithNilClearsInfo]' passed (0.000 seconds).
+Test Suite 'NowPlayingCenterTests' passed at 2026-12-20 14:38:55.051.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'PersistenceModelsTests' started at 2026-12-20 14:38:55.051.
+Test Case '-[RebornZuneCoreTests.PersistenceModelsTests testCascadeDeletesEntriesWithPlaylist]' started.
+Test Case '-[RebornZuneCoreTests.PersistenceModelsTests testCascadeDeletesEntriesWithPlaylist]' passed (0.005 seconds).
+Test Case '-[RebornZuneCoreTests.PersistenceModelsTests testEntriesPreserveOrderIndex]' started.
+Test Case '-[RebornZuneCoreTests.PersistenceModelsTests testEntriesPreserveOrderIndex]' passed (0.004 seconds).
+Test Case '-[RebornZuneCoreTests.PersistenceModelsTests testInsertAndFetchPlaylist]' started.
+Test Case '-[RebornZuneCoreTests.PersistenceModelsTests testInsertAndFetchPlaylist]' passed (0.004 seconds).
+Test Case '-[RebornZuneCoreTests.PersistenceModelsTests testSchemaContainsAllEntities]' started.
+Test Case '-[RebornZuneCoreTests.PersistenceModelsTests testSchemaContainsAllEntities]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PersistenceModelsTests testStoredAppSettingsRoundTrip]' started.
+Test Case '-[RebornZuneCoreTests.PersistenceModelsTests testStoredAppSettingsRoundTrip]' passed (0.004 seconds).
+Test Suite 'PersistenceModelsTests' passed at 2026-12-20 14:38:55.068.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.016 (0.017) seconds
+Test Suite 'PlayHistoryTests' started at 2026-12-20 14:38:55.068.
+Test Case '-[RebornZuneCoreTests.PlayHistoryTests testActualStartImmediatelyPersistsEventAndLastPlayedStats]' started.
+Test Case '-[RebornZuneCoreTests.PlayHistoryTests testActualStartImmediatelyPersistsEventAndLastPlayedStats]' passed (0.004 seconds).
+Test Case '-[RebornZuneCoreTests.PlayHistoryTests testHistoryPruningKeepsLatest500WithoutReducingQualifiedStats]' started.
+Test Case '-[RebornZuneCoreTests.PlayHistoryTests testHistoryPruningKeepsLatest500WithoutReducingQualifiedStats]' passed (5.894 seconds).
+Test Case '-[RebornZuneCoreTests.PlayHistoryTests testKnownDurationUsesWhicheverQualificationThresholdComesFirst]' started.
+Test Case '-[RebornZuneCoreTests.PlayHistoryTests testKnownDurationUsesWhicheverQualificationThresholdComesFirst]' passed (0.006 seconds).
+Test Case '-[RebornZuneCoreTests.PlayHistoryTests testRecentlyPlayedLoadsAvailableTracksOutsideBrowsingPage]' started.
+Test Case '-[RebornZuneCoreTests.PlayHistoryTests testRecentlyPlayedLoadsAvailableTracksOutsideBrowsingPage]' passed (0.005 seconds).
+Test Case '-[RebornZuneCoreTests.PlayHistoryTests testRecentlyPlayedUsesLatestDistinctStartsAndOnlyAvailableTracks]' started.
+Test Case '-[RebornZuneCoreTests.PlayHistoryTests testRecentlyPlayedUsesLatestDistinctStartsAndOnlyAvailableTracks]' passed (0.007 seconds).
+Test Case '-[RebornZuneCoreTests.PlayHistoryTests testRelaunchKeepsUnqualifiedEventWithoutPersistingProgress]' started.
+Test Case '-[RebornZuneCoreTests.PlayHistoryTests testRelaunchKeepsUnqualifiedEventWithoutPersistingProgress]' passed (0.016 seconds).
+Test Case '-[RebornZuneCoreTests.PlayHistoryTests testUnknownDurationQualifiesOnceAtThirtySecondsOfActivePlayback]' started.
+Test Case '-[RebornZuneCoreTests.PlayHistoryTests testUnknownDurationQualifiesOnceAtThirtySecondsOfActivePlayback]' passed (0.005 seconds).
+Test Suite 'PlayHistoryTests' passed at 2026-12-20 14:39:01.005.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 5.936 (5.937) seconds
+Test Suite 'PlaybackEngineTests' started at 2026-12-20 14:39:01.005.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testActivePlaybackAccumulatesOnlyWhilePlaying]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testActivePlaybackAccumulatesOnlyWhilePlaying]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testActivePlaybackSignalExcludesSeekJumpsAndHandlesUnknownDuration]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testActivePlaybackSignalExcludesSeekJumpsAndHandlesUnknownDuration]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testAllUnavailableItemsFailAtTheirOwnIndex]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testAllUnavailableItemsFailAtTheirOwnIndex]' passed (0.104 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testBatchInsertionPreservesSourcesAndPrunesTheirQueueMappings]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testBatchInsertionPreservesSourcesAndPrunesTheirQueueMappings]' passed (0.005 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testEmptySetQueueResetsState]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testEmptySetQueueResetsState]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testFailureIdentityRejectsPreloadedAndStaleItemsEvenForDuplicateURLs]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testFailureIdentityRejectsPreloadedAndStaleItemsEvenForDuplicateURLs]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testInitialStateIsStoppedNoItem]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testInitialStateIsStoppedNoItem]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testInsertedTrackKeepsQueueIdentityAndReportsPlaylistSource]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testInsertedTrackKeepsQueueIdentityAndReportsPlaylistSource]' passed (0.002 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testLargeQueueMaterializesOnlyCurrentPlusTwoPlayerItems]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testLargeQueueMaterializesOnlyCurrentPlusTwoPlayerItems]' passed (1.634 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testLegacySnapshotRebuildsSharedDuplicateEntryIdentities]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testLegacySnapshotRebuildsSharedDuplicateEntryIdentities]' passed (0.003 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testLoadStartResumeAndSeekHaveDistinctSignals]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testLoadStartResumeAndSeekHaveDistinctSignals]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testMiddleMissingItemDoesNotPlayFollowingValidTrackUnderWrongIdentity]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testMiddleMissingItemDoesNotPlayFollowingValidTrackUnderWrongIdentity]' passed (0.056 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testMissingFirstItemReportsAndAllowsRetryThenNextWithoutChangingIdentity]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testMissingFirstItemReportsAndAllowsRetryThenNextWithoutChangingIdentity]' passed (0.105 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testNextAdvancesQueue]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testNextAdvancesQueue]' passed (0.002 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testNextAtEndStopsWithRepeatOff]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testNextAtEndStopsWithRepeatOff]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testNextAtEndWrapsWithRepeatAll]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testNextAtEndWrapsWithRepeatAll]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPausedRealItemDoesNotEnterBuffering]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPausedRealItemDoesNotEnterBuffering]' passed (0.527 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPausePublishesExactPlayerPositionAtZeroRate]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPausePublishesExactPlayerPositionAtZeroRate]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPeriodicTimeUpdatesDoNotRepublishNowPlayingProgress]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPeriodicTimeUpdatesDoNotRepublishNowPlayingProgress]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPlaybackBalancesSecurityScopesAcrossAdvanceAndTrackRemoval]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPlaybackBalancesSecurityScopesAcrossAdvanceAndTrackRemoval]' passed (0.002 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPlaybackFailurePublishesErrorAndClearsOnNewQueue]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPlaybackFailurePublishesErrorAndClearsOnNewQueue]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPlayerRateAndBufferingChangesPublishImmediately]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPlayerRateAndBufferingChangesPublishImmediately]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPlayerWindowContainsCurrentPlusTwoAndRefillsInActiveOrder]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPlayerWindowContainsCurrentPlusTwoAndRefillsInActiveOrder]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPlayHistoryQualificationIgnoresPausedTimeAndSeekJumps]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPlayHistoryQualificationIgnoresPausedTimeAndSeekJumps]' passed (0.005 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPlayHistoryRecordsOnlyActualStartsAcrossTransportActions]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPlayHistoryRecordsOnlyActualStartsAcrossTransportActions]' passed (0.006 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPlayNextAndPlayLaterEditUpcomingOrder]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPlayNextAndPlayLaterEditUpcomingOrder]' passed (0.002 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPreviousRepeatAndNaturalEndUseDisplayedOrderAndCurrentPlusTwo]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPreviousRepeatAndNaturalEndUseDisplayedOrderAndCurrentPlusTwo]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPreviousReverses]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testPreviousReverses]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testQueueChangesPublishPersistableSnapshots]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testQueueChangesPublishPersistableSnapshots]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRealAudioNaturallyAdvancesToDisplayedNextTrack]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRealAudioNaturallyAdvancesToDisplayedNextTrack]' passed (5.283 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRealAudioPlaybackAdvancesTime]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRealAudioPlaybackAdvancesTime]' passed (0.783 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRealPlayerPublishesDecodeFailure]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRealPlayerPublishesDecodeFailure]' passed (0.056 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRelativeSkipsMoveFifteenSecondsWithinTrackBounds]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRelativeSkipsMoveFifteenSecondsWithinTrackBounds]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRemoteSeekShuffleAndRepeatDrivePublicPlaybackState]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRemoteSeekShuffleAndRepeatDrivePublicPlaybackState]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRemovingCurrentTrackStopsAndPreservesUnrelatedQueueEntries]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRemovingCurrentTrackStopsAndPreservesUnrelatedQueueEntries]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRemovingOtherTrackKeepsCurrentPlaybackAndQueueOrder]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRemovingOtherTrackKeepsCurrentPlaybackAndQueueOrder]' passed (0.004 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRepeatedPlayDoesNotDiscardUnobservedActivePlayback]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRepeatedPlayDoesNotDiscardUnobservedActivePlayback]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRepeatedPlayLaterKeepsDistinctQueueEntriesWithSharedPlaylistSource]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRepeatedPlayLaterKeepsDistinctQueueEntriesWithSharedPlaylistSource]' passed (0.015 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRepeatOneStaysOnTrack]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRepeatOneStaysOnTrack]' passed (0.011 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testReplacingQueueStopsOldBookmarkSessionsAndInvalidateStopsCurrent]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testReplacingQueueStopsOldBookmarkSessionsAndInvalidateStopsCurrent]' passed (0.004 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRestoreDropsUnresolvedReferencesAndRestoresPausedWindowAndPosition]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRestoreDropsUnresolvedReferencesAndRestoresPausedWindowAndPosition]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRestoreKeepsPersistedIndexWhenCurrentTrackIsDuplicated]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testRestoreKeepsPersistedIndexWhenCurrentTrackIsDuplicated]' passed (0.006 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testScrubberCancelAndReleaseCannotSeekReplacementTrack]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testScrubberCancelAndReleaseCannotSeekReplacementTrack]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testScrubberCancelRestoresStartTimeAfterPlayingAdvancesWithoutSecondCommit]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testScrubberCancelRestoresStartTimeAfterPlayingAdvancesWithoutSecondCommit]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testScrubberCancelRestoresStartTimeAndPreservesPausedState]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testScrubberCancelRestoresStartTimeAndPreservesPausedState]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testSeekClampsToZero]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testSeekClampsToZero]' passed (0.014 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testSetQueueAdvancesToFirstTrack]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testSetQueueAdvancesToFirstTrack]' passed (0.006 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testSetQueueWithStartingAt]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testSetQueueWithStartingAt]' passed (0.010 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testShuffleArtistPlaysWholeArtistQueueInShuffledOrder]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testShuffleArtistPlaysWholeArtistQueueInShuffledOrder]' passed (0.005 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testShuffleEditsReconcilePlayerAndToggleOffRestoresOriginalOrder]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testShuffleEditsReconcilePlayerAndToggleOffRestoresOriginalOrder]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testShuffleProducesQueuePermutation]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testShuffleProducesQueuePermutation]' passed (0.014 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testShuffleRemovalTargetsDuplicateEntryAndKeepsCurrentAnchor]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testShuffleRemovalTargetsDuplicateEntryAndKeepsCurrentAnchor]' passed (0.016 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testSkipToInQueue]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testSkipToInQueue]' passed (0.004 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testSkipToOutOfQueueIsNoOp]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testSkipToOutOfQueueIsNoOp]' passed (0.002 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testTogglePlayPauseFromPaused]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testTogglePlayPauseFromPaused]' passed (0.008 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testTrackChangesAndRestartsEmitExplicitStartReasons]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testTrackChangesAndRestartsEmitExplicitStartReasons]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testUpNextReorderDeleteAndClearRetainCurrentTrack]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testUpNextReorderDeleteAndClearRetainCurrentTrack]' passed (0.008 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testVolumeCommandsChangeFivePercentAndClampAtEndpoints]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testVolumeCommandsChangeFivePercentAndClampAtEndpoints]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testVolumeIsClampedAndAppliedToPlayer]' started.
+Test Case '-[RebornZuneCoreTests.PlaybackEngineTests testVolumeIsClampedAndAppliedToPlayer]' passed (0.000 seconds).
+Test Suite 'PlaybackEngineTests' passed at 2026-12-20 14:39:09.724.
+	 Executed 59 tests, with 0 failures (0 unexpected) in 8.714 (8.719) seconds
+Test Suite 'PlayerSpecAlignmentTests' started at 2026-12-20 14:39:09.724.
+Test Case '-[RebornZuneCoreTests.PlayerSpecAlignmentTests testCompactDrawerFrameEndsAtWindowEdge]' started.
+Test Case '-[RebornZuneCoreTests.PlayerSpecAlignmentTests testCompactDrawerFrameEndsAtWindowEdge]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlayerSpecAlignmentTests testCompactNowPlayingContentStaysInsideCompactGutters]' started.
+Test Case '-[RebornZuneCoreTests.PlayerSpecAlignmentTests testCompactNowPlayingContentStaysInsideCompactGutters]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlayerSpecAlignmentTests testMiniPlayerArtistFontIsBarlowRegularAtSixteenPoints]' started.
+Test Case '-[RebornZuneCoreTests.PlayerSpecAlignmentTests testMiniPlayerArtistFontIsBarlowRegularAtSixteenPoints]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.PlayerSpecAlignmentTests testMiniPlayerArtistSubtitleUsesOriginalCaseWithoutAlbum]' started.
+Test Case '-[RebornZuneCoreTests.PlayerSpecAlignmentTests testMiniPlayerArtistSubtitleUsesOriginalCaseWithoutAlbum]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlayerSpecAlignmentTests testMiniPlayerCentersTransportAndKeepsCompactColumnsInsideGutters]' started.
+Test Case '-[RebornZuneCoreTests.PlayerSpecAlignmentTests testMiniPlayerCentersTransportAndKeepsCompactColumnsInsideGutters]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlayerSpecAlignmentTests testNowPlayingSourceEyebrowAndHeaderGeometry]' started.
+Test Case '-[RebornZuneCoreTests.PlayerSpecAlignmentTests testNowPlayingSourceEyebrowAndHeaderGeometry]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlayerSpecAlignmentTests testRemovingUpNextRowUpdatesQueueAndLiveMetadata]' started.
+Test Case '-[RebornZuneCoreTests.PlayerSpecAlignmentTests testRemovingUpNextRowUpdatesQueueAndLiveMetadata]' passed (0.005 seconds).
+Test Case '-[RebornZuneCoreTests.PlayerSpecAlignmentTests testSaveUpNextRequestsPlaylistWithOnlyUpcomingTracksInOrder]' started.
+Test Case '-[RebornZuneCoreTests.PlayerSpecAlignmentTests testSaveUpNextRequestsPlaylistWithOnlyUpcomingTracksInOrder]' passed (0.014 seconds).
+Test Case '-[RebornZuneCoreTests.PlayerSpecAlignmentTests testUpNextDropDestinationHandlesDownwardAndUpwardDrags]' started.
+Test Case '-[RebornZuneCoreTests.PlayerSpecAlignmentTests testUpNextDropDestinationHandlesDownwardAndUpwardDrags]' passed (0.012 seconds).
+Test Case '-[RebornZuneCoreTests.PlayerSpecAlignmentTests testUpNextFooterHintsMatchRailAndDrawerBoards]' started.
+Test Case '-[RebornZuneCoreTests.PlayerSpecAlignmentTests testUpNextFooterHintsMatchRailAndDrawerBoards]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlayerSpecAlignmentTests testUpNextMetadataUsesLiveCountAndWholeRemainingMinutes]' started.
+Test Case '-[RebornZuneCoreTests.PlayerSpecAlignmentTests testUpNextMetadataUsesLiveCountAndWholeRemainingMinutes]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlayerSpecAlignmentTests testVolumeControlDoesNotDisplayNumericPercentage]' started.
+Test Case '-[RebornZuneCoreTests.PlayerSpecAlignmentTests testVolumeControlDoesNotDisplayNumericPercentage]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlayerSpecAlignmentTests testWindowFloorAndDebugTargetUseWholeWindowGeometry]' started.
+Test Case '-[RebornZuneCoreTests.PlayerSpecAlignmentTests testWindowFloorAndDebugTargetUseWholeWindowGeometry]' passed (0.000 seconds).
+Test Suite 'PlayerSpecAlignmentTests' passed at 2026-12-20 14:39:09.758.
+	 Executed 13 tests, with 0 failures (0 unexpected) in 0.033 (0.034) seconds
+Test Suite 'PlaylistInteractionTests' started at 2026-12-20 14:39:09.758.
+Test Case '-[RebornZuneCoreTests.PlaylistInteractionTests testAddingShowsNamedNonmodalFeedback]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistInteractionTests testAddingShowsNamedNonmodalFeedback]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistInteractionTests testCreationFeedbackDistinguishesEmptyCreationFromAddingTracks]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistInteractionTests testCreationFeedbackDistinguishesEmptyCreationFromAddingTracks]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistInteractionTests testDeleteReturnsOnlyMatchingDetailToGridAndEscapeCancelsSheets]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistInteractionTests testDeleteReturnsOnlyMatchingDetailToGridAndEscapeCancelsSheets]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistInteractionTests testDuplicateTrackOptionsUseDistinctEntryIdentity]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistInteractionTests testDuplicateTrackOptionsUseDistinctEntryIdentity]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistInteractionTests testInsertionIndicatorAndDropShareDestinationParity]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistInteractionTests testInsertionIndicatorAndDropShareDestinationParity]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistInteractionTests testInsertionIndicatorUsesExactTopOrBottomEdge]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistInteractionTests testInsertionIndicatorUsesExactTopOrBottomEdge]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistInteractionTests testInsertionTargetStaysNilWhenDropUpdatedArrivesAfterPerformDrop]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistInteractionTests testInsertionTargetStaysNilWhenDropUpdatedArrivesAfterPerformDrop]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistInteractionTests testModifiedSelectionTakesOverReorderFocus]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistInteractionTests testModifiedSelectionTakesOverReorderFocus]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistInteractionTests testStandaloneCreateNavigatesButTrackMenuCreateStaysInPlace]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistInteractionTests testStandaloneCreateNavigatesButTrackMenuCreateStaysInPlace]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistInteractionTests testUndoableFeedbackRunsLatestActionAndErrorsRemainUntilDismissed]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistInteractionTests testUndoableFeedbackRunsLatestActionAndErrorsRemainUntilDismissed]' passed (0.000 seconds).
+Test Suite 'PlaylistInteractionTests' passed at 2026-12-20 14:39:09.760.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'PlaylistStoreTests' started at 2026-12-20 14:39:09.760.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testAddNormalizesMalformedLegacyOrderWithDeterministicTieBreakers]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testAddNormalizesMalformedLegacyOrderWithDeterministicTieBreakers]' passed (0.026 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testAddTracksAppendsIndependentDuplicateEntriesWithStableIdentity]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testAddTracksAppendsIndependentDuplicateEntriesWithStableIdentity]' passed (0.018 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testAlbumAndSourcePlaylistGroupsAppendInTheirDisplayOrder]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testAlbumAndSourcePlaylistGroupsAppendInTheirDisplayOrder]' passed (0.019 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testAllUnresolvedEntriesProduceTheEmptyPlaylistPresentation]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testAllUnresolvedEntriesProduceTheEmptyPlaylistPresentation]' passed (0.025 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testCardPlaybackResolutionFiltersUnresolvedAndPreservesDuplicateEntryIDs]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testCardPlaybackResolutionFiltersUnresolvedAndPreservesDuplicateEntryIDs]' passed (0.016 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testCreateRejectsWhitespaceOnlyNameWithoutSaving]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testCreateRejectsWhitespaceOnlyNameWithoutSaving]' passed (0.005 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testCreateTrimsNameAndAllowsDuplicateNames]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testCreateTrimsNameAndAllowsDuplicateNames]' passed (0.009 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testDeletedPlaylistSnapshotRestoresIdentityEntriesAndOrder]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testDeletedPlaylistSnapshotRestoresIdentityEntriesAndOrder]' passed (0.008 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testFilteredPlaylistBatchQueuePreservesResolvedEntryIDs]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testFilteredPlaylistBatchQueuePreservesResolvedEntryIDs]' passed (0.006 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testLegacyEntryWithoutIDMigratesAndReceivesStableBackfilledID]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testLegacyEntryWithoutIDMigratesAndReceivesStableBackfilledID]' passed (0.656 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testPlaylistCardResolutionPreservesDuplicateTrackEntries]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testPlaylistCardResolutionPreservesDuplicateTrackEntries]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testPlaylistPlaybackMarkerUsesSourceEntryIdentityForDuplicates]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testPlaylistPlaybackMarkerUsesSourceEntryIdentityForDuplicates]' passed (0.104 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testPlaylistPlaybackSnapshotsManualOrderAndSurvivesLaterEdits]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testPlaylistPlaybackSnapshotsManualOrderAndSurvivesLaterEdits]' passed (0.036 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testRemovedEntrySnapshotRestoresDuplicateRowAtOriginalPosition]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testRemovedEntrySnapshotRestoresDuplicateRowAtOriginalPosition]' passed (0.011 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testRemovingOneDuplicateEntryNormalizesOrder]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testRemovingOneDuplicateEntryNormalizesOrder]' passed (0.049 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testRenameTrimsAndDeleteCascadesOnlyItsEntries]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testRenameTrimsAndDeleteCascadesOnlyItsEntries]' passed (0.048 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testReorderUsesEntryIdentityAndNormalizesOrder]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testReorderUsesEntryIdentityAndNormalizesOrder]' passed (0.054 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testResolvedEntriesPreserveDuplicateRowsAndOmitMissingTracks]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testResolvedEntriesPreserveDuplicateRowsAndOmitMissingTracks]' passed (0.014 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testStableEntryAndTrackReferencesSurviveRelaunch]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testStableEntryAndTrackReferencesSurviveRelaunch]' passed (0.026 seconds).
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testVisibleMoveAfterUnresolvedEntryPersistsStorageOrder]' started.
+Test Case '-[RebornZuneCoreTests.PlaylistStoreTests testVisibleMoveAfterUnresolvedEntryPersistsStorageOrder]' passed (0.020 seconds).
+Test Suite 'PlaylistStoreTests' passed at 2026-12-20 14:39:10.912.
+	 Executed 20 tests, with 0 failures (0 unexpected) in 1.150 (1.152) seconds
+Test Suite 'QueuePersistenceTests' started at 2026-12-20 14:39:10.912.
+Test Case '-[RebornZuneCoreTests.QueuePersistenceTests testQueueSnapshotSurvivesStoreRecreation]' started.
+Test Case '-[RebornZuneCoreTests.QueuePersistenceTests testQueueSnapshotSurvivesStoreRecreation]' passed (0.016 seconds).
+Test Suite 'QueuePersistenceTests' passed at 2026-12-20 14:39:10.929.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.016 (0.016) seconds
+Test Suite 'RealLibraryPresentationTests' started at 2026-12-20 14:39:10.929.
+Test Case '-[RebornZuneCoreTests.RealLibraryPresentationTests testAlbumAndNowPlayingCoverEntriesUseArtworkAndNilFallback]' started.
+Test Case '-[RebornZuneCoreTests.RealLibraryPresentationTests testAlbumAndNowPlayingCoverEntriesUseArtworkAndNilFallback]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.RealLibraryPresentationTests testAlbumArtworkUsesFirstAvailableTrackImage]' started.
+Test Case '-[RebornZuneCoreTests.RealLibraryPresentationTests testAlbumArtworkUsesFirstAvailableTrackImage]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.RealLibraryPresentationTests testHomePanelContentComesOnlyFromRealAlbums]' started.
+Test Case '-[RebornZuneCoreTests.RealLibraryPresentationTests testHomePanelContentComesOnlyFromRealAlbums]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.RealLibraryPresentationTests testSearchUsesOnlyRealGenresAndOmitsMissingSubtitleGenre]' started.
+Test Case '-[RebornZuneCoreTests.RealLibraryPresentationTests testSearchUsesOnlyRealGenresAndOmitsMissingSubtitleGenre]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.RealLibraryPresentationTests testSimilarArtistsRequireMatchingRealGenre]' started.
+Test Case '-[RebornZuneCoreTests.RealLibraryPresentationTests testSimilarArtistsRequireMatchingRealGenre]' passed (0.001 seconds).
+Test Suite 'RealLibraryPresentationTests' passed at 2026-12-20 14:39:10.931.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.002 (0.002) seconds
+Test Suite 'RebornZuneCoreTests' started at 2026-12-20 14:39:10.931.
+Test Case '-[RebornZuneCoreTests.RebornZuneCoreTests testVersionStringIsNonEmpty]' started.
+Test Case '-[RebornZuneCoreTests.RebornZuneCoreTests testVersionStringIsNonEmpty]' passed (0.000 seconds).
+Test Suite 'RebornZuneCoreTests' passed at 2026-12-20 14:39:10.931.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'ReleaseScaleValidationTests' started at 2026-12-20 14:39:10.931.
+Test Case '-[RebornZuneCoreTests.ReleaseScaleValidationTests testIntegratedLibraryAt50000Tracks]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Tests/RebornZuneCoreTests/ReleaseScaleValidationTests.swift:44: -[RebornZuneCoreTests.ReleaseScaleValidationTests testIntegratedLibraryAt50000Tracks] : Test skipped - Set REBORN_ZUNE_RELEASE_SCALE=1 to run integrated release validation
+Test Case '-[RebornZuneCoreTests.ReleaseScaleValidationTests testIntegratedLibraryAt50000Tracks]' skipped (0.115 seconds).
+Test Suite 'ReleaseScaleValidationTests' passed at 2026-12-20 14:39:11.046.
+	 Executed 1 test, with 1 test skipped and 0 failures (0 unexpected) in 0.115 (0.115) seconds
+Test Suite 'ResonantButtonKeyboardTests' started at 2026-12-20 14:39:11.046.
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testAlbumSquareButtonActivatesOnceOnSpaceAndReturn]' started.
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testAlbumSquareButtonActivatesOnceOnSpaceAndReturn]' passed (0.117 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testButtonIgnoresKeyRepeatAndKeyUp]' started.
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testButtonIgnoresKeyRepeatAndKeyUp]' passed (0.098 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testDisabledButtonDoesNotActivateOnSpaceOrReturn]' started.
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testDisabledButtonDoesNotActivateOnSpaceOrReturn]' passed (0.110 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testDisabledHeroButtonDoesNotActivateOnSpaceOrReturn]' started.
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testDisabledHeroButtonDoesNotActivateOnSpaceOrReturn]' passed (0.073 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testDisabledScrubberCannotSeekOrInterceptTab]' started.
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testDisabledScrubberCannotSeekOrInterceptTab]' passed (0.341 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testEnteringPlaylistDoesNotAutoFocusPlayList]' started.
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testEnteringPlaylistDoesNotAutoFocusPlayList]' passed (0.155 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testFocusedAlbumCardActivatesOnceOnSpaceAndReturn]' started.
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testFocusedAlbumCardActivatesOnceOnSpaceAndReturn]' passed (0.056 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testFocusedArtistButtonActivatesOnceOnSpaceAndReturn]' started.
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testFocusedArtistButtonActivatesOnceOnSpaceAndReturn]' passed (0.065 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testFocusedBackLinkActivatesOnceOnSpaceAndReturn]' started.
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testFocusedBackLinkActivatesOnceOnSpaceAndReturn]' passed (0.050 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testFocusedButtonActivatesOnceOnReturn]' started.
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testFocusedButtonActivatesOnceOnReturn]' passed (0.046 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testFocusedButtonActivatesOnceOnSpace]' started.
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testFocusedButtonActivatesOnceOnSpace]' passed (0.060 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testFocusedDefaultActionButtonActivatesOnceOnReturn]' started.
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testFocusedDefaultActionButtonActivatesOnceOnReturn]' passed (0.063 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testFocusedHeroButtonActivatesOnceOnSpaceAndReturn]' started.
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testFocusedHeroButtonActivatesOnceOnSpaceAndReturn]' passed (0.044 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testFocusedPivotActivatesOnceOnSpaceAndReturn]' started.
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testFocusedPivotActivatesOnceOnSpaceAndReturn]' passed (0.075 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testFocusedSettingsButtonActivatesOnceOnSpaceAndReturn]' started.
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testFocusedSettingsButtonActivatesOnceOnSpaceAndReturn]' passed (0.054 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testFocusedTrackRowIgnoresSpaceAndActivatesOnceOnReturn]' started.
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testFocusedTrackRowIgnoresSpaceAndActivatesOnceOnReturn]' passed (0.042 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testGlobalSkipsReplacePointerPreviewInBothDirections]' started.
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testGlobalSkipsReplacePointerPreviewInBothDirections]' passed (0.450 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testHeroButtonIgnoresKeyRepeatAndKeyUp]' started.
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testHeroButtonIgnoresKeyRepeatAndKeyUp]' passed (0.034 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testKeyboardSeekReplacesPointerPreviewWithCurrentTime]' started.
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testKeyboardSeekReplacesPointerPreviewWithCurrentTime]' passed (0.248 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testKnownDurationArrowRoutesExactlyOneSeek]' started.
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testKnownDurationArrowRoutesExactlyOneSeek]' passed (0.052 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testPlaybackClockKeepsPointerPreview]' started.
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testPlaybackClockKeepsPointerPreview]' passed (0.262 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testPlaylistNameFieldReturnSubmitsOnce]' started.
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testPlaylistNameFieldReturnSubmitsOnce]' passed (0.074 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testScrubberResizeInvalidatesPointerPreviewUntilPointerMoves]' started.
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testScrubberResizeInvalidatesPointerPreviewUntilPointerMoves]' passed (0.336 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testScrubberTabPassesThroughOutsidePlaylistDetail]' started.
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testScrubberTabPassesThroughOutsidePlaylistDetail]' passed (0.116 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testScrubberTabUsesPlaylistFocusAction]' started.
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testScrubberTabUsesPlaylistFocusAction]' passed (0.035 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testUpNextRemoveButtonActivatesOnceOnSpaceAndReturn]' started.
+Test Case '-[RebornZuneCoreTests.ResonantButtonKeyboardTests testUpNextRemoveButtonActivatesOnceOnSpaceAndReturn]' passed (0.033 seconds).
+Test Suite 'ResonantButtonKeyboardTests' passed at 2026-12-20 14:39:14.141.
+	 Executed 26 tests, with 0 failures (0 unexpected) in 3.091 (3.095) seconds
+Test Suite 'ResonantComponentTests' started at 2026-12-20 14:39:14.141.
+Test Case '-[RebornZuneCoreTests.ResonantComponentTests testButtonSizesMatchDesignSystem]' started.
+Test Case '-[RebornZuneCoreTests.ResonantComponentTests testButtonSizesMatchDesignSystem]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantComponentTests testButtonTitlesPreserveCJKAndDisableTracking]' started.
+Test Case '-[RebornZuneCoreTests.ResonantComponentTests testButtonTitlesPreserveCJKAndDisableTracking]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantComponentTests testFocusRingIsOuterInkStroke]' started.
+Test Case '-[RebornZuneCoreTests.ResonantComponentTests testFocusRingIsOuterInkStroke]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantComponentTests testPlaylistArtworkUsesOnlyUniqueAlbumsFromItsOrderedTracks]' started.
+Test Case '-[RebornZuneCoreTests.ResonantComponentTests testPlaylistArtworkUsesOnlyUniqueAlbumsFromItsOrderedTracks]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantComponentTests testPlaylistMosaicUsesOneTwoThreeOrFourRealArtworkFramesWithoutBackfill]' started.
+Test Case '-[RebornZuneCoreTests.ResonantComponentTests testPlaylistMosaicUsesOneTwoThreeOrFourRealArtworkFramesWithoutBackfill]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantComponentTests testPrimaryButtonInteractionStates]' started.
+Test Case '-[RebornZuneCoreTests.ResonantComponentTests testPrimaryButtonInteractionStates]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantComponentTests testSecondaryAndGhostInteractionStates]' started.
+Test Case '-[RebornZuneCoreTests.ResonantComponentTests testSecondaryAndGhostInteractionStates]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantComponentTests testTrackRowUsesStableGeometryAcrossInteractionStates]' started.
+Test Case '-[RebornZuneCoreTests.ResonantComponentTests testTrackRowUsesStableGeometryAcrossInteractionStates]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantComponentTests testUpNextTrackRowUsesOnArtPalette]' started.
+Test Case '-[RebornZuneCoreTests.ResonantComponentTests testUpNextTrackRowUsesOnArtPalette]' passed (0.000 seconds).
+Test Suite 'ResonantComponentTests' passed at 2026-12-20 14:39:14.142.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ResonantDemoLibraryTests' started at 2026-12-20 14:39:14.142.
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testDemoLibraryProducesNoBlackTiles]' started.
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testDemoLibraryProducesNoBlackTiles]' passed (0.094 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testEveryDemoTrackHasDecodableArtwork]' started.
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testEveryDemoTrackHasDecodableArtwork]' passed (0.079 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testSynthesizedArtworkVariesPerAlbum]' started.
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testSynthesizedArtworkVariesPerAlbum]' passed (0.004 seconds).
+Test Suite 'ResonantDemoLibraryTests' passed at 2026-12-20 14:39:14.319.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.177 (0.177) seconds
+Test Suite 'ResonantDesignTokensTests' started at 2026-12-20 14:39:14.320.
+Test Case '-[RebornZuneCoreTests.ResonantDesignTokensTests testArtAndScrimTokensMatchDesignTokens]' started.
+Test Case '-[RebornZuneCoreTests.ResonantDesignTokensTests testArtAndScrimTokensMatchDesignTokens]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantDesignTokensTests testDarkSemanticColorsMatchDesignTokens]' started.
+Test Case '-[RebornZuneCoreTests.ResonantDesignTokensTests testDarkSemanticColorsMatchDesignTokens]' passed (0.000 seconds).
+Test Suite 'ResonantDesignTokensTests' passed at 2026-12-20 14:39:14.320.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'ResonantFocusTests' started at 2026-12-20 14:39:14.320.
+Test Case '-[RebornZuneCoreTests.ResonantFocusTests testDeferredArrowFocusChangesKeepSortChipRingVisible]' started.
+Test Case '-[RebornZuneCoreTests.ResonantFocusTests testDeferredArrowFocusChangesKeepSortChipRingVisible]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantFocusTests testDeferredFocusChangeDoesNotInventKeyboardModality]' started.
+Test Case '-[RebornZuneCoreTests.ResonantFocusTests testDeferredFocusChangeDoesNotInventKeyboardModality]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantFocusTests testDeferredTabFocusChangeKeepsNewPlaylistRingVisible]' started.
+Test Case '-[RebornZuneCoreTests.ResonantFocusTests testDeferredTabFocusChangeKeepsNewPlaylistRingVisible]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantFocusTests testFocusRingAppearsOnlyForKeyboardNavigation]' started.
+Test Case '-[RebornZuneCoreTests.ResonantFocusTests testFocusRingAppearsOnlyForKeyboardNavigation]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantFocusTests testKeyboardFocusChangeShowsRingBeforeKeyPressHandler]' started.
+Test Case '-[RebornZuneCoreTests.ResonantFocusTests testKeyboardFocusChangeShowsRingBeforeKeyPressHandler]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantFocusTests testKeyPressUsesCurrentExternalFocusValue]' started.
+Test Case '-[RebornZuneCoreTests.ResonantFocusTests testKeyPressUsesCurrentExternalFocusValue]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantFocusTests testPointerFocusChangeClearsKeyboardModality]' started.
+Test Case '-[RebornZuneCoreTests.ResonantFocusTests testPointerFocusChangeClearsKeyboardModality]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantFocusTests testScrubberExternalFocusBindingControlsRingVisibility]' started.
+Test Case '-[RebornZuneCoreTests.ResonantFocusTests testScrubberExternalFocusBindingControlsRingVisibility]' passed (0.000 seconds).
+Test Suite 'ResonantFocusTests' passed at 2026-12-20 14:39:14.321.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'ResonantLayoutTests' started at 2026-12-20 14:39:14.321.
+Test Case '-[RebornZuneCoreTests.ResonantLayoutTests testBrowseGridsShareWidthColumnsAndFocusClearance]' started.
+Test Case '-[RebornZuneCoreTests.ResonantLayoutTests testBrowseGridsShareWidthColumnsAndFocusClearance]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantLayoutTests testBrowseScreensUseSharedBreakpointGutters]' started.
+Test Case '-[RebornZuneCoreTests.ResonantLayoutTests testBrowseScreensUseSharedBreakpointGutters]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantLayoutTests testEnvironmentDefaultUnchanged]' started.
+Test Case '-[RebornZuneCoreTests.ResonantLayoutTests testEnvironmentDefaultUnchanged]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantLayoutTests testHiddenTitleBarDragAndTrafficLightTokens]' started.
+Test Case '-[RebornZuneCoreTests.ResonantLayoutTests testHiddenTitleBarDragAndTrafficLightTokens]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantLayoutTests testMacScaleAnchorsAtDesignWidth]' started.
+Test Case '-[RebornZuneCoreTests.ResonantLayoutTests testMacScaleAnchorsAtDesignWidth]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantLayoutTests testMacScaleClampBoundariesAreExact]' started.
+Test Case '-[RebornZuneCoreTests.ResonantLayoutTests testMacScaleClampBoundariesAreExact]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantLayoutTests testMacScaleDoesNotDependOnScreenHeight]' started.
+Test Case '-[RebornZuneCoreTests.ResonantLayoutTests testMacScaleDoesNotDependOnScreenHeight]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantLayoutTests testMacScaleIsMonotonicAcrossRange]' started.
+Test Case '-[RebornZuneCoreTests.ResonantLayoutTests testMacScaleIsMonotonicAcrossRange]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantLayoutTests testMacScaleLowerClamp]' started.
+Test Case '-[RebornZuneCoreTests.ResonantLayoutTests testMacScaleLowerClamp]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantLayoutTests testMacScaleOn1512Screen]' started.
+Test Case '-[RebornZuneCoreTests.ResonantLayoutTests testMacScaleOn1512Screen]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantLayoutTests testMacScaleUpperClamp]' started.
+Test Case '-[RebornZuneCoreTests.ResonantLayoutTests testMacScaleUpperClamp]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantLayoutTests testMacWindowScaleTracksDisplayScale]' started.
+Test Case '-[RebornZuneCoreTests.ResonantLayoutTests testMacWindowScaleTracksDisplayScale]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantLayoutTests testSearchCardGridUsesResponsiveGuttersAndActualGridWidth]' started.
+Test Case '-[RebornZuneCoreTests.ResonantLayoutTests testSearchCardGridUsesResponsiveGuttersAndActualGridWidth]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantLayoutTests testWindowSizeEnvironmentDefault]' started.
+Test Case '-[RebornZuneCoreTests.ResonantLayoutTests testWindowSizeEnvironmentDefault]' passed (0.000 seconds).
+Test Suite 'ResonantLayoutTests' passed at 2026-12-20 14:39:14.323.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'ResonantTypographyTests' started at 2026-12-20 14:39:14.323.
+Test Case '-[RebornZuneCoreTests.ResonantTypographyTests testCJKDisablesCaseTransformsAndTracking]' started.
+Test Case '-[RebornZuneCoreTests.ResonantTypographyTests testCJKDisablesCaseTransformsAndTracking]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantTypographyTests testCJKDisplayWeightHasLightMinimum]' started.
+Test Case '-[RebornZuneCoreTests.ResonantTypographyTests testCJKDisplayWeightHasLightMinimum]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantTypographyTests testDisplayTokensUseWindowBreakpoints]' started.
+Test Case '-[RebornZuneCoreTests.ResonantTypographyTests testDisplayTokensUseWindowBreakpoints]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantTypographyTests testDocumentedTypeScaleMatchesDesignSystem]' started.
+Test Case '-[RebornZuneCoreTests.ResonantTypographyTests testDocumentedTypeScaleMatchesDesignSystem]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantTypographyTests testLabelsAndNumericsUseTabularNumerals]' started.
+Test Case '-[RebornZuneCoreTests.ResonantTypographyTests testLabelsAndNumericsUseTabularNumerals]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantTypographyTests testMixedCJKAndLatinKeepsOriginalText]' started.
+Test Case '-[RebornZuneCoreTests.ResonantTypographyTests testMixedCJKAndLatinKeepsOriginalText]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantTypographyTests testTrackingIsConvertedFromEmToPoints]' started.
+Test Case '-[RebornZuneCoreTests.ResonantTypographyTests testTrackingIsConvertedFromEmToPoints]' passed (0.000 seconds).
+Test Suite 'ResonantTypographyTests' passed at 2026-12-20 14:39:14.324.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'SearchSpecAlignmentTests' started at 2026-12-20 14:39:14.324.
+Test Case '-[RebornZuneCoreTests.SearchSpecAlignmentTests testCompactGenreGridUsesFourColumnsAndReadableBottomInset]' started.
+Test Case '-[RebornZuneCoreTests.SearchSpecAlignmentTests testCompactGenreGridUsesFourColumnsAndReadableBottomInset]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.SearchSpecAlignmentTests testExplicitClearAlwaysResetsQueryAndModeWhileEscapeKeepsPrecedence]' started.
+Test Case '-[RebornZuneCoreTests.SearchSpecAlignmentTests testExplicitClearAlwaysResetsQueryAndModeWhileEscapeKeepsPrecedence]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.SearchSpecAlignmentTests testGenreTileCarriesStripeCoverAndAlbumMetadata]' started.
+Test Case '-[RebornZuneCoreTests.SearchSpecAlignmentTests testGenreTileCarriesStripeCoverAndAlbumMetadata]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.SearchSpecAlignmentTests testGenreTileUsesLowercaseTitleAndVisibleHoverSurface]' started.
+Test Case '-[RebornZuneCoreTests.SearchSpecAlignmentTests testGenreTileUsesLowercaseTitleAndVisibleHoverSurface]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.SearchSpecAlignmentTests testMovingFocusAwayWithSelectedSongDoesNotRestoreFirstResponder]' started.
+Test Case '-[RebornZuneCoreTests.SearchSpecAlignmentTests testMovingFocusAwayWithSelectedSongDoesNotRestoreFirstResponder]' passed (0.005 seconds).
+Test Case '-[RebornZuneCoreTests.SearchSpecAlignmentTests testSearchFilterTitlesAndResultCountUseCompleteResults]' started.
+Test Case '-[RebornZuneCoreTests.SearchSpecAlignmentTests testSearchFilterTitlesAndResultCountUseCompleteResults]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.SearchSpecAlignmentTests testSearchSelectionCollapsesOnlyOnFocusTransitionAndKeepsVisibleTint]' started.
+Test Case '-[RebornZuneCoreTests.SearchSpecAlignmentTests testSearchSelectionCollapsesOnlyOnFocusTransitionAndKeepsVisibleTint]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.SearchSpecAlignmentTests testSongSelectionDoesNotKeepQueryActiveAfterFocusLeaves]' started.
+Test Case '-[RebornZuneCoreTests.SearchSpecAlignmentTests testSongSelectionDoesNotKeepQueryActiveAfterFocusLeaves]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.SearchSpecAlignmentTests testWideSearchResultsUseTwoColumnsAndCompactResultsStack]' started.
+Test Case '-[RebornZuneCoreTests.SearchSpecAlignmentTests testWideSearchResultsUseTwoColumnsAndCompactResultsStack]' passed (0.000 seconds).
+Test Suite 'SearchSpecAlignmentTests' passed at 2026-12-20 14:39:14.330.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.006 (0.007) seconds
+Test Suite 'SyntheticTilesTests' started at 2026-12-20 14:39:14.330.
+Test Case '-[RebornZuneCoreTests.SyntheticTilesTests testDifferentSeedsProduceDifferentOutput]' started.
+Test Case '-[RebornZuneCoreTests.SyntheticTilesTests testDifferentSeedsProduceDifferentOutput]' passed (0.019 seconds).
+Test Case '-[RebornZuneCoreTests.SyntheticTilesTests testEachTileHasAtLeastOneImage]' started.
+Test Case '-[RebornZuneCoreTests.SyntheticTilesTests testEachTileHasAtLeastOneImage]' passed (0.011 seconds).
+Test Case '-[RebornZuneCoreTests.SyntheticTilesTests testFrameCountIsTwoOrThree]' started.
+Test Case '-[RebornZuneCoreTests.SyntheticTilesTests testFrameCountIsTwoOrThree]' passed (0.011 seconds).
+Test Case '-[RebornZuneCoreTests.SyntheticTilesTests testNoAdjacentNonUnits]' started.
+Test Case '-[RebornZuneCoreTests.SyntheticTilesTests testNoAdjacentNonUnits]' passed (0.303 seconds).
+Test Case '-[RebornZuneCoreTests.SyntheticTilesTests testNoLongUnitRuns]' started.
+Test Case '-[RebornZuneCoreTests.SyntheticTilesTests testNoLongUnitRuns]' passed (0.275 seconds).
+Test Case '-[RebornZuneCoreTests.SyntheticTilesTests testSeededOutputIsDeterministic]' started.
+Test Case '-[RebornZuneCoreTests.SyntheticTilesTests testSeededOutputIsDeterministic]' passed (0.010 seconds).
+Test Case '-[RebornZuneCoreTests.SyntheticTilesTests testSpanDistributionIsApproximatelyUWP]' started.
+Test Case '-[RebornZuneCoreTests.SyntheticTilesTests testSpanDistributionIsApproximatelyUWP]' passed (1.459 seconds).
+Test Case '-[RebornZuneCoreTests.SyntheticTilesTests testTileBrightnessRangeIsAlbumArtLike]' started.
+Test Case '-[RebornZuneCoreTests.SyntheticTilesTests testTileBrightnessRangeIsAlbumArtLike]' passed (0.054 seconds).
+Test Case '-[RebornZuneCoreTests.SyntheticTilesTests testTileWallEntriesHaveUniqueIDs]' started.
+Test Case '-[RebornZuneCoreTests.SyntheticTilesTests testTileWallEntriesHaveUniqueIDs]' passed (0.003 seconds).
+Test Suite 'SyntheticTilesTests' passed at 2026-12-20 14:39:16.477.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 2.145 (2.146) seconds
+Test Suite 'TileEntryAnimationTests' started at 2026-12-20 14:39:16.477.
+Test Case '-[RebornZuneCoreTests.TileEntryAnimationTests testCustomDurationsArePropagated]' started.
+Test Case '-[RebornZuneCoreTests.TileEntryAnimationTests testCustomDurationsArePropagated]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.TileEntryAnimationTests testCustomStepProducesProportionalDelays]' started.
+Test Case '-[RebornZuneCoreTests.TileEntryAnimationTests testCustomStepProducesProportionalDelays]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.TileEntryAnimationTests testNegativeWaveIndexWraps]' started.
+Test Case '-[RebornZuneCoreTests.TileEntryAnimationTests testNegativeWaveIndexWraps]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.TileEntryAnimationTests testWaveDelaysAreEvenlyStepped]' started.
+Test Case '-[RebornZuneCoreTests.TileEntryAnimationTests testWaveDelaysAreEvenlyStepped]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.TileEntryAnimationTests testWaveModuloWraps]' started.
+Test Case '-[RebornZuneCoreTests.TileEntryAnimationTests testWaveModuloWraps]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.TileEntryAnimationTests testZuneSeededRNGIsDeterministic]' started.
+Test Case '-[RebornZuneCoreTests.TileEntryAnimationTests testZuneSeededRNGIsDeterministic]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.TileEntryAnimationTests testZuneSeededRNGZeroSeedIsStable]' started.
+Test Case '-[RebornZuneCoreTests.TileEntryAnimationTests testZuneSeededRNGZeroSeedIsStable]' passed (0.000 seconds).
+Test Suite 'TileEntryAnimationTests' passed at 2026-12-20 14:39:16.478.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'TileFlipCoordinatorTests' started at 2026-12-20 14:39:16.478.
+Test Case '-[RebornZuneCoreTests.TileFlipCoordinatorTests testEligibleSubsetIsFirst80Percent]' started.
+Test Case '-[RebornZuneCoreTests.TileFlipCoordinatorTests testEligibleSubsetIsFirst80Percent]' passed (0.637 seconds).
+Test Case '-[RebornZuneCoreTests.TileFlipCoordinatorTests testEmptyPoolSkipsTicks]' started.
+Test Case '-[RebornZuneCoreTests.TileFlipCoordinatorTests testEmptyPoolSkipsTicks]' passed (0.214 seconds).
+Test Case '-[RebornZuneCoreTests.TileFlipCoordinatorTests testIdempotentStart]' started.
+Test Case '-[RebornZuneCoreTests.TileFlipCoordinatorTests testIdempotentStart]' passed (0.517 seconds).
+Test Case '-[RebornZuneCoreTests.TileFlipCoordinatorTests testNilPoolFallsBackToDefaultPool]' started.
+Test Case '-[RebornZuneCoreTests.TileFlipCoordinatorTests testNilPoolFallsBackToDefaultPool]' passed (0.311 seconds).
+Test Case '-[RebornZuneCoreTests.TileFlipCoordinatorTests testPoolProviderNarrowsEligibleIndices]' started.
+Test Case '-[RebornZuneCoreTests.TileFlipCoordinatorTests testPoolProviderNarrowsEligibleIndices]' passed (0.639 seconds).
+Test Case '-[RebornZuneCoreTests.TileFlipCoordinatorTests testStartInitializesPulses]' started.
+Test Case '-[RebornZuneCoreTests.TileFlipCoordinatorTests testStartInitializesPulses]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.TileFlipCoordinatorTests testStartWithZeroTileCountIsNoOp]' started.
+Test Case '-[RebornZuneCoreTests.TileFlipCoordinatorTests testStartWithZeroTileCountIsNoOp]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.TileFlipCoordinatorTests testStopCancelsTask]' started.
+Test Case '-[RebornZuneCoreTests.TileFlipCoordinatorTests testStopCancelsTask]' passed (0.516 seconds).
+Test Suite 'TileFlipCoordinatorTests' passed at 2026-12-20 14:39:19.312.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 2.833 (2.834) seconds
+Test Suite 'TileSpanTests' started at 2026-12-20 14:39:19.312.
+Test Case '-[RebornZuneCoreTests.TileSpanTests testDistributionWithSeededRNG]' started.
+Test Case '-[RebornZuneCoreTests.TileSpanTests testDistributionWithSeededRNG]' passed (0.006 seconds).
+Test Case '-[RebornZuneCoreTests.TileSpanTests testRawValuesMatchSpanSides]' started.
+Test Case '-[RebornZuneCoreTests.TileSpanTests testRawValuesMatchSpanSides]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.TileSpanTests testSeededRNGIsDeterministic]' started.
+Test Case '-[RebornZuneCoreTests.TileSpanTests testSeededRNGIsDeterministic]' passed (0.000 seconds).
+Test Suite 'TileSpanTests' passed at 2026-12-20 14:39:19.319.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.007 (0.007) seconds
+Test Suite 'TileWallExpansionTests' started at 2026-12-20 14:39:19.319.
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testCacheHitOnIdenticalKey]' started.
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testCacheHitOnIdenticalKey]' passed (0.126 seconds).
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testCacheInvalidatesOnSourceChange]' started.
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testCacheInvalidatesOnSourceChange]' passed (0.384 seconds).
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testCacheMissOnCellBoundaryCrossing]' started.
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testCacheMissOnCellBoundaryCrossing]' passed (0.254 seconds).
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testCacheToleratesSubCellResize]' started.
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testCacheToleratesSubCellResize]' passed (0.123 seconds).
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testExpandedIDsAreStableAcrossCalls]' started.
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testExpandedIDsAreStableAcrossCalls]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testExpandedPrefixSurvivesPanelGrowth]' started.
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testExpandedPrefixSurvivesPanelGrowth]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testExpandedWithDifferentSeedProducesDifferentIDs]' started.
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testExpandedWithDifferentSeedProducesDifferentIDs]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testExpansionIDDoesNotCollideWithinAWall]' started.
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testExpansionIDDoesNotCollideWithinAWall]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testExpansionIDIsDeterministic]' started.
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testExpansionIDIsDeterministic]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testExpansionIDVariesWithSeedAndIndex]' started.
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testExpansionIDVariesWithSeedAndIndex]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testFrozenPanelCoversScreenPlusOneLargeTile]' started.
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testFrozenPanelCoversScreenPlusOneLargeTile]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testFrozenPanelFallsBackToEntryWhenScreenUnknown]' started.
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testFrozenPanelFallsBackToEntryWhenScreenUnknown]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testFrozenPanelKeepsEntryWhenEntryExceedsScreen]' started.
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testFrozenPanelKeepsEntryWhenEntryExceedsScreen]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testLightingFrameIntervalIsCappedAt15fps]' started.
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testLightingFrameIntervalIsCappedAt15fps]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testSourcePassthroughWhenSourceCoversPanel]' started.
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testSourcePassthroughWhenSourceCoversPanel]' passed (0.005 seconds).
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testVisibleTileIndicesEmptyWhenViewportMissesWall]' started.
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testVisibleTileIndicesEmptyWhenViewportMissesWall]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testVisibleTileIndicesHitsLargeTileOnly]' started.
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testVisibleTileIndicesHitsLargeTileOnly]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testVisibleTileIndicesReturnsIntersectingTilesInOrder]' started.
+Test Case '-[RebornZuneCoreTests.TileWallExpansionTests testVisibleTileIndicesReturnsIntersectingTilesInOrder]' passed (0.000 seconds).
+Test Suite 'TileWallExpansionTests' passed at 2026-12-20 14:39:20.215.
+	 Executed 18 tests, with 0 failures (0 unexpected) in 0.896 (0.897) seconds
+Test Suite 'TrackAvailabilityTests' started at 2026-12-20 14:39:20.215.
+Test Case '-[RebornZuneCoreTests.TrackAvailabilityTests testImportedTrackBecomesMissingOnlyAfterItsFileDisappears]' started.
+Test Case '-[RebornZuneCoreTests.TrackAvailabilityTests testImportedTrackBecomesMissingOnlyAfterItsFileDisappears]' passed (0.012 seconds).
+Test Case '-[RebornZuneCoreTests.TrackAvailabilityTests testTrackOutsideAvailableSourcesIsUnknownRatherThanMissing]' started.
+Test Case '-[RebornZuneCoreTests.TrackAvailabilityTests testTrackOutsideAvailableSourcesIsUnknownRatherThanMissing]' passed (0.004 seconds).
+Test Suite 'TrackAvailabilityTests' passed at 2026-12-20 14:39:20.231.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.015 (0.016) seconds
+Test Suite 'TrackPickerTests' started at 2026-12-20 14:39:20.231.
+Test Case '-[RebornZuneCoreTests.TrackPickerTests testSearchMatchesTitleArtistAndAlbumWithoutHidingOtherChoices]' started.
+Test Case '-[RebornZuneCoreTests.TrackPickerTests testSearchMatchesTitleArtistAndAlbumWithoutHidingOtherChoices]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.TrackPickerTests testSelectionConfirmsInDisplayOrderRatherThanClickOrder]' started.
+Test Case '-[RebornZuneCoreTests.TrackPickerTests testSelectionConfirmsInDisplayOrderRatherThanClickOrder]' passed (0.000 seconds).
+Test Suite 'TrackPickerTests' passed at 2026-12-20 14:39:20.231.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'UpNextInteractionStateTests' started at 2026-12-20 14:39:20.231.
+Test Case '-[RebornZuneCoreTests.UpNextInteractionStateTests testEscapeClosesDrawerBeforeExitingNowPlaying]' started.
+Test Case '-[RebornZuneCoreTests.UpNextInteractionStateTests testEscapeClosesDrawerBeforeExitingNowPlaying]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.UpNextInteractionStateTests testEscapeFromRailExitsNowPlayingWithoutChangingRailState]' started.
+Test Case '-[RebornZuneCoreTests.UpNextInteractionStateTests testEscapeFromRailExitsNowPlayingWithoutChangingRailState]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.UpNextInteractionStateTests testMiniPlayerCanReopenAnAlreadyOpenQueueWhenEnteringNowPlaying]' started.
+Test Case '-[RebornZuneCoreTests.UpNextInteractionStateTests testMiniPlayerCanReopenAnAlreadyOpenQueueWhenEnteringNowPlaying]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.UpNextInteractionStateTests testOpenStateSurvivesWidthThresholdAndDismissalIsNarrowOnly]' started.
+Test Case '-[RebornZuneCoreTests.UpNextInteractionStateTests testOpenStateSurvivesWidthThresholdAndDismissalIsNarrowOnly]' passed (0.000 seconds).
+Test Suite 'UpNextInteractionStateTests' passed at 2026-12-20 14:39:20.232.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.000 (0.001) seconds
+Test Suite 'VariableSpanLayoutTests' started at 2026-12-20 14:39:20.232.
+Test Case '-[RebornZuneCoreTests.VariableSpanLayoutTests testCellsPerRowCeilBehavior]' started.
+Test Case '-[RebornZuneCoreTests.VariableSpanLayoutTests testCellsPerRowCeilBehavior]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.VariableSpanLayoutTests testLayoutTypeIsPublicAndConformsToLayoutProtocol]' started.
+Test Case '-[RebornZuneCoreTests.VariableSpanLayoutTests testLayoutTypeIsPublicAndConformsToLayoutProtocol]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.VariableSpanLayoutTests testPackEmptySpansReturnsEmpty]' started.
+Test Case '-[RebornZuneCoreTests.VariableSpanLayoutTests testPackEmptySpansReturnsEmpty]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.VariableSpanLayoutTests testPackMediumPushesUnitsAround]' started.
+Test Case '-[RebornZuneCoreTests.VariableSpanLayoutTests testPackMediumPushesUnitsAround]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.VariableSpanLayoutTests testPackOversizeSpanFallsBackToUnit]' started.
+Test Case '-[RebornZuneCoreTests.VariableSpanLayoutTests testPackOversizeSpanFallsBackToUnit]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.VariableSpanLayoutTests testPackPreservesOriginalSpanSizes]' started.
+Test Case '-[RebornZuneCoreTests.VariableSpanLayoutTests testPackPreservesOriginalSpanSizes]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.VariableSpanLayoutTests testPackUnitsRunLeftToRightThenWrap]' started.
+Test Case '-[RebornZuneCoreTests.VariableSpanLayoutTests testPackUnitsRunLeftToRightThenWrap]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.VariableSpanLayoutTests testPackZeroCellsPerRowReturnsEmpty]' started.
+Test Case '-[RebornZuneCoreTests.VariableSpanLayoutTests testPackZeroCellsPerRowReturnsEmpty]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.VariableSpanLayoutTests testResolvedWidthFallsBackForUnspecifiedProposal]' started.
+Test Case '-[RebornZuneCoreTests.VariableSpanLayoutTests testResolvedWidthFallsBackForUnspecifiedProposal]' passed (0.000 seconds).
+Test Suite 'VariableSpanLayoutTests' passed at 2026-12-20 14:39:20.233.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'WallTimeTests' started at 2026-12-20 14:39:20.233.
+Test Case '-[RebornZuneCoreTests.WallTimeTests testWallNowAdvancesWhenIdle]' started.
+Test Case '-[RebornZuneCoreTests.WallTimeTests testWallNowAdvancesWhenIdle]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.WallTimeTests testWallNowFreezesWhileActive]' started.
+Test Case '-[RebornZuneCoreTests.WallTimeTests testWallNowFreezesWhileActive]' passed (0.257 seconds).
+Test Case '-[RebornZuneCoreTests.WallTimeTests testWallNowResumesContinuouslyAfterSuspension]' started.
+Test Case '-[RebornZuneCoreTests.WallTimeTests testWallNowResumesContinuouslyAfterSuspension]' passed (0.715 seconds).
+Test Suite 'WallTimeTests' passed at 2026-12-20 14:39:21.205.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.972 (0.972) seconds
+Test Suite 'Wave2DetailLayoutTests' started at 2026-12-20 14:39:21.205.
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testCompactHeaderTokenAndCollapseThreshold]' started.
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testCompactHeaderTokenAndCollapseThreshold]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testCompactLibraryStatusUsesScrollableCompactInsets]' started.
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testCompactLibraryStatusUsesScrollableCompactInsets]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testCompactTwoLineAlbumHeroAlignsActionAndCoverBottoms]' started.
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testCompactTwoLineAlbumHeroAlignsActionAndCoverBottoms]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testMinimumWindowTrackViewportFitsSevenRowsAfterCollapse]' started.
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testMinimumWindowTrackViewportFitsSevenRowsAfterCollapse]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testMosaicCellsCanFillTheirTwoCoverRectsWithoutAspectRatioOverflow]' started.
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testMosaicCellsCanFillTheirTwoCoverRectsWithoutAspectRatioOverflow]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testNewPivotAndCompactTrackGeometryMatchesHomeArtboards]' started.
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testNewPivotAndCompactTrackGeometryMatchesHomeArtboards]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testResponsiveDisplayTitlesUseTokenStepsAndCJKRules]' started.
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testResponsiveDisplayTitlesUseTokenStepsAndCJKRules]' passed (0.000 seconds).
+Test Suite 'Wave2DetailLayoutTests' passed at 2026-12-20 14:39:21.207.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'Wave2PanoramaTests' started at 2026-12-20 14:39:21.207.
+Test Case '-[RebornZuneCoreTests.Wave2PanoramaTests testArrowKeysAndPagerWrapThroughAvailablePanels]' started.
+Test Case '-[RebornZuneCoreTests.Wave2PanoramaTests testArrowKeysAndPagerWrapThroughAvailablePanels]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2PanoramaTests testEscapeRequiresAnActiveCancellableGestureAndPassesThroughControls]' started.
+Test Case '-[RebornZuneCoreTests.Wave2PanoramaTests testEscapeRequiresAnActiveCancellableGestureAndPassesThroughControls]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2PanoramaTests testFocusedMiniPlayerScrubberOwnsArrowKeysBeforePanorama]' started.
+Test Case '-[RebornZuneCoreTests.Wave2PanoramaTests testFocusedMiniPlayerScrubberOwnsArrowKeysBeforePanorama]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2PanoramaTests testIndependentArrowsUseTheExistingTargetAndSingleAlbumDoesNotPage]' started.
+Test Case '-[RebornZuneCoreTests.Wave2PanoramaTests testIndependentArrowsUseTheExistingTargetAndSingleAlbumDoesNotPage]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2PanoramaTests testLegacyTopScrubberPositionCanPageButNewTrackEdgesCannot]' started.
+Test Case '-[RebornZuneCoreTests.Wave2PanoramaTests testLegacyTopScrubberPositionCanPageButNewTrackEdgesCannot]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2PanoramaTests testPagerHitTargetMeetsMinimum]' started.
+Test Case '-[RebornZuneCoreTests.Wave2PanoramaTests testPagerHitTargetMeetsMinimum]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2PanoramaTests testPagerUsesTheShortestWrappedDirection]' started.
+Test Case '-[RebornZuneCoreTests.Wave2PanoramaTests testPagerUsesTheShortestWrappedDirection]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2PanoramaTests testTwoAlbumLibraryKeepsNextPanelOnTheRight]' started.
+Test Case '-[RebornZuneCoreTests.Wave2PanoramaTests testTwoAlbumLibraryKeepsNextPanelOnTheRight]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2PanoramaTests testWindowArrowPagingLeavesTextEditingAndSheetsAlone]' started.
+Test Case '-[RebornZuneCoreTests.Wave2PanoramaTests testWindowArrowPagingLeavesTextEditingAndSheetsAlone]' passed (0.000 seconds).
+Test Suite 'Wave2PanoramaTests' passed at 2026-12-20 14:39:21.208.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'Wave2RoutingTests' started at 2026-12-20 14:39:21.208.
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testAlbumsScrollOffsetSurvivesDetailRoundTrip]' started.
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testAlbumsScrollOffsetSurvivesDetailRoundTrip]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testAlbumsSortSurvivesArtistAndBackNavigation]' started.
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testAlbumsSortSurvivesArtistAndBackNavigation]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testAmbiguousExactNamesDoNotResolveToAnArbitraryItem]' started.
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testAmbiguousExactNamesDoNotResolveToAnArbitraryItem]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testCurrentDetailNavigationRequestRemainsValidUntilItNavigates]' started.
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testCurrentDetailNavigationRequestRemainsValidUntilItNavigates]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testDetailNavigationRequestIsDiscardedAfterRouteChange]' started.
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testDetailNavigationRequestIsDiscardedAfterRouteChange]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testForwardHistoryPairsWithBackAndClearsOnNewNavigation]' started.
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testForwardHistoryPairsWithBackAndClearsOnNewNavigation]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testGenreRouteIsASearchDetailWithWorkingBackNavigation]' started.
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testGenreRouteIsASearchDetailWithWorkingBackNavigation]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testHomeFocusRequestsCoverPagerAndReturningFromDetail]' started.
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testHomeFocusRequestsCoverPagerAndReturningFromDetail]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testHomePanelSurvivesAlbumDetailRoundTrip]' started.
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testHomePanelSurvivesAlbumDetailRoundTrip]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testLibraryStatusNeverLosesPivotChromeOnHomeOrAlbumRoutes]' started.
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testLibraryStatusNeverLosesPivotChromeOnHomeOrAlbumRoutes]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testNewerDetailNavigationRequestSupersedesOlderRequest]' started.
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testNewerDetailNavigationRequestSupersedesOlderRequest]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testNotFoundSuppressesOnlyItsDuplicateSharedBackRow]' started.
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testNotFoundSuppressesOnlyItsDuplicateSharedBackRow]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testNowPlayingHasABackExitEvenWithoutHistory]' started.
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testNowPlayingHasABackExitEvenWithoutHistory]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testOpeningAlbumFromGenreRestoresAllTracksFromLibrary]' started.
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testOpeningAlbumFromGenreRestoresAllTracksFromLibrary]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testOpeningAlbumFromSearchRestoresAllTracksFromLibrary]' started.
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testOpeningAlbumFromSearchRestoresAllTracksFromLibrary]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testPartialAlbumAndArtistNamesDoNotResolve]' started.
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testPartialAlbumAndArtistNamesDoNotResolve]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testSearchShowAllConsumesBackBeforeRouterLeavesSearch]' started.
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testSearchShowAllConsumesBackBeforeRouterLeavesSearch]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testUnknownAlbumAndArtistNeverFallBackToFirstLibraryItem]' started.
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testUnknownAlbumAndArtistNeverFallBackToFirstLibraryItem]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testWhitespaceOnlyDetailRoutesAreRejected]' started.
+Test Case '-[RebornZuneCoreTests.Wave2RoutingTests testWhitespaceOnlyDetailRoutesAreRejected]' passed (0.000 seconds).
+Test Suite 'Wave2RoutingTests' passed at 2026-12-20 14:39:21.211.
+	 Executed 19 tests, with 0 failures (0 unexpected) in 0.002 (0.003) seconds
+Test Suite 'Wave2ShortcutTests' started at 2026-12-20 14:39:21.211.
+Test Case '-[RebornZuneCoreTests.Wave2ShortcutTests testAlbumAndArtistBackReturnToTheirSourcesAndSheetsKeepPrecedence]' started.
+Test Case '-[RebornZuneCoreTests.Wave2ShortcutTests testAlbumAndArtistBackReturnToTheirSourcesAndSheetsKeepPrecedence]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2ShortcutTests testAlbumMenuDismissalDefersEscapeUntilNextRunLoop]' started.
+Test Case '-[RebornZuneCoreTests.Wave2ShortcutTests testAlbumMenuDismissalDefersEscapeUntilNextRunLoop]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2ShortcutTests testDismissedAlbumMenuSuppressesEscapeWithinDismissalWindow]' started.
+Test Case '-[RebornZuneCoreTests.Wave2ShortcutTests testDismissedAlbumMenuSuppressesEscapeWithinDismissalWindow]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2ShortcutTests testFocusRingUsesOuterInkTokenWithLayoutClearance]' started.
+Test Case '-[RebornZuneCoreTests.Wave2ShortcutTests testFocusRingUsesOuterInkTokenWithLayoutClearance]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2ShortcutTests testForwardNewPlaylistAndUndoCommandsReachTheirPublicActions]' started.
+Test Case '-[RebornZuneCoreTests.Wave2ShortcutTests testForwardNewPlaylistAndUndoCommandsReachTheirPublicActions]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2ShortcutTests testGenreAndPlaylistEscapeRoutesAndModalPrecedence]' started.
+Test Case '-[RebornZuneCoreTests.Wave2ShortcutTests testGenreAndPlaylistEscapeRoutesAndModalPrecedence]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2ShortcutTests testPresentedPlaylistSheetBlocksBackgroundCommandsIncludingUndo]' started.
+Test Case '-[RebornZuneCoreTests.Wave2ShortcutTests testPresentedPlaylistSheetBlocksBackgroundCommandsIncludingUndo]' passed (0.000 seconds).
+Test Suite 'Wave2ShortcutTests' passed at 2026-12-20 14:39:21.212.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'Wave2TrackInteractionTests' started at 2026-12-20 14:39:21.212.
+Test Case '-[RebornZuneCoreTests.Wave2TrackInteractionTests testModifierClickMappingPreservesMultipleSelection]' started.
+Test Case '-[RebornZuneCoreTests.Wave2TrackInteractionTests testModifierClickMappingPreservesMultipleSelection]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2TrackInteractionTests testSingleClickSelectsWithoutPlayingAndActivationPlays]' started.
+Test Case '-[RebornZuneCoreTests.Wave2TrackInteractionTests testSingleClickSelectsWithoutPlayingAndActivationPlays]' passed (0.000 seconds).
+Test Suite 'Wave2TrackInteractionTests' passed at 2026-12-20 14:39:21.213.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'Wave3MiniPlayerTests' started at 2026-12-20 14:39:21.213.
+Test Case '-[RebornZuneCoreTests.Wave3MiniPlayerTests testCenterColumnWidthLeavesTwentyFourPointSideGutters]' started.
+Test Case '-[RebornZuneCoreTests.Wave3MiniPlayerTests testCenterColumnWidthLeavesTwentyFourPointSideGutters]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave3MiniPlayerTests testComponentGeometryMatchesDesignTokens]' started.
+Test Case '-[RebornZuneCoreTests.Wave3MiniPlayerTests testComponentGeometryMatchesDesignTokens]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave3MiniPlayerTests testNextPreviewDoesNotReserveSpaceWithoutANextTrack]' started.
+Test Case '-[RebornZuneCoreTests.Wave3MiniPlayerTests testNextPreviewDoesNotReserveSpaceWithoutANextTrack]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave3MiniPlayerTests testNextPreviewRequiresWideBreakpointAndActualSideColumnSpace]' started.
+Test Case '-[RebornZuneCoreTests.Wave3MiniPlayerTests testNextPreviewRequiresWideBreakpointAndActualSideColumnSpace]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave3MiniPlayerTests testRenderedPlayDiscUsesDesignVerticalCenter]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Sources/RebornZuneCore/Views/Resonant/MiniPlayer.swift:304: warning: -[RebornZuneCoreTests.Wave3MiniPlayerTests testRenderedPlayDiscUsesDesignVerticalCenter] : Accessing FocusState's value outside of the body of a View. This will result in a constant Binding of the initial value and will not update.
+Test Case '-[RebornZuneCoreTests.Wave3MiniPlayerTests testRenderedPlayDiscUsesDesignVerticalCenter]' passed (0.482 seconds).
+Test Case '-[RebornZuneCoreTests.Wave3MiniPlayerTests testScrubberGeometryReadsFirstEventFrameAcrossResizeAndReattachment]' started.
+Test Case '-[RebornZuneCoreTests.Wave3MiniPlayerTests testScrubberGeometryReadsFirstEventFrameAcrossResizeAndReattachment]' passed (0.007 seconds).
+Test Case '-[RebornZuneCoreTests.Wave3MiniPlayerTests testScrubberInputViewFillsTwentyEightPointsAtTopOfMiniPlayer]' started.
+Test Case '-[RebornZuneCoreTests.Wave3MiniPlayerTests testScrubberInputViewFillsTwentyEightPointsAtTopOfMiniPlayer]' passed (0.094 seconds).
+Test Suite 'Wave3MiniPlayerTests' passed at 2026-12-20 14:39:21.796.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.583 (0.584) seconds
+Test Suite 'Wave3NowPlayingTests' started at 2026-12-20 14:39:21.796.
+Test Case '-[RebornZuneCoreTests.Wave3NowPlayingTests testBackControlUsesTrafficLightSafeGeometry]' started.
+Test Case '-[RebornZuneCoreTests.Wave3NowPlayingTests testBackControlUsesTrafficLightSafeGeometry]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave3NowPlayingTests testNowPlayingContainsNoFakeFavoriteStateOrHeartControl]' started.
+Test Case '-[RebornZuneCoreTests.Wave3NowPlayingTests testNowPlayingContainsNoFakeFavoriteStateOrHeartControl]' passed (0.002 seconds).
+Test Case '-[RebornZuneCoreTests.Wave3NowPlayingTests testNowPlayingUsesFinalScrims]' started.
+Test Case '-[RebornZuneCoreTests.Wave3NowPlayingTests testNowPlayingUsesFinalScrims]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.Wave3NowPlayingTests testUpNextRailAndCoverGeometryMatchDesignTokens]' started.
+Test Case '-[RebornZuneCoreTests.Wave3NowPlayingTests testUpNextRailAndCoverGeometryMatchDesignTokens]' passed (0.000 seconds).
+Test Suite 'Wave3NowPlayingTests' passed at 2026-12-20 14:39:21.800.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.003 (0.003) seconds
+Test Suite 'Wave3ScrubberTests' started at 2026-12-20 14:39:21.800.
+Test Case '-[RebornZuneCoreTests.Wave3ScrubberTests testClickAndDragCommitOnlyOnReleaseAndClampThroughTimeMapping]' started.
+Test Case '-[RebornZuneCoreTests.Wave3ScrubberTests testClickAndDragCommitOnlyOnReleaseAndClampThroughTimeMapping]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave3ScrubberTests testDragCancellationRestoresOriginalTimeWithoutCommitting]' started.
+Test Case '-[RebornZuneCoreTests.Wave3ScrubberTests testDragCancellationRestoresOriginalTimeWithoutCommitting]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave3ScrubberTests testFocusRingClearsThumbAndActiveTrackWithinHitTarget]' started.
+Test Case '-[RebornZuneCoreTests.Wave3ScrubberTests testFocusRingClearsThumbAndActiveTrackWithinHitTarget]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave3ScrubberTests testHourDurationsAndVoiceOverValueIncludeHoursAndTotal]' started.
+Test Case '-[RebornZuneCoreTests.Wave3ScrubberTests testHourDurationsAndVoiceOverValueIncludeHoursAndTotal]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave3ScrubberTests testHoverTooltipUsesThePointerTimeRatherThanPlaybackTime]' started.
+Test Case '-[RebornZuneCoreTests.Wave3ScrubberTests testHoverTooltipUsesThePointerTimeRatherThanPlaybackTime]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave3ScrubberTests testInvalidGeometryDoesNotProduceAnInvalidScrubTime]' started.
+Test Case '-[RebornZuneCoreTests.Wave3ScrubberTests testInvalidGeometryDoesNotProduceAnInvalidScrubTime]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave3ScrubberTests testKeyboardFocusEmphasizesTrackWithoutRequiringPointerHover]' started.
+Test Case '-[RebornZuneCoreTests.Wave3ScrubberTests testKeyboardFocusEmphasizesTrackWithoutRequiringPointerHover]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave3ScrubberTests testPointerPositionMapsToClampedScrubTime]' started.
+Test Case '-[RebornZuneCoreTests.Wave3ScrubberTests testPointerPositionMapsToClampedScrubTime]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave3ScrubberTests testScrubberGeometryMatchesDesignTokens]' started.
+Test Case '-[RebornZuneCoreTests.Wave3ScrubberTests testScrubberGeometryMatchesDesignTokens]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave3ScrubberTests testSeekingRequiresAKnownPositiveFiniteDuration]' started.
+Test Case '-[RebornZuneCoreTests.Wave3ScrubberTests testSeekingRequiresAKnownPositiveFiniteDuration]' passed (0.000 seconds).
+Test Suite 'Wave3ScrubberTests' passed at 2026-12-20 14:39:21.801.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'RebornZuneCoreTests.xctest' passed at 2026-12-20 14:39:21.801.
+	 Executed 590 tests, with 3 tests skipped and 0 failures (0 unexpected) in 30.547 (30.585) seconds
+Test Suite 'All tests' passed at 2026-12-20 14:39:21.801.
+	 Executed 590 tests, with 3 tests skipped and 0 failures (0 unexpected) in 30.547 (30.589) seconds
+◇ Test run started.
+↳ Testing Library Version: 2503
+↳ Target Platform: arm64e-apple-macos14.0
+✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.

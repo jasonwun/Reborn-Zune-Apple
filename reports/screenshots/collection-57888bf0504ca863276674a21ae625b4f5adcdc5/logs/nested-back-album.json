@@ -1,0 +1,65 @@
+{
+  "id": "28a9896d-64e6-498c-87ac-662d8c1036cb",
+  "ok": true,
+  "result": {
+    "snapshot": {
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 70275)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n0 standard window Reborn Zune\n\t215 button home\n\t216 button albums\n\t217 button playlists\n\t218 button artists\n\t219 button search\n\t220 button Settings\n\t221 button Back to artist\n\t77 button Open Now Playing\n\t78 text 0:00\n\t79 button —\n\t80 container (disabled) Playback position 0:00 / 0:00, Secondary Actions: increment, decrement\n\t81 text 0:00\n\t82 button (disabled) Shuffle\n\t83 button (disabled) Back\n\t84 button (disabled) Play\n\t85 button (disabled) Forward\n\t86 button (disabled) Repeat 1\n\t87 image Volume High\n\t88 slider (settable) Volume, Value: 100, Secondary Actions: increment, decrement\n\t\t89 value indicator\n\t90 button Up Next\n\t222 scroll area, Secondary Actions: scroll up, scroll down\n\t\t223 list, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t224 image\n\t\t\t225 text long island city\n\t\t\t226 button Wayne Holloway\n\t\t\t227 text 2024, 11 tracks, 42:18\n\t\t\t228 button play album\n\t\t\t229 button shuffle\n\t\t\t230 button Add album to playlist\n\t\t\t231 button More album actions\n\t\t\t232 text Anchor, Wayne Holloway, 3:51\n\t\t\t233 text Borrowed Window, Wayne Holloway, 3:51\n\t\t\t234 text Bridge Hours, Wayne Holloway, 3:51\n\t\t\t235 text Drift, Wayne Holloway, 3:51\n\t\t\t236 text East River, 4 AM, Wayne Holloway, 3:51\n\t\t\t237 text Heliotrope, Wayne Holloway, 3:51\n\t\t\t238 text Hold, Wayne Holloway, 3:51\n\t\t\t239 text Inland, Wayne Holloway, 3:51\n\t\t\t240 text Pin Lights, Wayne Holloway, 3:51\n\t\t\t241 text See You at the Bridge, Wayne Holloway, 3:51\n\t\t\t242 text Time and Space, Wayne Holloway, 3:51\n\t\t243 scroll bar 0\n\t\t\t244 value indicator 0\n\t\t\t245 increment arrow button\n\t\t\t246 decrement arrow button\n\t\t\t247 increment page button\n\t\t\t248 decrement page button\n\t91 close button\n\t92 full screen button, Secondary Actions: zoom the window\n\t93 minimize button\n\nNo UI element is currently focused.",
+      "truncation": {
+        "maxNodes": 1200,
+        "maxDepth": 64,
+        "maxDepthReached": false,
+        "truncated": false
+      },
+      "elementCount": 52,
+      "window": {
+        "title": "Reborn Zune",
+        "screenIndex": 0,
+        "x": 0,
+        "height": 900,
+        "id": 67438,
+        "isMinimized": false,
+        "platform": {
+          "layer": 0
+        },
+        "width": 1440,
+        "isOffscreen": false,
+        "y": 33
+      },
+      "coordinateSpace": "window",
+      "id": "B17AFC4A-4567-48A0-A9A6-BD139CB5DD11",
+      "disabledElementIndexes": [
+        80,
+        82,
+        83,
+        84,
+        85,
+        86
+      ],
+      "app": {
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "pid": 70275,
+        "name": "Reborn Zune"
+      },
+      "focusedElementId": null
+    },
+    "screenshot": null,
+    "screenshotStatus": {
+      "state": "skipped",
+      "reason": "no_screenshot_flag"
+    },
+    "action": {
+      "delivery": "background",
+      "fallbackReason": null,
+      "path": "accessibility",
+      "targetWindowId": 67438,
+      "actionName": "AXPress",
+      "verification": {
+        "state": "unverified",
+        "reason": "accessibility_action_unasserted"
+      }
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

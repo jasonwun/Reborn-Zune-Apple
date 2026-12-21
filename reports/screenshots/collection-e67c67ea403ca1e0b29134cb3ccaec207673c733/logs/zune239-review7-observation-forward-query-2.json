@@ -1,0 +1,47 @@
+{
+  "id": "41a4318e-310a-48d3-8d24-f408b84a202b",
+  "ok": true,
+  "result": {
+    "snapshot": {
+      "coordinateSpace": "window",
+      "window": {
+        "screenIndex": 0,
+        "width": 1100,
+        "y": 33,
+        "platform": {
+          "layer": 0
+        },
+        "title": "Reborn Zune",
+        "x": 0,
+        "isMinimized": false,
+        "isOffscreen": false,
+        "id": 67976,
+        "height": 700
+      },
+      "elementCount": 55,
+      "disabledElementIndexes": [],
+      "id": "98D1A0D7-4A17-4857-ACC8-10879F1F17A0",
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 27080)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n1 of 55 elements match \"button Forward\"; showing them with their ancestors.\n0 standard window Reborn Zune\n\t22 button Forward\n\nThe focused UI element is 1 button home.",
+      "focusedElementId": 1,
+      "app": {
+        "name": "Reborn Zune",
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "pid": 27080
+      },
+      "truncation": {
+        "truncated": false,
+        "maxNodes": 1200,
+        "maxDepthReached": false,
+        "maxDepth": 64
+      }
+    },
+    "screenshot": null,
+    "screenshotStatus": {
+      "state": "skipped",
+      "reason": "no_screenshot_flag"
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

@@ -249,6 +249,10 @@ private struct ResonantHost: View {
                     }
                     return await library.trackPickerTracks(matching: query)
                 },
+                trackAvailability: { track in
+                    if Self.usesDemoLibrary { return .unknown }
+                    return await library.trackAvailability(for: track)
+                },
                 searchClient: Self.usesDemoLibrary ? demoSearchClient(library: resonantLibrary) : LibrarySearchClient(
                     search: { query in try await library.search(matching: query) },
                     genres: { try await library.searchGenres() },

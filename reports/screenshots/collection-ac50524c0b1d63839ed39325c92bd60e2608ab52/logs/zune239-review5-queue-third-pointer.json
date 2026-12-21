@@ -1,0 +1,65 @@
+{
+  "id": "8d3a77b0-e7ac-4241-8652-7e832298142c",
+  "ok": true,
+  "result": {
+    "screenshotStatus": {
+      "state": "captured",
+      "metadata": {
+        "engine": "screenCaptureKit",
+        "windowId": 67714
+      }
+    },
+    "snapshot": {
+      "app": {
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "name": "Reborn Zune",
+        "pid": 35350
+      },
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 35350)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n0 standard window Reborn Zune\n\t1 button home\n\t2 button albums\n\t3 button playlists\n\t4 button artists\n\t5 button search\n\t6 button Settings\n\t31 button Back to playlists\n\t32 scroll area, Secondary Actions: scroll up, scroll down\n\t\t33 list, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t34 text 夜航电台\n\t\t\t35 text 3 songs · 12 min\n\t\t\t36 button play playlist\n\t\t\t37 button add songs\n\t\t\t38 button add to queue\n\t\t\t39 button Edit playlist\n\t\t\t40 image Playlist cover\n\t\t\t41 container Pavilion, Wayne Holloway, 3:51\n\t\t\t\t66 text 01\n\t\t\t\t43 image\n\t\t\t\t44 button Play Pavilion\n\t\t\t\t45 text Wayne Holloway\n\t\t\t\t46 text Long Island City\n\t\t\t\t47 text 3:51\n\t\t\t48 container Late Light, Wayne Holloway, 3:51\n\t\t\t\t67 text 02\n\t\t\t\t50 image\n\t\t\t\t51 button Play Late Light\n\t\t\t\t52 text Wayne Holloway\n\t\t\t\t53 text Long Island City\n\t\t\t\t54 text 3:51\n\t\t\t55 container Late Light, Wayne Holloway, 3:51\n\t\t\t\t56 text 03\n\t\t\t\t57 image\n\t\t\t\t58 button Play Late Light\n\t\t\t\t59 text Wayne Holloway\n\t\t\t\t60 text Long Island City\n\t\t\t\t61 text 3:51\n\t68 button Open Now Playing\n\t15 text 0:00\n\t16 button —\n\t17 container (disabled) Playback position 0:00 / 0:00, Secondary Actions: increment, decrement\n\t18 text 0:00\n\t19 button (disabled) Shuffle\n\t20 button (disabled) Back\n\t21 button (disabled) Play\n\t22 button (disabled) Forward\n\t23 button (disabled) Repeat 1\n\t24 image Volume High\n\t25 slider (settable) Volume, Value: 100, Secondary Actions: increment, decrement\n\t\t26 value indicator\n\t27 button Up Next\n\t28 close button\n\t29 full screen button, Secondary Actions: zoom the window\n\t30 minimize button\n\nThe focused UI element is 1 button home.",
+      "focusedElementId": 1,
+      "coordinateSpace": "window",
+      "truncation": {
+        "maxDepth": 64,
+        "maxDepthReached": false,
+        "maxNodes": 1200,
+        "truncated": false
+      },
+      "id": "92CB52C4-CBE5-44D5-A1B8-88CC858EDB32",
+      "disabledElementIndexes": [
+        17,
+        19,
+        20,
+        21,
+        22,
+        23
+      ],
+      "window": {
+        "platform": {
+          "layer": 0
+        },
+        "id": 67714,
+        "isOffscreen": false,
+        "height": 700,
+        "isMinimized": false,
+        "screenIndex": 0,
+        "title": "Reborn Zune",
+        "y": 33,
+        "x": 0,
+        "width": 1100
+      },
+      "elementCount": 55
+    },
+    "screenshot": {
+      "height": 700,
+      "width": 1100,
+      "format": "png",
+      "scale": 1,
+      "path": "/var/folders/dh/lx1cgsl14wnd8z1178xmzd680000gn/T/orca-computer-use/8d3a77b0-e7ac-4241-8652-7e832298142c-screenshot.png",
+      "dataOmitted": true,
+      "expiresAt": "2026-12-21T22:35:32.461Z"
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}
