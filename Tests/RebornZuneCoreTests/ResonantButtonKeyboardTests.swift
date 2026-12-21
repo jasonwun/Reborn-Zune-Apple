@@ -8,6 +8,7 @@ import XCTest
 final class ResonantButtonKeyboardTests: XCTestCase {
     private var window: NSWindow?
     private var unexpectedMenu = false
+    private var originalMenuPopupImplementation: IMP?
 
     override func tearDown() async throws {
         window?.orderOut(nil)
@@ -93,13 +94,8 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         host(ResonantTrackRow(variant: .playlist, track: track, onPlay: { activationCount += 1 }))
         focusButton()
         unexpectedMenu = false
-        NotificationCenter.default.addObserver(
-            self, selector: #selector(cancelUnexpectedMenu),
-            name: NSMenu.didBeginTrackingNotification, object: nil)
-        defer {
-            NotificationCenter.default.removeObserver(
-                self, name: NSMenu.didBeginTrackingNotification, object: nil)
-        }
+        guard installMenuCancellationGuard() else { return }
+        defer { restoreMenuPopup() }
 
         sendKey(keyCode: 49, characters: " ")
         if unexpectedMenu {
@@ -736,22 +732,32 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         return nil
     }
 
-    @objc private func cancelUnexpectedMenu(_ note: Notification) {
-        unexpectedMenu = true
-        guard let menu = note.object as? NSMenu else { return }
-        menu.cancelTracking()
-        menu.perform(
-            #selector(NSMenu.cancelTracking), with: nil, afterDelay: 0.1,
-            inModes: [.eventTracking])
-        if let escape = NSEvent.keyEvent(
-            with: .keyDown, location: .zero, modifierFlags: [],
-            timestamp: ProcessInfo.processInfo.systemUptime,
-            windowNumber: window?.windowNumber ?? 0, context: nil,
-            characters: "\u{1b}", charactersIgnoringModifiers: "\u{1b}",
-            isARepeat: false, keyCode: 53
-        ) {
-            NSApp.postEvent(escape, atStart: true)
+    private func installMenuCancellationGuard() -> Bool {
+        let selector = NSSelectorFromString(
+            "popUpMenuPositioningItem:atLocation:inView:appearance:")
+        guard let method = class_getInstanceMethod(NSMenu.self, selector) else {
+            XCTFail("NSMenu popup interception is unavailable")
+            return false
         }
+        let replacement: @convention(block) (
+            NSMenu, NSMenuItem?, CGPoint, NSView?, NSAppearance?
+        ) -> Void = { menu, _, _, _, _ in
+            self.unexpectedMenu = true
+            menu.cancelTracking()
+        }
+        originalMenuPopupImplementation = method_setImplementation(
+            method, imp_implementationWithBlock(replacement))
+        return true
+    }
+
+    private func restoreMenuPopup() {
+        guard let originalMenuPopupImplementation else { return }
+        let selector = NSSelectorFromString(
+            "popUpMenuPositioningItem:atLocation:inView:appearance:")
+        if let method = class_getInstanceMethod(NSMenu.self, selector) {
+            method_setImplementation(method, originalMenuPopupImplementation)
+        }
+        self.originalMenuPopupImplementation = nil
     }
 
     private func focusButton() {
