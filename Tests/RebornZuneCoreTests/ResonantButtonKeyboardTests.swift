@@ -9,6 +9,7 @@ final class ResonantButtonKeyboardTests: XCTestCase {
     private var window: NSWindow?
     private var unexpectedMenu = false
     private var originalMenuPopupImplementation: IMP?
+    private var replacementMenuPopupImplementation: IMP?
 
     override func tearDown() async throws {
         window?.orderOut(nil)
@@ -738,30 +739,37 @@ final class ResonantButtonKeyboardTests: XCTestCase {
 
     private func installMenuCancellationGuard() -> Bool {
         let selector = NSSelectorFromString(
-            "popUpMenuPositioningItem:atLocation:inView:appearance:")
+            "popUpMenuPositioningItem:atLocation:inView:")
         guard let method = class_getInstanceMethod(NSMenu.self, selector) else {
             XCTFail("NSMenu popup interception is unavailable")
             return false
         }
         let replacement: @convention(block) (
-            NSMenu, NSMenuItem?, CGPoint, NSView?, NSAppearance?
-        ) -> Void = { menu, _, _, _, _ in
+            NSMenu, NSMenuItem?, CGPoint, NSView?
+        ) -> Bool = { menu, _, _, _ in
             self.unexpectedMenu = true
             menu.cancelTracking()
+            return false
         }
+        let replacementImplementation = imp_implementationWithBlock(replacement)
+        replacementMenuPopupImplementation = replacementImplementation
         originalMenuPopupImplementation = method_setImplementation(
-            method, imp_implementationWithBlock(replacement))
+            method, replacementImplementation)
         return true
     }
 
     private func restoreMenuPopup() {
         guard let originalMenuPopupImplementation else { return }
         let selector = NSSelectorFromString(
-            "popUpMenuPositioningItem:atLocation:inView:appearance:")
+            "popUpMenuPositioningItem:atLocation:inView:")
         if let method = class_getInstanceMethod(NSMenu.self, selector) {
             method_setImplementation(method, originalMenuPopupImplementation)
         }
         self.originalMenuPopupImplementation = nil
+        if let replacementMenuPopupImplementation {
+            imp_removeBlock(replacementMenuPopupImplementation)
+        }
+        self.replacementMenuPopupImplementation = nil
     }
 
     private func focusButton() {
