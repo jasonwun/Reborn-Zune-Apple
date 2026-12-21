@@ -1,0 +1,23 @@
+Building for debugging...
+Build complete! (0.23 sec)
+Test Suite 'Selected tests' started at 2026-12-20 16:13:12.056.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-20 16:13:12.057.
+Test Suite 'ResonantDemoLibraryTests' started at 2026-12-20 16:13:12.057.
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testDebugMediaDirectoryOverridesOnlyDemoTrackURLRoot]' started.
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testDebugMediaDirectoryOverridesOnlyDemoTrackURLRoot]' passed (0.193 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testDemoLibraryProducesNoBlackTiles]' started.
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testDemoLibraryProducesNoBlackTiles]' passed (0.071 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testDirectPlaybackLeavesOrdinaryLibraryOnBookmarkAccess]' started.
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testDirectPlaybackLeavesOrdinaryLibraryOnBookmarkAccess]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testDirectPlaybackRequiresDebugDemoLibraryAndContainedMedia]' started.
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testDirectPlaybackRequiresDebugDemoLibraryAndContainedMedia]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testEveryDemoTrackHasDecodableArtwork]' started.
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testEveryDemoTrackHasDecodableArtwork]' passed (0.065 seconds).
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testSynthesizedArtworkVariesPerAlbum]' started.
+Test Case '-[RebornZuneCoreTests.ResonantDemoLibraryTests testSynthesizedArtworkVariesPerAlbum]' passed (0.003 seconds).
+Test Suite 'ResonantDemoLibraryTests' passed at 2026-12-20 16:13:12.391.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.333 (0.334) seconds
+Test Suite 'RebornZuneCoreTests.xctest' passed at 2026-12-20 16:13:12.391.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.333 (0.334) seconds
+Test Suite 'Selected tests' passed at 2026-12-20 16:13:12.391.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.333 (0.334) seconds
