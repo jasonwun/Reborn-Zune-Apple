@@ -66,6 +66,13 @@ timeout and fail fast so one hanging run cannot consume the session timeout.
 Remove temporary instrumentation and stop spawned test processes before
 finishing.
 
+For native keyboard tests, verify the actual focused control before sending
+Space or Return. Bound unexpected modal interactions and check both the intended
+action and unwanted side effects. See `ResonantButtonKeyboardTests` for the
+menu guard. For a stalled CI test, compare timing with a successful run and
+collect a bounded reproduction or stack sample. The last buffered log line
+alone cannot locate a hang.
+
 ## Visual verification for on-screen behavior
 
 Any change that produces or alters on-screen behavior must be verified visually,
@@ -111,6 +118,13 @@ not just by green builds and tests:
     window with `screencapture -x -l <windowID> output.png`. Obtain the target
     window ID through accessibility tooling, and isolate it rather than
     changing system privacy settings for visual evidence.
+- For responsive detail transitions, inspect the whole window at the ticket's
+  sizes. For the 1.5 Artist and Playlist details these are 900×600, 1100×700
+  and 1440×900 with 4, 4 and 7 complete rows respectively on the agreed
+  fixture. Inspect start, intermediate and settled frames for the heading,
+  cover and rows. Check short-drag cancellation, reversal and the first input
+  after resizing from a verified in-panel point. Distinguish synthetic input,
+  physical gestures, playback requests and audible output in the evidence.
 - For animated content, capture at least two screenshots separated by enough
   time to expose the animation, and confirm they differ. For longer cycles
   (e.g. the 120 s lighting orbit) use
