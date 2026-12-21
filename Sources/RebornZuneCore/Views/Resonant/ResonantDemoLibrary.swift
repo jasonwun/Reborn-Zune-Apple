@@ -12,11 +12,16 @@ import ImageIO
 /// environment to use this in place of the user's library.
 public enum ResonantDemoLibrary {
     public static func allowsDirectPlayback(of url: URL) -> Bool {
-        guard let directory = ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_MEDIA_DIRECTORY"],
+        #if DEBUG
+        guard ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_DEMO_LIBRARY"] == "1",
+              let directory = ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_MEDIA_DIRECTORY"],
               !directory.isEmpty else { return false }
         let root = URL(fileURLWithPath: directory).standardizedFileURL.path
         let path = url.standardizedFileURL.path
         return path == root || path.hasPrefix(root + "/")
+        #else
+        return false
+        #endif
     }
 
     private struct AlbumSeed {
