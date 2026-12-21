@@ -633,7 +633,7 @@ private struct ArtistPivotScrollMonitor: NSViewRepresentable {
         context.coordinator.view = view
         context.coordinator.panelWidth = panelWidth
         input.view = view
-        input.updateWindowSize(windowSize) { context.coordinator.state.reset() }
+        input.updateWindowSize(windowSize) { context.coordinator.state.cancelForResize() }
         install(context.coordinator)
         return view
     }
@@ -642,7 +642,7 @@ private struct ArtistPivotScrollMonitor: NSViewRepresentable {
         context.coordinator.view = view
         context.coordinator.panelWidth = panelWidth
         input.view = view
-        input.updateWindowSize(windowSize) { context.coordinator.state.reset() }
+        input.updateWindowSize(windowSize) { context.coordinator.state.cancelForResize() }
     }
 
     private func install(_ coordinator: Coordinator) {

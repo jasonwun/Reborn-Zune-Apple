@@ -361,22 +361,32 @@ final class CollectionDetailSpecTests: XCTestCase {
         XCTAssertEqual(state.gesture?.position, 200.0 / 540.0)
     }
 
-    func testArtistResizePreventsStaleEndedFromCommittingOldGesture() {
+    func testArtistResizePreventsStaleChangedAndEndedFromRestartingOldGesture() {
         let input = ArtistGestureInput()
         var state = ArtistPivotScrollState()
-        input.updateWindowSize(CGSize(width: 900, height: 600)) { state.reset() }
+        input.updateWindowSize(CGSize(width: 900, height: 600)) { state.cancelForResize() }
         state.begin(excluded: false, start: .songs)
         state.update(horizontal: -300, vertical: 0, panelWidth: 900) {}
         var staleTarget: ArtistDetailPivot?
 
-        input.updateWindowSize(CGSize(width: 1440, height: 900)) { state.reset() }
-        state.finish(phase: .ended, onCancel: {}, onEnd: { staleTarget = $0 })
+        input.updateWindowSize(CGSize(width: 1440, height: 900)) { state.cancelForResize() }
 
+        XCTAssertTrue(input.mouseSequenceExcluded)
+        XCTAssertFalse(state.canBegin)
+        if state.canBegin { state.begin(excluded: false, start: .songs) }
+        state.update(horizontal: -400, vertical: 0, panelWidth: 1328) {
+            XCTFail("Stale changed must not restart the transition")
+        }
+        XCTAssertNil(state.gesture)
+        state.finish(phase: .ended, onCancel: {}, onEnd: { staleTarget = $0 })
         XCTAssertNil(staleTarget)
+
         XCTAssertTrue(state.canBegin)
         state.begin(excluded: false, start: .songs)
         XCTAssertEqual(state.update(
             horizontal: -400, vertical: 0, panelWidth: 1328, onBegin: {}), .horizontal)
+        input.mouseUp()
+        XCTAssertFalse(input.mouseSequenceExcluded)
     }
 
     func testArtistAlbumsRestartAtTopAfterReturningToSongs() {

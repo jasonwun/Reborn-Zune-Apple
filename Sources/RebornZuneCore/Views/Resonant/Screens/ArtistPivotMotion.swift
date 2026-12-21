@@ -81,7 +81,10 @@ final class ArtistGestureInput {
         guard lastWindowSize != size else { return }
         let shouldReset = lastWindowSize != nil
         lastWindowSize = size
-        if shouldReset { reset() }
+        if shouldReset {
+            mouseSequenceExcluded = true
+            reset()
+        }
     }
 
     func mouseDown(at point: CGPoint, in window: NSWindow) {
@@ -147,6 +150,11 @@ struct ArtistPivotScrollState {
         }
         reset()
         return axis
+    }
+
+    mutating func cancelForResize() {
+        reset()
+        isExcluded = true
     }
 
     mutating func reset() {
