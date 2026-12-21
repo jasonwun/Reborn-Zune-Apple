@@ -92,12 +92,13 @@ python3 .github/check_issues.py --spec PARENT CHILD
 python3 .github/check_issues.py --pr NUMBER
 ```
 
-Use a single open spec (title beginning `Spec:` or a `## Problem Statement`
-heading). Each open child must have a populated `## Acceptance criteria`
+Use a single open spec (title beginning `Spec:` or a populated
+`## Problem Statement` section). Each open child must have a populated `## Acceptance criteria`
 section and a matching native parent. Where sub-issues are unavailable,
-use the `Part of #<parent>` fallback above. The check reads all pages of
+put `Part of #<parent>` on the first line. Do not repeat it. The check reads all pages of
 native blockers and also honors `Blocked by: #<n>, #<n>` lines. Omit that
-line when no blockers exist. Resolve API errors before proceeding.
+line when no blockers exist. Resolve API errors or a mismatch between the
+dependency summary and the returned list before proceeding.
 
 Stop before editing on an open dependency. Report each blocker. Only a later
 owner instruction explicitly accepting those reported blockers permits work
