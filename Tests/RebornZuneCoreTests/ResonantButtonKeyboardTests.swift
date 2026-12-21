@@ -7,6 +7,7 @@ import XCTest
 @MainActor
 final class ResonantButtonKeyboardTests: XCTestCase {
     private var window: NSWindow?
+    private var unexpectedMenu = false
 
     override func tearDown() async throws {
         window?.orderOut(nil)
@@ -91,8 +92,22 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         )
         host(ResonantTrackRow(variant: .playlist, track: track, onPlay: { activationCount += 1 }))
         focusButton()
+        unexpectedMenu = false
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(cancelUnexpectedMenu),
+            name: NSMenu.didBeginTrackingNotification, object: nil)
+        defer {
+            NotificationCenter.default.removeObserver(
+                self, name: NSMenu.didBeginTrackingNotification, object: nil)
+        }
 
         sendKey(keyCode: 49, characters: " ")
+        if unexpectedMenu {
+            focusButton()
+            unexpectedMenu = false
+            sendKey(keyCode: 49, characters: " ")
+        }
+        XCTAssertFalse(unexpectedMenu, "Space on the title must not open the options menu")
         XCTAssertEqual(activationCount, 0)
         sendKey(keyCode: 36, characters: "\r")
         XCTAssertEqual(activationCount, 1)
@@ -719,6 +734,24 @@ final class ResonantButtonKeyboardTests: XCTestCase {
             if let match = findScrubberInput(in: subview) { return match }
         }
         return nil
+    }
+
+    @objc private func cancelUnexpectedMenu(_ note: Notification) {
+        unexpectedMenu = true
+        guard let menu = note.object as? NSMenu else { return }
+        menu.cancelTracking()
+        menu.perform(
+            #selector(NSMenu.cancelTracking), with: nil, afterDelay: 0.1,
+            inModes: [.eventTracking])
+        if let escape = NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime,
+            windowNumber: window?.windowNumber ?? 0, context: nil,
+            characters: "\u{1b}", charactersIgnoringModifiers: "\u{1b}",
+            isARepeat: false, keyCode: 53
+        ) {
+            NSApp.postEvent(escape, atStart: true)
+        }
     }
 
     private func focusButton() {
