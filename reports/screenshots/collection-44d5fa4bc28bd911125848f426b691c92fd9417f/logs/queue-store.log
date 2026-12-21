@@ -1,0 +1,14 @@
+Building for debugging...
+[1 / 1]
+Build complete! (0.27 sec)
+Test Suite 'Selected tests' started at 2026-12-20 16:26:10.885.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-20 16:26:10.886.
+Test Suite 'QueuePersistenceTests' started at 2026-12-20 16:26:10.886.
+Test Case '-[RebornZuneCoreTests.QueuePersistenceTests testQueueSnapshotSurvivesStoreRecreation]' started.
+Test Case '-[RebornZuneCoreTests.QueuePersistenceTests testQueueSnapshotSurvivesStoreRecreation]' passed (0.024 seconds).
+Test Suite 'QueuePersistenceTests' passed at 2026-12-20 16:26:10.911.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.024 (0.024) seconds
+Test Suite 'RebornZuneCoreTests.xctest' passed at 2026-12-20 16:26:10.911.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.024 (0.024) seconds
+Test Suite 'Selected tests' passed at 2026-12-20 16:26:10.911.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.024 (0.025) seconds
