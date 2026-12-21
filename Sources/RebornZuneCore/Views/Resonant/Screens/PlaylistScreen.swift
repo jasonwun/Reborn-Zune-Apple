@@ -72,6 +72,21 @@ enum PlaylistInsertionPolicy {
     }
 }
 
+enum PlaylistPlaybackMarker {
+    static func playingEntryID(
+        entries: [PlaylistResolvedEntry],
+        currentSourceEntryID: UUID?,
+        currentTrackID: String?
+    ) -> UUID? {
+        if let currentSourceEntryID, entries.contains(where: { $0.id == currentSourceEntryID }) {
+            return currentSourceEntryID
+        }
+        guard let currentTrackID else { return nil }
+        let matches = entries.filter { $0.track.id == currentTrackID }
+        return matches.count == 1 ? matches[0].id : nil
+    }
+}
+
 enum PlaylistEntryFocus {
     static func matches(_ focusedID: String?, entry: PlaylistResolvedEntry) -> Bool {
         focusedID == entry.id.uuidString
@@ -170,6 +185,12 @@ public struct PlaylistScreen: View {
         store.resolvedEntries(for: playlist, tracks: libraryTracks)
     }
     private var resolvedTracks: [Music] { resolvedEntries.map(\.track) }
+    private var playingEntryID: UUID? {
+        PlaylistPlaybackMarker.playingEntryID(
+            entries: resolvedEntries,
+            currentSourceEntryID: engine.currentSourceEntryID,
+            currentTrackID: engine.currentItem?.id)
+    }
     private var coverEntries: [CoverArt.Entry] {
         CollectionDetailPresentation.playlistCovers(tracks: resolvedTracks, albums: library.albums)
     }
@@ -256,7 +277,7 @@ public struct PlaylistScreen: View {
             track: resolved.track,
             interactionID: resolved.id.uuidString,
             coverEntry: album(for: resolved.track).map(rowCover(for:)),
-            playing: engine.currentSourceEntryID == resolved.id,
+            playing: playingEntryID == resolved.id,
             selected: trackInteraction.selectedTrackIDs.contains(resolved.id.uuidString),
             disabled: availabilityByTrackID[resolved.track.id] == .missing,
             playlistActions: playlistActions,

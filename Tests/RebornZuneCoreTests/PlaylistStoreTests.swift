@@ -327,6 +327,46 @@ final class PlaylistStoreTests: XCTestCase {
         XCTAssertEqual(entries.map { engine.currentEntryID == $0.entryID }, [true, false])
     }
 
+    func testPlaylistPlaybackMarkerFallsBackOnlyForUniqueTrack() throws {
+        let (store, _) = try makeStore()
+        let trackID = UUID()
+        let track = Music(
+            id: trackID.uuidString, url: URL(fileURLWithPath: "/tmp/artist.m4a"),
+            title: "Artist playback", artist: "Artist", albumArtist: "Artist", albumTitle: "Album",
+            year: nil, duration: 60, artworkData: nil)
+        let unique = try store.createPlaylist(named: "Unique")
+        try store.addTracks([trackID.uuidString], to: unique)
+        let uniqueEntries = store.resolvedEntries(for: unique, tracks: [track])
+        let engine = PlaybackEngine()
+        engine.setQueue([track])
+
+        XCTAssertEqual(uniqueEntries.map {
+            PlaylistPlaybackMarker.playingEntryID(
+                entries: uniqueEntries,
+                currentSourceEntryID: engine.currentSourceEntryID,
+                currentTrackID: engine.currentItem?.id) == $0.id
+        }, [true])
+
+        let duplicates = try store.createPlaylist(named: "Duplicates")
+        try store.addTracks([trackID.uuidString, trackID.uuidString], to: duplicates)
+        let duplicateEntries = store.resolvedEntries(for: duplicates, tracks: [track])
+        XCTAssertEqual(duplicateEntries.map {
+            PlaylistPlaybackMarker.playingEntryID(
+                entries: duplicateEntries,
+                currentSourceEntryID: engine.currentSourceEntryID,
+                currentTrackID: engine.currentItem?.id) == $0.id
+        }, [false, false])
+
+        engine.setQueue(
+            [track, track], startingAt: 1, sourceEntryIDs: duplicateEntries.map(\.id))
+        XCTAssertEqual(duplicateEntries.map {
+            PlaylistPlaybackMarker.playingEntryID(
+                entries: duplicateEntries,
+                currentSourceEntryID: engine.currentSourceEntryID,
+                currentTrackID: engine.currentItem?.id) == $0.id
+        }, [false, true])
+    }
+
     func testAlbumAndSourcePlaylistGroupsAppendInTheirDisplayOrder() throws {
         let (store, _) = try makeStore()
         let ids = [UUID(), UUID(), UUID()]
