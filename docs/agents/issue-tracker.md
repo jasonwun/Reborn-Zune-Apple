@@ -34,18 +34,94 @@ Create a GitHub issue.
 
 Read it as in **Read an issue** above.
 
+## Design to implementation
+
+1. **Design owner** links the approved design revision and interactive sample.
+   Name the observable outcome, excluded surfaces and unverified inputs. A
+   design PR records intent. The engineering ticket owns the behavior.
+2. **Engineering owner** uses `/grill-with-docs` to resolve scope, conflicting
+   ADRs and test boundaries with the owner. Publish the agreed `/to-spec`
+   GitHub issue. Use `/to-tickets` to propose independently usable slices,
+   get the owner's agreement on the split and dependencies, then publish the
+   children with acceptance criteria, parent and blocking edges. A tracking
+   item may index these links. It cannot supply a missing GitHub issue.
+3. **Before dispatch** read the parent, child and comments. Verify the child is
+   open, belongs to that spec and covers the intended change. Run the
+   [dependency check](#implementation-dependency-gate) and record its result
+   with the links, agreed tests and design revision in the handoff. Resolve
+   missing or ambiguous inputs before editing. Use `/implement` on the child
+   with `/tdd` at the agreed boundaries. Preserve the focused failing output
+   and the passing rerun. Split newly discovered independent work before
+   expanding scope.
+4. **Before merge** recheck dependencies and review the actual diff against
+   both the ticket and [coding standards](../../CODING_STANDARDS.md).
+   Record the base, head and separate Standards and Spec findings from
+   `/code-review`. For UI changes, get design review on that revision.
+   If the head moves, inspect the delta and repeat affected checks. Record
+   why any earlier visual evidence still applies. A successful dependency
+   check cannot attest to skill execution, scope or review.
+5. **After merge** verify the merge commit's main run and any agreed
+   installation checks. Use `/retro` to turn repeatable failures into checks
+   and capture judgment calls in the relevant guide. Link the evidence and
+   remaining limitations before declaring completion.
+
+### Worked example
+
+[The detail redesign](https://github.com/jasonwun/Reborn-Zune-Apple/pull/98)
+cited two design PRs. The old dependency check accepted both without finding
+an implementation ticket. For a Playlist change, follow the structure of
+[the existing spec](https://github.com/jasonwun/Reborn-Zune-Apple/issues/17)
+and [its Playlist child](https://github.com/jasonwun/Reborn-Zune-Apple/issues/23).
+That child is closed. Use a new ticket for new behavior.
+
+A small slice might restore the options button on the same duplicate Playlist
+entry after returning from Artist. Specify how a fresh visit differs from
+history navigation, and what happens when the entry disappears. Verify
+Return opens that entry's menu exactly once and leaves playback unchanged.
+Track Identity alone cannot distinguish two entries for the same track.
+A separate gesture change needs its own acceptance criteria and a dependency
+only if one slice cannot ship without the other.
+
 ## Implementation dependency gate
 
-Before implementing a specific issue, inspect its native blockers with compact output:
+Run from this repository with an authenticated GitHub CLI. Substitute the
+actual parent and child numbers. For the PR check, supply the PR number.
 
 ```sh
-gh api repos/<owner>/<repo>/issues/<n>/dependencies/blocked_by \
-  --jq '.[] | select(.state == "open") | "#\(.number) \(.title)"'
+python3 .github/check_issues.py --spec PARENT CHILD
+python3 .github/check_issues.py --pr NUMBER
 ```
 
-Stop before editing when this prints any blockers. A request to implement the ticket is not an override; only a later instruction that explicitly accepts those reported blockers can unlock the work. Do not substitute placeholder behavior for an unfinished dependency. Use the symmetric `/dependencies/blocking` endpoint when checking downstream impact.
+Use a single open spec (title beginning `Spec:` or a `## Problem Statement`
+heading). Each open child must have a populated `## Acceptance criteria`
+section and a matching native parent. Where sub-issues are unavailable,
+use the `Part of #<parent>` fallback above. The check reads all pages of
+native blockers and also honors `Blocked by: #<n>, #<n>` lines. Omit that
+line when no blockers exist. Resolve API errors before proceeding.
 
-Pull requests run the same gate in CI for issue references in their bodies. Keep implementation references in the body so the check can see them; retrospective or unrelated PRs should not add ticket references merely to satisfy it.
+Stop before editing on an open dependency. Report each blocker. Only a later
+owner instruction explicitly accepting those reported blockers permits work
+to begin. Never substitute placeholder behavior. This exception does not
+waive the merge check. Rerun it after blockers close.
+
+### PR body
+
+For changes to Apps, Sources, Plugins, Tests, Swift files, entitlements or
+project configuration, include these lines outside comments and code blocks.
+Replace the placeholders. Repeat the second line for each additional ticket.
+
+```text
+Spec: #<parent>
+Closes #<child>
+```
+
+Use `Implements: #<child>` to keep the ticket open, or `Fixes` or `Resolves`
+for automatic closure. A full issue URL in this repository also works.
+Other prose and design links are context. CI checks declared tickets when
+the PR opens, reopens, changes head, is edited or becomes ready for review.
+Recheck before merge because editing an issue alone does not trigger a PR run.
+Pure design, documentation and workflow retrospectives need no invented issue.
+A mixed change follows the product rule, including renames out of product paths.
 
 ## Integrated-validation readiness
 

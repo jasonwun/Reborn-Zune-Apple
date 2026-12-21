@@ -15,7 +15,7 @@ New work runs through the installed engineering skills: `/grill-with-docs` → `
 
 ### Issue tracker
 
-Issues live in GitHub Issues on this repo (jasonwun/Reborn-Zune-Apple); use the `gh` CLI. See `docs/agents/issue-tracker.md`.
+Issues live in GitHub Issues on this repo (jasonwun/Reborn-Zune-Apple); use the `gh` CLI. For design handoff, dispatch, PR linkage and release of a blocked ticket, follow [the issue tracker guide](docs/agents/issue-tracker.md#design-to-implementation).
 
 ### Triage labels
 
