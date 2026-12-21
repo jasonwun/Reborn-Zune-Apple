@@ -107,11 +107,12 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         guard installMenuCancellationGuard() else { return }
         defer { restoreMenuPopup() }
 
-        sendKey(keyCode: 49, characters: " ")
+        sendKeyAndWaitForMainQueue(keyCode: 49, characters: " ")
         XCTAssertFalse(unexpectedMenu, "Space on the title must not open the options menu")
         XCTAssertEqual(activationCount, 0)
-        sendKey(keyCode: 36, characters: "\r")
+        sendKeyAndWaitForMainQueue(keyCode: 36, characters: "\r")
         XCTAssertEqual(activationCount, 1)
+        XCTAssertFalse(unexpectedMenu, "Return on the title must not open the options menu")
     }
 
     func testUpNextRemoveButtonActivatesOnceOnSpaceAndReturn() {
@@ -770,6 +771,13 @@ final class ResonantButtonKeyboardTests: XCTestCase {
             imp_removeBlock(replacementMenuPopupImplementation)
         }
         self.replacementMenuPopupImplementation = nil
+    }
+
+    private func sendKeyAndWaitForMainQueue(keyCode: UInt16, characters: String) {
+        sendKey(keyCode: keyCode, characters: characters)
+        let processed = expectation(description: "Main queue processed key event")
+        DispatchQueue.main.async { processed.fulfill() }
+        XCTAssertEqual(XCTWaiter.wait(for: [processed], timeout: 1), .completed)
     }
 
     private func focusButton() {
