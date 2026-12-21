@@ -1,0 +1,54 @@
+{
+  "id": "e9343702-07a2-4317-8e6a-1374b9b202d9",
+  "ok": true,
+  "result": {
+    "snapshot": {
+      "app": {
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "name": "Reborn Zune",
+        "pid": 44187
+      },
+      "coordinateSpace": "window",
+      "id": "1BAD0E98-7020-4E3C-BB22-8A7997006EF8",
+      "disabledElementIndexes": [
+        49,
+        51,
+        52,
+        53,
+        54,
+        55
+      ],
+      "focusedElementId": 59,
+      "truncation": {
+        "truncated": false,
+        "maxNodes": 1200,
+        "maxDepth": 64,
+        "maxDepthReached": false
+      },
+      "elementCount": 40,
+      "window": {
+        "isOffscreen": false,
+        "x": 0,
+        "screenIndex": 0,
+        "platform": {
+          "layer": 0
+        },
+        "y": 33,
+        "height": 900,
+        "title": "Reborn Zune",
+        "id": 68070,
+        "width": 1440,
+        "isMinimized": false
+      },
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 44187)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n0 standard window Reborn Zune\n\t63 button home\n\t64 button albums\n\t65 button playlists\n\t66 button artists\n\t67 button search\n\t68 button Settings\n\t123 button Back to artists\n\t124 scroll area, Secondary Actions: scroll up, scroll down\n\t\t125 list, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t147 text Rich Brian\n\t\t\t148 text 1 album · 1 song\n\t\t\t149 button (selected) Show songs by Rich Brian\n\t\t\t150 button Show albums by Rich Brian\n\t\t\t151 button shuffle\n\t\t\t152 image Cover of the newest available release by Rich Brian\n\t\t\t153 list, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t\t154 container Dat Stick, Rich Brian, 2:09\n\t\t\t\t\t155 text 01\n\t\t\t\t\t156 image\n\t\t\t\t\t157 button Play Dat Stick\n\t\t\t\t\t158 text Dat Stick\n\t\t\t\t\t159 text 2:09\n\t46 button Open Now Playing\n\t47 text 0:00\n\t48 button —\n\t49 container (disabled) Playback position 0:00 / 0:00, Secondary Actions: increment, decrement\n\t50 text 0:00\n\t51 button (disabled) Shuffle\n\t52 button (disabled) Back\n\t53 button (disabled) Play\n\t54 button (disabled) Forward\n\t55 button (disabled) Repeat 1\n\t56 image Volume High\n\t57 slider (settable) Volume, Value: 100, Secondary Actions: increment, decrement\n\t\t58 value indicator\n\t59 button Up Next\n\t60 close button\n\t61 full screen button, Secondary Actions: zoom the window\n\t62 minimize button\n\nThe focused UI element is 59 button Up Next."
+    },
+    "screenshot": null,
+    "screenshotStatus": {
+      "reason": "no_screenshot_flag",
+      "state": "skipped"
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

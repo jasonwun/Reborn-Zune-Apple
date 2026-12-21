@@ -1,0 +1,18 @@
+Building for debugging...
+[1 / 1]
+[2 / 12] RebornZuneCore
+[4 / 14] RebornZuneCore
+[9 / 17] RebornZuneCore
+[11 / 12] RebornZuneCoreTests-product
+Build complete! (3.87 sec)
+Test Suite 'Selected tests' started at 2026-12-20 16:01:13.445.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-20 16:01:13.446.
+Test Suite 'CollectionDetailSpecTests' started at 2026-12-20 16:01:13.446.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistResizePreventsStaleChangedAndEndedFromRestartingOldGesture]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistResizePreventsStaleChangedAndEndedFromRestartingOldGesture]' passed (0.001 seconds).
+Test Suite 'CollectionDetailSpecTests' passed at 2026-12-20 16:01:13.447.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'RebornZuneCoreTests.xctest' passed at 2026-12-20 16:01:13.447.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'Selected tests' passed at 2026-12-20 16:01:13.447.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.002) seconds

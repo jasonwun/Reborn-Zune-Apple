@@ -1,0 +1,16 @@
+{
+  "id": "d0cc4d7e-7e40-4e5e-bb15-4906a77a63f8",
+  "ok": true,
+  "result": {
+    "launched": true,
+    "app": {
+      "bundleId": "dev.yjd.rebornzune.macos",
+      "pid": 44187,
+      "name": "Reborn Zune"
+    },
+    "delivery": "background"
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

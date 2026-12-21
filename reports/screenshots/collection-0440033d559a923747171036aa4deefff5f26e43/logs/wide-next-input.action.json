@@ -1,0 +1,71 @@
+{
+  "id": "b8aa3ab8-215e-4d0c-a4a7-e028b07bf389",
+  "ok": true,
+  "result": {
+    "screenshot": null,
+    "screenshotStatus": {
+      "reason": "no_screenshot_flag",
+      "state": "skipped"
+    },
+    "snapshot": {
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 44187)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\nChanges since the previous snapshot (~ changed, - removed). Unchanged elements are omitted and keep their indexes.\n- 147-159\n\nThe focused UI element is 59 button Up Next.",
+      "disabledElementIndexes": [
+        49,
+        51,
+        52,
+        53,
+        54,
+        55
+      ],
+      "window": {
+        "isOffscreen": false,
+        "platform": {
+          "layer": 0
+        },
+        "title": "Reborn Zune",
+        "y": 33,
+        "width": 1440,
+        "id": 68070,
+        "screenIndex": 0,
+        "height": 900,
+        "x": 0,
+        "isMinimized": false
+      },
+      "truncation": {
+        "maxDepthReached": false,
+        "maxNodes": 1200,
+        "maxDepth": 64,
+        "truncated": false
+      },
+      "coordinateSpace": "window",
+      "elementCount": 27,
+      "app": {
+        "pid": 44187,
+        "name": "Reborn Zune",
+        "bundleId": "dev.yjd.rebornzune.macos"
+      },
+      "id": "CF63458A-726B-453F-94E2-95C45318C249",
+      "focusedElementId": 59,
+      "treeDiff": {
+        "baseSnapshotId": "1BAD0E98-7020-4E3C-BB22-8A7997006EF8",
+        "changed": 0,
+        "added": 0,
+        "removed": 13
+      }
+    },
+    "action": {
+      "delivery": "background",
+      "path": "synthetic",
+      "fallbackReason": null,
+      "targetWindowId": 68070,
+      "actionName": null,
+      "verification": {
+        "state": "unverified",
+        "reason": "synthetic_input"
+      }
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

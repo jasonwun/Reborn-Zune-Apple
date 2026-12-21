@@ -1,0 +1,65 @@
+{
+  "id": "6ac58754-579a-499d-a75a-78a3f8a6668c",
+  "ok": true,
+  "result": {
+    "snapshot": {
+      "coordinateSpace": "window",
+      "app": {
+        "pid": 44187,
+        "name": "Reborn Zune",
+        "bundleId": "dev.yjd.rebornzune.macos"
+      },
+      "id": "EB883E74-3300-4053-8796-8FCC6C0A1398",
+      "elementCount": 35,
+      "disabledElementIndexes": [
+        49,
+        51,
+        52,
+        53,
+        54,
+        55
+      ],
+      "window": {
+        "isOffscreen": false,
+        "x": 0,
+        "screenIndex": 0,
+        "platform": {
+          "layer": 0
+        },
+        "y": 33,
+        "height": 900,
+        "title": "Reborn Zune",
+        "id": 68070,
+        "width": 1440,
+        "isMinimized": false
+      },
+      "focusedElementId": 59,
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 44187)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n0 standard window Reborn Zune\n\t63 button home\n\t64 button albums\n\t65 button playlists\n\t66 button artists\n\t67 button search\n\t68 button Settings\n\t123 button Back to artists\n\t124 scroll area, Secondary Actions: scroll up, scroll down\n\t\t125 list, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t160 text Rich Brian\n\t\t\t161 text 1 album · 1 song\n\t\t\t162 button Show songs by Rich Brian\n\t\t\t163 button (selected) Show albums by Rich Brian\n\t\t\t164 button shuffle\n\t\t\t165 image Cover of the newest available release by Rich Brian\n\t\t\t166 collection, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t\t167 button Open album Dat Stick\n\t46 button Open Now Playing\n\t47 text 0:00\n\t48 button —\n\t49 container (disabled) Playback position 0:00 / 0:00, Secondary Actions: increment, decrement\n\t50 text 0:00\n\t51 button (disabled) Shuffle\n\t52 button (disabled) Back\n\t53 button (disabled) Play\n\t54 button (disabled) Forward\n\t55 button (disabled) Repeat 1\n\t56 image Volume High\n\t57 slider (settable) Volume, Value: 100, Secondary Actions: increment, decrement\n\t\t58 value indicator\n\t59 button Up Next\n\t60 close button\n\t61 full screen button, Secondary Actions: zoom the window\n\t62 minimize button\n\nThe focused UI element is 59 button Up Next.",
+      "truncation": {
+        "truncated": false,
+        "maxNodes": 1200,
+        "maxDepth": 64,
+        "maxDepthReached": false
+      }
+    },
+    "screenshot": {
+      "height": 900,
+      "scale": 1,
+      "format": "png",
+      "width": 1440,
+      "path": "/var/folders/dh/lx1cgsl14wnd8z1178xmzd680000gn/T/orca-computer-use/6ac58754-579a-499d-a75a-78a3f8a6668c-screenshot.png",
+      "dataOmitted": true,
+      "expiresAt": "2026-12-22T00:07:18.258Z"
+    },
+    "screenshotStatus": {
+      "state": "captured",
+      "metadata": {
+        "windowId": 68070,
+        "engine": "screenCaptureKit"
+      }
+    }
+  },
+  "_meta": {
+    "runtimeId": "d872679c-61f5-4a4d-a179-613d07fcaa3b"
+  }
+}

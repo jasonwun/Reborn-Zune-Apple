@@ -1,0 +1,21 @@
+Building for debugging...
+[1 / 1]
+[2 / 12] RebornZuneCore
+[4 / 14] RebornZuneCore
+[11 / 12] RebornZuneCore-product
+[11 / 12] RebornZuneCoreTests-product
+Build complete! (3.86 sec)
+Test Suite 'Selected tests' started at 2026-12-20 16:00:32.030.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-20 16:00:32.032.
+Test Suite 'CollectionDetailSpecTests' started at 2026-12-20 16:00:32.032.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistResizePreventsStaleChangedAndEndedFromRestartingOldGesture]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-collection-15/Tests/RebornZuneCoreTests/CollectionDetailSpecTests.swift:374: error: -[RebornZuneCoreTests.CollectionDetailSpecTests testArtistResizePreventsStaleChangedAndEndedFromRestartingOldGesture] : XCTAssertTrue failed
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testArtistResizePreventsStaleChangedAndEndedFromRestartingOldGesture]' failed (0.325 seconds).
+Test Suite 'CollectionDetailSpecTests' failed at 2026-12-20 16:00:32.357.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.325 (0.326) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-20 16:00:32.357.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.325 (0.326) seconds
+Test Suite 'Selected tests' failed at 2026-12-20 16:00:32.357.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.325 (0.327) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)

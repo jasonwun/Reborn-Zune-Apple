@@ -18,7 +18,7 @@ Every reviewed drag starts in empty content outside the title, cover, pivots, sh
 - 1100: panel 1020, travel 1060, threshold 275.6 pt. Forward `(700,260)→(-200,260)` travels 900 pt left. Reverse `(800,450)→(1200,450)` travels 400 pt right.
 - 1440: panel 1328, travel 1368, threshold 355.68 pt. Forward `(800,300)→(-200,300)` travels 1000 pt left. Reverse `(800,500)→(1200,500)` travels 400 pt right.
 
-The same retained instance completed 900→1100→1440 resizing. Every forward action read back selected albums; every reverse action read back selected songs with scroll value 0. After the 1440 outside-release reverse, a new inside drag `(800,300)→(400,300)` also entered albums, proving the next input was accepted.
+The same retained instance completed 900→1100→1440 resizing. Every forward action read back selected albums; every reverse action read back selected songs with scroll value 0. The 1440 reverse `(800,300)→(1200,300)` released inside the window; the following new inside drag `(800,300)→(400,300)` also entered albums, proving the next input was accepted. The later `collection-0440033d559a923747171036aa4deefff5f26e43` evidence separately covers a 1440 reverse released beyond the window's right edge.
 
 A separate fresh 1440 launch of the same signed app performed the exact same `(800,300)→(-200,300)` and entered albums. See `logs/1440-fresh-same-coordinate.*` and `logs/window-*.json`.
 
