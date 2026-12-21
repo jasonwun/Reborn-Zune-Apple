@@ -32,7 +32,11 @@ final class ResonantDemoLibraryTests: XCTestCase {
         XCTAssertFalse(ResonantDemoLibrary.allowsDirectPlayback(of: demoURL))
 
         setenv("REBORN_ZUNE_DEBUG_DEMO_LIBRARY", "1", 1)
+        #if DEBUG
         XCTAssertTrue(ResonantDemoLibrary.allowsDirectPlayback(of: demoURL))
+        #else
+        XCTAssertFalse(ResonantDemoLibrary.allowsDirectPlayback(of: demoURL))
+        #endif
         XCTAssertFalse(ResonantDemoLibrary.allowsDirectPlayback(
             of: URL(fileURLWithPath: "/container/other/a01-01.wav")))
         XCTAssertFalse(ResonantDemoLibrary.allowsDirectPlayback(
