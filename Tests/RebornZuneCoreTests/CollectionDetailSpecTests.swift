@@ -235,6 +235,23 @@ final class CollectionDetailSpecTests: XCTestCase {
         XCTAssertEqual(restored.focusedTarget, .track("entry-9"))
     }
 
+    func testPlaylistRowsShareResolvedEntriesAndPlayingMarker() throws {
+        let repositoryRoot = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let source = try String(
+            contentsOf: repositoryRoot.appendingPathComponent(
+                "Sources/RebornZuneCore/Views/Resonant/Screens/PlaylistScreen.swift"),
+            encoding: .utf8)
+
+        XCTAssertTrue(source.contains("let entries = resolvedEntries"))
+        XCTAssertTrue(source.contains("let currentPlayingEntryID = PlaylistPlaybackMarker.playingEntryID("))
+        XCTAssertTrue(source.contains("ForEach(Array(entries.enumerated())"))
+        XCTAssertTrue(source.contains("playing: currentPlayingEntryID == resolved.id"))
+        XCTAssertFalse(source.contains("private var playingEntryID: UUID?"))
+    }
+
     func testArtistReturnRestoresTrackSelectionAndFocus() {
         let router = ResonantRouter(initial: .artist("Artist"))
         var interaction = ResonantTrackInteractionState()

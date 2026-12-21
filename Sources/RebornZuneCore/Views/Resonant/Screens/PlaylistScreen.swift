@@ -185,12 +185,6 @@ public struct PlaylistScreen: View {
         store.resolvedEntries(for: playlist, tracks: libraryTracks)
     }
     private var resolvedTracks: [Music] { resolvedEntries.map(\.track) }
-    private var playingEntryID: UUID? {
-        PlaylistPlaybackMarker.playingEntryID(
-            entries: resolvedEntries,
-            currentSourceEntryID: engine.currentSourceEntryID,
-            currentTrackID: engine.currentItem?.id)
-    }
     private var coverEntries: [CoverArt.Entry] {
         CollectionDetailPresentation.playlistCovers(tracks: resolvedTracks, albums: library.albums)
     }
@@ -201,15 +195,22 @@ public struct PlaylistScreen: View {
             - (coverEntries.isEmpty ? 0 : metrics.artSize + 36))
     }
     public var body: some View {
-        ZStack {
+        let entries = resolvedEntries
+        let currentPlayingEntryID = PlaylistPlaybackMarker.playingEntryID(
+            entries: entries,
+            currentSourceEntryID: engine.currentSourceEntryID,
+            currentTrackID: engine.currentItem?.id)
+        return ZStack {
             CollectionDetailBackground(cover: backgroundCover)
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
                         heroHeader(proxy: proxy)
                             .id("playlist-header")
-                        ForEach(Array(resolvedEntries.enumerated()), id: \.element.id) { index, resolved in
-                            playlistRow(index: index, resolved: resolved, proxy: proxy)
+                        ForEach(Array(entries.enumerated()), id: \.element.id) { index, resolved in
+                            playlistRow(
+                                index: index, resolved: resolved,
+                                playing: currentPlayingEntryID == resolved.id, proxy: proxy)
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -269,6 +270,7 @@ public struct PlaylistScreen: View {
     private func playlistRow(
         index: Int,
         resolved: PlaylistResolvedEntry,
+        playing: Bool,
         proxy: ScrollViewProxy
     ) -> some View {
         ResonantTrackRow(
@@ -277,7 +279,7 @@ public struct PlaylistScreen: View {
             track: resolved.track,
             interactionID: resolved.id.uuidString,
             coverEntry: album(for: resolved.track).map(rowCover(for:)),
-            playing: playingEntryID == resolved.id,
+            playing: playing,
             selected: trackInteraction.selectedTrackIDs.contains(resolved.id.uuidString),
             disabled: availabilityByTrackID[resolved.track.id] == .missing,
             playlistActions: playlistActions,

@@ -18,7 +18,7 @@ Executable SHA-256: `f0800a04c6535cafcbeee2a1deafc3fd16919cf3aecbac08985c62a3363
 
 `PlaylistPlaybackMarker.playingEntryID` first honors an exact source UUID present in the current playlist. When that source belongs to another view, it falls back to the current track ID only if exactly one resolved playlist entry contains the track. Duplicate entries therefore do not all light up, while exact duplicate source playback still marks only its own entry.
 
-`logs/marker-red.log` records the missing-helper red test. `logs/marker-green.log` covers artist-originated playback entering a single-entry playlist, duplicate rejection and exact second-duplicate playback. The view computes the playing entry once per render rather than filtering the playlist separately for every row.
+`logs/marker-red.log` records the missing-helper red test. `logs/marker-green.log` covers artist-originated playback entering a single-entry playlist, duplicate rejection and exact second-duplicate playback. A later review found that this commit's computed `playingEntryID` still re-resolved entries when read by each row; the follow-up moves resolution and marker calculation outside `ForEach` and passes their shared results to every row.
 
 ## Restored inserted sources — 44d5fa4
 
