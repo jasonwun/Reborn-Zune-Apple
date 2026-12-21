@@ -91,18 +91,22 @@ final class ResonantButtonKeyboardTests: XCTestCase {
             artist: "Artist", albumArtist: "Artist", albumTitle: "Album", year: nil,
             duration: 60, artworkData: nil
         )
-        host(ResonantTrackRow(variant: .playlist, track: track, onPlay: { activationCount += 1 }))
-        focusButton()
+        var titleFocused = false
+        var optionsFocused = false
+        host(ResonantTrackRow(
+            variant: .playlist, track: track, onPlay: { activationCount += 1 },
+            onOptionsFocusChange: { optionsFocused = $0 },
+            onRowFocusChange: { titleFocused = $0 }))
+        for _ in 0..<4 where !titleFocused { focusButton() }
+        guard titleFocused else {
+            XCTFail("Could not focus the track title; optionsFocused=\(optionsFocused)")
+            return
+        }
         unexpectedMenu = false
         guard installMenuCancellationGuard() else { return }
         defer { restoreMenuPopup() }
 
         sendKey(keyCode: 49, characters: " ")
-        if unexpectedMenu {
-            focusButton()
-            unexpectedMenu = false
-            sendKey(keyCode: 49, characters: " ")
-        }
         XCTAssertFalse(unexpectedMenu, "Space on the title must not open the options menu")
         XCTAssertEqual(activationCount, 0)
         sendKey(keyCode: 36, characters: "\r")
