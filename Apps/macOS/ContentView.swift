@@ -324,9 +324,7 @@ private struct ResonantHost: View {
             #endif
             if !didChangeQueueDuringScan, let snapshot = savedSnapshot {
                 let ids = Set(snapshot.originalTrackIDs + snapshot.activeTrackIDs).map(\.uuidString)
-                let tracks = Self.usesDemoLibrary
-                    ? resonantLibrary.albums.flatMap(\.tracks).filter { ids.contains($0.id) }
-                    : await library.loadTracks(withIDs: ids)
+                let tracks = await library.loadTracks(withIDs: ids)
                 let tracksByID = Dictionary(uniqueKeysWithValues: tracks.map { ($0.id, $0) })
                 engine.restoreQueue(snapshot) { tracksByID[$0.uuidString] }
             }
