@@ -1,0 +1,21 @@
+Building for debugging...
+[1 / 1]
+[2 / 12] RebornZuneCore
+[4 / 14] RebornZuneCore
+[5 / 15] RebornZuneCore
+[11 / 20] RebornZuneCore
+[13 / 18] RebornZuneCoreTests-product
+[15 / 20] RebornZuneCoreTests-product
+[19 / 23] RebornZuneCoreTests-product
+Build complete! (4.21 sec)
+Test Suite 'Selected tests' started at 2026-12-20 16:35:38.495.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-20 16:35:38.496.
+Test Suite 'CollectionDetailSpecTests' started at 2026-12-20 16:35:38.496.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testPlaylistRowsShareResolvedEntriesAndPlayingMarker]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testPlaylistRowsShareResolvedEntriesAndPlayingMarker]' passed (0.001 seconds).
+Test Suite 'CollectionDetailSpecTests' passed at 2026-12-20 16:35:38.498.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'RebornZuneCoreTests.xctest' passed at 2026-12-20 16:35:38.498.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'Selected tests' passed at 2026-12-20 16:35:38.498.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.002) seconds

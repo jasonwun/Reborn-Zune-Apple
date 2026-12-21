@@ -1,0 +1,17 @@
+Building for debugging...
+[2 / 3] RebornZuneCore
+[4 / 5] RebornZuneCore
+[9 / 9] RebornZuneCore
+[10 / 10] RebornZuneCoreTests-product
+Build complete! (3.29 sec)
+Test Suite 'Selected tests' started at 2026-12-20 16:34:24.562.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-20 16:34:24.562.
+Test Suite 'CollectionDetailSpecTests' started at 2026-12-20 16:34:24.562.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testNestedVisitsToSamePlaylistRestoreBackAndForwardState]' started.
+Test Case '-[RebornZuneCoreTests.CollectionDetailSpecTests testNestedVisitsToSamePlaylistRestoreBackAndForwardState]' passed (0.001 seconds).
+Test Suite 'CollectionDetailSpecTests' passed at 2026-12-20 16:34:24.563.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'RebornZuneCoreTests.xctest' passed at 2026-12-20 16:34:24.564.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
+Test Suite 'Selected tests' passed at 2026-12-20 16:34:24.564.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
