@@ -195,6 +195,25 @@ final class CollectionDetailSpecTests: XCTestCase {
         XCTAssertEqual(restored.focusedTarget, .options("entry-2"))
     }
 
+    func testAlbumReturnRestoresScrollSelectionAndOptionsFocus() {
+        let router = ResonantRouter(initial: .album("album"))
+        var interaction = ResonantTrackInteractionState()
+        interaction.handle(.singleClick, trackID: "track-4")
+        router.updateAlbumDetailState(for: "album") {
+            $0.scrollOffset = 336
+            $0.trackInteraction = interaction
+            $0.focusedTarget = .options("track-4")
+        }
+
+        router.go(.artist("Artist"))
+        router.back()
+
+        let restored = router.albumDetailState(for: "album")
+        XCTAssertEqual(restored.scrollOffset, 336)
+        XCTAssertEqual(restored.trackInteraction.selectedTrackIDs, ["track-4"])
+        XCTAssertEqual(restored.focusedTarget, .options("track-4"))
+    }
+
     func testNestedVisitsToSamePlaylistRestoreBackAndForwardState() {
         let router = ResonantRouter(initial: .playlists)
         router.go(.playlist("playlist"))
@@ -491,7 +510,7 @@ final class CollectionDetailSpecTests: XCTestCase {
         XCTAssertEqual(
             ResonantTrackRow.accessibilityHint(
                 for: .album, hasPlayAction: true, disabled: false),
-            "Return to play.")
+            "Return to play. Shift F10 for song options.")
         XCTAssertNil(ResonantTrackRow.accessibilityHint(
             for: .upNext, hasPlayAction: false, disabled: false))
     }

@@ -56,7 +56,7 @@ final class Wave2DetailLayoutTests: XCTestCase {
         XCTAssertEqual(PivotNavLayout.fontSize(windowWidth: 900), 32)
         XCTAssertEqual(PivotNavLayout.lineHeight(windowWidth: 900), 40)
         XCTAssertEqual(PivotNavLayout.gap(windowWidth: 900), 28)
-        XCTAssertEqual(ResonantTrackRow.Variant.album.rowHeight(windowWidth: 900), 44)
+        XCTAssertEqual(ResonantTrackRow.Variant.album.rowHeight(windowWidth: 900), 56)
         XCTAssertEqual(ResonantTrackRow.Variant.album.rowHeight(windowWidth: 1440), 56)
     }
 

@@ -3,13 +3,46 @@ import XCTest
 
 @MainActor
 final class BrowseDetailSpecAlignmentTests: XCTestCase {
-    func testAlbumDetailUsesSquareActionsAndOmitsGenreFromAlbumRows() {
+    func testAlbumDetailUsesResponsiveTextActionsAndOmitsGenreFromAlbumRows() {
         XCTAssertEqual(AlbumDetailActionLayout.buttonSize(windowWidth: 1440), 44)
+        XCTAssertEqual(AlbumDetailActionLayout.buttonSize(windowWidth: 1100), 36)
         XCTAssertEqual(AlbumDetailActionLayout.buttonSize(windowWidth: 900), 36)
+        XCTAssertEqual(AlbumDetailActionLayout.secondaryFontSize(windowWidth: 1440), 21)
+        XCTAssertEqual(AlbumDetailActionLayout.secondaryFontSize(windowWidth: 1100), 19)
+        XCTAssertEqual(AlbumDetailActionLayout.secondaryFontSize(windowWidth: 900), 19)
         XCTAssertEqual(AlbumDetailActionLayout.iconSize, 18)
         XCTAssertNil(ResonantTrackRow.Variant.album.trailingMetadata)
         XCTAssertEqual(ResonantTrackRow.Variant.playlist.trailingMetadata, .album)
         XCTAssertEqual(ResonantTrackRow.Variant.artist.trailingMetadata, .album)
+    }
+
+    func testAlbumRowsUseCollectionActionsWithoutPlaylistRemoval() {
+        XCTAssertEqual(ResonantTrackRow.Variant.album.rowHeight(windowWidth: 900), 56)
+        XCTAssertEqual(
+            ResonantTrackRow.accessibilityHint(for: .album, hasPlayAction: true, disabled: false),
+            "Return to play. Shift F10 for song options.")
+
+        let track = Music(
+            id: "track", url: URL(fileURLWithPath: "/tmp/missing.m4a"), title: "Missing",
+            artist: "Artist", albumArtist: "Artist", albumTitle: "Album", year: nil,
+            duration: 60, artworkData: nil)
+        let row = ResonantTrackRow(
+            variant: .album,
+            track: track,
+            disabled: true,
+            playlistActions: PlaylistActions(playlists: [], onAdd: { _, _ in }, onNew: { _ in }),
+            onPlay: {},
+            onOpenArtist: {})
+
+        let entries = row.contextMenuEntries.filter { !$0.isDivider }
+        XCTAssertEqual(entries.map(\.title), [
+            "Play Now", "Play Next", "Add to Queue", "Add to Playlist", "Go to Artist"
+        ])
+        XCTAssertFalse(entries[0].isEnabled)
+        XCTAssertFalse(entries[1].isEnabled)
+        XCTAssertFalse(entries[2].isEnabled)
+        XCTAssertTrue(entries[3].isEnabled)
+        XCTAssertTrue(entries[4].isEnabled)
     }
 
     func testArtistsHeaderCountsArtistsWithSingularAndPlural() {

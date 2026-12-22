@@ -206,6 +206,18 @@ public struct ArtistDetailState: Equatable, Sendable {
     }
 }
 
+public struct AlbumDetailState: Equatable, Sendable {
+    public var scrollOffset: CGFloat = 0
+    public var focusedTarget: DetailFocusTarget?
+    public var trackInteraction = ResonantTrackInteractionState()
+
+    public init() {}
+
+    public mutating func takeSelectionFocus(_ trackID: String) {
+        focusedTarget = .track(trackID)
+    }
+}
+
 public struct PlaylistDetailState: Equatable, Sendable {
     public var scrollOffset: CGFloat = 0
     public var focusedTarget: DetailFocusTarget?

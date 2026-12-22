@@ -1,10 +1,15 @@
+import AppKit
 import SwiftUI
 
 public enum AlbumDetailActionLayout {
     public static let iconSize: CGFloat = 18
 
     public static func buttonSize(windowWidth: CGFloat) -> CGFloat {
-        windowWidth < 1000 ? 36 : 44
+        windowWidth < 1280 ? 36 : 44
+    }
+
+    public static func secondaryFontSize(windowWidth: CGFloat) -> CGFloat {
+        windowWidth < 1280 ? 19 : 21
     }
 }
 
@@ -16,11 +21,17 @@ public struct AlbumScreen: View {
     let onBack: () -> Void
     let onArtist: (String) -> Void
     let playlistActions: PlaylistActions?
+    let trackAvailability: ((Music) async -> TrackAvailability)?
 
     @State private var headerBottom = CGFloat.greatestFiniteMagnitude
     @State private var headerHeight: CGFloat = 0
     @State private var trackInteraction = ResonantTrackInteractionState()
-    @FocusState private var focusedTrackID: String?
+    @State private var availabilityByTrackID: [String: TrackAvailability] = [:]
+    @State private var scrollPosition: ScrollPosition
+    @State private var scrollOffset: CGFloat
+    @State private var focusedOptionsTrackID: String?
+    @State private var focusRequest: UInt = 0
+    @State private var focusedTrackID: String?
     @Environment(\.resonantWindowSize) private var windowSize
 
     public init(album: Album, spacing: ResonantSpacing,
@@ -28,7 +39,8 @@ public struct AlbumScreen: View {
                 router: ResonantRouter,
                 onBack: @escaping () -> Void,
                 onArtist: @escaping (String) -> Void,
-                playlistActions: PlaylistActions? = nil) {
+                playlistActions: PlaylistActions? = nil,
+                trackAvailability: ((Music) async -> TrackAvailability)? = nil) {
         self.album = album
         self.spacing = spacing
         self.engine = engine
@@ -36,10 +48,18 @@ public struct AlbumScreen: View {
         self.onBack = onBack
         self.onArtist = onArtist
         self.playlistActions = playlistActions
+        self.trackAvailability = trackAvailability
+        let restored = router.albumDetailState(for: album.id)
+        _scrollPosition = State(initialValue: ScrollPosition(
+            point: CGPoint(x: 0, y: restored.scrollOffset)))
+        _scrollOffset = State(initialValue: restored.scrollOffset)
     }
 
     private var metrics: HomeHeroMetrics { HomeHeroMetrics(windowSize: windowSize) }
     private var gutter: CGFloat { metrics.gutter }
+    private var actionHeight: CGFloat {
+        AlbumDetailActionLayout.buttonSize(windowWidth: windowSize.width)
+    }
 
     public var body: some View {
         GeometryReader { proxy in
@@ -65,42 +85,27 @@ public struct AlbumScreen: View {
                     ScrollView {
                         LazyVStack(alignment: .leading, spacing: 0) {
                             heroHeader
-                                .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { headerHeight = $0 }
+                                .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) {
+                                    headerHeight = $0
+                                    headerBottom = headerHeight - scrollOffset
+                                }
                             ForEach(album.trackPresentation) { (row: AlbumTrackPresentation) in
                                 if let heading = row.discHeading {
                                     ResonantText(heading, style: .labelS, color: ResonantColors.ink.opacity(0.72))
                                         .padding(.top, 24)
                                         .padding(.bottom, 8)
                                 }
-                                ResonantTrackRow(
-                                    variant: .album,
-                                    palette: .onArt,
-                                    number: row.displayNumber,
-                                    track: row.track,
-                                    playing: engine.currentItem?.id == row.track.id,
-                                    selected: trackInteraction.selectedTrackID == row.track.id,
-                                    playlistActions: playlistActions,
-                                    onPlay: {
-                                        trackInteraction.handle(.returnKey, trackID: row.track.id)
-                                        engine.setQueue(album.tracks, startingAt: row.queueIndex)
-                                        engine.play()
-                                    },
-                                    onSelect: { trackInteraction.handle(.singleClick, trackID: row.track.id) },
-                                    onPlayNext: { engine.playNext(row.track) },
-                                    onPlayLater: { engine.playLater(row.track) }
-                                )
-                                .id(row.track.id)
-                                .focused($focusedTrackID, equals: row.track.id)
-                                .onKeyPress(keys: [.upArrow, .downArrow]) { press in
-                                    moveTrackFocus(from: row.track.id, press: press, proxy: proxy)
-                                }
+                                albumRow(row, proxy: proxy)
                             }
                         }
                         .frame(width: max(0, windowSize.width - gutter * 2), alignment: .leading)
                         .padding(.horizontal, gutter)
                         .padding(.bottom, 24)
                     }
+                    .scrollPosition($scrollPosition)
                     .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y }) { _, offset in
+                        scrollOffset = offset
+                        router.updateAlbumDetailState(for: album.id) { $0.scrollOffset = offset }
                         guard headerHeight > 0 else { return }
                         headerBottom = headerHeight - offset
                     }
@@ -108,9 +113,81 @@ public struct AlbumScreen: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .onDisappear { persistState() }
+        .onChange(of: focusedTrackID) { _, value in
+            if let value, focusedOptionsTrackID != value {
+                focusedOptionsTrackID = nil
+                persistFocus(.track(value))
+            }
+        }
         .task(id: album.id) {
+            let restored = router.albumDetailState(for: album.id)
             headerBottom = .greatestFiniteMagnitude
-            trackInteraction = ResonantTrackInteractionState()
+            trackInteraction = restored.trackInteraction
+            scrollOffset = restored.scrollOffset
+            scrollPosition = ScrollPosition(point: CGPoint(x: 0, y: restored.scrollOffset))
+            await Task.yield()
+            restoreFocus(restored.focusedTarget)
+        }
+        .task(id: album.tracks.map(\.id)) {
+            guard let trackAvailability else {
+                availabilityByTrackID = [:]
+                return
+            }
+            availabilityByTrackID = [:]
+            for track in album.tracks {
+                if Task.isCancelled { return }
+                availabilityByTrackID[track.id] = await trackAvailability(track)
+            }
+        }
+    }
+
+    private func albumRow(
+        _ row: AlbumTrackPresentation,
+        proxy: ScrollViewProxy
+    ) -> some View {
+        ResonantTrackRow(
+            variant: .album,
+            palette: .onArt,
+            number: row.displayNumber,
+            track: row.track,
+            playing: engine.currentItem?.id == row.track.id,
+            selected: trackInteraction.selectedTrackIDs.contains(row.track.id),
+            disabled: availabilityByTrackID[row.track.id] == .missing,
+            playlistActions: playlistActions,
+            onPlay: { play(row.track, at: row.queueIndex) },
+            onSelect: { select(row.track.id) },
+            onPlayNext: { engine.playNext(row.track) },
+            onPlayLater: { engine.playLater(row.track) },
+            onOpenArtist: { onArtist(album.albumArtist) },
+            optionsFocusRequest: focusedOptionsTrackID == row.track.id ? focusRequest : 0,
+            onOptionsFocusChange: { focused in
+                if focused {
+                    if focusedTrackID != row.track.id { focusedTrackID = nil }
+                    focusedOptionsTrackID = row.track.id
+                    persistFocus(.options(row.track.id))
+                } else if focusedTrackID == row.track.id {
+                    focusedOptionsTrackID = nil
+                    persistFocus(.track(row.track.id))
+                }
+            },
+            rowFocusRequest: focusedTrackID == row.track.id
+                && focusedOptionsTrackID != row.track.id ? focusRequest : 0,
+            onRowFocusChange: { focused in
+                if focused {
+                    if focusedOptionsTrackID != row.track.id { focusedOptionsTrackID = nil }
+                    focusedTrackID = row.track.id
+                    persistFocus(.track(row.track.id))
+                } else if focusedTrackID == row.track.id
+                            && focusedOptionsTrackID != row.track.id {
+                    focusedTrackID = nil
+                }
+            }
+        )
+        .accessibilityIdentifier("album-track-\(row.track.id)")
+        .id(row.track.id)
+        .onKeyPress(keys: [.upArrow, .downArrow]) { press in
+            moveTrackFocus(from: row.track.id, press: press, proxy: proxy)
         }
     }
 
@@ -124,10 +201,67 @@ public struct AlbumScreen: View {
         let offset = press.key == .upArrow ? -1 : 1
         let destination = min(max(0, index + offset), ids.count - 1)
         let id = ids[destination]
+        focusedOptionsTrackID = nil
         focusedTrackID = id
+        focusRequest &+= 1
         trackInteraction.handle(.singleClick, trackID: id)
+        persistSelection()
+        persistFocus(.track(id))
         proxy.scrollTo(id, anchor: .center)
         return .handled
+    }
+
+    private var currentFocus: DetailFocusTarget? {
+        if let focusedOptionsTrackID { return .options(focusedOptionsTrackID) }
+        if let focusedTrackID { return .track(focusedTrackID) }
+        return nil
+    }
+
+    private func persistFocus(_ target: DetailFocusTarget) {
+        router.updateAlbumDetailState(for: album.id) { $0.focusedTarget = target }
+    }
+
+    private func persistState() {
+        router.updateAlbumDetailState(for: album.id) {
+            $0.scrollOffset = scrollOffset
+            if let currentFocus { $0.focusedTarget = currentFocus }
+        }
+    }
+
+    private func persistSelection() {
+        router.updateAlbumDetailState(for: album.id) { $0.trackInteraction = trackInteraction }
+    }
+
+    private func restoreFocus(_ target: DetailFocusTarget?) {
+        switch target {
+        case .track(let id):
+            focusedTrackID = id
+            focusRequest &+= 1
+        case .options(let id):
+            focusedOptionsTrackID = id
+            focusRequest &+= 1
+        default:
+            break
+        }
+    }
+
+    private func play(_ track: Music, at index: Int) {
+        trackInteraction.handle(
+            .returnKey, trackID: track.id, orderedTrackIDs: album.tracks.map(\.id))
+        persistSelection()
+        engine.setQueue(album.tracks, startingAt: index)
+        engine.play()
+    }
+
+    private func select(_ trackID: String) {
+        let event = ResonantTrackInteractionState.clickEvent(
+            modifiers: NSApp.currentEvent?.modifierFlags.union(NSEvent.modifierFlags) ?? NSEvent.modifierFlags)
+        trackInteraction.handle(event, trackID: trackID, orderedTrackIDs: album.tracks.map(\.id))
+        focusedOptionsTrackID = nil
+        focusedTrackID = trackID
+        focusRequest &+= 1
+        persistSelection()
+        router.updateAlbumDetailState(for: album.id) { $0.takeSelectionFocus(trackID) }
     }
 
     private var heroHeader: some View {
@@ -195,9 +329,9 @@ public struct AlbumScreen: View {
                 HStack(spacing: 24) {
                     artistButton
                     Spacer(minLength: 0)
-                    actionButtons(showPlaylistActions: false)
+                    actionButtons()
                 }
-                .frame(height: metrics.buttonHeight)
+                .frame(height: actionHeight)
             } else {
                 HStack(spacing: 24) {
                     artistButton
@@ -205,7 +339,7 @@ public struct AlbumScreen: View {
                 }
                 .frame(height: 28)
                 .padding(.bottom, metrics.compact ? 10 : 16)
-                actionButtons(showPlaylistActions: true)
+                actionButtons()
             }
         }
         .contextMenu {
@@ -244,40 +378,37 @@ public struct AlbumScreen: View {
     }
 
     @ViewBuilder
-    private func actionButtons(showPlaylistActions: Bool) -> some View {
-        HStack(spacing: 10) {
-            ResonantHeroButton(title: "play album", primary: true, height: metrics.buttonHeight) {
+    private func actionButtons() -> some View {
+        HStack(spacing: 18) {
+            ResonantHeroButton(title: "play album", primary: true, height: actionHeight) {
                 engine.setQueue(album.tracks)
                 engine.play()
             }
-            ResonantHeroButton(title: "shuffle", primary: false, height: metrics.buttonHeight) {
+            .accessibilityIdentifier("album-play-button")
+            CollectionActionWord("shuffle", height: actionHeight, accessibilityID: "album-shuffle-button") {
                 engine.shuffleArtist(album.tracks)
             }
-            if showPlaylistActions, let playlistActions {
-                AlbumActionMenu(
-                    systemName: "plus",
-                    label: "Add album to playlist",
+            CollectionActionWord(
+                "add to queue", height: actionHeight,
+                accessibilityID: "album-add-queue-button"
+            ) {
+                engine.playLater(album.tracks)
+            }
+            if let playlistActions {
+                AlbumTextMenu(
+                    title: "add to playlist",
+                    accessibilityLabel: "Add album to playlist",
                     accessibilityID: "album-add-to-playlist-button",
-                    size: AlbumDetailActionLayout.buttonSize(windowWidth: windowSize.width),
-                    entries: AlbumMenuEntry.playlistItems(actions: playlistActions, tracks: album.tracks)
-                )
-                AlbumActionMenu(
-                    systemName: "ellipsis",
-                    label: "More album actions",
-                    accessibilityID: "album-more-button",
-                    size: AlbumDetailActionLayout.buttonSize(windowWidth: windowSize.width),
-                    entries: [
-                        AlbumMenuEntry(title: "Play Next") { engine.playNext(album.tracks) },
-                        AlbumMenuEntry(title: "Play Later") { engine.playLater(album.tracks) },
-                        .divider(),
-                        AlbumMenuEntry(
-                            title: "Add to Playlist",
-                            children: AlbumMenuEntry.playlistItems(actions: playlistActions, tracks: album.tracks)
-                        ),
-                    ]
+                    fontSize: AlbumDetailActionLayout.secondaryFontSize(windowWidth: windowSize.width),
+                    width: actionHeight == 44 ? 110 : 100,
+                    height: actionHeight,
+                    entries: AlbumMenuEntry.playlistItems(
+                        actions: playlistActions, tracks: album.tracks),
+                    rowFocused: false
                 )
             }
         }
+        .layoutPriority(1)
     }
 }
 

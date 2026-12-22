@@ -116,7 +116,7 @@ public struct ResonantTrackRow: View {
         }
 
         public func rowHeight(windowWidth: CGFloat) -> CGFloat {
-            self == .album && windowWidth < 1000 ? 44 : rowHeight
+            rowHeight
         }
 
         public var coverSize: CGFloat? {
@@ -274,15 +274,22 @@ public struct ResonantTrackRow: View {
     ) -> String? {
         var hints: [String] = []
         if hasPlayAction && !disabled { hints.append("Return to play.") }
-        if variant == .artist || variant == .playlist {
+        if variant == .album || variant == .artist || variant == .playlist {
             hints.append("Shift F10 for song options.")
         }
         if variant == .playlist { hints.append("Option Up or Down to reorder.") }
         return hints.isEmpty ? nil : hints.joined(separator: " ")
     }
 
-    private var isCollection: Bool { variant == .artist || variant == .playlist }
+    private var isCollection: Bool { variant == .album || variant == .artist || variant == .playlist }
     private var rowInteractionID: String { interactionID ?? track.id }
+    private var accessibilityPrefix: String {
+        switch variant {
+        case .album: "album"
+        case .artist: "artist"
+        default: "playlist"
+        }
+    }
     static func collectionActionsVisible(baseVisibility: Bool, optionsFocusRequest: UInt) -> Bool {
         baseVisibility || optionsFocusRequest > 0
     }
@@ -440,7 +447,7 @@ public struct ResonantTrackRow: View {
                 .onChanged { titleInteraction.update(translation: $0.translation) }
         )
         .accessibilityLabel("Play \(track.title)")
-        .accessibilityIdentifier("\(variant == .artist ? "artist" : "playlist")-track-title-\(rowInteractionID)")
+        .accessibilityIdentifier("\(accessibilityPrefix)-track-title-\(rowInteractionID)")
         .help(track.title)
     }
 
@@ -481,7 +488,7 @@ public struct ResonantTrackRow: View {
             AlbumTextMenu(
                 title: "options",
                 accessibilityLabel: "Song options for \(track.title)",
-                accessibilityID: "\(variant == .artist ? "artist" : "playlist")-song-options-\(rowInteractionID)",
+                accessibilityID: "\(accessibilityPrefix)-song-options-\(rowInteractionID)",
                 fontSize: windowSize.width < 1280 ? 19 : 21,
                 width: CollectionTrackRowLayout.optionsWidth,
                 height: resolvedRowHeight,
