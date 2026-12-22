@@ -1,6 +1,11 @@
+Product commit: a74eac36d8a6b23b912ecba3b659e63de10ff1ba
+Command: swift build (exit 0)
+
+Product commit: a74eac36d8a6b23b912ecba3b659e63de10ff1ba
 Building for debugging...
-[3 / 8] RebornZuneCore_RebornZuneCore
-[4 / 9] RebornZuneCore
-[6 / 11] RebornZuneCore
-[11 / 12] RebornZuneCore
-Build complete! (4.44 sec)
+[2 / 8] RebornZuneCore_RebornZuneCore
+[2 / 7]
+[3 / 8] RebornZuneCore
+[5 / 10] RebornZuneCore
+[10 / 11] RebornZuneCore
+Build complete! (6.31 sec)

@@ -1,54 +1,90 @@
 {
-  "id": "62ba2573-567d-480a-b163-e4f885d1f307",
-  "ok": true,
-  "result": {
-    "screenshot": null,
-    "screenshotStatus": {
-      "state": "skipped",
-      "reason": "no_screenshot_flag"
+  "focusedTrackControlsBeforeLeave": [
+    "album-song-options-a01-01"
+  ],
+  "menuItemsSeen": [
+    {
+      "enabled": true,
+      "text": "Play Now"
     },
-    "snapshot": {
-      "focusedElementId": 26,
-      "coordinateSpace": "window",
-      "window": {
-        "title": "Reborn Zune",
-        "y": 33,
-        "isMinimized": false,
-        "width": 1440,
-        "platform": {
-          "layer": 0
-        },
-        "isOffscreen": false,
-        "screenIndex": 0,
-        "x": 0,
-        "height": 900,
-        "id": 70765
-      },
-      "elementCount": 85,
-      "app": {
-        "name": "Reborn Zune",
-        "bundleId": "dev.yjd.rebornzune.macos",
-        "pid": 97412
-      },
-      "id": "6BD8D73E-B746-4EC9-91A2-4315C3B2B12F",
-      "truncation": {
-        "maxDepthReached": false,
-        "maxDepth": 64,
-        "maxNodes": 1200,
-        "truncated": false
-      },
-      "treeText": "App=dev.yjd.rebornzune.macos (pid 97412)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n0 standard window Reborn Zune\n\t1 button home\n\t2 button albums\n\t3 button playlists\n\t4 button artists\n\t5 button search\n\t6 button Settings\n\t7 button Back to albums\n\t8 button Open Now Playing\n\t9 text 0:00\n\t10 button —\n\t11 container (disabled) Playback position 0:00 / 0:00, Secondary Actions: increment, decrement\n\t12 text 0:00\n\t13 button (disabled) Shuffle\n\t14 button (disabled) Back\n\t15 button (disabled) Play\n\t16 button (disabled) Forward\n\t17 button (disabled) Repeat 1\n\t18 image Volume High\n\t19 slider (settable) Volume, Value: 100, Secondary Actions: increment, decrement\n\t\t20 value indicator\n\t21 button Up Next\n\t22 scroll area, Secondary Actions: scroll up, scroll down\n\t\t23 list, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t24 image\n\t\t\t25 text long island city\n\t\t\t26 button Wayne Holloway\n\t\t\t27 text 2024, 11 tracks, 42:18\n\t\t\t28 button play album\n\t\t\t29 button shuffle\n\t\t\t30 button add to queue\n\t\t\t31 button Add album to playlist\n\t\t\t32 container Anchor, Wayne Holloway, 3:51\n\t\t\t\t33 text 01\n\t\t\t\t34 button Play Anchor\n\t\t\t\t35 text 3:51\n\t\t\t36 container Borrowed Window, Wayne Holloway, 3:51\n\t\t\t\t37 text 02\n\t\t\t\t38 button Play Borrowed Window\n\t\t\t\t39 text 3:51\n\t\t\t40 container Drift, Wayne Holloway, 3:51\n\t\t\t\t41 text 03\n\t\t\t\t42 button Play Drift\n\t\t\t\t43 text 3:51\n\t\t\t44 container Heliotrope, Wayne Holloway, 3:51\n\t\t\t\t45 text 04\n\t\t\t\t46 button Play Heliotrope\n\t\t\t\t47 text 3:51\n\t\t\t48 container Hold, Wayne Holloway, 3:51\n\t\t\t\t49 text 05\n\t\t\t\t50 button Play Hold\n\t\t\t\t51 text 3:51\n\t\t\t52 container Late Light, Wayne Holloway, 3:51\n\t\t\t\t53 text 06\n\t\t\t\t54 button Play Late Light\n\t\t\t\t55 text 3:51\n\t\t\t56 container Mile Marker, Wayne Holloway, 3:51\n\t\t\t\t57 text 07\n\t\t\t\t58 button Play Mile Marker\n\t\t\t\t59 text 3:51\n\t\t\t60 container Pavilion, Wayne Holloway, 3:51\n\t\t\t\t61 text 08\n\t\t\t\t62 button Play Pavilion\n\t\t\t\t63 text 3:51\n\t\t\t64 container See You at the Bridge, Wayne Holloway, 3:51\n\t\t\t\t65 text 09\n\t\t\t\t66 button Play See You at the Bridge\n\t\t\t\t67 text 3:51\n\t\t\t68 container Slow Year, Wayne Holloway, 3:51\n\t\t\t\t69 text 10\n\t\t\t\t70 button Play Slow Year\n\t\t\t\t71 text 3:51\n\t\t\t72 container Time and Space, Wayne Holloway, 3:51\n\t\t\t\t73 text 11\n\t\t\t\t74 button Play Time and Space\n\t\t\t\t75 text 3:51\n\t\t76 scroll bar 0.5357142857142857\n\t\t\t77 value indicator 0.5357142857142857\n\t\t\t78 increment arrow button\n\t\t\t79 decrement arrow button\n\t\t\t80 increment page button\n\t\t\t81 decrement page button\n\t82 close button\n\t83 full screen button, Secondary Actions: zoom the window\n\t84 minimize button\n\nThe focused UI element is 26 button Wayne Holloway.",
-      "disabledElementIndexes": [
-        11,
-        13,
-        14,
-        15,
-        16,
-        17
-      ]
+    {
+      "enabled": true,
+      "text": "Play Next"
+    },
+    {
+      "enabled": true,
+      "text": "Add to Queue"
+    },
+    {
+      "enabled": true,
+      "text": "Add to Playlist"
+    },
+    {
+      "enabled": true,
+      "text": "Go to Artist"
     }
-  },
-  "_meta": {
-    "runtimeId": "11ebe9aa-afab-450d-b5f0-c9ed52ff7741"
+  ],
+  "optionsElement": "album-song-options-a01-01",
+  "rowFrames": [
+    [
+      "album-track-a01-01",
+      364
+    ],
+    [
+      "album-track-a01-11",
+      420
+    ],
+    [
+      "album-track-a01-08",
+      476
+    ],
+    [
+      "album-track-a01-07",
+      532
+    ],
+    [
+      "album-track-a01-04",
+      588
+    ],
+    [
+      "album-track-a01-05",
+      644
+    ],
+    [
+      "album-track-a01-03",
+      700
+    ],
+    [
+      "album-track-a01-09",
+      756
+    ],
+    [
+      "album-track-a01-02",
+      812
+    ],
+    [
+      "album-track-a01-06",
+      868
+    ],
+    [
+      "album-track-a01-10",
+      924
+    ]
+  ],
+  "scrollBarValue": 0.5357142857142857,
+  "selectedIdentifiers": [
+    "album-track-a01-01"
+  ],
+  "size": [
+    1440,
+    900
+  ],
+  "targetRowIdentifier": "album-track-a01-01",
+  "window": {
+    "cgID": 72954,
+    "h": 900,
+    "w": 1440,
+    "x": 0,
+    "y": 33
   }
 }

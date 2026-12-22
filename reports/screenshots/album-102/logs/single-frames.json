@@ -1,79 +1,112 @@
 [
   {
-    "height" : 62,
-    "identifier" : "album-track-a01-10",
-    "width" : 842,
-    "x" : 29,
-    "y" : 245
+    "height": 62,
+    "identifier": "album-track-a01-02",
+    "innerBottom": 304,
+    "innerX": 32,
+    "innerY": 248,
+    "width": 842,
+    "x": 29,
+    "y": 245
   },
   {
-    "height" : 62,
-    "identifier" : "album-track-a01-01",
-    "width" : 842,
-    "x" : 29,
-    "y" : 301
+    "height": 62,
+    "identifier": "album-track-a01-03",
+    "innerBottom": 360,
+    "innerX": 32,
+    "innerY": 304,
+    "width": 842,
+    "x": 29,
+    "y": 301
   },
   {
-    "height" : 62,
-    "identifier" : "album-track-a01-05",
-    "width" : 842,
-    "x" : 29,
-    "y" : 357
+    "height": 62,
+    "identifier": "album-track-a01-07",
+    "innerBottom": 416,
+    "innerX": 32,
+    "innerY": 360,
+    "width": 842,
+    "x": 29,
+    "y": 357
   },
   {
-    "height" : 62,
-    "identifier" : "album-track-a01-02",
-    "width" : 842,
-    "x" : 29,
-    "y" : 413
+    "height": 62,
+    "identifier": "album-track-a01-04",
+    "innerBottom": 472,
+    "innerX": 32,
+    "innerY": 416,
+    "width": 842,
+    "x": 29,
+    "y": 413
   },
   {
-    "height" : 62,
-    "identifier" : "album-track-a01-04",
-    "width" : 842,
-    "x" : 29,
-    "y" : 469
+    "height": 62,
+    "identifier": "album-track-a01-06",
+    "innerBottom": 528,
+    "innerX": 32,
+    "innerY": 472,
+    "width": 842,
+    "x": 29,
+    "y": 469
   },
   {
-    "height" : 62,
-    "identifier" : "album-track-a01-09",
-    "width" : 842,
-    "x" : 29,
-    "y" : 525
+    "height": 62,
+    "identifier": "album-track-a01-11",
+    "innerBottom": 584,
+    "innerX": 32,
+    "innerY": 528,
+    "width": 842,
+    "x": 29,
+    "y": 525
   },
   {
-    "height" : 62,
-    "identifier" : "album-track-a01-03",
-    "width" : 842,
-    "x" : 29,
-    "y" : 581
+    "height": 62,
+    "identifier": "album-track-a01-05",
+    "innerBottom": 640,
+    "innerX": 32,
+    "innerY": 584,
+    "width": 842,
+    "x": 29,
+    "y": 581
   },
   {
-    "height" : 62,
-    "identifier" : "album-track-a01-07",
-    "width" : 842,
-    "x" : 29,
-    "y" : 637
+    "height": 62,
+    "identifier": "album-track-a01-09",
+    "innerBottom": 696,
+    "innerX": 32,
+    "innerY": 640,
+    "width": 842,
+    "x": 29,
+    "y": 637
   },
   {
-    "height" : 62,
-    "identifier" : "album-track-a01-11",
-    "width" : 842,
-    "x" : 29,
-    "y" : 693
+    "height": 62,
+    "identifier": "album-track-a01-10",
+    "innerBottom": 752,
+    "innerX": 32,
+    "innerY": 696,
+    "width": 842,
+    "x": 29,
+    "y": 693
   },
   {
-    "height" : 62,
-    "identifier" : "album-track-a01-08",
-    "width" : 842,
-    "x" : 29,
-    "y" : 749
+    "height": 62,
+    "identifier": "album-track-a01-01",
+    "innerBottom": 808,
+    "innerX": 32,
+    "innerY": 752,
+    "width": 842,
+    "x": 29,
+    "y": 749
   },
   {
-    "height" : 62,
-    "identifier" : "album-track-a01-06",
-    "width" : 842,
-    "x" : 29,
-    "y" : 805
+    "height": 62,
+    "identifier": "album-track-a01-08",
+    "innerBottom": 864,
+    "innerX": 32,
+    "innerY": 808,
+    "width": 842,
+    "x": 29,
+    "y": 805
   }
 ]
