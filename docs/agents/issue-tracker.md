@@ -84,7 +84,11 @@ only if one slice cannot ship without the other.
 
 ## Implementation dependency gate
 
-Run from this repository with an authenticated GitHub CLI. Substitute the
+Run the offline regression suite for both commands with
+`python3 .github/test_check_issues.py -v`. CI runs it on PRs and main.
+The suite uses simulated GitHub responses and needs no credentials.
+
+For live checks, run from this repository with an authenticated GitHub CLI. Substitute the
 actual parent and child numbers. For the PR check, supply the PR number.
 
 ```sh
