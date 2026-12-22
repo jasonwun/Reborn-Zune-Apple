@@ -8,6 +8,8 @@ public enum AlbumArtistNavigation {
 }
 
 public enum AlbumDetailLayout {
+    public static let minimumActionColumnWidth: CGFloat = 220
+
     public static func usesMinimumHeightLayout(windowSize: CGSize) -> Bool {
         windowSize.width < 1000 && windowSize.height <= 600
     }
@@ -18,12 +20,12 @@ public enum AlbumDetailLayout {
     }
 
     public static func spaceBeforeHeader(windowSize: CGSize) -> CGFloat {
-        if usesMinimumHeightLayout(windowSize: windowSize) { return 8 }
+        if usesMinimumHeightLayout(windowSize: windowSize) { return 6 }
         return HomeHeroMetrics(windowSize: windowSize).compact ? 12 : 20
     }
 
     public static func spaceAfterHeader(windowSize: CGSize) -> CGFloat {
-        if usesMinimumHeightLayout(windowSize: windowSize) { return 8 }
+        if usesMinimumHeightLayout(windowSize: windowSize) { return 4 }
         return HomeHeroMetrics(windowSize: windowSize).compact ? 8 : 28
     }
 
@@ -32,19 +34,34 @@ public enum AlbumDetailLayout {
             && (titleLineCount > 1 || usesMinimumHeightLayout(windowSize: windowSize))
     }
 
+    public static func titleWidth(windowSize: CGSize) -> CGFloat {
+        let metrics = HomeHeroMetrics(windowSize: windowSize)
+        let defaultWidth = windowSize.width - metrics.gutter * 2 - metrics.detailCoverSize
+            - (metrics.compact ? 24 : 32)
+        guard usesMinimumHeightLayout(windowSize: windowSize) else { return max(100, defaultWidth) }
+        return max(100, windowSize.width - metrics.gutter * 2
+            - coverSize(windowSize: windowSize) - 24
+            - minimumActionColumnWidth - 24)
+    }
+
+    public static func trackListTop(
+        windowSize: CGSize,
+        titleContentHeight: CGFloat
+    ) -> CGFloat {
+        let backHeight: CGFloat = windowSize.width < 1000 ? 40 : 44
+        return PivotNavLayout.height(windowWidth: windowSize.width) + backHeight
+            + max(coverSize(windowSize: windowSize), titleContentHeight)
+            + spaceBeforeHeader(windowSize: windowSize)
+            + spaceAfterHeader(windowSize: windowSize)
+    }
+
     public static func completeTrackRows(
         windowSize: CGSize,
         titleContentHeight: CGFloat
     ) -> Int {
-        let backHeight: CGFloat = windowSize.width < 1000 ? 40 : 44
-        let viewportHeight = windowSize.height
-            - PivotNavLayout.height(windowWidth: windowSize.width)
-            - backHeight
-            - ResonantWindowTokens.miniPlayerHeight
-        let headerHeight = max(coverSize(windowSize: windowSize), titleContentHeight)
-            + spaceBeforeHeader(windowSize: windowSize)
-            + spaceAfterHeader(windowSize: windowSize)
-        return max(0, Int((viewportHeight - headerHeight) / 56))
+        let availableHeight = windowSize.height - ResonantWindowTokens.miniPlayerHeight
+            - trackListTop(windowSize: windowSize, titleContentHeight: titleContentHeight)
+        return max(0, Int(availableHeight / 56))
     }
 }
 
@@ -367,8 +384,7 @@ public struct AlbumScreen: View {
         let split = HomeTitleFitter.split(album.title)
         let isCJK = HomeTitleFitter.containsCJK(split.main)
         let title = isCJK ? split.main : split.main.lowercased()
-        let width = max(100, windowSize.width - gutter * 2 - metrics.detailCoverSize
-            - (metrics.compact ? 24 : 32))
+        let width = AlbumDetailLayout.titleWidth(windowSize: windowSize)
         return HomeTitleFitter.fitDetail(
             title: title, edition: split.edition, maxWidth: width,
             compact: metrics.compact,
@@ -377,6 +393,7 @@ public struct AlbumScreen: View {
             })
     }
 
+    @ViewBuilder
     private var headerInfo: some View {
         let title = titleLayout
         let titleSpacing = HomeTitleTypography.actionRowSpacing(
@@ -384,25 +401,31 @@ public struct AlbumScreen: View {
             size: title.fontSize, lineHeight: title.lineHeight,
             isCJK: title.isCJK, light: title.usesLightWeight,
             hasEdition: title.edition != nil)
-        return VStack(alignment: .leading, spacing: 0) {
-            AlbumHeroTitle(title: album.title, layout: title, compact: metrics.compact)
-            Spacer(minLength: titleSpacing)
-            if AlbumDetailLayout.combinesArtistAndActions(
-                windowSize: windowSize, titleLineCount: title.lines.count) {
-                HStack(spacing: 24) {
-                    artistButton
-                    Spacer(minLength: 0)
-                    actionButtons()
-                }
-                .frame(height: actionHeight)
+        Group {
+            if AlbumDetailLayout.usesMinimumHeightLayout(windowSize: windowSize) {
+                minimumHeightHeaderInfo(title: title)
             } else {
-                HStack(spacing: 24) {
-                    artistButton
-                    metadata
+                VStack(alignment: .leading, spacing: 0) {
+                    AlbumHeroTitle(title: album.title, layout: title, compact: metrics.compact)
+                    Spacer(minLength: titleSpacing)
+                    if AlbumDetailLayout.combinesArtistAndActions(
+                        windowSize: windowSize, titleLineCount: title.lines.count) {
+                        HStack(spacing: 24) {
+                            artistButton
+                            Spacer(minLength: 0)
+                            actionButtons()
+                        }
+                        .frame(height: actionHeight)
+                    } else {
+                        HStack(spacing: 24) {
+                            artistButton
+                            metadata
+                        }
+                        .frame(height: 28)
+                        .padding(.bottom, metrics.compact ? 10 : 16)
+                        actionButtons()
+                    }
                 }
-                .frame(height: 28)
-                .padding(.bottom, metrics.compact ? 10 : 16)
-                actionButtons()
             }
         }
         .contextMenu {
@@ -413,6 +436,18 @@ public struct AlbumScreen: View {
             if let playlistActions {
                 AddToPlaylistMenu(actions: playlistActions, tracks: album.tracks)
             }
+        }
+    }
+
+    private func minimumHeightHeaderInfo(title: HomeTitleLayout) -> some View {
+        HStack(alignment: .center, spacing: 24) {
+            AlbumHeroTitle(title: album.title, layout: title, compact: true)
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+            VStack(alignment: .leading, spacing: 4) {
+                artistButton
+                minimumHeightActionButtons()
+            }
+            .frame(width: AlbumDetailLayout.minimumActionColumnWidth)
         }
     }
 
@@ -449,37 +484,73 @@ public struct AlbumScreen: View {
     }
 
     @ViewBuilder
+    private var playAlbumAction: some View {
+        ResonantHeroButton(title: "play album", primary: true, height: actionHeight) {
+            engine.setQueue(album.tracks)
+            engine.play()
+        }
+        .accessibilityIdentifier("album-play-button")
+    }
+
+    @ViewBuilder
+    private var shuffleAction: some View {
+        CollectionActionWord("shuffle", height: actionHeight, accessibilityID: "album-shuffle-button") {
+            engine.shuffleArtist(album.tracks)
+        }
+    }
+
+    @ViewBuilder
+    private var addQueueAction: some View {
+        CollectionActionWord(
+            "add to queue", height: actionHeight,
+            accessibilityID: "album-add-queue-button"
+        ) {
+            engine.playLater(album.tracks)
+        }
+    }
+
+    @ViewBuilder
+    private var addPlaylistAction: some View {
+        if let playlistActions {
+            AlbumTextMenu(
+                title: "add to playlist",
+                accessibilityLabel: "Add album to playlist",
+                accessibilityID: "album-add-to-playlist-button",
+                fontSize: AlbumDetailActionLayout.secondaryFontSize(windowWidth: windowSize.width),
+                width: actionHeight == 44 ? 110 : 100,
+                height: actionHeight,
+                entries: AlbumMenuEntry.playlistItems(
+                    actions: playlistActions, tracks: album.tracks),
+                rowFocused: false
+            )
+        }
+    }
+
+    @ViewBuilder
     private func actionButtons() -> some View {
         HStack(spacing: 18) {
-            ResonantHeroButton(title: "play album", primary: true, height: actionHeight) {
-                engine.setQueue(album.tracks)
-                engine.play()
-            }
-            .accessibilityIdentifier("album-play-button")
-            CollectionActionWord("shuffle", height: actionHeight, accessibilityID: "album-shuffle-button") {
-                engine.shuffleArtist(album.tracks)
-            }
-            CollectionActionWord(
-                "add to queue", height: actionHeight,
-                accessibilityID: "album-add-queue-button"
-            ) {
-                engine.playLater(album.tracks)
-            }
-            if let playlistActions {
-                AlbumTextMenu(
-                    title: "add to playlist",
-                    accessibilityLabel: "Add album to playlist",
-                    accessibilityID: "album-add-to-playlist-button",
-                    fontSize: AlbumDetailActionLayout.secondaryFontSize(windowWidth: windowSize.width),
-                    width: actionHeight == 44 ? 110 : 100,
-                    height: actionHeight,
-                    entries: AlbumMenuEntry.playlistItems(
-                        actions: playlistActions, tracks: album.tracks),
-                    rowFocused: false
-                )
-            }
+            playAlbumAction
+            shuffleAction
+            addQueueAction
+            addPlaylistAction
         }
         .layoutPriority(1)
+    }
+
+    @ViewBuilder
+    private func minimumHeightActionButtons() -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 12) {
+                playAlbumAction
+                shuffleAction
+            }
+            .frame(height: actionHeight)
+            HStack(spacing: 12) {
+                addQueueAction
+                addPlaylistAction
+            }
+            .frame(height: actionHeight)
+        }
     }
 }
 

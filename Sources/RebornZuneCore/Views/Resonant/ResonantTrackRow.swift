@@ -4,6 +4,8 @@ import SwiftUI
 public enum CollectionTrackRowLayout {
     public static let titleSize: CGFloat = 22
     public static let titleLineHeight: CGFloat = 25
+    public static let albumTitleSize = ResonantTextStyle.title1.size
+    public static let albumTitleLineHeight = (albumTitleSize * ResonantTextStyle.title1.lineHeight).rounded()
     public static let bylineSize: CGFloat = 16
     public static let bylineLineHeight: CGFloat = 19
     public static let albumSize: CGFloat = 18
@@ -429,11 +431,15 @@ public struct ResonantTrackRow: View {
     private var collectionTitleButton: some View {
         Button(action: selectOrPlay) {
             Text(track.title)
-                .font(ResonantFont.display(CollectionTrackRowLayout.titleSize, weight: .regular))
+                .font(ResonantFont.display(
+                    variant == .album ? CollectionTrackRowLayout.albumTitleSize : CollectionTrackRowLayout.titleSize,
+                    weight: .regular))
                 .foregroundColor(titleColor)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .frame(height: CollectionTrackRowLayout.titleLineHeight, alignment: .leading)
+                .frame(height: variant == .album
+                    ? CollectionTrackRowLayout.albumTitleLineHeight
+                    : CollectionTrackRowLayout.titleLineHeight, alignment: .leading)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

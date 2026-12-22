@@ -66,6 +66,13 @@ final class BrowseDetailSpecAlignmentTests: XCTestCase {
             duration: 60, artworkData: nil)))
     }
 
+    func testAlbumTrackTitlesUseTitleOneWithoutChangingArtistOrPlaylistRows() {
+        XCTAssertEqual(CollectionTrackRowLayout.albumTitleSize, 24)
+        XCTAssertEqual(CollectionTrackRowLayout.albumTitleLineHeight, 26)
+        XCTAssertEqual(CollectionTrackRowLayout.titleSize, 22)
+        XCTAssertEqual(CollectionTrackRowLayout.titleLineHeight, 25)
+    }
+
     func testArtistsHeaderCountsArtistsWithSingularAndPlural() {
         XCTAssertEqual(MacArtistsPresentation.collectionTitle(artistCount: 1), "COLLECTION · 1 ARTIST")
         XCTAssertEqual(MacArtistsPresentation.collectionTitle(artistCount: 13), "COLLECTION · 13 ARTISTS")

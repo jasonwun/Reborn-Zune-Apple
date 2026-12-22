@@ -67,8 +67,39 @@ final class Wave2DetailLayoutTests: XCTestCase {
         XCTAssertEqual(AlbumDetailLayout.coverSize(windowSize: windowSize), 112)
         XCTAssertEqual(AlbumDetailLayout.completeTrackRows(
             windowSize: windowSize, titleContentHeight: singleLineHeaderContentHeight), 5)
+        XCTAssertEqual(AlbumDetailLayout.trackListTop(
+            windowSize: windowSize, titleContentHeight: singleLineHeaderContentHeight), 242)
+        for titleContentHeight in [114, 112] as [CGFloat] {
+            let firstRowTop = AlbumDetailLayout.trackListTop(
+                windowSize: windowSize, titleContentHeight: titleContentHeight)
+            XCTAssertLessThanOrEqual(firstRowTop, 248)
+            XCTAssertLessThanOrEqual(firstRowTop + 5 * 56, 528)
+            XCTAssertEqual(AlbumDetailLayout.completeTrackRows(
+                windowSize: windowSize, titleContentHeight: titleContentHeight), 5)
+        }
         XCTAssertEqual(ResonantTrackRow.Variant.album.rowHeight(windowWidth: 900), 56)
         XCTAssertEqual(AlbumDetailActionLayout.buttonSize(windowWidth: 900), 36)
+    }
+
+    @MainActor
+    func testMinimumAlbumLongEnglishAndCJKTitlesKeepTwoLinesWithinHeightBudget() {
+        let windowSize = CGSize(width: 900, height: 600)
+        let width = AlbumDetailLayout.titleWidth(windowSize: windowSize)
+        let english = HomeTitleFitter.split(
+            "The Unbearable Lightness of Being Awake at 4 A.M. (Deluxe Edition) [2024 Remaster]")
+        let englishLayout = HomeTitleFitter.fitDetail(
+            title: english.main.lowercased(), edition: english.edition,
+            maxWidth: width, compact: true,
+            measure: { HomeTitleTypography.width($0, size: $1, isCJK: $2, light: true) })
+        let cjkLayout = HomeTitleFitter.fitDetail(
+            title: "潮汐与灯塔之间的漫长夏天和海边来信", edition: nil,
+            maxWidth: width, compact: true,
+            measure: { HomeTitleTypography.width($0, size: $1, isCJK: $2, light: true) })
+
+        XCTAssertEqual(englishLayout.lines.count, 2)
+        XCTAssertEqual(CGFloat(englishLayout.lines.count) * englishLayout.lineHeight + 28, 114)
+        XCTAssertEqual(cjkLayout.lines.count, 2)
+        XCTAssertLessThanOrEqual(CGFloat(cjkLayout.lines.count) * cjkLayout.lineHeight, 112)
     }
 
     func testMosaicCellsCanFillTheirTwoCoverRectsWithoutAspectRatioOverflow() {
