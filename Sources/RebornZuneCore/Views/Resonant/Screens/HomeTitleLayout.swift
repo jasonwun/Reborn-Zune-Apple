@@ -169,7 +169,7 @@ public enum HomeTitleFitter {
             isCJK: isCJK, isTruncated: fallback.truncated, usesLightWeight: true)
     }
 
-    private static func breakCandidates(in title: String, isCJK: Bool) -> [String.Index] {
+    static func breakCandidates(in title: String, isCJK: Bool) -> [String.Index] {
         var result: [String.Index] = []
         for index in title.indices {
             let next = title.index(after: index)
@@ -184,7 +184,7 @@ public enum HomeTitleFitter {
         return result
     }
 
-    private static func bestLines(
+    static func bestLines(
         _ title: String,
         count: Int,
         candidates: [String.Index],
@@ -222,7 +222,7 @@ public enum HomeTitleFitter {
         return best?.lines
     }
 
-    private static func truncate(
+    static func truncate(
         _ title: String,
         maxLines: Int,
         size: CGFloat,
@@ -235,7 +235,7 @@ public enum HomeTitleFitter {
             : truncateWords(title, maxLines: maxLines, size: size, maxWidth: maxWidth, measure: measure)
     }
 
-    private static func truncateWords(
+    static func truncateWords(
         _ title: String,
         maxLines: Int,
         size: CGFloat,
@@ -289,7 +289,7 @@ public enum HomeTitleFitter {
         return (lines, truncated)
     }
 
-    private static func truncateCharacters(
+    static func truncateCharacters(
         _ title: String,
         maxLines: Int,
         size: CGFloat,

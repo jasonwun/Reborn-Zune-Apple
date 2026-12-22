@@ -60,59 +60,38 @@ final class Wave2DetailLayoutTests: XCTestCase {
         XCTAssertEqual(ResonantTrackRow.Variant.album.rowHeight(windowWidth: 1440), 56)
     }
 
-    func testMinimumAlbumWindowUsesActualMetricsForFiveCompleteRows() {
+    func testMinimumAlbumWindowUsesFixedNavigationAndFiveCompleteRows() {
         let windowSize = CGSize(width: 900, height: 600)
-        let singleLineHeaderContentHeight: CGFloat = 58 + 12 + 28 + 36
-
-        XCTAssertEqual(AlbumDetailLayout.coverSize(windowSize: windowSize), 144)
-        XCTAssertEqual(AlbumDetailLayout.pivotTopPadding(windowSize: windowSize), 28)
-        XCTAssertEqual(AlbumDetailLayout.pivotHeight(windowSize: windowSize), 72)
-        XCTAssertEqual(AlbumDetailLayout.backTopPadding(windowSize: windowSize), 4)
-        XCTAssertEqual(AlbumDetailLayout.backHeight(windowSize: windowSize), 32)
+        XCTAssertEqual(PivotNavLayout.topPadding(windowWidth: 900), 36)
+        XCTAssertEqual(PivotNavLayout.height(windowWidth: 900), 80)
+        XCTAssertEqual(AlbumDetailLayout.backLinkTop(windowSize: windowSize), 92)
+        XCTAssertEqual(AlbumDetailLayout.backBottom(windowSize: windowSize), 120)
+        XCTAssertEqual(AlbumDetailLayout.availableHeaderBudget(windowSize: windowSize), 128)
+        XCTAssertEqual(AlbumDetailLayout.coverSize(windowSize: windowSize), 128)
         XCTAssertEqual(AlbumDetailLayout.spaceBeforeHeader(windowSize: windowSize), 0)
         XCTAssertEqual(AlbumDetailLayout.spaceAfterHeader(windowSize: windowSize), 0)
-        XCTAssertEqual(AlbumDetailLayout.metadataBottomPadding(windowSize: windowSize), 0)
-        for titleContentHeight in [singleLineHeaderContentHeight, 114, 112] as [CGFloat] {
-            let firstRowTop = AlbumDetailLayout.pivotHeight(windowSize: windowSize)
-                + AlbumDetailLayout.backHeight(windowSize: windowSize)
-                + max(AlbumDetailLayout.coverSize(windowSize: windowSize), titleContentHeight)
-                + AlbumDetailLayout.spaceBeforeHeader(windowSize: windowSize)
-                + AlbumDetailLayout.spaceAfterHeader(windowSize: windowSize)
-            XCTAssertEqual(firstRowTop, 248)
-            XCTAssertEqual(firstRowTop + 5 * 56, 528)
-        }
-        XCTAssertLessThanOrEqual(singleLineHeaderContentHeight, 144)
+        XCTAssertTrue(AlbumDetailLayout.isCompact(windowSize: windowSize))
+        XCTAssertFalse(AlbumDetailLayout.isCompact(windowSize: CGSize(width: 1000, height: 800)))
         XCTAssertEqual(ResonantTrackRow.Variant.album.rowHeight(windowWidth: 900), 56)
         XCTAssertEqual(AlbumDetailActionLayout.buttonSize(windowWidth: 900), 36)
     }
 
     @MainActor
-    func testMinimumAlbumLongEnglishAndCJKTitlesKeepTwoLinesWithinHeightBudget() {
+    func testMinimumAlbumTitlesFitHeaderBudgetThroughPlanner() {
         let windowSize = CGSize(width: 900, height: 600)
-        let width = AlbumDetailLayout.titleWidth(windowSize: windowSize)
-        let singleLine = HomeTitleFitter.fitDetail(
-            title: "long island city", edition: nil,
-            maxWidth: AlbumDetailLayout.titleWidth(windowSize: windowSize), compact: true,
-            measure: { HomeTitleTypography.width($0, size: $1, isCJK: $2, light: true) })
-        XCTAssertEqual(singleLine.lines.count, 1)
-        XCTAssertEqual(AlbumDetailLayout.coverSize(windowSize: windowSize), 144)
-        let english = HomeTitleFitter.split(
-            "The Unbearable Lightness of Being Awake at 4 A.M. (Deluxe Edition) [2024 Remaster]")
-        let englishLayout = HomeTitleFitter.fitDetail(
-            title: english.main.lowercased(), edition: english.edition,
-            maxWidth: width, compact: true, heightSafeTwoLines: true,
-            measure: { HomeTitleTypography.width($0, size: $1, isCJK: $2, light: true) })
-        let cjkLayout = HomeTitleFitter.fitDetail(
-            title: "潮汐与灯塔之间的漫长夏天和海边来信", edition: nil,
-            maxWidth: width, compact: true, heightSafeTwoLines: true,
-            measure: { HomeTitleTypography.width($0, size: $1, isCJK: $2, light: true) })
-
-        XCTAssertEqual(englishLayout.lines.count, 2)
-        XCTAssertEqual(englishLayout.fontSize, 48)
-        XCTAssertEqual(CGFloat(englishLayout.lines.count) * englishLayout.lineHeight + 8 + 36, 130)
-        XCTAssertEqual(cjkLayout.lines.count, 2)
-        XCTAssertEqual(cjkLayout.fontSize, 40)
-        XCTAssertLessThanOrEqual(CGFloat(cjkLayout.lines.count) * cjkLayout.lineHeight + 12 + 36, 144)
+        let cjkPlan = AlbumDetailLayout.headerPlan(
+            title: "潮汐与灯塔之间的漫长夏天和海边来信", artist: "青木",
+            hasPlaylistActions: true, windowSize: windowSize,
+            measureTitle: { HomeTitleTypography.width($0, size: $1, isCJK: $2, light: true) },
+            measureUI: { text, size in
+                NSAttributedString(string: text, attributes: [
+                    .font: NSFont(name: "BarlowCondensed-Regular", size: size)!
+                ]).size().width
+            })
+        XCTAssertEqual(cjkPlan.titleLayout.lines.count, 2)
+        XCTAssertEqual(cjkPlan.titleLayout.fontSize, 36)
+        XCTAssertLessThanOrEqual(cjkPlan.headerHeight, cjkPlan.budget)
+        XCTAssertEqual(cjkPlan.fifthRowBottom, 528)
     }
 
     func testMinimumAlbumMultiDiscKeepsFiveSongRowsWithInlineDiscBoundaries() {
