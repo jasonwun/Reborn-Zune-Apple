@@ -190,6 +190,38 @@ final class LibraryCoordinatorTests: XCTestCase {
         XCTAssertEqual(loaded?.albums.flatMap(\.tracks).map(\.title), ["Late Track"])
     }
 
+    func testTrackOnlyCompilationArtistLoadsOwnedSongsWithoutRegroupingAlbum() async throws {
+        let container = try container()
+        let context = ModelContext(container)
+        for (title, artist) in [("Track Only Song", "Track Only"), ("Other Song", "Other Artist")] {
+            context.insert(StoredTrack(
+                id: UUID(), path: "/fake/\(title).mp3", sourcePath: "/fake",
+                modificationDate: t0, fileSize: 1, volumeID: nil, fileID: nil,
+                title: title, artist: artist, albumArtist: "Various Artists",
+                albumTitle: "Compilation", year: nil, duration: 60, hasArtwork: false,
+                metadataVersion: currentMetadataVersion))
+        }
+        try context.save()
+        let coordinator = coordinator(container, FakeSource())
+        let library = ResonantLibrary(albums: [], artists: [])
+
+        let reference = ResonantDetailRouteResolver.artistReference(
+            name: "Track Only", resolved: [:], library: library)
+        let loadedResult = await coordinator.loadArtist(reference)
+        let loaded = try XCTUnwrap(loadedResult)
+
+        XCTAssertEqual(loaded.name, "Track Only")
+        XCTAssertEqual(loaded.albums.map(\.id), [
+            Album.makeID(title: "Compilation", albumArtist: "Various Artists")
+        ])
+        XCTAssertEqual(loaded.albums.flatMap(\.tracks).map(\.title), ["Track Only Song"])
+        let albumArtistResult = await coordinator.loadArtist(
+            ResonantDetailRouteResolver.artistReference(
+                name: "Various Artists", resolved: [:], library: library))
+        let albumArtist = try XCTUnwrap(albumArtistResult)
+        XCTAssertEqual(albumArtist.albums.flatMap(\.tracks).count, 2)
+    }
+
     func testUnknownAlbumDetailUsesTheSameFallbackGroupingRules() async throws {
         let source = FakeSource()
         source.files = [file("a.mp3")]

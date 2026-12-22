@@ -219,6 +219,7 @@ final class CollectionDetailSpecTests: XCTestCase {
         var interaction = ResonantTrackInteractionState()
         interaction.handle(.singleClick, trackID: "old-track")
         router.updateAlbumDetailState(for: "album") {
+            $0.scrollOffset = 192
             $0.trackInteraction = interaction
             $0.focusedTarget = .artistCredit
         }
@@ -227,6 +228,7 @@ final class CollectionDetailSpecTests: XCTestCase {
         router.back()
 
         let restored = router.albumDetailState(for: "album")
+        XCTAssertEqual(restored.scrollOffset, 192)
         XCTAssertEqual(restored.focusedTarget, .artistCredit)
         XCTAssertNotEqual(restored.focusedTarget, .track("old-track"))
         XCTAssertEqual(restored.trackInteraction.selectedTrackIDs, ["old-track"])

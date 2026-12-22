@@ -11,13 +11,22 @@ public enum PivotNavLayout {
 public struct PivotNav: View {
     let router: ResonantRouter
     let spacing: ResonantSpacing
+    let topPadding: CGFloat?
+    let height: CGFloat?
 
     @Environment(\.resonantWindowSize) private var windowSize
     @Environment(\.openSettings) private var openSettings
 
-    public init(router: ResonantRouter, spacing: ResonantSpacing) {
+    public init(
+        router: ResonantRouter,
+        spacing: ResonantSpacing,
+        topPadding: CGFloat? = nil,
+        height: CGFloat? = nil
+    ) {
         self.router = router
         self.spacing = spacing
+        self.topPadding = topPadding
+        self.height = height
     }
 
     public var body: some View {
@@ -33,9 +42,9 @@ public struct PivotNav: View {
         }
         .padding(.leading, gutter - 2)
         .padding(.trailing, gutter)
-        .padding(.top, PivotNavLayout.topPadding(windowWidth: windowSize.width))
+        .padding(.top, topPadding ?? PivotNavLayout.topPadding(windowWidth: windowSize.width))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .frame(height: PivotNavLayout.height(windowWidth: windowSize.width), alignment: .top)
+        .frame(height: height ?? PivotNavLayout.height(windowWidth: windowSize.width), alignment: .top)
         .accessibilityElement(children: .contain)
     }
 }

@@ -8,60 +8,69 @@ public enum AlbumArtistNavigation {
 }
 
 public enum AlbumDetailLayout {
-    public static let minimumActionColumnWidth: CGFloat = 220
-
     public static func usesMinimumHeightLayout(windowSize: CGSize) -> Bool {
         windowSize.width < 1000 && windowSize.height <= 600
     }
 
     public static func coverSize(windowSize: CGSize) -> CGFloat {
+        HomeHeroMetrics(windowSize: windowSize).detailCoverSize
+    }
+
+    public static func pivotTopPadding(windowSize: CGSize) -> CGFloat {
         usesMinimumHeightLayout(windowSize: windowSize)
-            ? 112 : HomeHeroMetrics(windowSize: windowSize).detailCoverSize
+            ? 28 : PivotNavLayout.topPadding(windowWidth: windowSize.width)
+    }
+
+    public static func pivotHeight(windowSize: CGSize) -> CGFloat {
+        usesMinimumHeightLayout(windowSize: windowSize)
+            ? 72 : PivotNavLayout.height(windowWidth: windowSize.width)
+    }
+
+    public static func backTopPadding(windowSize: CGSize) -> CGFloat {
+        if usesMinimumHeightLayout(windowSize: windowSize) { return 4 }
+        return windowSize.width < 1000 ? 12 : 16
+    }
+
+    public static func backHeight(windowSize: CGSize) -> CGFloat {
+        if usesMinimumHeightLayout(windowSize: windowSize) { return 32 }
+        return windowSize.width < 1000 ? 40 : 44
     }
 
     public static func spaceBeforeHeader(windowSize: CGSize) -> CGFloat {
-        if usesMinimumHeightLayout(windowSize: windowSize) { return 6 }
+        if usesMinimumHeightLayout(windowSize: windowSize) { return 0 }
         return HomeHeroMetrics(windowSize: windowSize).compact ? 12 : 20
     }
 
     public static func spaceAfterHeader(windowSize: CGSize) -> CGFloat {
-        if usesMinimumHeightLayout(windowSize: windowSize) { return 4 }
+        if usesMinimumHeightLayout(windowSize: windowSize) { return 0 }
         return HomeHeroMetrics(windowSize: windowSize).compact ? 8 : 28
     }
 
     public static func combinesArtistAndActions(windowSize: CGSize, titleLineCount: Int) -> Bool {
-        HomeHeroMetrics(windowSize: windowSize).compact
-            && (titleLineCount > 1 || usesMinimumHeightLayout(windowSize: windowSize))
+        HomeHeroMetrics(windowSize: windowSize).compact && titleLineCount > 1
+    }
+
+    public static func metadataBottomPadding(windowSize: CGSize) -> CGFloat {
+        if usesMinimumHeightLayout(windowSize: windowSize) { return 0 }
+        return HomeHeroMetrics(windowSize: windowSize).compact ? 10 : 16
+    }
+
+    public static func showsStandaloneDiscHeading(windowSize: CGSize) -> Bool {
+        !usesMinimumHeightLayout(windowSize: windowSize)
+    }
+
+    public static func inlineDiscNumber(
+        for row: AlbumTrackPresentation,
+        windowSize: CGSize
+    ) -> Int? {
+        guard usesMinimumHeightLayout(windowSize: windowSize), row.discHeading != nil else { return nil }
+        return row.track.discNumber ?? 1
     }
 
     public static func titleWidth(windowSize: CGSize) -> CGFloat {
         let metrics = HomeHeroMetrics(windowSize: windowSize)
-        let defaultWidth = windowSize.width - metrics.gutter * 2 - metrics.detailCoverSize
-            - (metrics.compact ? 24 : 32)
-        guard usesMinimumHeightLayout(windowSize: windowSize) else { return max(100, defaultWidth) }
         return max(100, windowSize.width - metrics.gutter * 2
-            - coverSize(windowSize: windowSize) - 24
-            - minimumActionColumnWidth - 24)
-    }
-
-    public static func trackListTop(
-        windowSize: CGSize,
-        titleContentHeight: CGFloat
-    ) -> CGFloat {
-        let backHeight: CGFloat = windowSize.width < 1000 ? 40 : 44
-        return PivotNavLayout.height(windowWidth: windowSize.width) + backHeight
-            + max(coverSize(windowSize: windowSize), titleContentHeight)
-            + spaceBeforeHeader(windowSize: windowSize)
-            + spaceAfterHeader(windowSize: windowSize)
-    }
-
-    public static func completeTrackRows(
-        windowSize: CGSize,
-        titleContentHeight: CGFloat
-    ) -> Int {
-        let availableHeight = windowSize.height - ResonantWindowTokens.miniPlayerHeight
-            - trackListTop(windowSize: windowSize, titleContentHeight: titleContentHeight)
-        return max(0, Int(availableHeight / 56))
+            - coverSize(windowSize: windowSize) - (metrics.compact ? 24 : 32))
     }
 }
 
@@ -141,8 +150,14 @@ public struct AlbumScreen: View {
                 reduceMotion: true, detail: true)
             HomeHeroShade(detail: true)
             VStack(alignment: .leading, spacing: 0) {
-                PivotNav(router: router, spacing: spacing)
-                ResonantBackRow(destination: router.backLabel?.lowercased() ?? "albums", action: onBack)
+                PivotNav(
+                    router: router, spacing: spacing,
+                    topPadding: AlbumDetailLayout.pivotTopPadding(windowSize: windowSize),
+                    height: AlbumDetailLayout.pivotHeight(windowSize: windowSize))
+                ResonantBackRow(
+                    destination: router.backLabel?.lowercased() ?? "albums", action: onBack,
+                    topPadding: AlbumDetailLayout.backTopPadding(windowSize: windowSize),
+                    height: AlbumDetailLayout.backHeight(windowSize: windowSize))
                 if ResonantDetailLayout.isHeaderCollapsed(headerBottom: headerBottom) {
                     compactHeader
                 }
@@ -155,7 +170,8 @@ public struct AlbumScreen: View {
                                     headerBottom = headerHeight - scrollOffset
                                 }
                             ForEach(album.trackPresentation) { (row: AlbumTrackPresentation) in
-                                if let heading = row.discHeading {
+                                if let heading = row.discHeading,
+                                   AlbumDetailLayout.showsStandaloneDiscHeading(windowSize: windowSize) {
                                     ResonantText(heading, style: .labelS, color: ResonantColors.ink.opacity(0.72))
                                         .padding(.top, 24)
                                         .padding(.bottom, 8)
@@ -215,6 +231,7 @@ public struct AlbumScreen: View {
             variant: .album,
             palette: .onArt,
             number: row.displayNumber,
+            inlineDiscNumber: AlbumDetailLayout.inlineDiscNumber(for: row, windowSize: windowSize),
             track: row.track,
             playing: engine.currentItem?.id == row.track.id,
             selected: trackInteraction.selectedTrackIDs.contains(row.track.id),
@@ -314,7 +331,6 @@ public struct AlbumScreen: View {
         case .artistCredit:
             focusedOptionsTrackID = nil
             focusedTrackID = nil
-            scrollPosition = ScrollPosition(point: .zero)
             artistCreditFocused = true
         default:
             break
@@ -384,10 +400,11 @@ public struct AlbumScreen: View {
         let split = HomeTitleFitter.split(album.title)
         let isCJK = HomeTitleFitter.containsCJK(split.main)
         let title = isCJK ? split.main : split.main.lowercased()
-        let width = AlbumDetailLayout.titleWidth(windowSize: windowSize)
         return HomeTitleFitter.fitDetail(
-            title: title, edition: split.edition, maxWidth: width,
+            title: title, edition: split.edition,
+            maxWidth: AlbumDetailLayout.titleWidth(windowSize: windowSize),
             compact: metrics.compact,
+            heightSafeTwoLines: AlbumDetailLayout.usesMinimumHeightLayout(windowSize: windowSize),
             measure: { text, size, cjk in
                 HomeTitleTypography.width(text, size: size, isCJK: cjk, light: true)
             })
@@ -401,31 +418,32 @@ public struct AlbumScreen: View {
             size: title.fontSize, lineHeight: title.lineHeight,
             isCJK: title.isCJK, light: title.usesLightWeight,
             hasEdition: title.edition != nil)
-        Group {
-            if AlbumDetailLayout.usesMinimumHeightLayout(windowSize: windowSize) {
-                minimumHeightHeaderInfo(title: title)
-            } else {
-                VStack(alignment: .leading, spacing: 0) {
-                    AlbumHeroTitle(title: album.title, layout: title, compact: metrics.compact)
-                    Spacer(minLength: titleSpacing)
-                    if AlbumDetailLayout.combinesArtistAndActions(
-                        windowSize: windowSize, titleLineCount: title.lines.count) {
-                        HStack(spacing: 24) {
-                            artistButton
-                            Spacer(minLength: 0)
-                            actionButtons()
-                        }
-                        .frame(height: actionHeight)
-                    } else {
-                        HStack(spacing: 24) {
-                            artistButton
-                            metadata
-                        }
-                        .frame(height: 28)
-                        .padding(.bottom, metrics.compact ? 10 : 16)
-                        actionButtons()
+        let showsTitleEdition = !(AlbumDetailLayout.usesMinimumHeightLayout(windowSize: windowSize)
+            && title.lines.count > 1)
+        VStack(alignment: .leading, spacing: 0) {
+            AlbumHeroTitle(
+                title: album.title, layout: title, compact: metrics.compact,
+                showsEdition: showsTitleEdition)
+            Spacer(minLength: titleSpacing)
+            if AlbumDetailLayout.combinesArtistAndActions(
+                windowSize: windowSize, titleLineCount: title.lines.count) {
+                HStack(spacing: AlbumDetailLayout.usesMinimumHeightLayout(windowSize: windowSize) ? 16 : 24) {
+                    artistButton
+                    if !showsTitleEdition, let edition = title.edition {
+                        compactEdition(edition)
                     }
+                    Spacer(minLength: 0)
+                    actionButtons()
                 }
+                .frame(height: actionHeight)
+            } else {
+                HStack(spacing: 24) {
+                    artistButton
+                    metadata
+                }
+                .frame(height: 28)
+                .padding(.bottom, AlbumDetailLayout.metadataBottomPadding(windowSize: windowSize))
+                actionButtons()
             }
         }
         .contextMenu {
@@ -439,16 +457,13 @@ public struct AlbumScreen: View {
         }
     }
 
-    private func minimumHeightHeaderInfo(title: HomeTitleLayout) -> some View {
-        HStack(alignment: .center, spacing: 24) {
-            AlbumHeroTitle(title: album.title, layout: title, compact: true)
-                .frame(maxWidth: .infinity, alignment: .topLeading)
-            VStack(alignment: .leading, spacing: 4) {
-                artistButton
-                minimumHeightActionButtons()
-            }
-            .frame(width: AlbumDetailLayout.minimumActionColumnWidth)
-        }
+    private func compactEdition(_ edition: String) -> some View {
+        Text(titleLayout.isCJK ? edition : edition.lowercased())
+            .font(ResonantFont.display(20, weight: .regular))
+            .foregroundColor(ResonantColors.ink.opacity(0.72))
+            .lineLimit(1)
+            .frame(maxWidth: 160, alignment: .leading)
+            .help(edition)
     }
 
     private var artistButton: some View {
@@ -537,27 +552,13 @@ public struct AlbumScreen: View {
         .layoutPriority(1)
     }
 
-    @ViewBuilder
-    private func minimumHeightActionButtons() -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 12) {
-                playAlbumAction
-                shuffleAction
-            }
-            .frame(height: actionHeight)
-            HStack(spacing: 12) {
-                addQueueAction
-                addPlaylistAction
-            }
-            .frame(height: actionHeight)
-        }
-    }
 }
 
 private struct AlbumHeroTitle: View {
     let title: String
     let layout: HomeTitleLayout
     let compact: Bool
+    var showsEdition: Bool = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -573,7 +574,7 @@ private struct AlbumHeroTitle: View {
                         line, size: layout.fontSize, isCJK: layout.isCJK, light: layout.usesLightWeight))
                     .frame(height: layout.lineHeight, alignment: .leading)
             }
-            if let edition = layout.edition, !edition.isEmpty {
+            if let edition = layout.edition, !edition.isEmpty, showsEdition {
                 Text(layout.isCJK ? edition : edition.lowercased())
                     .font(ResonantFont.display(compact ? 20 : 24, weight: .regular))
                     .foregroundColor(ResonantColors.ink.opacity(0.72))

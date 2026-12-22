@@ -186,6 +186,7 @@ public struct ResonantTrackRow: View {
     let variant: Variant
     let palette: Palette
     let number: Int?
+    let inlineDiscNumber: Int?
     let track: Music
     let interactionID: String?
     let coverEntry: CoverArt.Entry?
@@ -222,6 +223,7 @@ public struct ResonantTrackRow: View {
         variant: Variant,
         palette: Palette = .standard,
         number: Int? = nil,
+        inlineDiscNumber: Int? = nil,
         track: Music,
         interactionID: String? = nil,
         coverEntry: CoverArt.Entry? = nil,
@@ -245,6 +247,7 @@ public struct ResonantTrackRow: View {
         self.variant = variant
         self.palette = palette
         self.number = number
+        self.inlineDiscNumber = inlineDiscNumber
         self.track = track
         self.interactionID = interactionID
         self.coverEntry = coverEntry
@@ -421,10 +424,12 @@ public struct ResonantTrackRow: View {
                 if playing {
                     ResonantPlayingIndicator()
                 } else if let number {
-                    ResonantText(String(format: "%02d", number), style: .numeric, color: palette.duration(disabled: disabled).color)
+                    let label = inlineDiscNumber.map { "D\($0).\(number)" }
+                        ?? String(format: "%02d", number)
+                    ResonantText(label, style: .numeric, color: palette.duration(disabled: disabled).color)
                 }
             }
-            .frame(width: 28, alignment: .leading)
+            .frame(width: inlineDiscNumber == nil ? 28 : 48, alignment: .leading)
         }
     }
 

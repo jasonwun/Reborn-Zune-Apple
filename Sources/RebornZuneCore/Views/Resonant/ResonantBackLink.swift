@@ -33,7 +33,25 @@ struct ResonantBackRow: View {
     let action: () -> Void
     var accessibilityIdentifier: String = "detail-back-button"
     var trailingText: String? = nil
+    let topPadding: CGFloat?
+    let height: CGFloat?
     @Environment(\.resonantWindowSize) private var windowSize
+
+    init(
+        destination: String,
+        action: @escaping () -> Void,
+        accessibilityIdentifier: String = "detail-back-button",
+        trailingText: String? = nil,
+        topPadding: CGFloat? = nil,
+        height: CGFloat? = nil
+    ) {
+        self.destination = destination
+        self.action = action
+        self.accessibilityIdentifier = accessibilityIdentifier
+        self.trailingText = trailingText
+        self.topPadding = topPadding
+        self.height = height
+    }
 
     var body: some View {
         let gutter = windowSize.width < 1000
@@ -49,7 +67,7 @@ struct ResonantBackRow: View {
             }
         }
         .padding(.horizontal, gutter)
-        .padding(.top, windowSize.width < 1000 ? 12 : 16)
-        .frame(height: windowSize.width < 1000 ? 40 : 44, alignment: .topLeading)
+        .padding(.top, topPadding ?? (windowSize.width < 1000 ? 12 : 16))
+        .frame(height: height ?? (windowSize.width < 1000 ? 40 : 44), alignment: .topLeading)
     }
 }
