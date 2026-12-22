@@ -72,11 +72,15 @@ class GateTests(unittest.TestCase):
             self.assertIn(error, result.stderr)
         return result.stdout
 
-    def pull_request(self, body, head="reviewed"):
+    def pull_request(self, body, *, head="reviewed", pages=None, reported_count=None):
+        if pages is None:
+            pages = [[{"filename": "Sources/Player.swift"}]]
+        if reported_count is None:
+            reported_count = sum(len(page) for page in pages)
         self.responses["pulls/98"] = dict(
-            head={"sha": head}, body=body, changed_files=1,
+            head={"sha": head}, body=body, changed_files=reported_count,
         )
-        self.responses[FILES] = [[{"filename": "Sources/Player.swift"}]]
+        self.responses[FILES] = pages
 
     def test_dispatch_stops_on_a_later_page_of_native_blockers(self):
         self.responses[DEPENDENCIES].append([dict(number=21, state="open")])
@@ -165,28 +169,23 @@ class GateTests(unittest.TestCase):
     def test_pure_design_and_retro_need_no_ticket(self):
         for path in ["design/Collection.html", ".github/workflows/ci.yml"]:
             with self.subTest(path=path):
-                self.pull_request(None)
-                self.responses[FILES] = [[{"filename": path}]]
+                self.pull_request(None, pages=[[{"filename": path}]])
                 self.assertIn("No app, package or test changes", self.check("--pr", "98"))
 
     def test_later_page_of_test_changes_requires_a_ticket(self):
-        self.pull_request("Design only")
-        self.responses["pulls/98"]["changed_files"] = 101
-        self.responses[FILES] = [
+        self.pull_request("Design only", pages=[
             [{"filename": f"design/{index}.html"} for index in range(100)],
             [{"filename": "Tests/Fixture.json"}],
-        ]
+        ])
         self.check("--pr", "98", error="Provide one 'Spec:")
 
     def test_moving_a_product_file_into_docs_is_not_exempt(self):
-        self.pull_request(None)
-        self.responses[FILES] = [[dict(filename="docs/old.txt", previous_filename="Apps/data.txt")]]
+        moved = dict(filename="docs/old.txt", previous_filename="Apps/data.txt")
+        self.pull_request(None, pages=[[moved]])
         self.check("--pr", "98", error="Provide one 'Spec:")
 
     def test_incomplete_file_list_cannot_exempt_a_pr(self):
-        self.pull_request(None)
-        self.responses["pulls/98"]["changed_files"] = 2
-        self.responses[FILES] = [[dict(filename="docs/one.md")]]
+        self.pull_request(None, pages=[[dict(filename="docs/one.md")]], reported_count=2)
         self.check("--pr", "98", error="Incomplete pull request file list")
 
     def test_body_or_head_change_during_pagination_requires_a_retry(self):
