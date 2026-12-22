@@ -1,0 +1,65 @@
+{
+  "id": "f70f2220-6585-4d17-9074-9dedcab0527d",
+  "ok": true,
+  "result": {
+    "snapshot": {
+      "focusedElementId": 184,
+      "coordinateSpace": "window",
+      "window": {
+        "title": "Reborn Zune",
+        "y": 33,
+        "isMinimized": false,
+        "width": 900,
+        "platform": {
+          "layer": 0
+        },
+        "isOffscreen": false,
+        "screenIndex": 0,
+        "x": 0,
+        "height": 600,
+        "id": 70757
+      },
+      "elementCount": 85,
+      "app": {
+        "name": "Reborn Zune",
+        "bundleId": "dev.yjd.rebornzune.macos",
+        "pid": 96732
+      },
+      "id": "0ABA40A9-C91F-46AE-8B3D-2D3066291137",
+      "truncation": {
+        "maxNodes": 1200,
+        "truncated": false,
+        "maxDepthReached": false,
+        "maxDepth": 64
+      },
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 96732)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n0 standard window Reborn Zune\n\t173 button home\n\t174 button albums\n\t175 button playlists\n\t176 button artists\n\t177 button search\n\t178 button Settings\n\t179 button Back to albums\n\t8 button Open Now Playing\n\t9 text 0:00\n\t10 button —\n\t11 container (disabled) Playback position 0:00 / 0:00, Secondary Actions: increment, decrement\n\t12 text 0:00\n\t13 button (disabled) Shuffle\n\t14 button (disabled) Back\n\t15 button (disabled) Play\n\t16 button (disabled) Forward\n\t17 button (disabled) Repeat 1\n\t18 image Volume High\n\t19 slider (settable) Volume, Value: 100, Secondary Actions: increment, decrement\n\t\t20 value indicator\n\t21 button Up Next\n\t180 scroll area, Secondary Actions: scroll up, scroll down\n\t\t181 list, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t182 image\n\t\t\t183 text long island city\n\t\t\t184 button Wayne Holloway\n\t\t\t185 text 2024, 11 tracks, 42:18\n\t\t\t186 button play album\n\t\t\t187 button shuffle\n\t\t\t188 button add to queue\n\t\t\t189 button Add album to playlist\n\t\t\t190 container Cadence, Wayne Holloway, 3:51\n\t\t\t\t191 text 01\n\t\t\t\t192 button Play Cadence\n\t\t\t\t193 text 3:51\n\t\t\t194 container Cassette, Wayne Holloway, 3:51\n\t\t\t\t195 text 02\n\t\t\t\t196 button Play Cassette\n\t\t\t\t197 text 3:51\n\t\t\t198 container Cathode, Wayne Holloway, 3:51\n\t\t\t\t199 text 03\n\t\t\t\t200 button Play Cathode\n\t\t\t\t201 text 3:51\n\t\t\t202 container Garage Days, Wayne Holloway, 3:51\n\t\t\t\t203 text 04\n\t\t\t\t204 button Play Garage Days\n\t\t\t\t205 text 3:51\n\t\t\t206 container Glass House, Wayne Holloway, 3:51\n\t\t\t\t207 text 05\n\t\t\t\t208 button Play Glass House\n\t\t\t\t209 text 3:51\n\t\t\t210 container Halftone, Wayne Holloway, 3:51\n\t\t\t\t211 text 06\n\t\t\t\t212 button Play Halftone\n\t\t\t\t213 text 3:51\n\t\t\t214 container Marquee, Wayne Holloway, 3:51\n\t\t\t\t215 text 07\n\t\t\t\t216 button Play Marquee\n\t\t\t\t217 text 3:51\n\t\t\t218 container Pumphouse, Wayne Holloway, 3:51\n\t\t\t\t219 text 08\n\t\t\t\t220 button Play Pumphouse\n\t\t\t\t221 text 3:51\n\t\t\t222 container Quiet Storm, Wayne Holloway, 3:51\n\t\t\t\t223 text 09\n\t\t\t\t224 button Play Quiet Storm\n\t\t\t\t225 text 3:51\n\t\t\t226 container Wayne, Wayne Holloway, 3:51\n\t\t\t\t227 text 10\n\t\t\t\t228 button Play Wayne\n\t\t\t\t229 text 3:51\n\t\t\t230 container Wide Open, Wayne Holloway, 3:51\n\t\t\t\t231 text 11\n\t\t\t\t232 button Play Wide Open\n\t\t\t\t233 text 3:51\n\t\t234 scroll bar 0.4166666666666667\n\t\t\t235 value indicator 0.4166666666666667\n\t\t\t236 increment arrow button\n\t\t\t237 decrement arrow button\n\t\t\t238 increment page button\n\t\t\t239 decrement page button\n\t82 close button\n\t83 full screen button, Secondary Actions: zoom the window\n\t84 minimize button\n\nThe focused UI element is 184 button Wayne Holloway.",
+      "disabledElementIndexes": [
+        11,
+        13,
+        14,
+        15,
+        16,
+        17
+      ]
+    },
+    "screenshot": {
+      "width": 900,
+      "height": 600,
+      "scale": 1,
+      "format": "png",
+      "path": "/var/folders/dh/lx1cgsl14wnd8z1178xmzd680000gn/T/orca-computer-use/f70f2220-6585-4d17-9074-9dedcab0527d-screenshot.png",
+      "dataOmitted": true,
+      "expiresAt": "2026-12-23T06:19:23.330Z"
+    },
+    "screenshotStatus": {
+      "state": "captured",
+      "metadata": {
+        "windowId": 70757,
+        "engine": "screenCaptureKit"
+      }
+    }
+  },
+  "_meta": {
+    "runtimeId": "11ebe9aa-afab-450d-b5f0-c9ed52ff7741"
+  }
+}

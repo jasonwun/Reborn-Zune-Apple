@@ -1,0 +1,12 @@
+748d756a852d21737ae6e931d84238e3191cf5b75cc080567a937f809e9635b9  reports/screenshots/album-102/album-1100.png
+45121bf924cb9360f4b4d327855b52818da4aaf761930e7e093c04c634f089fa  reports/screenshots/album-102/album-1440.png
+6f0fee0a3dba10e3b83946a21b529eba2b4f7306c30d2162ba4d6ecd9148f5d4  reports/screenshots/album-102/album-cjk-900.png
+6658909fba574eca0cfec3033e57a67ae2b72f75e421075625c8f4a57bd4853d  reports/screenshots/album-102/album-long-en-900.png
+0a8a205d5cdc701a5adabd07870fc314ac34553d3da16e5ce566c419a0e4875e  reports/screenshots/album-102/album-missing-900.png
+07aae9682024457e3b9c3b978c4ca6efe358b07b251eb89748a74bbde8ddf881  reports/screenshots/album-102/album-multi-disc-900.png
+0118b45d8cad317fc5a132f67db350a788880ad493ea519687167cb1a3d0f54f  reports/screenshots/album-102/album-single-900.png
+887026f82fb808de8b56c81de1fbc10c5234fc5b79b145eddbe09365351640c8  reports/screenshots/album-102/artist-1100.png
+c1b734a30127924ec710e69de44dd43337cdf898739cbfc3549a9e2b4048cd3f  reports/screenshots/album-102/playlist-1100.png
+7345038d12db1cf214df55c6e33a7edc8b8769c71dfcb7ef5d867e31f5b378e3  reports/screenshots/album-102/scroll-focus-1100.png
+16c1a9d2c04361c779f35a618f64f8728122f850bf14b29dba3102443c64957e  reports/screenshots/album-102/scroll-focus-1440.png
+eb93eff09c9317456b7bfd849889dba0343da619a74eb0f7458d20cc9f23910b  reports/screenshots/album-102/scroll-focus-900.png
