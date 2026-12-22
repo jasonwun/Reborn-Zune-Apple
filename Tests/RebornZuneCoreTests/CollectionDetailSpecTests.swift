@@ -214,6 +214,24 @@ final class CollectionDetailSpecTests: XCTestCase {
         XCTAssertEqual(restored.focusedTarget, .options("track-4"))
     }
 
+    func testAlbumReturnRestoresHeaderArtistFocusInsteadOfPreviousRow() {
+        let router = ResonantRouter(initial: .album("album"))
+        var interaction = ResonantTrackInteractionState()
+        interaction.handle(.singleClick, trackID: "old-track")
+        router.updateAlbumDetailState(for: "album") {
+            $0.trackInteraction = interaction
+            $0.focusedTarget = .artistCredit
+        }
+
+        router.go(.artist("Artist"))
+        router.back()
+
+        let restored = router.albumDetailState(for: "album")
+        XCTAssertEqual(restored.focusedTarget, .artistCredit)
+        XCTAssertNotEqual(restored.focusedTarget, .track("old-track"))
+        XCTAssertEqual(restored.trackInteraction.selectedTrackIDs, ["old-track"])
+    }
+
     func testNestedVisitsToSamePlaylistRestoreBackAndForwardState() {
         let router = ResonantRouter(initial: .playlists)
         router.go(.playlist("playlist"))

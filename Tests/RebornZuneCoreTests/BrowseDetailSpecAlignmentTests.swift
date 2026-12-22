@@ -45,6 +45,27 @@ final class BrowseDetailSpecAlignmentTests: XCTestCase {
         XCTAssertTrue(entries[4].isEnabled)
     }
 
+    func testAlbumTrackArtistNavigationUsesTrackCreditWithSafeFallbacks() {
+        let track = Music(
+            id: "track", url: URL(fileURLWithPath: "/tmp/track.m4a"), title: "Track",
+            artist: "Track Artist", albumArtist: "Various Artists", albumTitle: "Compilation",
+            year: nil, duration: 60, artworkData: nil)
+        let album = Album(
+            id: "compilation", title: "Compilation", albumArtist: "Various Artists",
+            year: nil, tracks: [track])
+
+        XCTAssertEqual(album.albumArtist, "Various Artists")
+        XCTAssertEqual(AlbumArtistNavigation.trackArtist(for: track), "Track Artist")
+        XCTAssertEqual(AlbumArtistNavigation.trackArtist(for: Music(
+            id: "fallback", url: URL(fileURLWithPath: "/tmp/fallback.m4a"), title: "Fallback",
+            artist: nil, albumArtist: "Album Artist", albumTitle: "Album", year: nil,
+            duration: 60, artworkData: nil)), "Album Artist")
+        XCTAssertNil(AlbumArtistNavigation.trackArtist(for: Music(
+            id: "unavailable", url: URL(fileURLWithPath: "/tmp/unavailable.m4a"), title: "Unavailable",
+            artist: nil, albumArtist: nil, albumTitle: "Album", year: nil,
+            duration: 60, artworkData: nil)))
+    }
+
     func testArtistsHeaderCountsArtistsWithSingularAndPlural() {
         XCTAssertEqual(MacArtistsPresentation.collectionTitle(artistCount: 1), "COLLECTION · 1 ARTIST")
         XCTAssertEqual(MacArtistsPresentation.collectionTitle(artistCount: 13), "COLLECTION · 13 ARTISTS")

@@ -60,6 +60,17 @@ final class Wave2DetailLayoutTests: XCTestCase {
         XCTAssertEqual(ResonantTrackRow.Variant.album.rowHeight(windowWidth: 1440), 56)
     }
 
+    func testMinimumAlbumWindowFitsFiveRowsWithExistingTrackAndActionMetrics() {
+        let windowSize = CGSize(width: 900, height: 600)
+        let singleLineHeaderContentHeight: CGFloat = 58 + 12 + 36
+
+        XCTAssertEqual(AlbumDetailLayout.coverSize(windowSize: windowSize), 112)
+        XCTAssertEqual(AlbumDetailLayout.completeTrackRows(
+            windowSize: windowSize, titleContentHeight: singleLineHeaderContentHeight), 5)
+        XCTAssertEqual(ResonantTrackRow.Variant.album.rowHeight(windowWidth: 900), 56)
+        XCTAssertEqual(AlbumDetailActionLayout.buttonSize(windowWidth: 900), 36)
+    }
+
     func testMosaicCellsCanFillTheirTwoCoverRectsWithoutAspectRatioOverflow() {
         XCTAssertEqual(CoverArtLayout.contentSize(
             in: CGSize(width: 100, height: 200), preservesSquareAspectRatio: false),

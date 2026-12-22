@@ -1,6 +1,53 @@
 import AppKit
 import SwiftUI
 
+public enum AlbumArtistNavigation {
+    public static func trackArtist(for track: Music) -> String? {
+        track.artist ?? track.albumArtist
+    }
+}
+
+public enum AlbumDetailLayout {
+    public static func usesMinimumHeightLayout(windowSize: CGSize) -> Bool {
+        windowSize.width < 1000 && windowSize.height <= 600
+    }
+
+    public static func coverSize(windowSize: CGSize) -> CGFloat {
+        usesMinimumHeightLayout(windowSize: windowSize)
+            ? 112 : HomeHeroMetrics(windowSize: windowSize).detailCoverSize
+    }
+
+    public static func spaceBeforeHeader(windowSize: CGSize) -> CGFloat {
+        if usesMinimumHeightLayout(windowSize: windowSize) { return 8 }
+        return HomeHeroMetrics(windowSize: windowSize).compact ? 12 : 20
+    }
+
+    public static func spaceAfterHeader(windowSize: CGSize) -> CGFloat {
+        if usesMinimumHeightLayout(windowSize: windowSize) { return 8 }
+        return HomeHeroMetrics(windowSize: windowSize).compact ? 8 : 28
+    }
+
+    public static func combinesArtistAndActions(windowSize: CGSize, titleLineCount: Int) -> Bool {
+        HomeHeroMetrics(windowSize: windowSize).compact
+            && (titleLineCount > 1 || usesMinimumHeightLayout(windowSize: windowSize))
+    }
+
+    public static func completeTrackRows(
+        windowSize: CGSize,
+        titleContentHeight: CGFloat
+    ) -> Int {
+        let backHeight: CGFloat = windowSize.width < 1000 ? 40 : 44
+        let viewportHeight = windowSize.height
+            - PivotNavLayout.height(windowWidth: windowSize.width)
+            - backHeight
+            - ResonantWindowTokens.miniPlayerHeight
+        let headerHeight = max(coverSize(windowSize: windowSize), titleContentHeight)
+            + spaceBeforeHeader(windowSize: windowSize)
+            + spaceAfterHeader(windowSize: windowSize)
+        return max(0, Int((viewportHeight - headerHeight) / 56))
+    }
+}
+
 public enum AlbumDetailActionLayout {
     public static let iconSize: CGFloat = 18
 
@@ -32,6 +79,7 @@ public struct AlbumScreen: View {
     @State private var focusedOptionsTrackID: String?
     @State private var focusRequest: UInt = 0
     @State private var focusedTrackID: String?
+    @FocusState private var artistCreditFocused: Bool
     @Environment(\.resonantWindowSize) private var windowSize
 
     public init(album: Album, spacing: ResonantSpacing,
@@ -159,10 +207,13 @@ public struct AlbumScreen: View {
             onSelect: { select(row.track.id) },
             onPlayNext: { engine.playNext(row.track) },
             onPlayLater: { engine.playLater(row.track) },
-            onOpenArtist: { onArtist(album.albumArtist) },
+            onOpenArtist: AlbumArtistNavigation.trackArtist(for: row.track).map { artist in
+                { onArtist(artist) }
+            },
             optionsFocusRequest: focusedOptionsTrackID == row.track.id ? focusRequest : 0,
             onOptionsFocusChange: { focused in
                 if focused {
+                    artistCreditFocused = false
                     if focusedTrackID != row.track.id { focusedTrackID = nil }
                     focusedOptionsTrackID = row.track.id
                     persistFocus(.options(row.track.id))
@@ -175,6 +226,7 @@ public struct AlbumScreen: View {
                 && focusedOptionsTrackID != row.track.id ? focusRequest : 0,
             onRowFocusChange: { focused in
                 if focused {
+                    artistCreditFocused = false
                     if focusedOptionsTrackID != row.track.id { focusedOptionsTrackID = nil }
                     focusedTrackID = row.track.id
                     persistFocus(.track(row.track.id))
@@ -201,6 +253,7 @@ public struct AlbumScreen: View {
         let offset = press.key == .upArrow ? -1 : 1
         let destination = min(max(0, index + offset), ids.count - 1)
         let id = ids[destination]
+        artistCreditFocused = false
         focusedOptionsTrackID = nil
         focusedTrackID = id
         focusRequest &+= 1
@@ -212,6 +265,7 @@ public struct AlbumScreen: View {
     }
 
     private var currentFocus: DetailFocusTarget? {
+        if artistCreditFocused { return .artistCredit }
         if let focusedOptionsTrackID { return .options(focusedOptionsTrackID) }
         if let focusedTrackID { return .track(focusedTrackID) }
         return nil
@@ -240,6 +294,11 @@ public struct AlbumScreen: View {
         case .options(let id):
             focusedOptionsTrackID = id
             focusRequest &+= 1
+        case .artistCredit:
+            focusedOptionsTrackID = nil
+            focusedTrackID = nil
+            scrollPosition = ScrollPosition(point: .zero)
+            artistCreditFocused = true
         default:
             break
         }
@@ -257,6 +316,7 @@ public struct AlbumScreen: View {
         let event = ResonantTrackInteractionState.clickEvent(
             modifiers: NSApp.currentEvent?.modifierFlags.union(NSEvent.modifierFlags) ?? NSEvent.modifierFlags)
         trackInteraction.handle(event, trackID: trackID, orderedTrackIDs: album.tracks.map(\.id))
+        artistCreditFocused = false
         focusedOptionsTrackID = nil
         focusedTrackID = trackID
         focusRequest &+= 1
@@ -269,13 +329,15 @@ public struct AlbumScreen: View {
             compact: metrics.compact, titleLineCount: titleLayout.lines.count) ? .bottom : .top,
                spacing: metrics.compact ? 24 : 32) {
             CoverArt(entry: album.coverEntry)
-                .frame(width: metrics.detailCoverSize, height: metrics.detailCoverSize)
+                .frame(width: AlbumDetailLayout.coverSize(windowSize: windowSize),
+                       height: AlbumDetailLayout.coverSize(windowSize: windowSize))
             headerInfo
-                .frame(minWidth: 0, maxWidth: .infinity, minHeight: metrics.detailCoverSize,
+                .frame(minWidth: 0, maxWidth: .infinity,
+                       minHeight: AlbumDetailLayout.coverSize(windowSize: windowSize),
                        alignment: .topLeading)
         }
-        .padding(.top, metrics.compact ? 12 : 20)
-        .padding(.bottom, metrics.compact ? 8 : 28)
+        .padding(.top, AlbumDetailLayout.spaceBeforeHeader(windowSize: windowSize))
+        .padding(.bottom, AlbumDetailLayout.spaceAfterHeader(windowSize: windowSize))
         .accessibilityIdentifier("album-hero-header")
     }
 
@@ -325,7 +387,8 @@ public struct AlbumScreen: View {
         return VStack(alignment: .leading, spacing: 0) {
             AlbumHeroTitle(title: album.title, layout: title, compact: metrics.compact)
             Spacer(minLength: titleSpacing)
-            if metrics.compact && title.lines.count > 1 {
+            if AlbumDetailLayout.combinesArtistAndActions(
+                windowSize: windowSize, titleLineCount: title.lines.count) {
                 HStack(spacing: 24) {
                     artistButton
                     Spacer(minLength: 0)
@@ -362,6 +425,14 @@ public struct AlbumScreen: View {
         ) {
             onArtist(album.albumArtist)
         }
+        .focused($artistCreditFocused)
+        .onChange(of: artistCreditFocused) { _, focused in
+            guard focused else { return }
+            focusedOptionsTrackID = nil
+            focusedTrackID = nil
+            persistFocus(.artistCredit)
+        }
+        .accessibilityIdentifier("album-artist-button")
     }
 
     private var metadata: some View {

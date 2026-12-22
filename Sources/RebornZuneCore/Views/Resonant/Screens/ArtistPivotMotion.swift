@@ -183,6 +183,7 @@ public enum DetailFocusTarget: Equatable, Sendable {
     case addSongs
     case addToQueue
     case editPlaylist
+    case artistCredit
 }
 
 public struct ArtistDetailState: Equatable, Sendable {
