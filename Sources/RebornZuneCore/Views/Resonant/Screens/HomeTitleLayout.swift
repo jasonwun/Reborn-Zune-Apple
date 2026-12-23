@@ -134,15 +134,13 @@ public enum HomeTitleFitter {
         edition: String?,
         maxWidth: CGFloat,
         compact: Bool,
-        heightSafeTwoLines: Bool = false,
         measure: (String, CGFloat, Bool) -> CGFloat
     ) -> HomeTitleLayout {
         let isCJK = containsCJK(title)
         let steps: [(size: CGFloat, lines: Int)]
         if compact {
-            let largeTwoLines: [(size: CGFloat, lines: Int)] = heightSafeTwoLines ? [] : [(isCJK ? 56 : 64, 2)]
             steps = (edition == nil
-                ? [(isCJK ? 56 : 64, 1)] + largeTwoLines + [(isCJK ? 40 : 48, 2)]
+                ? [(isCJK ? 56 : 64, 1), (isCJK ? 56 : 64, 2), (isCJK ? 40 : 48, 2)]
                 : [(isCJK ? 56 : 64, 1), (isCJK ? 40 : 48, 2)])
         } else {
             steps = [(isCJK ? 112 : 132, 1), (isCJK ? 68 : 80, 2)]

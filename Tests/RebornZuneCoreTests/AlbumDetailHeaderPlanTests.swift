@@ -300,6 +300,99 @@ final class AlbumDetailHeaderPlanTests: XCTestCase {
         }
     }
 
+    func testPlanDrivesActionHeightWidthAndFontAcrossCompactAndWideBoundaries() {
+        for size in [
+            CGSize(width: 1279, height: 799), CGSize(width: 1280, height: 799),
+            CGSize(width: 1440, height: 700), CGSize(width: 1440, height: 799),
+            CGSize(width: 999, height: 799), CGSize(width: 1000, height: 799),
+        ] {
+            let p = plan(title: "Long Island City", size: size)
+            XCTAssertTrue(p.isCompact, "expected compact at \(size)")
+            XCTAssertEqual(p.actionHeight, 36, "compact action height at \(size)")
+            XCTAssertEqual(p.playlistButtonWidth, 100, "compact playlist width at \(size)")
+            XCTAssertEqual(p.secondaryFontSize, 19, "compact secondary font at \(size)")
+            XCTAssertEqual(p.coverFrame.maxY, p.firstRowTop, accuracy: 0.001)
+            XCTAssertEqual(p.firstRowTop, size.height - 352, accuracy: 0.001)
+            XCTAssertEqual(p.fifthRowBottom, size.height - 72, accuracy: 0.001)
+            let titleBlock = CGFloat(p.titleLayout.lines.count) * p.titleLayout.lineHeight
+                + (p.editionPlacement == .standalone ? p.editionTopGap + p.editionLineHeight : 0)
+            if p.combinesArtistAndActions {
+                XCTAssertLessThanOrEqual(titleBlock + 12 + p.actionHeight, p.budget + 0.001)
+            }
+            XCTAssertLessThanOrEqual(p.actionRowTop, p.actionRowBottom)
+            XCTAssertEqual(p.actionRowBottom, p.firstRowTop, accuracy: 0.001)
+        }
+
+        let belowWide = plan(title: "Long Island City", size: CGSize(width: 1279, height: 800))
+        XCTAssertFalse(belowWide.isCompact)
+        XCTAssertEqual(belowWide.actionHeight, 36)
+        XCTAssertEqual(belowWide.playlistButtonWidth, 100)
+        XCTAssertEqual(belowWide.secondaryFontSize, 19)
+
+        for size in [CGSize(width: 1280, height: 800), CGSize(width: 1440, height: 900)] {
+            let wide = plan(title: "Long Island City", size: size)
+            XCTAssertFalse(wide.isCompact)
+            XCTAssertEqual(wide.actionHeight, 44)
+            XCTAssertEqual(wide.playlistButtonWidth, 110)
+            XCTAssertEqual(wide.secondaryFontSize, 21)
+        }
+    }
+
+    func testActionRowWidthMeasuresSecondaryLabelsAtRenderedFontSize() {
+        for (actionHeight, width) in [
+            (CGFloat(36), CGFloat(1440)), (CGFloat(36), CGFloat(1279)),
+            (CGFloat(44), CGFloat(1100)), (CGFloat(44), CGFloat(1280)),
+        ] {
+            var measured: [String: CGFloat] = [:]
+            _ = AlbumDetailLayout.actionRowWidth(
+                actionHeight: actionHeight, windowWidth: width, hasPlaylistActions: true
+            ) { text, size in
+                measured[text] = size
+                return 50
+            }
+            let expectedSecondary: CGFloat = actionHeight == 44 ? 21 : 19
+            XCTAssertEqual(measured["shuffle"], expectedSecondary, "shuffle font size for h=\(actionHeight), w=\(width)")
+            XCTAssertEqual(measured["add to queue"], expectedSecondary, "queue font size for h=\(actionHeight), w=\(width)")
+            XCTAssertEqual(measured["play album"], actionHeight == 36 ? 17 : 18)
+        }
+    }
+
+    func testEditionAccessibilityFullTextPreservesOriginalMixedCase() {
+        let mixed = "Night Signal (Live At Red Rocks) [Remastered 2024]"
+        let expectedFullEdition = "Live At Red Rocks · Remastered 2024"
+
+        for size in [CGSize(width: 900, height: 640), CGSize(width: 1440, height: 900)] {
+            let p = plan(title: mixed, artist: "Aoki", size: size)
+            XCTAssertEqual(p.editionPlacement, .standalone)
+            XCTAssertEqual(p.standaloneEditionFullText, expectedFullEdition)
+            XCTAssertEqual(
+                p.titleLayout.edition.map { p.titleLayout.isCJK ? $0 : $0.lowercased() },
+                "live at red rocks · remastered 2024")
+            XCTAssertNil(p.inlineEditionFullText)
+            XCTAssertEqual(p.accessibilityTitle, mixed)
+        }
+
+        let inline = plan(
+            title: "The Unbearable Lightness of Being Awake at 4 A.M. (Live Mix)",
+            artist: "Aoki", size: CGSize(width: 900, height: 622))
+        XCTAssertEqual(inline.budget, 150)
+        XCTAssertEqual(inline.editionPlacement, .inline)
+        XCTAssertEqual(inline.inlineEdition, "live mix")
+        XCTAssertEqual(inline.inlineEditionFullText, "Live Mix")
+        XCTAssertNil(inline.standaloneEditionFullText)
+        XCTAssertEqual(inline.accessibilityTitle, "The Unbearable Lightness of Being Awake at 4 A.M. (Live Mix)")
+
+        let omitted = plan(
+            title: mixed, artist: "Marisol Vega & The Night Shift Orchestra",
+            size: CGSize(width: 900, height: 600))
+        XCTAssertEqual(omitted.editionPlacement, .omitted)
+        XCTAssertNil(omitted.standaloneEditionFullText)
+        XCTAssertNil(omitted.inlineEditionFullText)
+        XCTAssertEqual(omitted.accessibilityTitle, mixed)
+        XCTAssertTrue(omitted.accessibilityTitle.contains("Live At Red Rocks"))
+        XCTAssertTrue(omitted.accessibilityTitle.contains("Remastered 2024"))
+    }
+
     func testWideOtherLayoutsAndActionCopyAreUnchanged() {
         let wide = plan(
             title: "The Unbearable Lightness of Being Awake at 4 A.M. (Deluxe Edition)",

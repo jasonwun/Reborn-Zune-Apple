@@ -7,14 +7,14 @@ public enum AlbumArtistNavigation {
     }
 }
 
-public enum AlbumDetailActionLayout {
-    public static let iconSize: CGFloat = 18
+enum AlbumDetailActionLayout {
+    static let iconSize: CGFloat = 18
 
-    public static func buttonSize(windowWidth: CGFloat) -> CGFloat {
+    static func buttonSize(windowWidth: CGFloat) -> CGFloat {
         windowWidth < 1280 ? 36 : 44
     }
 
-    public static func secondaryFontSize(windowWidth: CGFloat) -> CGFloat {
+    static func secondaryFontSize(windowWidth: CGFloat) -> CGFloat {
         windowWidth < 1280 ? 19 : 21
     }
 }
@@ -64,9 +64,6 @@ public struct AlbumScreen: View {
 
     private var metrics: HomeHeroMetrics { HomeHeroMetrics(windowSize: windowSize) }
     private var gutter: CGFloat { metrics.gutter }
-    private var actionHeight: CGFloat {
-        AlbumDetailActionLayout.buttonSize(windowWidth: windowSize.width)
-    }
 
     public var body: some View {
         GeometryReader { proxy in
@@ -365,16 +362,17 @@ public struct AlbumScreen: View {
         VStack(alignment: .leading, spacing: 0) {
             AlbumHeroTitle(
                 title: album.title, layout: plan.titleLayout, compact: true,
-                showsEdition: plan.editionPlacement == .standalone)
+                showsEdition: plan.editionPlacement == .standalone,
+                editionFullText: plan.standaloneEditionFullText)
             Spacer(minLength: AlbumDetailLayout.titleActionGap)
             if plan.combinesArtistAndActions {
                 HStack(spacing: 16) {
                     artistButton
                     if let inline = plan.inlineEdition {
-                        inlineEdition(inline)
+                        inlineEdition(inline, fullText: plan.inlineEditionFullText ?? inline)
                     }
                     Spacer(minLength: 16)
-                    actionButtons()
+                    actionButtons(plan)
                 }
                 .frame(height: plan.actionHeight)
             } else {
@@ -384,7 +382,7 @@ public struct AlbumScreen: View {
                 }
                 .frame(height: 28)
                 .padding(.bottom, plan.metadataBottomPadding)
-                actionButtons()
+                actionButtons(plan)
             }
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -400,7 +398,8 @@ public struct AlbumScreen: View {
         return VStack(alignment: .leading, spacing: 0) {
             AlbumHeroTitle(
                 title: album.title, layout: title, compact: false,
-                showsEdition: plan.editionPlacement == .standalone)
+                showsEdition: plan.editionPlacement == .standalone,
+                editionFullText: plan.standaloneEditionFullText)
             Spacer(minLength: titleSpacing)
             HStack(spacing: 24) {
                 artistButton
@@ -408,18 +407,18 @@ public struct AlbumScreen: View {
             }
             .frame(height: 28)
             .padding(.bottom, plan.metadataBottomPadding)
-            actionButtons()
+            actionButtons(plan)
         }
     }
 
-    private func inlineEdition(_ display: String) -> some View {
+    private func inlineEdition(_ display: String, fullText: String) -> some View {
         Text(display)
             .font(ResonantFont.display(headerPlan.editionFontSize, weight: .regular))
             .foregroundColor(ResonantColors.ink.opacity(0.72))
             .lineLimit(1)
             .fixedSize(horizontal: true, vertical: true)
-            .help(headerPlan.fullEdition ?? display)
-            .accessibilityLabel(headerPlan.fullEdition ?? display)
+            .help(fullText)
+            .accessibilityLabel(fullText)
             .accessibilityIdentifier("album-inline-edition")
     }
 
@@ -457,8 +456,8 @@ public struct AlbumScreen: View {
     }
 
     @ViewBuilder
-    private var playAlbumAction: some View {
-        ResonantHeroButton(title: "play album", primary: true, height: actionHeight) {
+    private func playAlbumAction(_ plan: AlbumHeaderPlan) -> some View {
+        ResonantHeroButton(title: "play album", primary: true, height: plan.actionHeight) {
             engine.setQueue(album.tracks)
             engine.play()
         }
@@ -466,16 +465,16 @@ public struct AlbumScreen: View {
     }
 
     @ViewBuilder
-    private var shuffleAction: some View {
-        CollectionActionWord("shuffle", height: actionHeight, accessibilityID: "album-shuffle-button") {
+    private func shuffleAction(_ plan: AlbumHeaderPlan) -> some View {
+        CollectionActionWord("shuffle", height: plan.actionHeight, accessibilityID: "album-shuffle-button") {
             engine.shuffleArtist(album.tracks)
         }
     }
 
     @ViewBuilder
-    private var addQueueAction: some View {
+    private func addQueueAction(_ plan: AlbumHeaderPlan) -> some View {
         CollectionActionWord(
-            "add to queue", height: actionHeight,
+            "add to queue", height: plan.actionHeight,
             accessibilityID: "album-add-queue-button"
         ) {
             engine.playLater(album.tracks)
@@ -483,15 +482,15 @@ public struct AlbumScreen: View {
     }
 
     @ViewBuilder
-    private var addPlaylistAction: some View {
+    private func addPlaylistAction(_ plan: AlbumHeaderPlan) -> some View {
         if let playlistActions {
             AlbumTextMenu(
                 title: "add to playlist",
                 accessibilityLabel: "Add album to playlist",
                 accessibilityID: "album-add-to-playlist-button",
-                fontSize: AlbumDetailActionLayout.secondaryFontSize(windowWidth: windowSize.width),
-                width: actionHeight == 44 ? 110 : 100,
-                height: actionHeight,
+                fontSize: plan.secondaryFontSize,
+                width: plan.playlistButtonWidth,
+                height: plan.actionHeight,
                 entries: AlbumMenuEntry.playlistItems(
                     actions: playlistActions, tracks: album.tracks),
                 rowFocused: false
@@ -500,12 +499,12 @@ public struct AlbumScreen: View {
     }
 
     @ViewBuilder
-    private func actionButtons() -> some View {
+    private func actionButtons(_ plan: AlbumHeaderPlan) -> some View {
         HStack(spacing: 18) {
-            playAlbumAction
-            shuffleAction
-            addQueueAction
-            addPlaylistAction
+            playAlbumAction(plan)
+            shuffleAction(plan)
+            addQueueAction(plan)
+            addPlaylistAction(plan)
         }
         .fixedSize(horizontal: true, vertical: false)
         .layoutPriority(1)
@@ -518,21 +517,29 @@ private struct AlbumHeroTitle: View {
     let layout: HomeTitleLayout
     let compact: Bool
     var showsEdition: Bool = true
+    var editionFullText: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(layout.lines.enumerated()), id: \.offset) { index, line in
-                Text(line)
-                    .font(Font(HomeTitleTypography.font(
-                        size: layout.fontSize, isCJK: layout.isCJK, light: layout.usesLightWeight)))
-                    .tracking(layout.isCJK ? 0 : layout.fontSize * -0.035)
-                    .foregroundColor(index == 0 ? ResonantColors.ink : ResonantColors.ink.opacity(0.55))
-                    .lineLimit(1)
-                    .fixedSize(horizontal: true, vertical: true)
-                    .offset(x: -HomeTitleTypography.leadingInk(
-                        line, size: layout.fontSize, isCJK: layout.isCJK, light: layout.usesLightWeight))
-                    .frame(height: layout.lineHeight, alignment: .leading)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(layout.lines.enumerated()), id: \.offset) { index, line in
+                    Text(line)
+                        .font(Font(HomeTitleTypography.font(
+                            size: layout.fontSize, isCJK: layout.isCJK, light: layout.usesLightWeight)))
+                        .tracking(layout.isCJK ? 0 : layout.fontSize * -0.035)
+                        .foregroundColor(index == 0 ? ResonantColors.ink : ResonantColors.ink.opacity(0.55))
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: true)
+                        .offset(x: -HomeTitleTypography.leadingInk(
+                            line, size: layout.fontSize, isCJK: layout.isCJK, light: layout.usesLightWeight))
+                        .frame(height: layout.lineHeight, alignment: .leading)
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(title)
+            .accessibilityIdentifier("album-title")
+            .help(title)
             if let edition = layout.edition, !edition.isEmpty, showsEdition {
                 Text(layout.isCJK ? edition : edition.lowercased())
                     .font(ResonantFont.display(compact ? 20 : 24, weight: .regular))
@@ -541,14 +548,11 @@ private struct AlbumHeroTitle: View {
                     .fixedSize(horizontal: true, vertical: true)
                     .frame(height: compact ? 24 : 32, alignment: .leading)
                     .padding(.top, compact ? 8 : 12)
-                    .help(edition)
-                    .accessibilityLabel(edition)
+                    .help(editionFullText ?? edition)
+                    .accessibilityLabel(editionFullText ?? edition)
+                    .accessibilityIdentifier("album-standalone-edition")
             }
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(title)
-        .accessibilityIdentifier("album-title")
-        .help(title)
     }
 }

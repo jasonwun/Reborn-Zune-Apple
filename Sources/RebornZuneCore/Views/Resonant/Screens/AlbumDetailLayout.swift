@@ -1,108 +1,122 @@
 import CoreGraphics
 import Foundation
 
-public enum AlbumEditionPlacement: Equatable, Sendable {
+enum AlbumEditionPlacement: Equatable, Sendable {
     case standalone
     case inline
     case omitted
 }
 
-public struct AlbumHeaderPlan: Equatable, Sendable {
-    public let windowSize: CGSize
-    public let isCompact: Bool
-    public let backBottom: CGFloat
-    public let budget: CGFloat
-    public let coverSize: CGFloat
-    public let headerHeight: CGFloat
-    public let columnGap: CGFloat
-    public let titleWidth: CGFloat
-    public let rightColumnX: CGFloat
-    public let actionHeight: CGFloat
-    public let actionRowWidth: CGFloat
-    public let titleLayout: HomeTitleLayout
-    public let editionPlacement: AlbumEditionPlacement
-    public let inlineEdition: String?
-    public let fullEdition: String?
-    public let accessibilityTitle: String
-    public let showsMetadata: Bool
-    public let combinesArtistAndActions: Bool
-    public let metadataBottomPadding: CGFloat
-    public let editionTopGap: CGFloat
-    public let editionFontSize: CGFloat
-    public let editionLineHeight: CGFloat
+struct AlbumHeaderPlan: Equatable, Sendable {
+    let windowSize: CGSize
+    let isCompact: Bool
+    let backBottom: CGFloat
+    let budget: CGFloat
+    let coverSize: CGFloat
+    let headerHeight: CGFloat
+    let columnGap: CGFloat
+    let titleWidth: CGFloat
+    let rightColumnX: CGFloat
+    let actionHeight: CGFloat
+    let actionRowWidth: CGFloat
+    let titleLayout: HomeTitleLayout
+    let editionPlacement: AlbumEditionPlacement
+    let inlineEdition: String?
+    let fullEdition: String?
+    let accessibilityTitle: String
+    let showsMetadata: Bool
+    let combinesArtistAndActions: Bool
+    let metadataBottomPadding: CGFloat
+    let editionTopGap: CGFloat
+    let editionFontSize: CGFloat
+    let editionLineHeight: CGFloat
 
-    public var gutter: CGFloat { ResonantWindowTokens.gutter(windowWidth: windowSize.width) }
+    var gutter: CGFloat { ResonantWindowTokens.gutter(windowWidth: windowSize.width) }
 
-    public var spaceBeforeHeader: CGFloat {
+    var secondaryFontSize: CGFloat { actionHeight == 44 ? 21 : 19 }
+
+    var playlistButtonWidth: CGFloat { actionHeight == 44 ? 110 : 100 }
+
+    var standaloneEditionFullText: String? {
+        guard editionPlacement == .standalone else { return nil }
+        return fullEdition ?? titleLayout.edition
+    }
+
+    var inlineEditionFullText: String? {
+        guard editionPlacement == .inline else { return nil }
+        return fullEdition ?? inlineEdition
+    }
+
+    var spaceBeforeHeader: CGFloat {
         AlbumDetailLayout.spaceBeforeHeader(windowSize: windowSize)
     }
 
-    public var spaceAfterHeader: CGFloat {
+    var spaceAfterHeader: CGFloat {
         AlbumDetailLayout.spaceAfterHeader(windowSize: windowSize)
     }
 
-    public var coverFrame: CGRect {
+    var coverFrame: CGRect {
         let y = isCompact
             ? backBottom + (headerHeight - coverSize)
             : backBottom + spaceBeforeHeader
         return CGRect(x: gutter, y: y, width: coverSize, height: coverSize)
     }
 
-    public var actionRowBottom: CGFloat {
+    var actionRowBottom: CGFloat {
         backBottom + spaceBeforeHeader + headerHeight
     }
 
-    public var actionRowTop: CGFloat { actionRowBottom - actionHeight }
+    var actionRowTop: CGFloat { actionRowBottom - actionHeight }
 
-    public var firstRowTop: CGFloat { actionRowBottom + spaceAfterHeader }
+    var firstRowTop: CGFloat { actionRowBottom + spaceAfterHeader }
 
-    public var fifthRowBottom: CGFloat { firstRowTop + 5 * 56 }
+    var fifthRowBottom: CGFloat { firstRowTop + 5 * 56 }
 }
 
-public enum AlbumDetailLayout {
-    public static let miniPlayerReserve: CGFloat = 72
-    public static let songRowHeight: CGFloat = 56
-    public static let reservedSongRows: CGFloat = 5
-    public static let titleActionGap: CGFloat = 12
-    public static let compactColumnGap: CGFloat = 24
-    public static let wideColumnGap: CGFloat = 32
-    public static let coverMaximum: CGFloat = 144
+enum AlbumDetailLayout {
+    static let miniPlayerReserve: CGFloat = 72
+    static let songRowHeight: CGFloat = 56
+    static let reservedSongRows: CGFloat = 5
+    static let titleActionGap: CGFloat = 12
+    static let compactColumnGap: CGFloat = 24
+    static let wideColumnGap: CGFloat = 32
+    static let coverMaximum: CGFloat = 144
 
-    public static func isCompact(windowSize: CGSize) -> Bool {
+    static func isCompact(windowSize: CGSize) -> Bool {
         windowSize.width < 1000 || windowSize.height < 800
     }
 
-    public static func backLinkTop(windowSize: CGSize) -> CGFloat {
+    static func backLinkTop(windowSize: CGSize) -> CGFloat {
         PivotNavLayout.height(windowWidth: windowSize.width) + (windowSize.width < 1000 ? 12 : 16)
     }
 
-    public static func backBottom(windowSize: CGSize) -> CGFloat {
+    static func backBottom(windowSize: CGSize) -> CGFloat {
         backLinkTop(windowSize: windowSize) + 28
     }
 
-    public static func availableHeaderBudget(windowSize: CGSize) -> CGFloat {
+    static func availableHeaderBudget(windowSize: CGSize) -> CGFloat {
         windowSize.height - miniPlayerReserve - reservedSongRows * songRowHeight
             - backBottom(windowSize: windowSize)
     }
 
-    public static func coverSize(windowSize: CGSize) -> CGFloat {
+    static func coverSize(windowSize: CGSize) -> CGFloat {
         guard isCompact(windowSize: windowSize) else { return 288 }
         return min(coverMaximum, max(0, availableHeaderBudget(windowSize: windowSize)))
     }
 
-    public static func spaceBeforeHeader(windowSize: CGSize) -> CGFloat {
+    static func spaceBeforeHeader(windowSize: CGSize) -> CGFloat {
         isCompact(windowSize: windowSize) ? 0 : 20
     }
 
-    public static func spaceAfterHeader(windowSize: CGSize) -> CGFloat {
+    static func spaceAfterHeader(windowSize: CGSize) -> CGFloat {
         isCompact(windowSize: windowSize) ? 0 : 28
     }
 
-    public static func showsStandaloneDiscHeading(windowSize: CGSize) -> Bool {
+    static func showsStandaloneDiscHeading(windowSize: CGSize) -> Bool {
         !isCompact(windowSize: windowSize)
     }
 
-    public static func inlineDiscNumber(
+    static func inlineDiscNumber(
         for row: AlbumTrackPresentation,
         windowSize: CGSize
     ) -> Int? {
@@ -110,21 +124,13 @@ public enum AlbumDetailLayout {
         return row.track.discNumber ?? 1
     }
 
-    public static func titleWidth(windowSize: CGSize) -> CGFloat {
-        let compact = isCompact(windowSize: windowSize)
-        let cover = coverSize(windowSize: windowSize)
-        let gap = compact ? compactColumnGap : wideColumnGap
-        let gutter = ResonantWindowTokens.gutter(windowWidth: windowSize.width)
-        return max(100, windowSize.width - gutter * 2 - cover - gap)
-    }
-
-    public static func actionRowWidth(
+    static func actionRowWidth(
         actionHeight: CGFloat,
         windowWidth: CGFloat,
         hasPlaylistActions: Bool,
         measure: (String, CGFloat) -> CGFloat
     ) -> CGFloat {
-        let secondarySize: CGFloat = windowWidth < 1280 ? 19 : 21
+        let secondarySize: CGFloat = actionHeight == 44 ? 21 : 19
         let playSize: CGFloat = actionHeight == 36 ? 17 : 18
         let playPadding: CGFloat = actionHeight == 36 ? 32 : 40
         let play = measure("play album", playSize) + playPadding
@@ -136,7 +142,7 @@ public enum AlbumDetailLayout {
             + (itemCount - 1) * 18 + 8
     }
 
-    public static func headerPlan(
+    static func headerPlan(
         title: String,
         artist: String,
         hasPlaylistActions: Bool = true,
