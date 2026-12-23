@@ -4,9 +4,11 @@ import XCTest
 @MainActor
 final class BrowseDetailSpecAlignmentTests: XCTestCase {
     func testAlbumDetailUsesResponsiveTextActionsAndOmitsGenreFromAlbumRows() {
-        XCTAssertEqual(AlbumDetailActionLayout.buttonSize(windowWidth: 1440), 44)
-        XCTAssertEqual(AlbumDetailActionLayout.buttonSize(windowWidth: 1100), 36)
-        XCTAssertEqual(AlbumDetailActionLayout.buttonSize(windowWidth: 900), 36)
+        XCTAssertEqual(AlbumDetailActionLayout.buttonSize(windowSize: CGSize(width: 1440, height: 900)), 44)
+        XCTAssertEqual(AlbumDetailActionLayout.buttonSize(windowSize: CGSize(width: 1440, height: 700)), 36)
+        XCTAssertEqual(AlbumDetailActionLayout.buttonSize(windowSize: CGSize(width: 1280, height: 799)), 36)
+        XCTAssertEqual(AlbumDetailActionLayout.buttonSize(windowSize: CGSize(width: 1100, height: 700)), 36)
+        XCTAssertEqual(AlbumDetailActionLayout.buttonSize(windowSize: CGSize(width: 900, height: 600)), 36)
         XCTAssertEqual(AlbumDetailActionLayout.secondaryFontSize(windowWidth: 1440), 21)
         XCTAssertEqual(AlbumDetailActionLayout.secondaryFontSize(windowWidth: 1100), 19)
         XCTAssertEqual(AlbumDetailActionLayout.secondaryFontSize(windowWidth: 900), 19)

@@ -154,7 +154,7 @@ def window(w: int, h: int, inner: str, cls: str = "", style: str = "") -> str:
 
 
 # desktop stage per window width: (stage width, stage height)
-STAGE = {640: (864, 704), 1440: (1728, 1117), 900: (1124, 812)}
+STAGE = {640: (864, 704), 1280: (1728, 1117), 1440: (1728, 1117), 900: (1124, 812)}
 
 
 def menubar() -> str:
@@ -861,6 +861,91 @@ def album_detail_window(compact: bool = False, long: bool = False) -> str:
     return win(w, 600 if compact else 900, body, "home" + (" compact" if compact else ""))
 
 
+def album_detail_wide_short_window(w: int, h: int, annotate_hit: bool = False) -> str:
+    """Wide, short Album detail (width >= 1280, height < 800): secondary 21, target 36, playlist box 100.
+
+    Secondary font size follows width only; action height and playlist width need
+    width >= 1280 AND height >= 800 for 44 / 110. Navigation stays 48 / 104 and back
+    stays at y 120..148 (T = 148); compact header budget B = h - 352 - T.
+    """
+    assert w >= 1280 and h < 800
+    g, t_back = 56, 148
+    budget = h - 352 - t_back
+    first_top = t_back + budget
+    cover_h = min(144, budget)
+    cover_y = first_top - cover_h
+    col_x = g + cover_h + 24
+    ay = first_top - 36
+    title_html, _ = hero_title(["low tide atlas"], 64, 104)
+    title_y = ay - 8 - 28 - 12 - 58
+    tools = (
+        '<span class="btn btn-primary hero s" style="flex:none">play album</span>'
+        '<span style="font:400 21px/1 var(--rz-font-display);color:#bdb8b1;white-space:nowrap">shuffle</span>'
+        '<span style="font:400 21px/1 var(--rz-font-display);color:#bdb8b1;white-space:nowrap">add to queue</span>'
+        '<span style="width:100px;height:36px;flex:none;display:inline-flex;align-items:center;'
+        'font:400 21px/1 var(--rz-font-display);color:#bdb8b1;white-space:nowrap">add to playlist</span>'
+    )
+    stats = ('<div class="t1 ell" style="font-size:22px;line-height:28px">Marisol Vega'
+             '<span style="color:var(--rz-on-art-55)">&ensp;2021, 10 tracks, 46 min</span></div>')
+    parts = []
+    for i, (t, d) in enumerate(TRACKS[:5]):
+        ry = first_top + i * 56 - 104
+        more_opacity = "0.85" if i == 1 else "0"
+        row_bg = "background:rgba(255,255,255,.045);" if i == 1 else ""
+        if annotate_hit and i == 0:
+            row = (
+                f'<div style="position:absolute;left:{g}px;width:{w - 2 * g}px;top:{ry}px;height:56px;'
+                f'display:flex;align-items:center;border-bottom:0.5px solid var(--rz-on-art-12)">'
+                f'<span style="width:28px;flex:none;outline:1px dashed rgba(255,255,255,.45);outline-offset:-1px;'
+                f'font:var(--rz-numeric);color:var(--rz-on-art-55)">{i + 1:02d}</span>'
+                f'<span style="width:12px;flex:none"></span>'
+                f'<span style="display:inline-block;height:26px;line-height:26px;flex:none;'
+                f'font:var(--rz-title-1);color:var(--rz-ink);outline:1.5px dashed var(--rz-accent);'
+                f'outline-offset:2px;background:rgba(255,79,163,.09)">{t}</span>'
+                f'<span style="flex:1;align-self:stretch;display:flex;align-items:center;justify-content:center;'
+                f'margin:6px 12px;background:rgba(255,255,255,.035);border:1px dashed rgba(255,255,255,.14)">'
+                f'<span style="font:500 11px/16px JetBrains Mono,monospace;letter-spacing:.06em;color:var(--rz-on-art-55)">'
+                f'SELECT ONLY · 0 PLAY</span></span>'
+                f'<span style="width:84px;flex:none;font:400 18px/1 var(--rz-font-display);color:var(--rz-on-art-55)">options</span>'
+                f'<span style="width:56px;flex:none;text-align:right;font:var(--rz-numeric);color:var(--rz-on-art-72)">{d}</span></div>'
+            )
+        else:
+            row = (
+                f'<div style="position:absolute;left:{g}px;width:{w - 2 * g}px;top:{ry}px;height:56px;'
+                f'display:flex;align-items:center;border-bottom:0.5px solid var(--rz-on-art-12);{row_bg}">'
+                f'<span style="width:28px;flex:none;font:var(--rz-numeric);color:var(--rz-on-art-55)">{i + 1:02d}</span>'
+                f'<span style="margin-left:12px;font:var(--rz-title-1);color:var(--rz-ink);line-height:26px">{t}</span>'
+                f'<span style="flex:1"></span>'
+                f'<span style="width:84px;flex:none;font:400 18px/1 var(--rz-font-display);color:var(--rz-on-art-55);opacity:{more_opacity}">options</span>'
+                f'<span style="width:56px;flex:none;text-align:right;font:var(--rz-numeric);color:var(--rz-on-art-72)">{d}</span></div>'
+            )
+        parts.append(row)
+    content_h = h - 104 - 72
+    body = (home_bg(4, 1440) + '<div class="hero-shade list"></div>' + pivotbar("albums")
+            + f'<div style="position:relative;flex:none;height:{content_h}px;overflow:hidden">'
+            + f'<div style="position:absolute;left:{g}px;top:{120 - 104}px;width:{w - 2 * g}px;height:28px;display:flex;align-items:center">{BACK}</div>'
+            + f'<div style="position:absolute;left:{g}px;top:{cover_y - 104}px">{cover(4, cover_h)}</div>'
+            + f'<div style="position:absolute;left:{col_x}px;top:{title_y - 104}px;width:{w - col_x - g}px">{title_html}</div>'
+            + f'<div style="position:absolute;left:{col_x}px;top:{ay - 8 - 28 - 104}px;width:{w - col_x - g}px">{stats}</div>'
+            + f'<div style="position:absolute;left:{col_x}px;top:{ay - 104}px;height:36px;display:flex;align-items:center;gap:18px">{tools}</div>'
+            + "".join(parts) + '</div>'
+            + mini(compact=False))
+    desk = desktop(w, h, window(w, h, body, "home"))
+    if not annotate_hit:
+        return desk
+    legend = (
+        '<div style="width:1232px;margin:12px 0 0 224px;padding:14px 22px;background:#161512;border:1px solid rgba(255,255,255,.12);'
+        'font:400 17px/25px var(--rz-font-display);color:var(--rz-ink-2);box-sizing:border-box">'
+        '<div><b style="color:var(--rz-accent);font-weight:600">Pink dashed</b> = title play hit box: visible single-line text bounds '
+        '(incl. spaces and …), height = line box (26).</div>'
+        '<div><b style="color:var(--rz-ink);font-weight:600">Select only</b> = short-title right blank (shaded), number (01) and non-control whitespace: '
+        'click selects, 0 playback requests. Drag never plays.</div>'
+        '<div><b style="color:var(--rz-ink);font-weight:600">Play once</b> = title click, title double-click, row-body double-click, Return. '
+        '⌘/⇧ click multi-selects. Options Return opens menu only.</div></div>'
+    )
+    return desk + legend
+
+
 def playlists_window() -> str:
     pls = [("road at night", "24 TRACKS · 1 H 32 M", [1, 2, 8, 4]), ("sunday slow", "11 TRACKS · 48 M", [5, 3, 12, 9]),
            ("focus · no vocals", "52 TRACKS · 3 H 10 M", [6, 11, 8, 2]), ("海边", "9 TRACKS · 37 M", [12, 7, 1, 3]),
@@ -1002,7 +1087,7 @@ def titlebar_spec() -> str:
 
 def home_browse() -> str:
     W = 80 * 2 + 1728 * 2 + 80
-    H = 12120
+    H = 13360
     def pair(l1, w1, l2, w2):
         return (f'<div style="display:grid;grid-template-columns:1728px 1728px;gap:80px;margin-bottom:96px">'
                 f'<div>{l1}{w1}</div><div>{l2}{w2}</div></div>')
@@ -1022,6 +1107,8 @@ def home_browse() -> str:
                    label("3.4", "Playlists", "1440 × 900 · own-track mosaics only"), playlists_window())
             + pair(label("3.3", "Album detail", "1440 × 900 · ← back is the first row of every detail page"), album_detail_window(),
                    label("3.3b", "Album detail · long name", "step 80, two lines"), album_detail_window(long=True))
+            + pair(label("3.3c", "Album detail · wide short", "1440 × 700 · 21 / 36 / 100 (font / target h / playlist w) · 5 rows 348–628"), album_detail_wide_short_window(1440, 700),
+                   label("3.3d", "Album detail · wide short · title hit box", "1280 × 799 · 21 / 36 / 100 · title hit = visible text bounds · right blank selects only"), album_detail_wide_short_window(1280, 799, annotate_hit=True))
             + pair(label("3.5", "Artists", "1440 × 900 · index rail"), artists_window(),
                    label("3.6", "Search · results", "1440 × 900 · keyboard selection"), search_window())
             + trio([(label("3.7", "Album detail · compact", "900 × 600 · display −1"), album_detail_window(True)),
@@ -1258,7 +1345,7 @@ def collection_prototype() -> str:
 BOARDS = [
     ("01-Foundations.dc.html", foundations, "01 · Foundations — color, contrast, type, space, motion", 2200, 5240),
     ("02-Components.dc.html", components, "02 · Components — buttons, rows, cards, sheets, states", 2200, 6780),
-    ("03-Home-Browse.dc.html", home_browse, "03 · Home & Browse — panorama, albums, detail, playlists, artists, search, genre", 3696, 12120),
+    ("03-Home-Browse.dc.html", home_browse, "03 · Home & Browse — panorama, albums, detail, playlists, artists, search, genre", 3696, 13360),
     ("04-Player-NowPlaying.dc.html", player, "04 · Player — mini player, now playing, up next", 3696, 3632),
     ("05-Collection.dc.html", collection_board, "05 · Collection — artist, playlist, search and settings", 3696, 7300),
 ]

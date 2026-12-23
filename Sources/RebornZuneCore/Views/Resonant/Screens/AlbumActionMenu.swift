@@ -62,7 +62,7 @@ final class AlbumMenuPresentationState {
     }
 }
 
-private final class AlbumMenuCloseDelegate: NSObject, NSMenuDelegate {
+final class AlbumMenuCloseDelegate: NSObject, NSMenuDelegate {
     var onDismiss: () -> Void = {}
 
     func menuDidClose(_ menu: NSMenu) {
@@ -76,9 +76,9 @@ private final class AlbumMenuCloseDelegate: NSObject, NSMenuDelegate {
 }
 
 @MainActor
-private final class AlbumMenuAnchor {
+final class AlbumMenuAnchor {
     weak var view: NSView?
-    var targets: [AlbumMenuTarget] = []
+    fileprivate var targets: [AlbumMenuTarget] = []
     let delegate = AlbumMenuCloseDelegate()
 }
 
@@ -124,7 +124,7 @@ private final class AlbumMenuAnchorNSView: NSView {
     }
 }
 
-private struct AlbumMenuAnchorView: NSViewRepresentable {
+struct AlbumMenuAnchorView: NSViewRepresentable {
     let anchor: AlbumMenuAnchor
     var onDismiss: () -> Void = {}
     var onReady: () -> Void = {}
@@ -208,18 +208,33 @@ struct AlbumActionMenu: View {
     }
 }
 
-private extension AlbumMenuAnchor {
-    func present(title: String, entries: [AlbumMenuEntry]) {
+extension AlbumMenuAnchor {
+    func present(title: String, entries: [AlbumMenuEntry], windowPoint: NSPoint? = nil) {
         guard let view else { return }
         targets = []
         let menu = makeMenu(title: title, entries: entries)
         menu.appearance = NSAppearance(named: .darkAqua)
         menu.delegate = delegate
         AlbumMenuPresentationState.shared.isOpen = true
-        menu.popUp(positioning: menu.items.first, at: NSPoint(x: 0, y: -4), in: view)
+        let point = windowPoint.map { view.convert($0, from: nil) } ?? NSPoint(x: 0, y: -4)
+        menu.popUp(positioning: menu.items.first, at: point, in: view)
     }
 
-    func makeMenu(title: String, entries: [AlbumMenuEntry]) -> NSMenu {
+    func presentContextMenu(
+        title: String, entries: [AlbumMenuEntry], in targetView: NSView,
+        windowPoint: NSPoint?, onDismiss: @escaping () -> Void
+    ) {
+        targets = []
+        let menu = makeMenu(title: title, entries: entries)
+        menu.appearance = NSAppearance(named: .darkAqua)
+        menu.delegate = delegate
+        delegate.onDismiss = onDismiss
+        AlbumMenuPresentationState.shared.isOpen = true
+        let point = windowPoint.map { targetView.convert($0, from: nil) } ?? NSPoint(x: 0, y: 0)
+        menu.popUp(positioning: menu.items.first, at: point, in: targetView)
+    }
+
+    private func makeMenu(title: String, entries: [AlbumMenuEntry]) -> NSMenu {
         let menu = NSMenu(title: title)
         if entries.contains(where: { !$0.isEnabled }) { menu.autoenablesItems = false }
         for entry in entries {

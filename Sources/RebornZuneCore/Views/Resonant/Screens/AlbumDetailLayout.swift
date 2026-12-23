@@ -1,4 +1,6 @@
+import AppKit
 import CoreGraphics
+import CoreText
 import Foundation
 
 enum AlbumEditionPlacement: Equatable, Sendable {
@@ -17,7 +19,6 @@ struct AlbumHeaderPlan: Equatable, Sendable {
     let columnGap: CGFloat
     let titleWidth: CGFloat
     let rightColumnX: CGFloat
-    let actionHeight: CGFloat
     let actionRowWidth: CGFloat
     let titleLayout: HomeTitleLayout
     let editionPlacement: AlbumEditionPlacement
@@ -33,9 +34,11 @@ struct AlbumHeaderPlan: Equatable, Sendable {
 
     var gutter: CGFloat { ResonantWindowTokens.gutter(windowWidth: windowSize.width) }
 
-    var secondaryFontSize: CGFloat { actionHeight == 44 ? 21 : 19 }
+    var actionHeight: CGFloat { AlbumDetailActionLayout.buttonSize(windowSize: windowSize) }
 
-    var playlistButtonWidth: CGFloat { actionHeight == 44 ? 110 : 100 }
+    var secondaryFontSize: CGFloat { AlbumDetailActionLayout.secondaryFontSize(windowWidth: windowSize.width) }
+
+    var playlistButtonWidth: CGFloat { AlbumDetailActionLayout.playlistButtonWidth(windowSize: windowSize) }
 
     var standaloneEditionFullText: String? {
         guard editionPlacement == .standalone else { return nil }
@@ -124,22 +127,32 @@ enum AlbumDetailLayout {
         return row.track.discNumber ?? 1
     }
 
+    static func measureActionText(_ text: String, size: CGFloat) -> CGFloat {
+        ResonantFontRegistrar.ensureRegistered()
+        let psName = text == "play album" ? "BarlowCondensed-Medium" : "BarlowCondensed-Regular"
+        let font = NSFont(name: psName, size: size) ?? .systemFont(ofSize: size)
+        return NSAttributedString(string: text, attributes: [.font: font]).size().width
+    }
+
+    static func halfPointUp(_ width: CGFloat) -> CGFloat { (width * 2).rounded(.up) / 2 }
+
     static func actionRowWidth(
-        actionHeight: CGFloat,
-        windowWidth: CGFloat,
+        windowSize: CGSize,
         hasPlaylistActions: Bool,
-        measure: (String, CGFloat) -> CGFloat
+        measure: ((String, CGFloat) -> CGFloat)? = nil
     ) -> CGFloat {
-        let secondarySize: CGFloat = actionHeight == 44 ? 21 : 19
+        let measureLabel = measure ?? { AlbumDetailLayout.measureActionText($0, size: $1) }
+        let actionHeight = AlbumDetailActionLayout.buttonSize(windowSize: windowSize)
+        let secondarySize = AlbumDetailActionLayout.secondaryFontSize(windowWidth: windowSize.width)
+        let playlistBox = AlbumDetailActionLayout.playlistButtonWidth(windowSize: windowSize)
         let playSize: CGFloat = actionHeight == 36 ? 17 : 18
         let playPadding: CGFloat = actionHeight == 36 ? 32 : 40
-        let play = measure("play album", playSize) + playPadding
-        let shuffle = measure("shuffle", secondarySize)
-        let queue = measure("add to queue", secondarySize)
-        let playlistBox = actionHeight == 44 ? CGFloat(110) : CGFloat(100)
+        let play = halfPointUp(measureLabel("play album", playSize)) + playPadding
+        let shuffle = halfPointUp(measureLabel("shuffle", secondarySize))
+        let queue = halfPointUp(measureLabel("add to queue", secondarySize))
         let itemCount: CGFloat = hasPlaylistActions ? 4 : 3
         return play + shuffle + queue + (hasPlaylistActions ? playlistBox : 0)
-            + (itemCount - 1) * 18 + 8
+            + (itemCount - 1) * AlbumDetailActionLayout.actionSpacing
     }
 
     static func headerPlan(
@@ -157,10 +170,9 @@ enum AlbumDetailLayout {
         let columnGap = compact ? compactColumnGap : wideColumnGap
         let width = max(100, windowSize.width - ResonantWindowTokens.gutter(windowWidth: windowSize.width) * 2
             - cover - columnGap)
-        let actionHeight: CGFloat = compact ? 36 : AlbumDetailActionLayout.buttonSize(windowWidth: windowSize.width)
+        let actionHeight = AlbumDetailActionLayout.buttonSize(windowSize: windowSize)
         let actionsWidth = actionRowWidth(
-            actionHeight: actionHeight, windowWidth: windowSize.width,
-            hasPlaylistActions: hasPlaylistActions, measure: measureUI)
+            windowSize: windowSize, hasPlaylistActions: hasPlaylistActions)
         let split = HomeTitleFitter.split(title)
         let isCJK = HomeTitleFitter.containsCJK(split.main)
         let mainTitle = isCJK ? split.main : split.main.lowercased()
@@ -294,7 +306,6 @@ enum AlbumDetailLayout {
                 columnGap: columnGap,
                 titleWidth: width,
                 rightColumnX: ResonantWindowTokens.gutter(windowWidth: windowSize.width) + cover + columnGap,
-                actionHeight: actionHeight,
                 actionRowWidth: actionsWidth,
                 titleLayout: layout,
                 editionPlacement: placement,

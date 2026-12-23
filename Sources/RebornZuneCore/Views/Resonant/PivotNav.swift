@@ -15,10 +15,7 @@ public struct PivotNav: View {
     @Environment(\.resonantWindowSize) private var windowSize
     @Environment(\.openSettings) private var openSettings
 
-    public init(
-        router: ResonantRouter,
-        spacing: ResonantSpacing
-    ) {
+    public init(router: ResonantRouter, spacing: ResonantSpacing) {
         self.router = router
         self.spacing = spacing
     }

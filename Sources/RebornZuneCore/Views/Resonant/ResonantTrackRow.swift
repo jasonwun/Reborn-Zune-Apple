@@ -1,4 +1,5 @@
 import AppKit
+import CoreText
 import SwiftUI
 
 public enum CollectionTrackRowLayout {
@@ -11,6 +12,13 @@ public enum CollectionTrackRowLayout {
     public static let albumSize: CGFloat = 18
     public static let albumLineHeight: CGFloat = 22
     public static let optionsWidth: CGFloat = 84
+
+    static func measuredTitleWidth(_ title: String, size: CGFloat) -> CGFloat {
+        ResonantFontRegistrar.ensureRegistered()
+        let font = NSFont(name: "BarlowCondensed-Regular", size: size) ?? .systemFont(ofSize: size)
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: title, attributes: [.font: font]))
+        return CTLineGetTypographicBounds(line, nil, nil, nil)
+    }
     public static let secondaryColor = ResonantColorValue(rgb: 0xBDB8B1)
 }
 
@@ -211,6 +219,7 @@ public struct ResonantTrackRow: View {
     @State private var rowFocusVisible = false
     @State private var optionsFocused = false
     @State private var titleInteraction = TrackTitleInteractionState()
+    @State private var rowContextMenuAnchor = AlbumMenuAnchor()
     @FocusState private var focused: Bool
     @FocusState private var removeFocused: Bool
     @Environment(\.resonantWindowSize) private var windowSize
@@ -314,13 +323,18 @@ public struct ResonantTrackRow: View {
     public var body: some View {
         HStack(spacing: 12) {
             leading
+                .allowsHitTesting(false)
             if let coverSize = variant.coverSize {
                 artwork
                     .frame(width: coverSize, height: coverSize)
             }
             VStack(alignment: .leading, spacing: isCollection ? 0 : 2) {
                 if isCollection {
-                    collectionTitleButton
+                    if variant == .album {
+                        albumTitlePlayLine
+                    } else {
+                        collectionTitleButton
+                    }
                 } else {
                     ResonantText(track.title, style: variant.titleStyle, color: titleColor)
                         .lineLimit(1)
@@ -354,20 +368,30 @@ public struct ResonantTrackRow: View {
                 .frame(maxWidth: 180, alignment: .leading)
                 .frame(height: isCollection ? CollectionTrackRowLayout.albumLineHeight : nil)
                 .help(track.albumTitle ?? "Unknown Album")
+                .allowsHitTesting(false)
             }
             if disabled {
                 ResonantText("MISSING", style: .labelS, color: palette.disabledColor.color)
+                    .allowsHitTesting(false)
             }
             if isCollection { actions }
             ResonantText(ResonantSynth.runtime(seconds: track.duration), style: .numeric, color: palette.duration(disabled: disabled).color)
                 .fixedSize()
                 .frame(minWidth: isCollection ? 40 : 0, alignment: .trailing)
+                .allowsHitTesting(false)
             if !isCollection { actions }
         }
         .padding(.horizontal, Self.horizontalInset(hovering: hovering))
         .padding(.leading, isCollection || variant == .search ? 0 : Self.contentLeadingInset)
         .frame(minHeight: resolvedRowHeight)
-        .background(selected ? ResonantColors.surfaceElevated : hovering ? palette.hoverBackground.color : .clear)
+        .background {
+            ZStack {
+                selected ? ResonantColors.surfaceElevated : hovering ? palette.hoverBackground.color : Color.clear
+                if variant == .album {
+                    albumRowBodyPointerLayer
+                }
+            }
+        }
         .overlay(alignment: .leading) {
             if selected {
                 Rectangle().fill(ResonantColors.accent).frame(width: 2)
@@ -377,14 +401,7 @@ public struct ResonantTrackRow: View {
             Rectangle().fill(palette.divider.color).frame(height: 0.5)
         }
         .contentShape(Rectangle())
-        .modifier(ResonantTrackRowTapBehavior(
-            onPlay: {
-                if titleInteraction.allowsClick { onPlay?() }
-            },
-            onSelect: {
-                if titleInteraction.allowsRowSelection { onSelect?() }
-            },
-            disabled: disabled))
+        .modifier(AlbumConditionalTapModifier(variant: variant, disabled: disabled, onPlay: onPlay, onSelect: onSelect, titleInteraction: titleInteraction))
         .onHover { hovering = $0 }
         .modifier(ResonantTrackRowFocus(
             enabled: variant != .upNext && !isCollection, focused: $focused))
@@ -394,7 +411,7 @@ public struct ResonantTrackRow: View {
         .onChange(of: focused) { _, value in onRowFocusChange(value) }
         .resonantKeyboardActivation(
             keys: [.return], action: isCollection || disabled ? nil : onPlay)
-        .contextMenu { menuItems }
+        .modifier(AlbumConditionalContextMenuModifier(variant: variant, menuItems: { AnyView(menuItems) }))
         .accessibilityElement(children: isCollection || (variant == .upNext && onRemove != nil) ? .contain : .combine)
         .accessibilityLabel("\(track.title), \(artistLine), \(ResonantSynth.runtime(seconds: track.duration))")
         .accessibilityHint(Self.accessibilityHint(
@@ -460,6 +477,75 @@ public struct ResonantTrackRow: View {
         .accessibilityLabel("Play \(track.title)")
         .accessibilityIdentifier("\(accessibilityPrefix)-track-title-\(rowInteractionID)")
         .help(track.title)
+    }
+
+    private var albumTitlePlayLine: some View {
+        let fontSize = CollectionTrackRowLayout.albumTitleSize
+        let lineHeight = CollectionTrackRowLayout.albumTitleLineHeight
+        return GeometryReader { geo in
+            let fullWidth = CollectionTrackRowLayout.measuredTitleWidth(track.title, size: fontSize)
+            let visibleWidth = max(1, min(ceil(fullWidth), geo.size.width))
+            albumTitleButton(width: visibleWidth, height: lineHeight)
+        }
+        .frame(height: lineHeight)
+    }
+
+    private var albumTitleButtonAction: () -> Void {
+        {
+            let event = ResonantTrackInteractionState.clickEvent(
+                modifiers: NSApp.currentEvent?.modifierFlags.union(NSEvent.modifierFlags) ?? NSEvent.modifierFlags)
+            if event == .commandClick || event == .shiftClick {
+                onSelect?()
+            } else if !disabled {
+                onPlay?()
+            } else {
+                onSelect?()
+            }
+        }
+    }
+
+    private func albumTitleButton(width: CGFloat, height: CGFloat) -> some View {
+        Button(action: albumTitleButtonAction) {
+            Text(track.title)
+                .font(ResonantFont.display(CollectionTrackRowLayout.albumTitleSize, weight: .regular))
+                .foregroundColor(titleColor)
+                .lineLimit(1)
+                .frame(width: width, height: height, alignment: .leading)
+        }
+        .buttonStyle(.plain)
+        .frame(width: width, height: height, alignment: .leading)
+        .artistGestureExcluded()
+        .resonantFocusable(focused: $focused, focusVisible: $rowFocusVisible)
+        .resonantKeyboardActivation(keys: [.return], action: disabled ? nil : onPlay)
+        .onKeyPress(keys: [.space]) { _ in .handled }
+        .accessibilityLabel("Play \(track.title)")
+        .accessibilityIdentifier("\(accessibilityPrefix)-track-title-\(rowInteractionID)")
+        .help(track.title)
+        .overlay {
+            TrackRowPointerLayer(
+                role: .title, disabled: disabled,
+                onTitleActivate: albumTitleButtonAction,
+                onSelect: { onSelect?() },
+                onBodyPlay: { if !disabled { onPlay?() } },
+                onFocusRow: { focused = true },
+                onContextMenu: presentAlbumContextMenu)
+        }
+    }
+
+    private var albumRowBodyPointerLayer: some View {
+        TrackRowPointerLayer(
+            role: .rowBody, disabled: disabled,
+            onTitleActivate: {},
+            onSelect: { onSelect?() },
+            onBodyPlay: { if !disabled { onPlay?() } },
+            onFocusRow: { focused = true },
+            onContextMenu: presentAlbumContextMenu)
+    }
+
+    private func presentAlbumContextMenu(_ view: NSView, _ windowPoint: NSPoint) {
+        rowContextMenuAnchor.presentContextMenu(
+            title: "options", entries: collectionMenuEntries, in: view,
+            windowPoint: windowPoint, onDismiss: { focused = true })
     }
 
     private func selectOrPlay() {
@@ -681,5 +767,130 @@ private struct ResonantTrackRowTapBehavior: ViewModifier {
         content
             .onTapGesture(count: 2) { if !disabled { onPlay?() } }
             .simultaneousGesture(TapGesture().onEnded { onSelect?() })
+    }
+}
+
+
+enum TrackRowPointerRole {
+    case title
+    case rowBody
+}
+
+final class TrackRowPointerNSView: NSView {
+    var role: TrackRowPointerRole = .title
+    var disabled = false
+    var onTitleActivate: (() -> Void)?
+    var onSelect: (() -> Void)?
+    var onBodyPlay: (() -> Void)?
+    var onFocusRow: (() -> Void)?
+    var onContextMenu: ((NSView, NSPoint) -> Void)?
+
+    private var downPoint: NSPoint?
+    private var hasDragged = false
+
+    override var acceptsFirstResponder: Bool { false }
+    override var isOpaque: Bool { false }
+
+    override func draw(_ dirtyRect: NSRect) {}
+
+    override func mouseDown(with event: NSEvent) {
+        downPoint = convert(event.locationInWindow, from: nil)
+        hasDragged = false
+        onFocusRow?()
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        guard let downPoint else { return }
+        let point = convert(event.locationInWindow, from: nil)
+        if hypot(point.x - downPoint.x, point.y - downPoint.y) >= 5 { hasDragged = true }
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        let dragged = hasDragged
+        defer { downPoint = nil; hasDragged = false }
+        guard !dragged else { return }
+        let modifiers = event.modifierFlags
+        switch role {
+        case .title:
+            if modifiers.contains(.command) || modifiers.contains(.shift) {
+                onSelect?()
+            } else if event.clickCount <= 1 {
+                onTitleActivate?()
+            }
+        case .rowBody:
+            if event.clickCount <= 1 {
+                onSelect?()
+            } else if event.clickCount == 2 {
+                onBodyPlay?()
+            }
+        }
+    }
+
+    override func rightMouseDown(with event: NSEvent) {
+        onContextMenu?(self, event.locationInWindow)
+    }
+}
+
+private struct TrackRowPointerLayer: NSViewRepresentable {
+    let role: TrackRowPointerRole
+    let disabled: Bool
+    let onTitleActivate: () -> Void
+    let onSelect: () -> Void
+    let onBodyPlay: () -> Void
+    let onFocusRow: () -> Void
+    let onContextMenu: (NSView, NSPoint) -> Void
+
+    func makeNSView(context: Context) -> NSView {
+        let view = TrackRowPointerNSView()
+        view.setAccessibilityElement(false)
+        apply(view)
+        return view
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        guard let view = nsView as? TrackRowPointerNSView else { return }
+        apply(view)
+    }
+
+    private func apply(_ view: TrackRowPointerNSView) {
+        view.role = role
+        view.disabled = disabled
+        view.onTitleActivate = onTitleActivate
+        view.onSelect = onSelect
+        view.onBodyPlay = onBodyPlay
+        view.onFocusRow = onFocusRow
+        view.onContextMenu = onContextMenu
+    }
+}
+
+private struct AlbumConditionalTapModifier: ViewModifier {
+    let variant: ResonantTrackRow.Variant
+    let disabled: Bool
+    let onPlay: (() -> Void)?
+    let onSelect: (() -> Void)?
+    let titleInteraction: TrackTitleInteractionState
+
+    func body(content: Content) -> some View {
+        if variant == .album {
+            content
+        } else {
+            content.modifier(ResonantTrackRowTapBehavior(
+                onPlay: { if titleInteraction.allowsClick { onPlay?() } },
+                onSelect: { if titleInteraction.allowsRowSelection { onSelect?() } },
+                disabled: disabled))
+        }
+    }
+}
+
+private struct AlbumConditionalContextMenuModifier: ViewModifier {
+    let variant: ResonantTrackRow.Variant
+    let menuItems: () -> AnyView
+
+    func body(content: Content) -> some View {
+        if variant == .album {
+            content
+        } else {
+            content.contextMenu { menuItems() }
+        }
     }
 }

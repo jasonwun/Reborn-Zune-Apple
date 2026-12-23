@@ -73,7 +73,7 @@ final class Wave2DetailLayoutTests: XCTestCase {
         XCTAssertTrue(AlbumDetailLayout.isCompact(windowSize: windowSize))
         XCTAssertFalse(AlbumDetailLayout.isCompact(windowSize: CGSize(width: 1000, height: 800)))
         XCTAssertEqual(ResonantTrackRow.Variant.album.rowHeight(windowWidth: 900), 56)
-        XCTAssertEqual(AlbumDetailActionLayout.buttonSize(windowWidth: 900), 36)
+        XCTAssertEqual(AlbumDetailActionLayout.buttonSize(windowSize: CGSize(width: 900, height: 600)), 36)
     }
 
     @MainActor

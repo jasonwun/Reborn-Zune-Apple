@@ -670,6 +670,15 @@ input[type=range]{margin:0;cursor:pointer}
 #win .song .title{line-height:25px}
 #win .release{min-width:0}
 #win .song button.subline{display:block}
+#win .ops.album-ops{height:var(--act-h,44px)}
+#win .ops.album-ops .btn.hero{height:var(--act-h,44px)}
+#win .ops.album-ops .word{height:100%;font-size:var(--act-font,21px);padding:0}
+#win .ops.album-ops .word:first-of-type{padding-left:0}
+#win .song.simple .title{line-height:26px}
+#win .ops.album-ops .word[data-a="pickalbum"]{width:var(--pl-w,110px);flex:none;text-align:left}
+#win .song.simple .bodycopy{display:flex;align-items:center}
+#win .song.simple .bodycopy .title{flex:0 1 auto;min-width:0;display:block}
+
 #win .flex .end{gap:8px}
 #win .mini .next-tease{padding-left:10px}
 #win .mini .next-tease .ell{max-width:90px!important}
@@ -804,7 +813,7 @@ input[type=range]{margin:0;cursor:pointer}
 @media(max-width:470px){#tools button{padding:4px 6px;font-size:12px}}
 </style>
 <body>
-<header id="tools"><div><button data-style="type" aria-pressed="true">A　纯文字</button><button data-style="cover" aria-pressed="false">B　带小封面</button><button id="again">重播预告</button></div><div><button data-width="900">900</button><button data-width="1100">1100</button><button data-width="1440">1440</button></div></header>
+<header id="tools"><div><button data-style="type" aria-pressed="true">A　纯文字</button><button data-style="cover" aria-pressed="false">B　带小封面</button><button id="again">重播预告</button></div><div><button data-width="900">900</button><button data-width="1100">1100</button><button data-width="1280" data-height="799" title="宽矮：21/36/100">1280×799</button><button data-width="1440" data-height="700" title="宽矮：21/36/100">1440×700</button><button data-width="1440">1440</button></div></header>
 <div id="stage"><div id="win" class="collection">
 <div id="home"><div id="B"></div><div id="sh"></div><div id="P"></div><div id="hud"></div></div>
 <div id="screen"></div>
@@ -993,7 +1002,7 @@ const allIds=tracks.map(x=>x.i),records=r=>albums.filter(a=>a.r===r).sort((a,b)=
 let lists=[{name:'road at night',ids:[0,20,10,19,6,14,29,4,17,2,26,15]},{name:'sunday slow',ids:[17,4,33,12,19,31,14]},{name:'海边',ids:[23,13,21,25]},{name:'morning sketches',ids:[]}];
 let route={p:'list',i:0},stack=[{p:'home',depth:true}],sortAlbums=0,sortArtists=0,q=lists[0].ids.slice(1),past=[],current=0,elapsed=41,playing=true,volume=.45,shuffle=false,repeat=0,now=false,rail=false,source=true,queueUndo=null,selected=null,visibleIds=[],nextTimer,overlay=null;
 const regular={...BIG,w:1100,h:700,L:40,c:208,g:26,t0:132,peek:135,air:85,cb:48,n:4,st:[[116,2],[88,2],[72,2],[56,3]],ah:30,ag:8,rh:26,bh:44};
-const compact=()=>D===SMALL,cols=()=>D===BIG?6:compact()?4:5;
+const compact=()=>D===SMALL,cols=()=>D.w>=1280?6:compact()?4:5;
 const backbar=(msg='')=>`<div class="backbar">${cmd('back',icon('back')+'back')}<span class="micro">${msg}</span></div>`;
 const mosaic=(ids,w)=>{const cvs=[...new Set(ids.map(i=>tracks[i].c))].slice(0,4);return !cvs.length?'<div class="placeholder">+</div>':cvs.length===1?art(cvs[0],w):`<div class="mosaicx ${['','','two','three','four'][cvs.length]}">${cvs.map(c=>art(c)).join('')}</div>`};
 const grid=(body,n=cols())=>`<div class="grid" style="--cols:${n}">${body}</div>`;
@@ -1022,9 +1031,9 @@ const sort=(opts,idx,a)=>'<div class="switches">'+opts.map((x,i)=>cmd(a+':'+i,x,
 const vista=(txt,head='')=>head+'<div class="vista">'+txt+'</div>';
 const intro=(t,d,act)=>`<div style="padding:44px 0"><div class="genreTitle">${t}</div><div class="emptyline">${d}</div>${act}</div>`;
 function detail(i){
- const a=albums[i],s=compact()?144:D===BIG?268:192;
+ const a=albums[i],s=compact()?144:D.h<800&&D.w>=1280?144:D.w>=1280?268:192;
  return vista(`<div class="record">${art(a.c,s)}<div class="caption"><div class="name ell" title="${esc(a.t)}">${esc(a.t.toLowerCase())}</div><div><div class="credits">${cmd('artist:'+a.r,esc(a.artist),'ell')}<span class="soft">${a.y} · ${plural(a.ids.length,'song')} · ${mins(a.ids)}</span></div>
- <div class="ops">${btn('playalbum:'+i,'play album')}${word('mix','shuffle','随机播放')}${word('queuealbum','add to queue','整张专辑加入队列')}${word('pickalbum','add to playlist','整张专辑加入歌单')}</div></div></div></div>${songRows(a.ids,'album')}`,glass(a.c)+backbar())
+ <div class="ops album-ops">${btn('playalbum:'+i,'play album')}${word('mix','shuffle','随机播放')}${word('queuealbum','add to queue','整张专辑加入队列')}${word('pickalbum','add to playlist','整张专辑加入歌单')}</div></div></div></div>${songRows(a.ids,'album')}`,glass(a.c)+backbar())
 }
 function collection(i,pl){
  const a=pl?lists[i]:null,rec=pl?[]:records(i),ids=pl?a.ids:songsOf(rec),title=pl?a.name:artists[i],c=ids.length?tracks[ids[0]].c:null;
@@ -1294,12 +1303,12 @@ function scale(){
  document.body.style.maxWidth=Math.min(D.w,maxH*D.w/D.h)+28+'px'}
  sc=stage.clientWidth/D.w;win.style.transform='scale('+sc+')';stage.style.height=(D.h*sc)+'px'
 }
-async function layout(width){
+async function layout(width,height){
  endTour();stopFlight();
- D=width===900?SMALL:width===1100?regular:BIG;
- window.ready=false;reset();pos=mod(Math.round(pos),N);L=D.L;W=D.w-D.peek;win.className='collection '+(compact()?'k compact':D===BIG?'':'regular');
- win.style.cssText=`--w:${D.w}px;--h:${D.h}px;--g:${L}px;--c:${D.c}px;--cols:${cols()}`;
- many('[data-width]').forEach(b=>b.classList.toggle('on',+b.dataset.width===width));
+ const h=height??(width===900?600:width===1100?700:width===1280?799:900);D=width===900?SMALL:width===1100&&height===undefined?regular:{...BIG,w:width,h,L:width<1000?32:width<1280?40:56};
+ window.ready=false;reset();pos=mod(Math.round(pos),N);L=D.L;W=D.w-D.peek;win.className='collection '+(compact()?'k compact':D.w>=1280?'':'regular');
+ const wide44=D.w>=1280&&D.h>=800;win.style.cssText=`--w:${D.w}px;--h:${D.h}px;--g:${L}px;--c:${D.c}px;--cols:${cols()};--act-font:${D.w>=1280?21:19}px;--act-h:${wide44?44:36}px;--pl-w:${wide44?110:100}px`;
+ many('[data-width]').forEach(b=>b.classList.toggle('on',+b.dataset.width===width&&+(b.dataset.height||b.dataset.width)===D.h));
  scale();await Promise.allSettled([200,300,400].map(w=>document.fonts.load(w+' 60px "Barlow Condensed"')));await document.fonts.ready;await build();if(D.w!==width)return;draw();window.ready=true;paintPage(0)
 }
 function remember(){route.y=$('.vista')?.scrollTop||0}
@@ -1593,10 +1602,11 @@ document.addEventListener('click',e=>{
  let t=e.target;
  if(t===$('#modal'))return dismiss();
  if(t===$('#rail'))return action('queue');
- const w=t.closest('[data-width]');if(w){remember();dismiss();layout(+w.dataset.width);return}
- const b=t.closest('[data-a]');if(b){action(b.dataset.a);return}
+ const w=t.closest('[data-width]');if(w){remember();dismiss();layout(+w.dataset.width,w.dataset.height?+w.dataset.height:undefined);return}
+ const snum=t.closest('.song.simple .snum');if(snum){const r=snum.closest('[data-row]');selected=+r.dataset.row;mark();return}
+  const b=t.closest('[data-a]');if(b){action(b.dataset.a);return}
  const row=t.closest('[data-row]');
- if(row){selected=+row.dataset.row;mark();if(t.closest('.title')||e.detail===2)play(visibleIds,selected)}
+ if(row){selected=+row.dataset.row;mark();if(t.closest('.title')){if(e.detail===1)play(visibleIds,selected)}else if(e.detail===2)play(visibleIds,selected)}
 });
 win.oncontextmenu=e=>{const row=e.target.closest('[data-row]');if(row){e.preventDefault();menu(+row.dataset.id,+row.dataset.row,e)}};
 let moving=null;

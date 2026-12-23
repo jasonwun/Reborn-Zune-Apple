@@ -9,13 +9,18 @@ public enum AlbumArtistNavigation {
 
 enum AlbumDetailActionLayout {
     static let iconSize: CGFloat = 18
+    static let actionSpacing: CGFloat = 18
 
-    static func buttonSize(windowWidth: CGFloat) -> CGFloat {
-        windowWidth < 1280 ? 36 : 44
+    static func buttonSize(windowSize: CGSize) -> CGFloat {
+        windowSize.width >= 1280 && windowSize.height >= 800 ? 44 : 36
     }
 
     static func secondaryFontSize(windowWidth: CGFloat) -> CGFloat {
         windowWidth < 1280 ? 19 : 21
+    }
+
+    static func playlistButtonWidth(windowSize: CGSize) -> CGFloat {
+        windowSize.width >= 1280 && windowSize.height >= 800 ? 110 : 100
     }
 }
 
@@ -466,7 +471,7 @@ public struct AlbumScreen: View {
 
     @ViewBuilder
     private func shuffleAction(_ plan: AlbumHeaderPlan) -> some View {
-        CollectionActionWord("shuffle", height: plan.actionHeight, accessibilityID: "album-shuffle-button") {
+        CollectionActionWord("shuffle", height: plan.actionHeight, fontSize: plan.secondaryFontSize, accessibilityID: "album-shuffle-button") {
             engine.shuffleArtist(album.tracks)
         }
     }
@@ -474,7 +479,7 @@ public struct AlbumScreen: View {
     @ViewBuilder
     private func addQueueAction(_ plan: AlbumHeaderPlan) -> some View {
         CollectionActionWord(
-            "add to queue", height: plan.actionHeight,
+            "add to queue", height: plan.actionHeight, fontSize: plan.secondaryFontSize,
             accessibilityID: "album-add-queue-button"
         ) {
             engine.playLater(album.tracks)
@@ -500,7 +505,7 @@ public struct AlbumScreen: View {
 
     @ViewBuilder
     private func actionButtons(_ plan: AlbumHeaderPlan) -> some View {
-        HStack(spacing: 18) {
+        HStack(spacing: AlbumDetailActionLayout.actionSpacing) {
             playAlbumAction(plan)
             shuffleAction(plan)
             addQueueAction(plan)

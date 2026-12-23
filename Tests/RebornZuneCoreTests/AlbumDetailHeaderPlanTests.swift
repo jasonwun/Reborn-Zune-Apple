@@ -309,8 +309,9 @@ final class AlbumDetailHeaderPlanTests: XCTestCase {
             let p = plan(title: "Long Island City", size: size)
             XCTAssertTrue(p.isCompact, "expected compact at \(size)")
             XCTAssertEqual(p.actionHeight, 36, "compact action height at \(size)")
+            let expectedFont: CGFloat = size.width >= 1280 ? 21 : 19
             XCTAssertEqual(p.playlistButtonWidth, 100, "compact playlist width at \(size)")
-            XCTAssertEqual(p.secondaryFontSize, 19, "compact secondary font at \(size)")
+            XCTAssertEqual(p.secondaryFontSize, expectedFont, "width-based secondary font at \(size)")
             XCTAssertEqual(p.coverFrame.maxY, p.firstRowTop, accuracy: 0.001)
             XCTAssertEqual(p.firstRowTop, size.height - 352, accuracy: 0.001)
             XCTAssertEqual(p.fifthRowBottom, size.height - 72, accuracy: 0.001)
@@ -339,21 +340,23 @@ final class AlbumDetailHeaderPlanTests: XCTestCase {
     }
 
     func testActionRowWidthMeasuresSecondaryLabelsAtRenderedFontSize() {
-        for (actionHeight, width) in [
-            (CGFloat(36), CGFloat(1440)), (CGFloat(36), CGFloat(1279)),
-            (CGFloat(44), CGFloat(1100)), (CGFloat(44), CGFloat(1280)),
+        for windowSize in [
+            CGSize(width: 1440, height: 700), CGSize(width: 1280, height: 799),
+            CGSize(width: 1279, height: 800), CGSize(width: 1440, height: 800),
+            CGSize(width: 1100, height: 700),
         ] {
             var measured: [String: CGFloat] = [:]
             _ = AlbumDetailLayout.actionRowWidth(
-                actionHeight: actionHeight, windowWidth: width, hasPlaylistActions: true
+                windowSize: windowSize, hasPlaylistActions: true
             ) { text, size in
                 measured[text] = size
                 return 50
             }
-            let expectedSecondary: CGFloat = actionHeight == 44 ? 21 : 19
-            XCTAssertEqual(measured["shuffle"], expectedSecondary, "shuffle font size for h=\(actionHeight), w=\(width)")
-            XCTAssertEqual(measured["add to queue"], expectedSecondary, "queue font size for h=\(actionHeight), w=\(width)")
-            XCTAssertEqual(measured["play album"], actionHeight == 36 ? 17 : 18)
+            let expectedSecondary: CGFloat = windowSize.width >= 1280 ? 21 : 19
+            let expectedHeight: CGFloat = windowSize.width >= 1280 && windowSize.height >= 800 ? 44 : 36
+            XCTAssertEqual(measured["shuffle"], expectedSecondary, "shuffle font size at \(windowSize)")
+            XCTAssertEqual(measured["add to queue"], expectedSecondary, "queue font size at \(windowSize)")
+            XCTAssertEqual(measured["play album"], expectedHeight == 36 ? 17 : 18)
         }
     }
 

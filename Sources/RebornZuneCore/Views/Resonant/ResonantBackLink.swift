@@ -35,18 +35,6 @@ struct ResonantBackRow: View {
     var trailingText: String? = nil
     @Environment(\.resonantWindowSize) private var windowSize
 
-    init(
-        destination: String,
-        action: @escaping () -> Void,
-        accessibilityIdentifier: String = "detail-back-button",
-        trailingText: String? = nil
-    ) {
-        self.destination = destination
-        self.action = action
-        self.accessibilityIdentifier = accessibilityIdentifier
-        self.trailingText = trailingText
-    }
-
     var body: some View {
         let gutter = windowSize.width < 1000
             ? ResonantWindowTokens.compactGutter
