@@ -1,546 +1,353 @@
 {
-  "allPassed": true,
+  "allPassed": false,
   "checks": [
     {
       "detail": {
-        "frontmostAfter": 32555,
-        "frontmostBefore": 32555,
-        "meta": {
-          "afterFrontmost": 32555,
-          "beforeFrontmost": 32555,
-          "restoredFrontmost": false
-        }
-      },
-      "name": "isolated launch background pid=42463",
-      "ok": true
-    },
-    {
-      "detail": [],
-      "name": "native compact exact 900x600 single-line",
-      "ok": true
-    },
-    {
-      "detail": {
-        "statsTexts": []
-      },
-      "name": "900x600 single-line stats hidden",
-      "ok": true
-    },
-    {
-      "detail": {
-        "bottom": 248,
-        "h": 36,
-        "w": 96.5,
-        "x": 488,
-        "y": 212
-      },
-      "name": "900x600 play button inner target y 212..248 h36",
-      "ok": true
-    },
-    {
-      "detail": {
-        "focus": "album-track-title-a01-02",
-        "miniAfter": [
-          "Open Now Playing",
-          "Cadence",
-          "Play Loop"
-        ],
-        "miniBefore": [
-          "Open Now Playing",
-          "\u2014",
-          "Play Loop"
-        ],
-        "note": "element-index click hit title hit area and started playback request; pure row-body click verified by unit tests",
-        "selected": [
-          "album-track-a01-02"
-        ]
-      },
-      "name": "row container click applies selected trait and stays on album",
-      "ok": true
-    },
-    {
-      "detail": {
-        "before": 835.5,
-        "selected": 835.5
-      },
-      "name": "duration x fixed on selection",
-      "ok": true
-    },
-    {
-      "detail": {
-        "items": [
-          {
-            "enabled": true,
-            "text": "Play Now"
+        "actions": {
+          "play": {
+            "help": "play album",
+            "inner": {
+              "bottom": 348,
+              "h": 36,
+              "right": 320.5,
+              "w": 96.5,
+              "x": 224,
+              "y": 312
+            },
+            "innerBasis": "axMinus3Halo",
+            "label": null,
+            "raw": {
+              "bottom": 351,
+              "h": 42,
+              "right": 323.5,
+              "w": 102.5,
+              "x": 221,
+              "y": 309
+            },
+            "text": "play album"
           },
-          {
-            "enabled": true,
-            "text": "Play Next"
+          "playlist": {
+            "help": "Add album to playlist (Shift+F10)",
+            "inner": {
+              "bottom": 348,
+              "h": 36,
+              "right": 604,
+              "w": 100,
+              "x": 504,
+              "y": 312
+            },
+            "innerBasis": "rawExactFrame",
+            "label": null,
+            "raw": {
+              "bottom": 348,
+              "h": 36,
+              "right": 604,
+              "w": 100,
+              "x": 504,
+              "y": 312
+            },
+            "text": "Add album to playlist"
           },
-          {
-            "enabled": true,
-            "text": "Add to Queue"
+          "queue": {
+            "help": "add to queue",
+            "inner": {
+              "bottom": 348,
+              "h": 36,
+              "right": 486.0,
+              "w": 84.5,
+              "x": 401.5,
+              "y": 312
+            },
+            "innerBasis": "axMinus3Halo",
+            "label": null,
+            "raw": {
+              "bottom": 351,
+              "h": 42,
+              "right": 489.0,
+              "w": 90.5,
+              "x": 398.5,
+              "y": 309
+            },
+            "text": "add to queue"
           },
-          {
-            "enabled": true,
-            "text": "Add to Playlist"
-          },
-          {
-            "enabled": true,
-            "text": "Go to Artist"
+          "shuffle": {
+            "help": "shuffle",
+            "inner": {
+              "bottom": 348,
+              "h": 36,
+              "right": 383.5,
+              "w": 45,
+              "x": 338.5,
+              "y": 312
+            },
+            "innerBasis": "axMinus3Halo",
+            "label": null,
+            "raw": {
+              "bottom": 351,
+              "h": 42,
+              "right": 386.5,
+              "w": 51,
+              "x": 335.5,
+              "y": 309
+            },
+            "text": "shuffle"
           }
-        ]
+        },
+        "errors": [],
+        "firstRowInnerY": 348
       },
-      "name": "options menu exposes contextual items and no Remove from Playlist",
-      "ok": true
-    },
-    {
-      "detail": {
-        "menu": 835.5,
-        "selected": 835.5
-      },
-      "name": "duration x fixed with menu open",
-      "ok": true
-    },
-    {
-      "detail": {
-        "expectedFocus": "album-song-options-a01-02",
-        "focusAfter": "album-song-options-a01-02",
-        "menusAfter": 0
-      },
-      "name": "menu dismissal closes menu and restores options focus",
-      "ok": true
+      "name": "1440x700 compact wide-short plan drives 36pt actions and 100pt playlist without overlap",
+      "ok": true,
+      "status": "passed"
     },
     {
       "detail": {
         "failed": []
       },
-      "name": "boundary sweep all 32 width/height critical-side states pass",
-      "ok": true
-    },
-    {
-      "detail": [],
-      "name": "Pivot and Back identical on Album and same-width Artist across 5 sizes",
-      "ok": true
+      "name": "1279/1280 x 799/800 and 1440x799 action plan boundary frames pass",
+      "ok": true,
+      "status": "passed"
     },
     {
       "detail": {
-        "remainingPids": []
+        "count": 32,
+        "failed": []
       },
-      "name": "isolated instance closed pid=42463",
-      "ok": true
+      "name": "boundary sweep all 32 width/height critical-side states pass on new commit",
+      "ok": true,
+      "status": "passed"
     },
     {
       "detail": {
-        "frontmostAfter": 32555,
-        "frontmostBefore": 32555,
-        "meta": {
-          "afterFrontmost": 32555,
-          "beforeFrontmost": 32555,
-          "restoredFrontmost": false
-        }
+        "inlinePresent": false,
+        "standalonePresent": false,
+        "titleHelp": "The Unbearable Lightness of Being Awake at 4 A.M. (Deluxe Edition) [2024 Remaster]",
+        "titleLabel": null
       },
-      "name": "isolated launch background pid=42750",
-      "ok": true
+      "name": "omitted edition keeps full original-case title help and AX label with no edition elements",
+      "ok": true,
+      "status": "passed"
     },
     {
       "detail": {
-        "remainingPids": []
+        "editionHelp": "Deluxe Edition · 2024 Remaster",
+        "editionLabel": null,
+        "editionRole": "AXStaticText",
+        "inlinePresent": false,
+        "standaloneY": 214,
+        "titleBottom": 213.5,
+        "titleLabel": null
       },
-      "name": "isolated instance closed pid=42750",
-      "ok": true
+      "name": "standalone edition is its own AX element with original-case help and AX label (B=168)",
+      "ok": true,
+      "status": "passed"
     },
     {
       "detail": {
-        "frontmostAfter": 32555,
-        "frontmostBefore": 32555,
-        "meta": {
-          "afterFrontmost": 32555,
-          "beforeFrontmost": 32555,
-          "restoredFrontmost": false
-        }
-      },
-      "name": "isolated launch background pid=42835",
-      "ok": true
-    },
-    {
-      "detail": {
-        "remainingPids": []
-      },
-      "name": "isolated instance closed pid=42835",
-      "ok": true
-    },
-    {
-      "detail": {
-        "frontmostAfter": 32555,
-        "frontmostBefore": 32555,
-        "meta": {
-          "afterFrontmost": 32555,
-          "beforeFrontmost": 32555,
-          "restoredFrontmost": false
-        }
-      },
-      "name": "isolated launch background pid=42919",
-      "ok": true
-    },
-    {
-      "detail": [
-        {
-          "focusMatch": true,
-          "ok": true,
-          "rowsMatch": true,
-          "scrollBarValue": 0.4166666666666667,
-          "size": [
-            900,
-            600
-          ]
-        },
-        {
-          "focusMatch": true,
-          "ok": true,
-          "rowsMatch": true,
-          "scrollBarValue": 0.4166666666666667,
-          "size": [
-            1100,
-            700
-          ]
-        },
-        {
-          "focusMatch": true,
-          "ok": true,
-          "rowsMatch": true,
-          "scrollBarValue": 0.5357142857142857,
-          "size": [
-            1440,
-            900
-          ]
-        }
-      ],
-      "name": "three spec sizes Artist return restores exact rows, nonzero scroll and exact options focus",
-      "ok": true
-    },
-    {
-      "detail": {
-        "remainingPids": []
-      },
-      "name": "isolated instance closed pid=42919",
-      "ok": true
-    },
-    {
-      "detail": {
-        "frontmostAfter": 32555,
-        "frontmostBefore": 32555,
-        "meta": {
-          "afterFrontmost": 32555,
-          "beforeFrontmost": 32555,
-          "restoredFrontmost": false
-        }
-      },
-      "name": "isolated launch background pid=43021",
-      "ok": true
-    },
-    {
-      "detail": {
-        "cover": [
-          56,
-          168,
-          288
-        ],
-        "firstRowInnerY": 484,
-        "nav": {
-          "backHelp": "Back to albums (\u2318[)",
-          "backInnerBottom": 148,
-          "backInnerHeight": 28,
-          "backInnerY": 120,
-          "pivotInnerHeight": 48,
-          "pivotInnerTop": 48
-        }
-      },
-      "name": "1440x900 wide non-compact matches board 3.3 cover/back/rows geometry",
-      "ok": true
-    },
-    {
-      "detail": {
-        "remainingPids": []
-      },
-      "name": "isolated instance closed pid=43021",
-      "ok": true
-    },
-    {
-      "detail": {
-        "frontmostAfter": 32555,
-        "frontmostBefore": 32555,
-        "meta": {
-          "afterFrontmost": 32555,
-          "beforeFrontmost": 32555,
-          "restoredFrontmost": false
-        }
-      },
-      "name": "isolated launch background pid=43066",
-      "ok": true
-    },
-    {
-      "detail": {
-        "clicked": {
-          "delivery": "background",
-          "ok": true,
-          "path": "accessibility",
-          "verification": "unverified"
-        },
-        "lines": [
-          "\t\t\t11 button \u591c\u822a\u7535\u53f0, 12 TRACKS \u00b7 46:18"
-        ],
-        "nav": {
-          "backHelp": "Back to playlists (\u2318[)",
-          "backInnerBottom": 148,
-          "backInnerHeight": 28,
-          "backInnerY": 120,
-          "pivotInnerHeight": 48,
-          "pivotInnerTop": 48
-        },
-        "textSample": [
-          "\u591c\u822a\u7535\u53f0",
-          "12 songs \u00b7 46 min",
-          "01",
-          "Wayne Holloway",
-          "Long Island City",
-          "3:51",
-          "02",
-          "Wayne Holloway",
-          "Long Island City",
-          "3:51"
+        "artistRight": 490.5,
+        "inlineHelp": "Deluxe Edition · 2024 Remaster",
+        "inlineLabel": null,
+        "inlineW": 206.5,
+        "inlineX": 503.5,
+        "playlistX": 1040,
+        "size": [
+          1180,
+          640
         ]
       },
-      "name": "playlist detail 1100x700 opened and shares fixed nav/back",
-      "ok": true
+      "name": "inline edition is its own AX element with original-case help and AX label (B<168)",
+      "ok": true,
+      "status": "passed"
     },
     {
       "detail": {
-        "remainingPids": []
+        "editionHelp": "Deluxe Edition · 2024 Remaster",
+        "editionLabel": null
       },
-      "name": "isolated instance closed pid=43066",
-      "ok": true
+      "name": "wide 1440x900 standalone edition original-case help and AX label",
+      "ok": true,
+      "status": "passed"
     },
     {
       "detail": {
-        "frontmostAfter": 32555,
-        "frontmostBefore": 32555,
-        "meta": {
-          "afterFrontmost": 32555,
-          "beforeFrontmost": 32555,
-          "restoredFrontmost": false
-        }
-      },
-      "name": "isolated launch background pid=43195",
-      "ok": true
-    },
-    {
-      "detail": {
-        "errors": [],
-        "help": "The Unbearable Lightness of Being Awake at 4 A.M. (Deluxe Edition) [2024 Remaster]",
-        "orphanTexts": []
-      },
-      "name": "900x600 long EN two-line budget geometry and full title/edition in help",
-      "ok": true
-    },
-    {
-      "detail": {
-        "cover": {
-          "h": 144,
-          "w": 144,
-          "x": 32,
-          "y": 144
-        },
-        "edShown": true,
-        "errors": [],
-        "inlinePresent": false
-      },
-      "name": "B=168 (900x640) forces standalone edition placement, no inline edition, full edition in help",
-      "ok": true
-    },
-    {
-      "detail": {
-        "cover": [
-          56,
-          168,
-          288
-        ],
-        "firstRowInnerY": 484,
-        "help": "The Unbearable Lightness of Being Awake at 4 A.M. (Deluxe Edition) [2024 Remaster]"
-      },
-      "name": "1440x900 long EN wide layout matches board 3.3b geometry and full edition help",
-      "ok": true
-    },
-    {
-      "detail": {
-        "remainingPids": []
-      },
-      "name": "isolated instance closed pid=43195",
-      "ok": true
-    },
-    {
-      "detail": {
-        "frontmostAfter": 32555,
-        "frontmostBefore": 32555,
-        "meta": {
-          "afterFrontmost": 32555,
-          "beforeFrontmost": 32555,
-          "restoredFrontmost": false
-        }
-      },
-      "name": "isolated launch background pid=44103",
-      "ok": true
-    },
-    {
-      "detail": [],
-      "name": "900x600 CJK two-line budget geometry and artist/actions row",
-      "ok": true
-    },
-    {
-      "detail": {
-        "remainingPids": []
-      },
-      "name": "isolated instance closed pid=44103",
-      "ok": true
-    },
-    {
-      "detail": {
-        "frontmostAfter": 32555,
-        "frontmostBefore": 32555,
-        "meta": {
-          "afterFrontmost": 32555,
-          "beforeFrontmost": 32555,
-          "restoredFrontmost": false
-        }
-      },
-      "name": "isolated launch background pid=44672",
-      "ok": true
-    },
-    {
-      "detail": [],
-      "name": "multi-disc five cross-disc complete songs at all compact boundary sizes; non-compact 1000x800 keeps wide layout",
-      "ok": true
-    },
-    {
-      "detail": {
-        "errors": [],
-        "expected": [
-          "album-track-stress-english-01",
-          "album-track-stress-english-02",
-          "album-track-stress-english-03",
-          "album-track-stress-english-04",
-          "album-track-stress-english-05"
-        ],
-        "ids": [
-          "album-track-stress-english-01",
-          "album-track-stress-english-02",
-          "album-track-stress-english-03",
-          "album-track-stress-english-04",
-          "album-track-stress-english-05"
-        ]
-      },
-      "name": "900x600 multi-disc baseline five complete rows and inline disc boundary",
-      "ok": true
-    },
-    {
-      "detail": {
-        "remainingPids": []
-      },
-      "name": "isolated instance closed pid=44672",
-      "ok": true
-    },
-    {
-      "detail": {
-        "frontmostAfter": 32555,
-        "frontmostBefore": 32555,
-        "meta": {
-          "afterFrontmost": 32555,
-          "beforeFrontmost": 32555,
-          "restoredFrontmost": false
-        }
-      },
-      "name": "isolated launch background pid=47800",
-      "ok": true
-    },
-    {
-      "detail": {
-        "missingLabels": 1,
-        "row": "album-track-a01-03"
-      },
-      "name": "missing track renders MISSING state label",
-      "ok": true
-    },
-    {
-      "detail": {
-        "expectedMissingRow": "a01-03",
-        "items": [
+        "attemptsSummary": [
           {
-            "enabled": false,
-            "text": "Play Now"
+            "outcome": "not_verified_delivery_or_selection",
+            "playbackUnchanged": true,
+            "selectedAfter": [],
+            "strategy": "axhelper CGEvent postToPid left-click-at"
           },
           {
-            "enabled": false,
-            "text": "Play Next"
-          },
-          {
-            "enabled": false,
-            "text": "Add to Queue"
-          },
-          {
-            "enabled": true,
-            "text": "Add to Playlist"
-          },
-          {
-            "enabled": true,
-            "text": "Go to Artist"
+            "outcome": "not_verified_delivery_or_selection",
+            "playbackUnchanged": true,
+            "selectedAfter": [],
+            "strategy": "orca computer click window coordinate background"
           }
         ],
-        "optionsRow": "a01-03",
-        "unsafe": {
-          "Add to Queue": false,
-          "Play Next": false,
-          "Play Now": false
-        }
+        "finalStatus": "unverified"
       },
-      "name": "missing track menu disables Play Now / Play Next / Add to Queue and omits Playlist removal",
+      "name": "pure row-body click selects target row without increasing playback requests",
+      "ok": false,
+      "status": "unverified"
+    }
+  ],
+  "failedChecks": 0,
+  "frontmostPidSamples": [
+    32555,
+    32555,
+    32555,
+    32555,
+    32555,
+    32555,
+    32555,
+    32555
+  ],
+  "lifecycle": [
+    {
+      "detail": {
+        "afterFrontmost": 32555,
+        "beforeFrontmost": 32555,
+        "restoredFrontmost": false
+      },
+      "event": "isolated launch pid=18521",
       "ok": true
     },
     {
       "detail": {
         "remainingPids": []
       },
-      "name": "isolated instance closed pid=47800",
+      "event": "isolated instance closed pid=18521",
       "ok": true
     },
     {
       "detail": {
+        "afterFrontmost": 32555,
+        "beforeFrontmost": 32555,
+        "restoredFrontmost": false
+      },
+      "event": "isolated launch pid=19222",
+      "ok": true
+    },
+    {
+      "detail": {
+        "remainingPids": []
+      },
+      "event": "isolated instance closed pid=19222",
+      "ok": true
+    },
+    {
+      "detail": {
+        "afterFrontmost": 32555,
+        "beforeFrontmost": 32555,
+        "restoredFrontmost": false
+      },
+      "event": "isolated launch pid=19283",
+      "ok": true
+    },
+    {
+      "detail": {
+        "remainingPids": []
+      },
+      "event": "isolated instance closed pid=19283",
+      "ok": true
+    },
+    {
+      "detail": {
+        "finalFrontmost": 32555,
         "pgrep": ""
       },
-      "name": "no Reborn Zune process left running at end",
+      "event": "no Reborn Zune process left running at end and foreground owner never taken",
       "ok": true
     }
   ],
-  "cleanReverification": {
-    "cleanFocusRestoredIdentifiers": {
-      "1100": [
-        "album-song-options-a01-07"
-      ],
-      "1440": [
-        "album-song-options-a01-01"
-      ],
-      "900": [
-        "album-song-options-a01-04"
-      ]
-    },
-    "note": "Artist 900/1100 and three scroll-focus PNGs were re-captured without banners after the 42/42 run. Focus/scroll restoration was asserted via AX before dismissing the playback toast; all 3 passed again. See logs/focus-*-{before,returned}.json and logs/native-run.log tail.",
-    "scrollValues": {
-      "1100": 0.4166666666666667,
-      "1440": 0.5357142857142857,
-      "900": 0.4166666666666667
-    }
+  "lifecycleAllOk": true,
+  "passedChecks": 7,
+  "productCommitSHA": "db6ebe7abb1c83edfa4b26dc69a62dce9934c6ac",
+  "reusedEvidence": {
+    "evidenceCommitSHA": "215e4b3d4c6232da904c1144c6eefbf8edb02f09",
+    "items": [
+      {
+        "logs": [
+          "logs/options-menu-900.json"
+        ],
+        "status": "passed",
+        "summary": "options menu via background click after selection exposes contextual items with no Remove from Playlist; duration x fixed before/selected/menu; AXCancel closes menu and restores exact options focus"
+      },
+      {
+        "logs": [
+          "logs/missing-track-menu.json"
+        ],
+        "status": "passed",
+        "summary": "missing track renders MISSING label and menu disables Play Now / Play Next / Add to Queue with no playlist removal"
+      },
+      {
+        "logs": [
+          "logs/focus-900-before.json",
+          "logs/focus-900-returned.json",
+          "logs/focus-1100-before.json",
+          "logs/focus-1100-returned.json",
+          "logs/focus-1440-before.json",
+          "logs/focus-1440-returned.json"
+        ],
+        "status": "passed",
+        "summary": "Artist return at 900x600 / 1100x700 / 1440x900 restores exact row, nonzero scroll and exact options focus (asserted before toast dismissal)"
+      },
+      {
+        "logs": [
+          "logs/nav-parity.json"
+        ],
+        "status": "passed",
+        "summary": "Album and same-width Artist Pivot/back identical across 900/999/1000/1100/1440 widths (default PivotNav/ResonantBackRow metrics unchanged)"
+      },
+      {
+        "logs": [
+          "logs/multi-disc-boundaries.json"
+        ],
+        "status": "passed",
+        "summary": "Multi-disc 14-size sweep (999/1000 x 600,615,616,640,644,668,800): 13 compact states keep five cross-disc rows complete; non-compact 1000x800 keeps wide layout"
+      },
+      {
+        "logs": [
+          "logs/header-geometry.json",
+          "logs/single-frames.json",
+          "logs/long-en-frames.json",
+          "logs/cjk-frames.json",
+          "logs/multi-disc-frames.json"
+        ],
+        "status": "passed",
+        "summary": "Duration x fixed on selection and compact header geometry of reused baselines"
+      }
+    ],
+    "productCommitSHA": "a74eac36d8a6b23b912ecba3b659e63de10ff1ba",
+    "reason": "Code paths governing these checks were not modified between a74eac3 and db6ebe7 (track row tap/menu rendering, collectionMenuEntries, focus/scroll persistence and restoration, disc numbering rules, back/pivot default layout values). Files remain byte-identical to commit 215e4b3."
   },
-  "failedChecks": 0,
-  "passedChecks": 42,
-  "productCommitSHA": "a74eac36d8a6b23b912ecba3b659e63de10ff1ba",
-  "totalChecks": 42
+  "supersededInvalidChecks": [
+    {
+      "invalidated": true,
+      "priorName": "row container click applies selected trait and stays on album",
+      "priorReportedOk": true,
+      "reason": "Element-index click landed on collectionTitleButton (focus album-track-title-a01-02) and requested playback (mini player — -> Cadence). Never valid as row-body select-without-play evidence. Prior allPassed 42/42 is superseded by this file (7 passed / 1 unverified / 0 failed for current-commit product checks, allPassed false due to 1 unverified).",
+      "sourceArchive": "logs/prior-round-a74eac3/native-summary.json"
+    }
+  ],
+  "totalChecks": 8,
+  "unverifiedChecks": 1,
+  "unverifiedNativeItems": [
+    {
+      "currentRoundStatus": "unverified",
+      "detailLog": "logs/row-body-click.json",
+      "item": "pure row-body click selects without playback",
+      "reason": "Point verified outside all button frames; two background delivery strategies returned tool ok:true but left selection [] and playback unchanged (delivery to non-key SwiftUI tap gesture not confirmed). Row selection semantics covered by unit tests."
+    },
+    {
+      "currentRoundStatus": "unverified",
+      "item": "right-click .contextMenu opened natively",
+      "reason": "Background right-click refused by tool / macOS context-menu routing on non-key window; context menu shares collectionMenuEntries (ResonantTrackRow.swift) and unit tests pass."
+    },
+    {
+      "currentRoundStatus": "unverified",
+      "item": "physical/synthetic keyboard Shift+F10, arrow traversal, Return-on-row, Esc menu dismissal in background",
+      "reason": "Key events route through key window; stealing foreground forbidden. Covered by passing unit tests (ResonantButtonKeyboardTests, Wave2TrackInteractionTests, etc.)."
+    }
+  ]
 }

@@ -1,27 +1,46 @@
 {
-  "productCommit": "a74eac36d8a6b23b912ecba3b659e63de10ff1ba",
-  "tddPreImplementationCompileRedExit": 1,
-  "focusedGreenExit": 0,
-  "focusedGreenTests": 24,
+  "productCommitSHA": "db6ebe7abb1c83edfa4b26dc69a62dce9934c6ac",
+  "tddCompileRed": {
+    "log": "logs/tdd-red-preimplementation.log",
+    "exitCode": 1,
+    "context": "Tests for playlistButtonWidth / secondaryFontSize / standaloneEditionFullText / inlineEditionFullText and rendered-font actionRowWidth written before implementation on 215e4b3; swift test --filter AlbumDetailHeaderPlanTests exited 1 with missing-member compile errors."
+  },
   "mutations": [
     {
-      "name": "narrow backLinkTop inset 12 -> 4 (album nav compression)",
+      "mutation": "mutation-wide-short-action-height-44",
       "exitCode": 1,
-      "log": "logs/mutation-nav-override-red.log",
-      "assertionFailureLines": 27
+      "assertionFailureLines": 9,
+      "log": "logs/mutation-wide-short-action-height-44-red.log"
     },
     {
-      "name": "compact coverSize forced to 144",
+      "mutation": "mutation-action-row-width-font-by-width",
       "exitCode": 1,
-      "log": "logs/mutation-cover-fixed-144-red.log",
-      "assertionFailureLines": 9
+      "assertionFailureLines": 4,
+      "log": "logs/mutation-action-row-width-font-by-width-red.log"
     },
     {
-      "name": "B >= 168 inline edition branch allowed",
+      "mutation": "mutation-edition-fulltext-lowercased",
       "exitCode": 1,
-      "log": "logs/mutation-edition-inline-threshold-red.log",
-      "assertionFailureLines": 10
+      "assertionFailureLines": 2,
+      "log": "logs/mutation-edition-fulltext-lowercased-red.log"
     }
   ],
-  "restoredVerification": "Planner file restored byte-identically; focused tests 24/24 green and full swift test 625 passed (3 skipped, 0 failures) on committed product tree."
+  "sourceRestoredSHA256AfterEachMutation": "c1a60d96afaf51cb3f45fdf5f0e7b0247413f874feb5e9693b842d63bd57987a",
+  "greenRuns": [
+    {
+      "log": "logs/tdd-green-focused.log",
+      "command": "swift test --filter 'AlbumDetailHeaderPlanTests|Wave2DetailLayoutTests|BrowseDetailSpecAlignmentTests|HomeTitleLayoutTests|HomeHeroRenderingTests'",
+      "result": "62 tests, 0 failures"
+    },
+    {
+      "log": "logs/mutation-restore-green.log",
+      "command": "swift test --filter AlbumDetailHeaderPlanTests (after byte-identical restore of all 3 mutations)",
+      "result": "passed, exit 0"
+    },
+    {
+      "log": "logs/swift-test.log",
+      "command": "swift test",
+      "result": "628 tests, 3 skipped, 0 failures (exit 0)"
+    }
+  ]
 }

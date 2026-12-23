@@ -1,72 +1,113 @@
 [
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 867,
-      "y": 212
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 248,
+          "h": 36,
+          "right": 683.5,
+          "w": 96.5,
+          "x": 587,
+          "y": 212
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 251,
+          "h": 42,
+          "right": 686.5,
+          "w": 102.5,
+          "x": 584,
+          "y": 209
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 248,
+          "h": 36,
+          "right": 967,
+          "w": 100,
+          "x": 867,
+          "y": 212
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 248,
+          "h": 36,
+          "right": 967,
+          "w": 100,
+          "x": 867,
+          "y": 212
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 248,
+          "h": 36,
+          "right": 849.0,
+          "w": 84.5,
+          "x": 764.5,
+          "y": 212
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 251,
+          "h": 42,
+          "right": 852.0,
+          "w": 90.5,
+          "x": 761.5,
+          "y": 209
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 248,
+          "h": 36,
+          "right": 746.5,
+          "w": 45,
+          "x": 701.5,
+          "y": 212
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 251,
+          "h": 42,
+          "right": 749.5,
+          "w": 51,
+          "x": 698.5,
+          "y": 209
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 248,
       "h": 128,
+      "right": 160,
       "w": 128,
       "x": 32,
       "y": 120
     },
     "errors": [],
-    "expected": {
-      "B": 128,
-      "T": 120,
-      "actionBottom": 248,
-      "actionY": 212,
-      "cover": 128,
-      "coverX": 32,
-      "coverY": 120,
-      "fifthRowBottom": 528,
-      "firstRowTop": 248,
-      "gutter": 32,
-      "miniPlayerTop": 528,
-      "rightColumnX": 184
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 304,
-        "innerX": 32,
-        "innerY": 248
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 360,
-        "innerX": 32,
-        "innerY": 304
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 416,
-        "innerX": 32,
-        "innerY": 360
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 472,
-        "innerX": 32,
-        "innerY": 416
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 528,
-        "innerX": 32,
-        "innerY": 472
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 584,
-        "innerX": 32,
-        "innerY": 528
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 184,
+    "fifthRowInnerBottom": 528,
+    "firstRowInnerY": 248,
     "label": "999x600",
+    "measuredArtistInnerX": 184,
+    "miniPlayerTop": 528,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 120,
@@ -80,79 +121,117 @@
       999,
       600
     ],
-    "window": {
-      "h": 600,
-      "w": 999
-    }
+    "titleAXBottom": 187.5
   },
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 479,
-      "y": 227
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 263,
+          "h": 36,
+          "right": 295.5,
+          "w": 96.5,
+          "x": 199,
+          "y": 227
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 266,
+          "h": 42,
+          "right": 298.5,
+          "w": 102.5,
+          "x": 196,
+          "y": 224
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 263,
+          "h": 36,
+          "right": 579,
+          "w": 100,
+          "x": 479,
+          "y": 227
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 263,
+          "h": 36,
+          "right": 579,
+          "w": 100,
+          "x": 479,
+          "y": 227
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 263,
+          "h": 36,
+          "right": 461.0,
+          "w": 84.5,
+          "x": 376.5,
+          "y": 227
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 266,
+          "h": 42,
+          "right": 464.0,
+          "w": 90.5,
+          "x": 373.5,
+          "y": 224
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 263,
+          "h": 36,
+          "right": 358.5,
+          "w": 45,
+          "x": 313.5,
+          "y": 227
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 266,
+          "h": 42,
+          "right": 361.5,
+          "w": 51,
+          "x": 310.5,
+          "y": 224
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 263,
       "h": 143,
+      "right": 175,
       "w": 143,
       "x": 32,
       "y": 120
     },
     "errors": [],
-    "expected": {
-      "B": 143,
-      "T": 120,
-      "actionBottom": 263,
-      "actionY": 227,
-      "cover": 143,
-      "coverX": 32,
-      "coverY": 120,
-      "fifthRowBottom": 543,
-      "firstRowTop": 263,
-      "gutter": 32,
-      "miniPlayerTop": 543,
-      "rightColumnX": 199
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 319,
-        "innerX": 32,
-        "innerY": 263
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 375,
-        "innerX": 32,
-        "innerY": 319
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 431,
-        "innerX": 32,
-        "innerY": 375
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 487,
-        "innerX": 32,
-        "innerY": 431
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 543,
-        "innerX": 32,
-        "innerY": 487
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 599,
-        "innerX": 32,
-        "innerY": 543
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 199,
+    "fifthRowInnerBottom": 543,
+    "firstRowInnerY": 263,
     "label": "999x615",
+    "measuredArtistInnerX": 199,
+    "miniPlayerTop": 543,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 120,
@@ -166,79 +245,117 @@
       999,
       615
     ],
-    "window": {
-      "h": 615,
-      "w": 999
-    }
+    "titleAXBottom": 187.5
   },
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 480,
-      "y": 228
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 264,
+          "h": 36,
+          "right": 296.5,
+          "w": 96.5,
+          "x": 200,
+          "y": 228
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 267,
+          "h": 42,
+          "right": 299.5,
+          "w": 102.5,
+          "x": 197,
+          "y": 225
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 264,
+          "h": 36,
+          "right": 580,
+          "w": 100,
+          "x": 480,
+          "y": 228
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 264,
+          "h": 36,
+          "right": 580,
+          "w": 100,
+          "x": 480,
+          "y": 228
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 264,
+          "h": 36,
+          "right": 462.0,
+          "w": 84.5,
+          "x": 377.5,
+          "y": 228
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 267,
+          "h": 42,
+          "right": 465.0,
+          "w": 90.5,
+          "x": 374.5,
+          "y": 225
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 264,
+          "h": 36,
+          "right": 359.5,
+          "w": 45,
+          "x": 314.5,
+          "y": 228
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 267,
+          "h": 42,
+          "right": 362.5,
+          "w": 51,
+          "x": 311.5,
+          "y": 225
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 264,
       "h": 144,
+      "right": 176,
       "w": 144,
       "x": 32,
       "y": 120
     },
     "errors": [],
-    "expected": {
-      "B": 144,
-      "T": 120,
-      "actionBottom": 264,
-      "actionY": 228,
-      "cover": 144,
-      "coverX": 32,
-      "coverY": 120,
-      "fifthRowBottom": 544,
-      "firstRowTop": 264,
-      "gutter": 32,
-      "miniPlayerTop": 544,
-      "rightColumnX": 200
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 320,
-        "innerX": 32,
-        "innerY": 264
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 376,
-        "innerX": 32,
-        "innerY": 320
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 432,
-        "innerX": 32,
-        "innerY": 376
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 488,
-        "innerX": 32,
-        "innerY": 432
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 544,
-        "innerX": 32,
-        "innerY": 488
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 600,
-        "innerX": 32,
-        "innerY": 544
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 200,
+    "fifthRowInnerBottom": 544,
+    "firstRowInnerY": 264,
     "label": "999x616",
+    "measuredArtistInnerX": 200,
+    "miniPlayerTop": 544,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 120,
@@ -252,79 +369,117 @@
       999,
       616
     ],
-    "window": {
-      "h": 616,
-      "w": 999
-    }
+    "titleAXBottom": 187.5
   },
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 480,
-      "y": 229
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 265,
+          "h": 36,
+          "right": 296.5,
+          "w": 96.5,
+          "x": 200,
+          "y": 229
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 268,
+          "h": 42,
+          "right": 299.5,
+          "w": 102.5,
+          "x": 197,
+          "y": 226
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 265,
+          "h": 36,
+          "right": 580,
+          "w": 100,
+          "x": 480,
+          "y": 229
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 265,
+          "h": 36,
+          "right": 580,
+          "w": 100,
+          "x": 480,
+          "y": 229
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 265,
+          "h": 36,
+          "right": 462.0,
+          "w": 84.5,
+          "x": 377.5,
+          "y": 229
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 268,
+          "h": 42,
+          "right": 465.0,
+          "w": 90.5,
+          "x": 374.5,
+          "y": 226
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 265,
+          "h": 36,
+          "right": 359.5,
+          "w": 45,
+          "x": 314.5,
+          "y": 229
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 268,
+          "h": 42,
+          "right": 362.5,
+          "w": 51,
+          "x": 311.5,
+          "y": 226
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 265,
       "h": 144,
+      "right": 176,
       "w": 144,
       "x": 32,
       "y": 121
     },
     "errors": [],
-    "expected": {
-      "B": 145,
-      "T": 120,
-      "actionBottom": 265,
-      "actionY": 229,
-      "cover": 144,
-      "coverX": 32,
-      "coverY": 121,
-      "fifthRowBottom": 545,
-      "firstRowTop": 265,
-      "gutter": 32,
-      "miniPlayerTop": 545,
-      "rightColumnX": 200
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 321,
-        "innerX": 32,
-        "innerY": 265
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 377,
-        "innerX": 32,
-        "innerY": 321
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 433,
-        "innerX": 32,
-        "innerY": 377
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 489,
-        "innerX": 32,
-        "innerY": 433
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 545,
-        "innerX": 32,
-        "innerY": 489
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 601,
-        "innerX": 32,
-        "innerY": 545
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 200,
+    "fifthRowInnerBottom": 545,
+    "firstRowInnerY": 265,
     "label": "999x617",
+    "measuredArtistInnerX": 200,
+    "miniPlayerTop": 545,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 120,
@@ -338,79 +493,117 @@
       999,
       617
     ],
-    "window": {
-      "h": 617,
-      "w": 999
-    }
+    "titleAXBottom": 187.5
   },
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 480,
-      "y": 251
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 287,
+          "h": 36,
+          "right": 296.5,
+          "w": 96.5,
+          "x": 200,
+          "y": 251
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 290,
+          "h": 42,
+          "right": 299.5,
+          "w": 102.5,
+          "x": 197,
+          "y": 248
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 287,
+          "h": 36,
+          "right": 580,
+          "w": 100,
+          "x": 480,
+          "y": 251
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 287,
+          "h": 36,
+          "right": 580,
+          "w": 100,
+          "x": 480,
+          "y": 251
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 287,
+          "h": 36,
+          "right": 462.0,
+          "w": 84.5,
+          "x": 377.5,
+          "y": 251
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 290,
+          "h": 42,
+          "right": 465.0,
+          "w": 90.5,
+          "x": 374.5,
+          "y": 248
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 287,
+          "h": 36,
+          "right": 359.5,
+          "w": 45,
+          "x": 314.5,
+          "y": 251
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 290,
+          "h": 42,
+          "right": 362.5,
+          "w": 51,
+          "x": 311.5,
+          "y": 248
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 287,
       "h": 144,
+      "right": 176,
       "w": 144,
       "x": 32,
       "y": 143
     },
     "errors": [],
-    "expected": {
-      "B": 167,
-      "T": 120,
-      "actionBottom": 287,
-      "actionY": 251,
-      "cover": 144,
-      "coverX": 32,
-      "coverY": 143,
-      "fifthRowBottom": 567,
-      "firstRowTop": 287,
-      "gutter": 32,
-      "miniPlayerTop": 567,
-      "rightColumnX": 200
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 343,
-        "innerX": 32,
-        "innerY": 287
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 399,
-        "innerX": 32,
-        "innerY": 343
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 455,
-        "innerX": 32,
-        "innerY": 399
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 511,
-        "innerX": 32,
-        "innerY": 455
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 567,
-        "innerX": 32,
-        "innerY": 511
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 623,
-        "innerX": 32,
-        "innerY": 567
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 200,
+    "fifthRowInnerBottom": 567,
+    "firstRowInnerY": 287,
     "label": "999x639",
+    "measuredArtistInnerX": 200,
+    "miniPlayerTop": 567,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 120,
@@ -424,79 +617,117 @@
       999,
       639
     ],
-    "window": {
-      "h": 639,
-      "w": 999
-    }
+    "titleAXBottom": 187.5
   },
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 480,
-      "y": 252
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 288,
+          "h": 36,
+          "right": 296.5,
+          "w": 96.5,
+          "x": 200,
+          "y": 252
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 291,
+          "h": 42,
+          "right": 299.5,
+          "w": 102.5,
+          "x": 197,
+          "y": 249
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 288,
+          "h": 36,
+          "right": 580,
+          "w": 100,
+          "x": 480,
+          "y": 252
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 288,
+          "h": 36,
+          "right": 580,
+          "w": 100,
+          "x": 480,
+          "y": 252
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 288,
+          "h": 36,
+          "right": 462.0,
+          "w": 84.5,
+          "x": 377.5,
+          "y": 252
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 291,
+          "h": 42,
+          "right": 465.0,
+          "w": 90.5,
+          "x": 374.5,
+          "y": 249
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 288,
+          "h": 36,
+          "right": 359.5,
+          "w": 45,
+          "x": 314.5,
+          "y": 252
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 291,
+          "h": 42,
+          "right": 362.5,
+          "w": 51,
+          "x": 311.5,
+          "y": 249
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 288,
       "h": 144,
+      "right": 176,
       "w": 144,
       "x": 32,
       "y": 144
     },
     "errors": [],
-    "expected": {
-      "B": 168,
-      "T": 120,
-      "actionBottom": 288,
-      "actionY": 252,
-      "cover": 144,
-      "coverX": 32,
-      "coverY": 144,
-      "fifthRowBottom": 568,
-      "firstRowTop": 288,
-      "gutter": 32,
-      "miniPlayerTop": 568,
-      "rightColumnX": 200
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 344,
-        "innerX": 32,
-        "innerY": 288
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 400,
-        "innerX": 32,
-        "innerY": 344
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 456,
-        "innerX": 32,
-        "innerY": 400
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 512,
-        "innerX": 32,
-        "innerY": 456
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 568,
-        "innerX": 32,
-        "innerY": 512
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 624,
-        "innerX": 32,
-        "innerY": 568
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 200,
+    "fifthRowInnerBottom": 568,
+    "firstRowInnerY": 288,
     "label": "999x640",
+    "measuredArtistInnerX": 200,
+    "miniPlayerTop": 568,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 120,
@@ -510,79 +741,117 @@
       999,
       640
     ],
-    "window": {
-      "h": 640,
-      "w": 999
-    }
+    "titleAXBottom": 187.5
   },
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 480,
-      "y": 253
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 289,
+          "h": 36,
+          "right": 296.5,
+          "w": 96.5,
+          "x": 200,
+          "y": 253
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 292,
+          "h": 42,
+          "right": 299.5,
+          "w": 102.5,
+          "x": 197,
+          "y": 250
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 289,
+          "h": 36,
+          "right": 580,
+          "w": 100,
+          "x": 480,
+          "y": 253
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 289,
+          "h": 36,
+          "right": 580,
+          "w": 100,
+          "x": 480,
+          "y": 253
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 289,
+          "h": 36,
+          "right": 462.0,
+          "w": 84.5,
+          "x": 377.5,
+          "y": 253
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 292,
+          "h": 42,
+          "right": 465.0,
+          "w": 90.5,
+          "x": 374.5,
+          "y": 250
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 289,
+          "h": 36,
+          "right": 359.5,
+          "w": 45,
+          "x": 314.5,
+          "y": 253
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 292,
+          "h": 42,
+          "right": 362.5,
+          "w": 51,
+          "x": 311.5,
+          "y": 250
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 289,
       "h": 144,
+      "right": 176,
       "w": 144,
       "x": 32,
       "y": 145
     },
     "errors": [],
-    "expected": {
-      "B": 169,
-      "T": 120,
-      "actionBottom": 289,
-      "actionY": 253,
-      "cover": 144,
-      "coverX": 32,
-      "coverY": 145,
-      "fifthRowBottom": 569,
-      "firstRowTop": 289,
-      "gutter": 32,
-      "miniPlayerTop": 569,
-      "rightColumnX": 200
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 345,
-        "innerX": 32,
-        "innerY": 289
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 401,
-        "innerX": 32,
-        "innerY": 345
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 457,
-        "innerX": 32,
-        "innerY": 401
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 513,
-        "innerX": 32,
-        "innerY": 457
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 569,
-        "innerX": 32,
-        "innerY": 513
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 625,
-        "innerX": 32,
-        "innerY": 569
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 200,
+    "fifthRowInnerBottom": 569,
+    "firstRowInnerY": 289,
     "label": "999x641",
+    "measuredArtistInnerX": 200,
+    "miniPlayerTop": 569,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 120,
@@ -596,79 +865,117 @@
       999,
       641
     ],
-    "window": {
-      "h": 641,
-      "w": 999
-    }
+    "titleAXBottom": 187.5
   },
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 480,
-      "y": 255
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 291,
+          "h": 36,
+          "right": 296.5,
+          "w": 96.5,
+          "x": 200,
+          "y": 255
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 294,
+          "h": 42,
+          "right": 299.5,
+          "w": 102.5,
+          "x": 197,
+          "y": 252
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 291,
+          "h": 36,
+          "right": 580,
+          "w": 100,
+          "x": 480,
+          "y": 255
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 291,
+          "h": 36,
+          "right": 580,
+          "w": 100,
+          "x": 480,
+          "y": 255
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 291,
+          "h": 36,
+          "right": 462.0,
+          "w": 84.5,
+          "x": 377.5,
+          "y": 255
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 294,
+          "h": 42,
+          "right": 465.0,
+          "w": 90.5,
+          "x": 374.5,
+          "y": 252
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 291,
+          "h": 36,
+          "right": 359.5,
+          "w": 45,
+          "x": 314.5,
+          "y": 255
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 294,
+          "h": 42,
+          "right": 362.5,
+          "w": 51,
+          "x": 311.5,
+          "y": 252
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 291,
       "h": 144,
+      "right": 176,
       "w": 144,
       "x": 32,
       "y": 147
     },
     "errors": [],
-    "expected": {
-      "B": 171,
-      "T": 120,
-      "actionBottom": 291,
-      "actionY": 255,
-      "cover": 144,
-      "coverX": 32,
-      "coverY": 147,
-      "fifthRowBottom": 571,
-      "firstRowTop": 291,
-      "gutter": 32,
-      "miniPlayerTop": 571,
-      "rightColumnX": 200
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 347,
-        "innerX": 32,
-        "innerY": 291
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 403,
-        "innerX": 32,
-        "innerY": 347
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 459,
-        "innerX": 32,
-        "innerY": 403
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 515,
-        "innerX": 32,
-        "innerY": 459
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 571,
-        "innerX": 32,
-        "innerY": 515
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 627,
-        "innerX": 32,
-        "innerY": 571
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 200,
+    "fifthRowInnerBottom": 571,
+    "firstRowInnerY": 291,
     "label": "999x643",
+    "measuredArtistInnerX": 200,
+    "miniPlayerTop": 571,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 120,
@@ -682,79 +989,117 @@
       999,
       643
     ],
-    "window": {
-      "h": 643,
-      "w": 999
-    }
+    "titleAXBottom": 187.5
   },
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 480,
-      "y": 256
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 292,
+          "h": 36,
+          "right": 296.5,
+          "w": 96.5,
+          "x": 200,
+          "y": 256
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 295,
+          "h": 42,
+          "right": 299.5,
+          "w": 102.5,
+          "x": 197,
+          "y": 253
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 292,
+          "h": 36,
+          "right": 580,
+          "w": 100,
+          "x": 480,
+          "y": 256
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 292,
+          "h": 36,
+          "right": 580,
+          "w": 100,
+          "x": 480,
+          "y": 256
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 292,
+          "h": 36,
+          "right": 462.0,
+          "w": 84.5,
+          "x": 377.5,
+          "y": 256
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 295,
+          "h": 42,
+          "right": 465.0,
+          "w": 90.5,
+          "x": 374.5,
+          "y": 253
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 292,
+          "h": 36,
+          "right": 359.5,
+          "w": 45,
+          "x": 314.5,
+          "y": 256
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 295,
+          "h": 42,
+          "right": 362.5,
+          "w": 51,
+          "x": 311.5,
+          "y": 253
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 292,
       "h": 144,
+      "right": 176,
       "w": 144,
       "x": 32,
       "y": 148
     },
     "errors": [],
-    "expected": {
-      "B": 172,
-      "T": 120,
-      "actionBottom": 292,
-      "actionY": 256,
-      "cover": 144,
-      "coverX": 32,
-      "coverY": 148,
-      "fifthRowBottom": 572,
-      "firstRowTop": 292,
-      "gutter": 32,
-      "miniPlayerTop": 572,
-      "rightColumnX": 200
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 348,
-        "innerX": 32,
-        "innerY": 292
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 404,
-        "innerX": 32,
-        "innerY": 348
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 460,
-        "innerX": 32,
-        "innerY": 404
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 516,
-        "innerX": 32,
-        "innerY": 460
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 572,
-        "innerX": 32,
-        "innerY": 516
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 628,
-        "innerX": 32,
-        "innerY": 572
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 200,
+    "fifthRowInnerBottom": 572,
+    "firstRowInnerY": 292,
     "label": "999x644",
+    "measuredArtistInnerX": 200,
+    "miniPlayerTop": 572,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 120,
@@ -768,79 +1113,117 @@
       999,
       644
     ],
-    "window": {
-      "h": 644,
-      "w": 999
-    }
+    "titleAXBottom": 187.5
   },
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 480,
-      "y": 257
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 293,
+          "h": 36,
+          "right": 296.5,
+          "w": 96.5,
+          "x": 200,
+          "y": 257
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 296,
+          "h": 42,
+          "right": 299.5,
+          "w": 102.5,
+          "x": 197,
+          "y": 254
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 293,
+          "h": 36,
+          "right": 580,
+          "w": 100,
+          "x": 480,
+          "y": 257
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 293,
+          "h": 36,
+          "right": 580,
+          "w": 100,
+          "x": 480,
+          "y": 257
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 293,
+          "h": 36,
+          "right": 462.0,
+          "w": 84.5,
+          "x": 377.5,
+          "y": 257
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 296,
+          "h": 42,
+          "right": 465.0,
+          "w": 90.5,
+          "x": 374.5,
+          "y": 254
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 293,
+          "h": 36,
+          "right": 359.5,
+          "w": 45,
+          "x": 314.5,
+          "y": 257
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 296,
+          "h": 42,
+          "right": 362.5,
+          "w": 51,
+          "x": 311.5,
+          "y": 254
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 293,
       "h": 144,
+      "right": 176,
       "w": 144,
       "x": 32,
       "y": 149
     },
     "errors": [],
-    "expected": {
-      "B": 173,
-      "T": 120,
-      "actionBottom": 293,
-      "actionY": 257,
-      "cover": 144,
-      "coverX": 32,
-      "coverY": 149,
-      "fifthRowBottom": 573,
-      "firstRowTop": 293,
-      "gutter": 32,
-      "miniPlayerTop": 573,
-      "rightColumnX": 200
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 349,
-        "innerX": 32,
-        "innerY": 293
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 405,
-        "innerX": 32,
-        "innerY": 349
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 461,
-        "innerX": 32,
-        "innerY": 405
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 517,
-        "innerX": 32,
-        "innerY": 461
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 573,
-        "innerX": 32,
-        "innerY": 517
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 629,
-        "innerX": 32,
-        "innerY": 573
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 200,
+    "fifthRowInnerBottom": 573,
+    "firstRowInnerY": 293,
     "label": "999x645",
+    "measuredArtistInnerX": 200,
+    "miniPlayerTop": 573,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 120,
@@ -854,79 +1237,117 @@
       999,
       645
     ],
-    "window": {
-      "h": 645,
-      "w": 999
-    }
+    "titleAXBottom": 187.5
   },
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 480,
-      "y": 279
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 315,
+          "h": 36,
+          "right": 296.5,
+          "w": 96.5,
+          "x": 200,
+          "y": 279
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 318,
+          "h": 42,
+          "right": 299.5,
+          "w": 102.5,
+          "x": 197,
+          "y": 276
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 315,
+          "h": 36,
+          "right": 580,
+          "w": 100,
+          "x": 480,
+          "y": 279
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 315,
+          "h": 36,
+          "right": 580,
+          "w": 100,
+          "x": 480,
+          "y": 279
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 315,
+          "h": 36,
+          "right": 462.0,
+          "w": 84.5,
+          "x": 377.5,
+          "y": 279
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 318,
+          "h": 42,
+          "right": 465.0,
+          "w": 90.5,
+          "x": 374.5,
+          "y": 276
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 315,
+          "h": 36,
+          "right": 359.5,
+          "w": 45,
+          "x": 314.5,
+          "y": 279
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 318,
+          "h": 42,
+          "right": 362.5,
+          "w": 51,
+          "x": 311.5,
+          "y": 276
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 315,
       "h": 144,
+      "right": 176,
       "w": 144,
       "x": 32,
       "y": 171
     },
     "errors": [],
-    "expected": {
-      "B": 195,
-      "T": 120,
-      "actionBottom": 315,
-      "actionY": 279,
-      "cover": 144,
-      "coverX": 32,
-      "coverY": 171,
-      "fifthRowBottom": 595,
-      "firstRowTop": 315,
-      "gutter": 32,
-      "miniPlayerTop": 595,
-      "rightColumnX": 200
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 371,
-        "innerX": 32,
-        "innerY": 315
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 427,
-        "innerX": 32,
-        "innerY": 371
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 483,
-        "innerX": 32,
-        "innerY": 427
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 539,
-        "innerX": 32,
-        "innerY": 483
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 595,
-        "innerX": 32,
-        "innerY": 539
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 651,
-        "innerX": 32,
-        "innerY": 595
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 200,
+    "fifthRowInnerBottom": 595,
+    "firstRowInnerY": 315,
     "label": "999x667",
+    "measuredArtistInnerX": 200,
+    "miniPlayerTop": 595,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 120,
@@ -940,79 +1361,117 @@
       999,
       667
     ],
-    "window": {
-      "h": 667,
-      "w": 999
-    }
+    "titleAXBottom": 187.5
   },
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 480,
-      "y": 280
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 316,
+          "h": 36,
+          "right": 296.5,
+          "w": 96.5,
+          "x": 200,
+          "y": 280
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 319,
+          "h": 42,
+          "right": 299.5,
+          "w": 102.5,
+          "x": 197,
+          "y": 277
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 316,
+          "h": 36,
+          "right": 580,
+          "w": 100,
+          "x": 480,
+          "y": 280
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 316,
+          "h": 36,
+          "right": 580,
+          "w": 100,
+          "x": 480,
+          "y": 280
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 316,
+          "h": 36,
+          "right": 462.0,
+          "w": 84.5,
+          "x": 377.5,
+          "y": 280
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 319,
+          "h": 42,
+          "right": 465.0,
+          "w": 90.5,
+          "x": 374.5,
+          "y": 277
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 316,
+          "h": 36,
+          "right": 359.5,
+          "w": 45,
+          "x": 314.5,
+          "y": 280
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 319,
+          "h": 42,
+          "right": 362.5,
+          "w": 51,
+          "x": 311.5,
+          "y": 277
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 316,
       "h": 144,
+      "right": 176,
       "w": 144,
       "x": 32,
       "y": 172
     },
     "errors": [],
-    "expected": {
-      "B": 196,
-      "T": 120,
-      "actionBottom": 316,
-      "actionY": 280,
-      "cover": 144,
-      "coverX": 32,
-      "coverY": 172,
-      "fifthRowBottom": 596,
-      "firstRowTop": 316,
-      "gutter": 32,
-      "miniPlayerTop": 596,
-      "rightColumnX": 200
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 372,
-        "innerX": 32,
-        "innerY": 316
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 428,
-        "innerX": 32,
-        "innerY": 372
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 484,
-        "innerX": 32,
-        "innerY": 428
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 540,
-        "innerX": 32,
-        "innerY": 484
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 596,
-        "innerX": 32,
-        "innerY": 540
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 652,
-        "innerX": 32,
-        "innerY": 596
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 200,
+    "fifthRowInnerBottom": 596,
+    "firstRowInnerY": 316,
     "label": "999x668",
+    "measuredArtistInnerX": 200,
+    "miniPlayerTop": 596,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 120,
@@ -1026,79 +1485,117 @@
       999,
       668
     ],
-    "window": {
-      "h": 668,
-      "w": 999
-    }
+    "titleAXBottom": 187.5
   },
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 480,
-      "y": 281
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 317,
+          "h": 36,
+          "right": 296.5,
+          "w": 96.5,
+          "x": 200,
+          "y": 281
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 320,
+          "h": 42,
+          "right": 299.5,
+          "w": 102.5,
+          "x": 197,
+          "y": 278
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 317,
+          "h": 36,
+          "right": 580,
+          "w": 100,
+          "x": 480,
+          "y": 281
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 317,
+          "h": 36,
+          "right": 580,
+          "w": 100,
+          "x": 480,
+          "y": 281
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 317,
+          "h": 36,
+          "right": 462.0,
+          "w": 84.5,
+          "x": 377.5,
+          "y": 281
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 320,
+          "h": 42,
+          "right": 465.0,
+          "w": 90.5,
+          "x": 374.5,
+          "y": 278
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 317,
+          "h": 36,
+          "right": 359.5,
+          "w": 45,
+          "x": 314.5,
+          "y": 281
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 320,
+          "h": 42,
+          "right": 362.5,
+          "w": 51,
+          "x": 311.5,
+          "y": 278
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 317,
       "h": 144,
+      "right": 176,
       "w": 144,
       "x": 32,
       "y": 173
     },
     "errors": [],
-    "expected": {
-      "B": 197,
-      "T": 120,
-      "actionBottom": 317,
-      "actionY": 281,
-      "cover": 144,
-      "coverX": 32,
-      "coverY": 173,
-      "fifthRowBottom": 597,
-      "firstRowTop": 317,
-      "gutter": 32,
-      "miniPlayerTop": 597,
-      "rightColumnX": 200
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 373,
-        "innerX": 32,
-        "innerY": 317
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 429,
-        "innerX": 32,
-        "innerY": 373
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 485,
-        "innerX": 32,
-        "innerY": 429
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 541,
-        "innerX": 32,
-        "innerY": 485
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 597,
-        "innerX": 32,
-        "innerY": 541
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 653,
-        "innerX": 32,
-        "innerY": 597
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 200,
+    "fifthRowInnerBottom": 597,
+    "firstRowInnerY": 317,
     "label": "999x669",
+    "measuredArtistInnerX": 200,
+    "miniPlayerTop": 597,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 120,
@@ -1112,79 +1609,117 @@
       999,
       669
     ],
-    "window": {
-      "h": 669,
-      "w": 999
-    }
+    "titleAXBottom": 187.5
   },
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 480,
-      "y": 411
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 447,
+          "h": 36,
+          "right": 296.5,
+          "w": 96.5,
+          "x": 200,
+          "y": 411
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 450,
+          "h": 42,
+          "right": 299.5,
+          "w": 102.5,
+          "x": 197,
+          "y": 408
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 447,
+          "h": 36,
+          "right": 580,
+          "w": 100,
+          "x": 480,
+          "y": 411
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 447,
+          "h": 36,
+          "right": 580,
+          "w": 100,
+          "x": 480,
+          "y": 411
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 447,
+          "h": 36,
+          "right": 462.0,
+          "w": 84.5,
+          "x": 377.5,
+          "y": 411
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 450,
+          "h": 42,
+          "right": 465.0,
+          "w": 90.5,
+          "x": 374.5,
+          "y": 408
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 447,
+          "h": 36,
+          "right": 359.5,
+          "w": 45,
+          "x": 314.5,
+          "y": 411
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 450,
+          "h": 42,
+          "right": 362.5,
+          "w": 51,
+          "x": 311.5,
+          "y": 408
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 447,
       "h": 144,
+      "right": 176,
       "w": 144,
       "x": 32,
       "y": 303
     },
     "errors": [],
-    "expected": {
-      "B": 327,
-      "T": 120,
-      "actionBottom": 447,
-      "actionY": 411,
-      "cover": 144,
-      "coverX": 32,
-      "coverY": 303,
-      "fifthRowBottom": 727,
-      "firstRowTop": 447,
-      "gutter": 32,
-      "miniPlayerTop": 727,
-      "rightColumnX": 200
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 503,
-        "innerX": 32,
-        "innerY": 447
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 559,
-        "innerX": 32,
-        "innerY": 503
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 615,
-        "innerX": 32,
-        "innerY": 559
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 671,
-        "innerX": 32,
-        "innerY": 615
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 727,
-        "innerX": 32,
-        "innerY": 671
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 783,
-        "innerX": 32,
-        "innerY": 727
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 200,
+    "fifthRowInnerBottom": 727,
+    "firstRowInnerY": 447,
     "label": "999x799",
+    "measuredArtistInnerX": 200,
+    "miniPlayerTop": 727,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 120,
@@ -1198,79 +1733,117 @@
       999,
       799
     ],
-    "window": {
-      "h": 799,
-      "w": 999
-    }
+    "titleAXBottom": 187.5
   },
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 480,
-      "y": 412
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 448,
+          "h": 36,
+          "right": 296.5,
+          "w": 96.5,
+          "x": 200,
+          "y": 412
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 451,
+          "h": 42,
+          "right": 299.5,
+          "w": 102.5,
+          "x": 197,
+          "y": 409
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 448,
+          "h": 36,
+          "right": 580,
+          "w": 100,
+          "x": 480,
+          "y": 412
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 448,
+          "h": 36,
+          "right": 580,
+          "w": 100,
+          "x": 480,
+          "y": 412
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 448,
+          "h": 36,
+          "right": 462.0,
+          "w": 84.5,
+          "x": 377.5,
+          "y": 412
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 451,
+          "h": 42,
+          "right": 465.0,
+          "w": 90.5,
+          "x": 374.5,
+          "y": 409
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 448,
+          "h": 36,
+          "right": 359.5,
+          "w": 45,
+          "x": 314.5,
+          "y": 412
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 451,
+          "h": 42,
+          "right": 362.5,
+          "w": 51,
+          "x": 311.5,
+          "y": 409
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 448,
       "h": 144,
+      "right": 176,
       "w": 144,
       "x": 32,
       "y": 304
     },
     "errors": [],
-    "expected": {
-      "B": 328,
-      "T": 120,
-      "actionBottom": 448,
-      "actionY": 412,
-      "cover": 144,
-      "coverX": 32,
-      "coverY": 304,
-      "fifthRowBottom": 728,
-      "firstRowTop": 448,
-      "gutter": 32,
-      "miniPlayerTop": 728,
-      "rightColumnX": 200
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 504,
-        "innerX": 32,
-        "innerY": 448
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 560,
-        "innerX": 32,
-        "innerY": 504
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 616,
-        "innerX": 32,
-        "innerY": 560
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 672,
-        "innerX": 32,
-        "innerY": 616
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 728,
-        "innerX": 32,
-        "innerY": 672
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 784,
-        "innerX": 32,
-        "innerY": 728
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 200,
+    "fifthRowInnerBottom": 728,
+    "firstRowInnerY": 448,
     "label": "999x800",
+    "measuredArtistInnerX": 200,
+    "miniPlayerTop": 728,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 120,
@@ -1284,79 +1857,117 @@
       999,
       800
     ],
-    "window": {
-      "h": 800,
-      "w": 999
-    }
+    "titleAXBottom": 187.5
   },
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 480,
-      "y": 413
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 449,
+          "h": 36,
+          "right": 296.5,
+          "w": 96.5,
+          "x": 200,
+          "y": 413
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 452,
+          "h": 42,
+          "right": 299.5,
+          "w": 102.5,
+          "x": 197,
+          "y": 410
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 449,
+          "h": 36,
+          "right": 580,
+          "w": 100,
+          "x": 480,
+          "y": 413
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 449,
+          "h": 36,
+          "right": 580,
+          "w": 100,
+          "x": 480,
+          "y": 413
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 449,
+          "h": 36,
+          "right": 462.0,
+          "w": 84.5,
+          "x": 377.5,
+          "y": 413
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 452,
+          "h": 42,
+          "right": 465.0,
+          "w": 90.5,
+          "x": 374.5,
+          "y": 410
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 449,
+          "h": 36,
+          "right": 359.5,
+          "w": 45,
+          "x": 314.5,
+          "y": 413
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 452,
+          "h": 42,
+          "right": 362.5,
+          "w": 51,
+          "x": 311.5,
+          "y": 410
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 449,
       "h": 144,
+      "right": 176,
       "w": 144,
       "x": 32,
       "y": 305
     },
     "errors": [],
-    "expected": {
-      "B": 329,
-      "T": 120,
-      "actionBottom": 449,
-      "actionY": 413,
-      "cover": 144,
-      "coverX": 32,
-      "coverY": 305,
-      "fifthRowBottom": 729,
-      "firstRowTop": 449,
-      "gutter": 32,
-      "miniPlayerTop": 729,
-      "rightColumnX": 200
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 505,
-        "innerX": 32,
-        "innerY": 449
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 561,
-        "innerX": 32,
-        "innerY": 505
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 617,
-        "innerX": 32,
-        "innerY": 561
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 673,
-        "innerX": 32,
-        "innerY": 617
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 729,
-        "innerX": 32,
-        "innerY": 673
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 785,
-        "innerX": 32,
-        "innerY": 729
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 200,
+    "fifthRowInnerBottom": 729,
+    "firstRowInnerY": 449,
     "label": "999x801",
+    "measuredArtistInnerX": 200,
+    "miniPlayerTop": 729,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 120,
@@ -1370,79 +1981,117 @@
       999,
       801
     ],
-    "window": {
-      "h": 801,
-      "w": 999
-    }
+    "titleAXBottom": 187.5
   },
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 860,
-      "y": 212
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 248,
+          "h": 36,
+          "right": 676.5,
+          "w": 96.5,
+          "x": 580,
+          "y": 212
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 251,
+          "h": 42,
+          "right": 679.5,
+          "w": 102.5,
+          "x": 577,
+          "y": 209
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 248,
+          "h": 36,
+          "right": 960,
+          "w": 100,
+          "x": 860,
+          "y": 212
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 248,
+          "h": 36,
+          "right": 960,
+          "w": 100,
+          "x": 860,
+          "y": 212
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 248,
+          "h": 36,
+          "right": 842.0,
+          "w": 84.5,
+          "x": 757.5,
+          "y": 212
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 251,
+          "h": 42,
+          "right": 845.0,
+          "w": 90.5,
+          "x": 754.5,
+          "y": 209
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 248,
+          "h": 36,
+          "right": 739.5,
+          "w": 45,
+          "x": 694.5,
+          "y": 212
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 251,
+          "h": 42,
+          "right": 742.5,
+          "w": 51,
+          "x": 691.5,
+          "y": 209
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 248,
       "h": 100,
+      "right": 140,
       "w": 100,
       "x": 40,
       "y": 148
     },
     "errors": [],
-    "expected": {
-      "B": 100,
-      "T": 148,
-      "actionBottom": 248,
-      "actionY": 212,
-      "cover": 100,
-      "coverX": 40,
-      "coverY": 148,
-      "fifthRowBottom": 528,
-      "firstRowTop": 248,
-      "gutter": 40,
-      "miniPlayerTop": 528,
-      "rightColumnX": 164
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 304,
-        "innerX": 40,
-        "innerY": 248
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 360,
-        "innerX": 40,
-        "innerY": 304
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 416,
-        "innerX": 40,
-        "innerY": 360
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 472,
-        "innerX": 40,
-        "innerY": 416
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 528,
-        "innerX": 40,
-        "innerY": 472
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 584,
-        "innerX": 40,
-        "innerY": 528
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 164,
+    "fifthRowInnerBottom": 528,
+    "firstRowInnerY": 248,
     "label": "1000x600",
+    "measuredArtistInnerX": 164,
+    "miniPlayerTop": 528,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 148,
@@ -1456,79 +2105,117 @@
       1000,
       600
     ],
-    "window": {
-      "h": 600,
-      "w": 1000
-    }
+    "titleAXBottom": 207
   },
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 860,
-      "y": 227
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 263,
+          "h": 36,
+          "right": 676.5,
+          "w": 96.5,
+          "x": 580,
+          "y": 227
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 266,
+          "h": 42,
+          "right": 679.5,
+          "w": 102.5,
+          "x": 577,
+          "y": 224
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 263,
+          "h": 36,
+          "right": 960,
+          "w": 100,
+          "x": 860,
+          "y": 227
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 263,
+          "h": 36,
+          "right": 960,
+          "w": 100,
+          "x": 860,
+          "y": 227
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 263,
+          "h": 36,
+          "right": 842.0,
+          "w": 84.5,
+          "x": 757.5,
+          "y": 227
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 266,
+          "h": 42,
+          "right": 845.0,
+          "w": 90.5,
+          "x": 754.5,
+          "y": 224
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 263,
+          "h": 36,
+          "right": 739.5,
+          "w": 45,
+          "x": 694.5,
+          "y": 227
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 266,
+          "h": 42,
+          "right": 742.5,
+          "w": 51,
+          "x": 691.5,
+          "y": 224
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 263,
       "h": 115,
+      "right": 155,
       "w": 115,
       "x": 40,
       "y": 148
     },
     "errors": [],
-    "expected": {
-      "B": 115,
-      "T": 148,
-      "actionBottom": 263,
-      "actionY": 227,
-      "cover": 115,
-      "coverX": 40,
-      "coverY": 148,
-      "fifthRowBottom": 543,
-      "firstRowTop": 263,
-      "gutter": 40,
-      "miniPlayerTop": 543,
-      "rightColumnX": 179
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 319,
-        "innerX": 40,
-        "innerY": 263
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 375,
-        "innerX": 40,
-        "innerY": 319
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 431,
-        "innerX": 40,
-        "innerY": 375
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 487,
-        "innerX": 40,
-        "innerY": 431
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 543,
-        "innerX": 40,
-        "innerY": 487
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 599,
-        "innerX": 40,
-        "innerY": 543
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 179,
+    "fifthRowInnerBottom": 543,
+    "firstRowInnerY": 263,
     "label": "1000x615",
+    "measuredArtistInnerX": 179,
+    "miniPlayerTop": 543,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 148,
@@ -1542,79 +2229,117 @@
       1000,
       615
     ],
-    "window": {
-      "h": 615,
-      "w": 1000
-    }
+    "titleAXBottom": 215.5
   },
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 860,
-      "y": 228
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 264,
+          "h": 36,
+          "right": 676.5,
+          "w": 96.5,
+          "x": 580,
+          "y": 228
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 267,
+          "h": 42,
+          "right": 679.5,
+          "w": 102.5,
+          "x": 577,
+          "y": 225
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 264,
+          "h": 36,
+          "right": 960,
+          "w": 100,
+          "x": 860,
+          "y": 228
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 264,
+          "h": 36,
+          "right": 960,
+          "w": 100,
+          "x": 860,
+          "y": 228
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 264,
+          "h": 36,
+          "right": 842.0,
+          "w": 84.5,
+          "x": 757.5,
+          "y": 228
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 267,
+          "h": 42,
+          "right": 845.0,
+          "w": 90.5,
+          "x": 754.5,
+          "y": 225
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 264,
+          "h": 36,
+          "right": 739.5,
+          "w": 45,
+          "x": 694.5,
+          "y": 228
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 267,
+          "h": 42,
+          "right": 742.5,
+          "w": 51,
+          "x": 691.5,
+          "y": 225
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 264,
       "h": 116,
+      "right": 156,
       "w": 116,
       "x": 40,
       "y": 148
     },
     "errors": [],
-    "expected": {
-      "B": 116,
-      "T": 148,
-      "actionBottom": 264,
-      "actionY": 228,
-      "cover": 116,
-      "coverX": 40,
-      "coverY": 148,
-      "fifthRowBottom": 544,
-      "firstRowTop": 264,
-      "gutter": 40,
-      "miniPlayerTop": 544,
-      "rightColumnX": 180
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 320,
-        "innerX": 40,
-        "innerY": 264
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 376,
-        "innerX": 40,
-        "innerY": 320
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 432,
-        "innerX": 40,
-        "innerY": 376
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 488,
-        "innerX": 40,
-        "innerY": 432
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 544,
-        "innerX": 40,
-        "innerY": 488
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 600,
-        "innerX": 40,
-        "innerY": 544
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 180,
+    "fifthRowInnerBottom": 544,
+    "firstRowInnerY": 264,
     "label": "1000x616",
+    "measuredArtistInnerX": 180,
+    "miniPlayerTop": 544,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 148,
@@ -1628,79 +2353,117 @@
       1000,
       616
     ],
-    "window": {
-      "h": 616,
-      "w": 1000
-    }
+    "titleAXBottom": 215.5
   },
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 860,
-      "y": 229
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 265,
+          "h": 36,
+          "right": 676.5,
+          "w": 96.5,
+          "x": 580,
+          "y": 229
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 268,
+          "h": 42,
+          "right": 679.5,
+          "w": 102.5,
+          "x": 577,
+          "y": 226
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 265,
+          "h": 36,
+          "right": 960,
+          "w": 100,
+          "x": 860,
+          "y": 229
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 265,
+          "h": 36,
+          "right": 960,
+          "w": 100,
+          "x": 860,
+          "y": 229
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 265,
+          "h": 36,
+          "right": 842.0,
+          "w": 84.5,
+          "x": 757.5,
+          "y": 229
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 268,
+          "h": 42,
+          "right": 845.0,
+          "w": 90.5,
+          "x": 754.5,
+          "y": 226
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 265,
+          "h": 36,
+          "right": 739.5,
+          "w": 45,
+          "x": 694.5,
+          "y": 229
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 268,
+          "h": 42,
+          "right": 742.5,
+          "w": 51,
+          "x": 691.5,
+          "y": 226
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 265,
       "h": 117,
+      "right": 157,
       "w": 117,
       "x": 40,
       "y": 148
     },
     "errors": [],
-    "expected": {
-      "B": 117,
-      "T": 148,
-      "actionBottom": 265,
-      "actionY": 229,
-      "cover": 117,
-      "coverX": 40,
-      "coverY": 148,
-      "fifthRowBottom": 545,
-      "firstRowTop": 265,
-      "gutter": 40,
-      "miniPlayerTop": 545,
-      "rightColumnX": 181
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 321,
-        "innerX": 40,
-        "innerY": 265
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 377,
-        "innerX": 40,
-        "innerY": 321
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 433,
-        "innerX": 40,
-        "innerY": 377
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 489,
-        "innerX": 40,
-        "innerY": 433
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 545,
-        "innerX": 40,
-        "innerY": 489
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 601,
-        "innerX": 40,
-        "innerY": 545
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 181,
+    "fifthRowInnerBottom": 545,
+    "firstRowInnerY": 265,
     "label": "1000x617",
+    "measuredArtistInnerX": 181,
+    "miniPlayerTop": 545,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 148,
@@ -1714,79 +2477,117 @@
       1000,
       617
     ],
-    "window": {
-      "h": 617,
-      "w": 1000
-    }
+    "titleAXBottom": 215.5
   },
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 860,
-      "y": 251
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 287,
+          "h": 36,
+          "right": 676.5,
+          "w": 96.5,
+          "x": 580,
+          "y": 251
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 290,
+          "h": 42,
+          "right": 679.5,
+          "w": 102.5,
+          "x": 577,
+          "y": 248
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 287,
+          "h": 36,
+          "right": 960,
+          "w": 100,
+          "x": 860,
+          "y": 251
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 287,
+          "h": 36,
+          "right": 960,
+          "w": 100,
+          "x": 860,
+          "y": 251
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 287,
+          "h": 36,
+          "right": 842.0,
+          "w": 84.5,
+          "x": 757.5,
+          "y": 251
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 290,
+          "h": 42,
+          "right": 845.0,
+          "w": 90.5,
+          "x": 754.5,
+          "y": 248
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 287,
+          "h": 36,
+          "right": 739.5,
+          "w": 45,
+          "x": 694.5,
+          "y": 251
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 290,
+          "h": 42,
+          "right": 742.5,
+          "w": 51,
+          "x": 691.5,
+          "y": 248
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 287,
       "h": 139,
+      "right": 179,
       "w": 139,
       "x": 40,
       "y": 148
     },
     "errors": [],
-    "expected": {
-      "B": 139,
-      "T": 148,
-      "actionBottom": 287,
-      "actionY": 251,
-      "cover": 139,
-      "coverX": 40,
-      "coverY": 148,
-      "fifthRowBottom": 567,
-      "firstRowTop": 287,
-      "gutter": 40,
-      "miniPlayerTop": 567,
-      "rightColumnX": 203
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 343,
-        "innerX": 40,
-        "innerY": 287
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 399,
-        "innerX": 40,
-        "innerY": 343
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 455,
-        "innerX": 40,
-        "innerY": 399
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 511,
-        "innerX": 40,
-        "innerY": 455
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 567,
-        "innerX": 40,
-        "innerY": 511
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 623,
-        "innerX": 40,
-        "innerY": 567
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 203,
+    "fifthRowInnerBottom": 567,
+    "firstRowInnerY": 287,
     "label": "1000x639",
+    "measuredArtistInnerX": 203,
+    "miniPlayerTop": 567,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 148,
@@ -1800,79 +2601,117 @@
       1000,
       639
     ],
-    "window": {
-      "h": 639,
-      "w": 1000
-    }
+    "titleAXBottom": 215.5
   },
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 860,
-      "y": 252
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 288,
+          "h": 36,
+          "right": 676.5,
+          "w": 96.5,
+          "x": 580,
+          "y": 252
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 291,
+          "h": 42,
+          "right": 679.5,
+          "w": 102.5,
+          "x": 577,
+          "y": 249
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 288,
+          "h": 36,
+          "right": 960,
+          "w": 100,
+          "x": 860,
+          "y": 252
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 288,
+          "h": 36,
+          "right": 960,
+          "w": 100,
+          "x": 860,
+          "y": 252
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 288,
+          "h": 36,
+          "right": 842.0,
+          "w": 84.5,
+          "x": 757.5,
+          "y": 252
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 291,
+          "h": 42,
+          "right": 845.0,
+          "w": 90.5,
+          "x": 754.5,
+          "y": 249
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 288,
+          "h": 36,
+          "right": 739.5,
+          "w": 45,
+          "x": 694.5,
+          "y": 252
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 291,
+          "h": 42,
+          "right": 742.5,
+          "w": 51,
+          "x": 691.5,
+          "y": 249
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 288,
       "h": 140,
+      "right": 180,
       "w": 140,
       "x": 40,
       "y": 148
     },
     "errors": [],
-    "expected": {
-      "B": 140,
-      "T": 148,
-      "actionBottom": 288,
-      "actionY": 252,
-      "cover": 140,
-      "coverX": 40,
-      "coverY": 148,
-      "fifthRowBottom": 568,
-      "firstRowTop": 288,
-      "gutter": 40,
-      "miniPlayerTop": 568,
-      "rightColumnX": 204
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 344,
-        "innerX": 40,
-        "innerY": 288
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 400,
-        "innerX": 40,
-        "innerY": 344
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 456,
-        "innerX": 40,
-        "innerY": 400
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 512,
-        "innerX": 40,
-        "innerY": 456
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 568,
-        "innerX": 40,
-        "innerY": 512
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 624,
-        "innerX": 40,
-        "innerY": 568
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 204,
+    "fifthRowInnerBottom": 568,
+    "firstRowInnerY": 288,
     "label": "1000x640",
+    "measuredArtistInnerX": 204,
+    "miniPlayerTop": 568,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 148,
@@ -1886,79 +2725,117 @@
       1000,
       640
     ],
-    "window": {
-      "h": 640,
-      "w": 1000
-    }
+    "titleAXBottom": 215.5
   },
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 860,
-      "y": 253
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 289,
+          "h": 36,
+          "right": 676.5,
+          "w": 96.5,
+          "x": 580,
+          "y": 253
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 292,
+          "h": 42,
+          "right": 679.5,
+          "w": 102.5,
+          "x": 577,
+          "y": 250
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 289,
+          "h": 36,
+          "right": 960,
+          "w": 100,
+          "x": 860,
+          "y": 253
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 289,
+          "h": 36,
+          "right": 960,
+          "w": 100,
+          "x": 860,
+          "y": 253
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 289,
+          "h": 36,
+          "right": 842.0,
+          "w": 84.5,
+          "x": 757.5,
+          "y": 253
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 292,
+          "h": 42,
+          "right": 845.0,
+          "w": 90.5,
+          "x": 754.5,
+          "y": 250
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 289,
+          "h": 36,
+          "right": 739.5,
+          "w": 45,
+          "x": 694.5,
+          "y": 253
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 292,
+          "h": 42,
+          "right": 742.5,
+          "w": 51,
+          "x": 691.5,
+          "y": 250
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 289,
       "h": 141,
+      "right": 181,
       "w": 141,
       "x": 40,
       "y": 148
     },
     "errors": [],
-    "expected": {
-      "B": 141,
-      "T": 148,
-      "actionBottom": 289,
-      "actionY": 253,
-      "cover": 141,
-      "coverX": 40,
-      "coverY": 148,
-      "fifthRowBottom": 569,
-      "firstRowTop": 289,
-      "gutter": 40,
-      "miniPlayerTop": 569,
-      "rightColumnX": 205
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 345,
-        "innerX": 40,
-        "innerY": 289
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 401,
-        "innerX": 40,
-        "innerY": 345
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 457,
-        "innerX": 40,
-        "innerY": 401
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 513,
-        "innerX": 40,
-        "innerY": 457
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 569,
-        "innerX": 40,
-        "innerY": 513
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 625,
-        "innerX": 40,
-        "innerY": 569
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 205,
+    "fifthRowInnerBottom": 569,
+    "firstRowInnerY": 289,
     "label": "1000x641",
+    "measuredArtistInnerX": 205,
+    "miniPlayerTop": 569,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 148,
@@ -1972,79 +2849,117 @@
       1000,
       641
     ],
-    "window": {
-      "h": 641,
-      "w": 1000
-    }
+    "titleAXBottom": 215.5
   },
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 487,
-      "y": 255
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 291,
+          "h": 36,
+          "right": 303.5,
+          "w": 96.5,
+          "x": 207,
+          "y": 255
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 294,
+          "h": 42,
+          "right": 306.5,
+          "w": 102.5,
+          "x": 204,
+          "y": 252
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 291,
+          "h": 36,
+          "right": 587,
+          "w": 100,
+          "x": 487,
+          "y": 255
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 291,
+          "h": 36,
+          "right": 587,
+          "w": 100,
+          "x": 487,
+          "y": 255
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 291,
+          "h": 36,
+          "right": 469.0,
+          "w": 84.5,
+          "x": 384.5,
+          "y": 255
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 294,
+          "h": 42,
+          "right": 472.0,
+          "w": 90.5,
+          "x": 381.5,
+          "y": 252
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 291,
+          "h": 36,
+          "right": 366.5,
+          "w": 45,
+          "x": 321.5,
+          "y": 255
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 294,
+          "h": 42,
+          "right": 369.5,
+          "w": 51,
+          "x": 318.5,
+          "y": 252
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 291,
       "h": 143,
+      "right": 183,
       "w": 143,
       "x": 40,
       "y": 148
     },
     "errors": [],
-    "expected": {
-      "B": 143,
-      "T": 148,
-      "actionBottom": 291,
-      "actionY": 255,
-      "cover": 143,
-      "coverX": 40,
-      "coverY": 148,
-      "fifthRowBottom": 571,
-      "firstRowTop": 291,
-      "gutter": 40,
-      "miniPlayerTop": 571,
-      "rightColumnX": 207
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 347,
-        "innerX": 40,
-        "innerY": 291
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 403,
-        "innerX": 40,
-        "innerY": 347
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 459,
-        "innerX": 40,
-        "innerY": 403
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 515,
-        "innerX": 40,
-        "innerY": 459
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 571,
-        "innerX": 40,
-        "innerY": 515
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 627,
-        "innerX": 40,
-        "innerY": 571
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 207,
+    "fifthRowInnerBottom": 571,
+    "firstRowInnerY": 291,
     "label": "1000x643",
+    "measuredArtistInnerX": 207,
+    "miniPlayerTop": 571,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 148,
@@ -2058,79 +2973,117 @@
       1000,
       643
     ],
-    "window": {
-      "h": 643,
-      "w": 1000
-    }
+    "titleAXBottom": 215.5
   },
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 488,
-      "y": 256
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 292,
+          "h": 36,
+          "right": 304.5,
+          "w": 96.5,
+          "x": 208,
+          "y": 256
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 295,
+          "h": 42,
+          "right": 307.5,
+          "w": 102.5,
+          "x": 205,
+          "y": 253
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 292,
+          "h": 36,
+          "right": 588,
+          "w": 100,
+          "x": 488,
+          "y": 256
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 292,
+          "h": 36,
+          "right": 588,
+          "w": 100,
+          "x": 488,
+          "y": 256
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 292,
+          "h": 36,
+          "right": 470.0,
+          "w": 84.5,
+          "x": 385.5,
+          "y": 256
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 295,
+          "h": 42,
+          "right": 473.0,
+          "w": 90.5,
+          "x": 382.5,
+          "y": 253
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 292,
+          "h": 36,
+          "right": 367.5,
+          "w": 45,
+          "x": 322.5,
+          "y": 256
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 295,
+          "h": 42,
+          "right": 370.5,
+          "w": 51,
+          "x": 319.5,
+          "y": 253
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 292,
       "h": 144,
+      "right": 184,
       "w": 144,
       "x": 40,
       "y": 148
     },
     "errors": [],
-    "expected": {
-      "B": 144,
-      "T": 148,
-      "actionBottom": 292,
-      "actionY": 256,
-      "cover": 144,
-      "coverX": 40,
-      "coverY": 148,
-      "fifthRowBottom": 572,
-      "firstRowTop": 292,
-      "gutter": 40,
-      "miniPlayerTop": 572,
-      "rightColumnX": 208
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 348,
-        "innerX": 40,
-        "innerY": 292
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 404,
-        "innerX": 40,
-        "innerY": 348
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 460,
-        "innerX": 40,
-        "innerY": 404
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 516,
-        "innerX": 40,
-        "innerY": 460
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 572,
-        "innerX": 40,
-        "innerY": 516
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 628,
-        "innerX": 40,
-        "innerY": 572
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 208,
+    "fifthRowInnerBottom": 572,
+    "firstRowInnerY": 292,
     "label": "1000x644",
+    "measuredArtistInnerX": 208,
+    "miniPlayerTop": 572,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 148,
@@ -2144,79 +3097,117 @@
       1000,
       644
     ],
-    "window": {
-      "h": 644,
-      "w": 1000
-    }
+    "titleAXBottom": 215.5
   },
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 488,
-      "y": 257
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 293,
+          "h": 36,
+          "right": 304.5,
+          "w": 96.5,
+          "x": 208,
+          "y": 257
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 296,
+          "h": 42,
+          "right": 307.5,
+          "w": 102.5,
+          "x": 205,
+          "y": 254
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 293,
+          "h": 36,
+          "right": 588,
+          "w": 100,
+          "x": 488,
+          "y": 257
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 293,
+          "h": 36,
+          "right": 588,
+          "w": 100,
+          "x": 488,
+          "y": 257
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 293,
+          "h": 36,
+          "right": 470.0,
+          "w": 84.5,
+          "x": 385.5,
+          "y": 257
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 296,
+          "h": 42,
+          "right": 473.0,
+          "w": 90.5,
+          "x": 382.5,
+          "y": 254
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 293,
+          "h": 36,
+          "right": 367.5,
+          "w": 45,
+          "x": 322.5,
+          "y": 257
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 296,
+          "h": 42,
+          "right": 370.5,
+          "w": 51,
+          "x": 319.5,
+          "y": 254
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 293,
       "h": 144,
+      "right": 184,
       "w": 144,
       "x": 40,
       "y": 149
     },
     "errors": [],
-    "expected": {
-      "B": 145,
-      "T": 148,
-      "actionBottom": 293,
-      "actionY": 257,
-      "cover": 144,
-      "coverX": 40,
-      "coverY": 149,
-      "fifthRowBottom": 573,
-      "firstRowTop": 293,
-      "gutter": 40,
-      "miniPlayerTop": 573,
-      "rightColumnX": 208
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 349,
-        "innerX": 40,
-        "innerY": 293
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 405,
-        "innerX": 40,
-        "innerY": 349
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 461,
-        "innerX": 40,
-        "innerY": 405
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 517,
-        "innerX": 40,
-        "innerY": 461
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 573,
-        "innerX": 40,
-        "innerY": 517
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 629,
-        "innerX": 40,
-        "innerY": 573
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 208,
+    "fifthRowInnerBottom": 573,
+    "firstRowInnerY": 293,
     "label": "1000x645",
+    "measuredArtistInnerX": 208,
+    "miniPlayerTop": 573,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 148,
@@ -2230,79 +3221,117 @@
       1000,
       645
     ],
-    "window": {
-      "h": 645,
-      "w": 1000
-    }
+    "titleAXBottom": 215.5
   },
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 488,
-      "y": 279
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 315,
+          "h": 36,
+          "right": 304.5,
+          "w": 96.5,
+          "x": 208,
+          "y": 279
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 318,
+          "h": 42,
+          "right": 307.5,
+          "w": 102.5,
+          "x": 205,
+          "y": 276
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 315,
+          "h": 36,
+          "right": 588,
+          "w": 100,
+          "x": 488,
+          "y": 279
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 315,
+          "h": 36,
+          "right": 588,
+          "w": 100,
+          "x": 488,
+          "y": 279
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 315,
+          "h": 36,
+          "right": 470.0,
+          "w": 84.5,
+          "x": 385.5,
+          "y": 279
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 318,
+          "h": 42,
+          "right": 473.0,
+          "w": 90.5,
+          "x": 382.5,
+          "y": 276
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 315,
+          "h": 36,
+          "right": 367.5,
+          "w": 45,
+          "x": 322.5,
+          "y": 279
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 318,
+          "h": 42,
+          "right": 370.5,
+          "w": 51,
+          "x": 319.5,
+          "y": 276
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 315,
       "h": 144,
+      "right": 184,
       "w": 144,
       "x": 40,
       "y": 171
     },
     "errors": [],
-    "expected": {
-      "B": 167,
-      "T": 148,
-      "actionBottom": 315,
-      "actionY": 279,
-      "cover": 144,
-      "coverX": 40,
-      "coverY": 171,
-      "fifthRowBottom": 595,
-      "firstRowTop": 315,
-      "gutter": 40,
-      "miniPlayerTop": 595,
-      "rightColumnX": 208
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 371,
-        "innerX": 40,
-        "innerY": 315
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 427,
-        "innerX": 40,
-        "innerY": 371
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 483,
-        "innerX": 40,
-        "innerY": 427
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 539,
-        "innerX": 40,
-        "innerY": 483
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 595,
-        "innerX": 40,
-        "innerY": 539
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 651,
-        "innerX": 40,
-        "innerY": 595
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 208,
+    "fifthRowInnerBottom": 595,
+    "firstRowInnerY": 315,
     "label": "1000x667",
+    "measuredArtistInnerX": 208,
+    "miniPlayerTop": 595,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 148,
@@ -2316,79 +3345,117 @@
       1000,
       667
     ],
-    "window": {
-      "h": 667,
-      "w": 1000
-    }
+    "titleAXBottom": 215.5
   },
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 488,
-      "y": 280
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 316,
+          "h": 36,
+          "right": 304.5,
+          "w": 96.5,
+          "x": 208,
+          "y": 280
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 319,
+          "h": 42,
+          "right": 307.5,
+          "w": 102.5,
+          "x": 205,
+          "y": 277
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 316,
+          "h": 36,
+          "right": 588,
+          "w": 100,
+          "x": 488,
+          "y": 280
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 316,
+          "h": 36,
+          "right": 588,
+          "w": 100,
+          "x": 488,
+          "y": 280
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 316,
+          "h": 36,
+          "right": 470.0,
+          "w": 84.5,
+          "x": 385.5,
+          "y": 280
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 319,
+          "h": 42,
+          "right": 473.0,
+          "w": 90.5,
+          "x": 382.5,
+          "y": 277
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 316,
+          "h": 36,
+          "right": 367.5,
+          "w": 45,
+          "x": 322.5,
+          "y": 280
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 319,
+          "h": 42,
+          "right": 370.5,
+          "w": 51,
+          "x": 319.5,
+          "y": 277
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 316,
       "h": 144,
+      "right": 184,
       "w": 144,
       "x": 40,
       "y": 172
     },
     "errors": [],
-    "expected": {
-      "B": 168,
-      "T": 148,
-      "actionBottom": 316,
-      "actionY": 280,
-      "cover": 144,
-      "coverX": 40,
-      "coverY": 172,
-      "fifthRowBottom": 596,
-      "firstRowTop": 316,
-      "gutter": 40,
-      "miniPlayerTop": 596,
-      "rightColumnX": 208
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 372,
-        "innerX": 40,
-        "innerY": 316
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 428,
-        "innerX": 40,
-        "innerY": 372
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 484,
-        "innerX": 40,
-        "innerY": 428
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 540,
-        "innerX": 40,
-        "innerY": 484
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 596,
-        "innerX": 40,
-        "innerY": 540
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 652,
-        "innerX": 40,
-        "innerY": 596
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 208,
+    "fifthRowInnerBottom": 596,
+    "firstRowInnerY": 316,
     "label": "1000x668",
+    "measuredArtistInnerX": 208,
+    "miniPlayerTop": 596,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 148,
@@ -2402,79 +3469,117 @@
       1000,
       668
     ],
-    "window": {
-      "h": 668,
-      "w": 1000
-    }
+    "titleAXBottom": 215.5
   },
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 488,
-      "y": 281
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 317,
+          "h": 36,
+          "right": 304.5,
+          "w": 96.5,
+          "x": 208,
+          "y": 281
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 320,
+          "h": 42,
+          "right": 307.5,
+          "w": 102.5,
+          "x": 205,
+          "y": 278
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 317,
+          "h": 36,
+          "right": 588,
+          "w": 100,
+          "x": 488,
+          "y": 281
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 317,
+          "h": 36,
+          "right": 588,
+          "w": 100,
+          "x": 488,
+          "y": 281
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 317,
+          "h": 36,
+          "right": 470.0,
+          "w": 84.5,
+          "x": 385.5,
+          "y": 281
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 320,
+          "h": 42,
+          "right": 473.0,
+          "w": 90.5,
+          "x": 382.5,
+          "y": 278
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 317,
+          "h": 36,
+          "right": 367.5,
+          "w": 45,
+          "x": 322.5,
+          "y": 281
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 320,
+          "h": 42,
+          "right": 370.5,
+          "w": 51,
+          "x": 319.5,
+          "y": 278
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 317,
       "h": 144,
+      "right": 184,
       "w": 144,
       "x": 40,
       "y": 173
     },
     "errors": [],
-    "expected": {
-      "B": 169,
-      "T": 148,
-      "actionBottom": 317,
-      "actionY": 281,
-      "cover": 144,
-      "coverX": 40,
-      "coverY": 173,
-      "fifthRowBottom": 597,
-      "firstRowTop": 317,
-      "gutter": 40,
-      "miniPlayerTop": 597,
-      "rightColumnX": 208
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 373,
-        "innerX": 40,
-        "innerY": 317
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 429,
-        "innerX": 40,
-        "innerY": 373
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 485,
-        "innerX": 40,
-        "innerY": 429
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 541,
-        "innerX": 40,
-        "innerY": 485
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 597,
-        "innerX": 40,
-        "innerY": 541
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 653,
-        "innerX": 40,
-        "innerY": 597
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 208,
+    "fifthRowInnerBottom": 597,
+    "firstRowInnerY": 317,
     "label": "1000x669",
+    "measuredArtistInnerX": 208,
+    "miniPlayerTop": 597,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 148,
@@ -2488,79 +3593,117 @@
       1000,
       669
     ],
-    "window": {
-      "h": 669,
-      "w": 1000
-    }
+    "titleAXBottom": 215.5
   },
   {
-    "actionAddToPlaylist": {
-      "h": 36,
-      "w": 100,
-      "x": 488,
-      "y": 411
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 447,
+          "h": 36,
+          "right": 304.5,
+          "w": 96.5,
+          "x": 208,
+          "y": 411
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 450,
+          "h": 42,
+          "right": 307.5,
+          "w": 102.5,
+          "x": 205,
+          "y": 408
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 447,
+          "h": 36,
+          "right": 588,
+          "w": 100,
+          "x": 488,
+          "y": 411
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 447,
+          "h": 36,
+          "right": 588,
+          "w": 100,
+          "x": 488,
+          "y": 411
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 447,
+          "h": 36,
+          "right": 470.0,
+          "w": 84.5,
+          "x": 385.5,
+          "y": 411
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 450,
+          "h": 42,
+          "right": 473.0,
+          "w": 90.5,
+          "x": 382.5,
+          "y": 408
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 447,
+          "h": 36,
+          "right": 367.5,
+          "w": 45,
+          "x": 322.5,
+          "y": 411
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 450,
+          "h": 42,
+          "right": 370.5,
+          "w": 51,
+          "x": 319.5,
+          "y": 408
+        },
+        "text": "shuffle"
+      }
     },
-    "compact": true,
+    "compactExpected": true,
     "cover": {
+      "bottom": 447,
       "h": 144,
+      "right": 184,
       "w": 144,
       "x": 40,
       "y": 303
     },
     "errors": [],
-    "expected": {
-      "B": 299,
-      "T": 148,
-      "actionBottom": 447,
-      "actionY": 411,
-      "cover": 144,
-      "coverX": 40,
-      "coverY": 303,
-      "fifthRowBottom": 727,
-      "firstRowTop": 447,
-      "gutter": 40,
-      "miniPlayerTop": 727,
-      "rightColumnX": 208
-    },
-    "firstSixRows": [
-      {
-        "id": "album-track-a01-02",
-        "innerBottom": 503,
-        "innerX": 40,
-        "innerY": 447
-      },
-      {
-        "id": "album-track-a01-03",
-        "innerBottom": 559,
-        "innerX": 40,
-        "innerY": 503
-      },
-      {
-        "id": "album-track-a01-07",
-        "innerBottom": 615,
-        "innerX": 40,
-        "innerY": 559
-      },
-      {
-        "id": "album-track-a01-04",
-        "innerBottom": 671,
-        "innerX": 40,
-        "innerY": 615
-      },
-      {
-        "id": "album-track-a01-06",
-        "innerBottom": 727,
-        "innerX": 40,
-        "innerY": 671
-      },
-      {
-        "id": "album-track-a01-11",
-        "innerBottom": 783,
-        "innerX": 40,
-        "innerY": 727
-      }
-    ],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 208,
+    "fifthRowInnerBottom": 727,
+    "firstRowInnerY": 447,
     "label": "1000x799",
+    "measuredArtistInnerX": 208,
+    "miniPlayerTop": 727,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 148,
@@ -2574,21 +3717,117 @@
       1000,
       799
     ],
-    "window": {
-      "h": 799,
-      "w": 1000
-    }
+    "titleAXBottom": 215.5
   },
   {
-    "compact": false,
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 456,
+          "h": 36,
+          "right": 456.5,
+          "w": 96.5,
+          "x": 360,
+          "y": 420
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 459,
+          "h": 42,
+          "right": 459.5,
+          "w": 102.5,
+          "x": 357,
+          "y": 417
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 456,
+          "h": 36,
+          "right": 740,
+          "w": 100,
+          "x": 640,
+          "y": 420
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 456,
+          "h": 36,
+          "right": 740,
+          "w": 100,
+          "x": 640,
+          "y": 420
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 456,
+          "h": 36,
+          "right": 622.0,
+          "w": 84.5,
+          "x": 537.5,
+          "y": 420
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 459,
+          "h": 42,
+          "right": 625.0,
+          "w": 90.5,
+          "x": 534.5,
+          "y": 417
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 456,
+          "h": 36,
+          "right": 519.5,
+          "w": 45,
+          "x": 474.5,
+          "y": 420
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 459,
+          "h": 42,
+          "right": 522.5,
+          "w": 51,
+          "x": 471.5,
+          "y": 417
+        },
+        "text": "shuffle"
+      }
+    },
+    "compactExpected": false,
     "cover": {
+      "bottom": 456,
       "h": 288,
+      "right": 328,
       "w": 288,
       "x": 40,
       "y": 168
     },
     "errors": [],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 360,
+    "fifthRowInnerBottom": 764,
+    "firstRowInnerY": 484,
     "label": "1000x800",
+    "measuredArtistInnerX": 360,
+    "miniPlayerTop": 728,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 148,
@@ -2601,18 +3840,118 @@
     "size": [
       1000,
       800
-    ]
+    ],
+    "titleAXBottom": 306.5
   },
   {
-    "compact": false,
+    "actions": {
+      "play": {
+        "help": "play album",
+        "inner": {
+          "bottom": 456,
+          "h": 36,
+          "right": 456.5,
+          "w": 96.5,
+          "x": 360,
+          "y": 420
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 459,
+          "h": 42,
+          "right": 459.5,
+          "w": 102.5,
+          "x": 357,
+          "y": 417
+        },
+        "text": "play album"
+      },
+      "playlist": {
+        "help": "Add album to playlist (Shift+F10)",
+        "inner": {
+          "bottom": 456,
+          "h": 36,
+          "right": 740,
+          "w": 100,
+          "x": 640,
+          "y": 420
+        },
+        "innerBasis": "rawExactFrame",
+        "label": null,
+        "raw": {
+          "bottom": 456,
+          "h": 36,
+          "right": 740,
+          "w": 100,
+          "x": 640,
+          "y": 420
+        },
+        "text": "Add album to playlist"
+      },
+      "queue": {
+        "help": "add to queue",
+        "inner": {
+          "bottom": 456,
+          "h": 36,
+          "right": 622.0,
+          "w": 84.5,
+          "x": 537.5,
+          "y": 420
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 459,
+          "h": 42,
+          "right": 625.0,
+          "w": 90.5,
+          "x": 534.5,
+          "y": 417
+        },
+        "text": "add to queue"
+      },
+      "shuffle": {
+        "help": "shuffle",
+        "inner": {
+          "bottom": 456,
+          "h": 36,
+          "right": 519.5,
+          "w": 45,
+          "x": 474.5,
+          "y": 420
+        },
+        "innerBasis": "axMinus3Halo",
+        "label": null,
+        "raw": {
+          "bottom": 459,
+          "h": 42,
+          "right": 522.5,
+          "w": 51,
+          "x": 471.5,
+          "y": 417
+        },
+        "text": "shuffle"
+      }
+    },
+    "compactExpected": false,
     "cover": {
+      "bottom": 456,
       "h": 288,
+      "right": 328,
       "w": 288,
       "x": 40,
       "y": 168
     },
     "errors": [],
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "expectedRightColumnX": 360,
+    "fifthRowInnerBottom": 764,
+    "firstRowInnerY": 484,
     "label": "1000x801",
+    "measuredArtistInnerX": 360,
+    "miniPlayerTop": 729,
     "nav": {
       "backHelp": "Back to albums (⌘[)",
       "backInnerBottom": 148,
@@ -2625,6 +3964,7 @@
     "size": [
       1000,
       801
-    ]
+    ],
+    "titleAXBottom": 306.5
   }
 ]

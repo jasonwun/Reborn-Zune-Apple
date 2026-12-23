@@ -1,0 +1,56 @@
+{
+  "currentProductCommitSHA": "db6ebe7abb1c83edfa4b26dc69a62dce9934c6ac",
+  "reusedProductCommitSHA": "a74eac36d8a6b23b912ecba3b659e63de10ff1ba",
+  "reusedEvidenceCommitSHA": "215e4b3d4c6232da904c1144c6eefbf8edb02f09",
+  "newLogs": [
+    "action-plan-boundaries.json",
+    "action-plan-geometry.json",
+    "app-build.log",
+    "boundary-geometry.json",
+    "edition-accessibility.json",
+    "mutation-action-row-width-font-by-width-red.log",
+    "mutation-edition-fulltext-lowercased-red.log",
+    "mutation-restore-green.log",
+    "mutation-wide-short-action-height-44-red.log",
+    "native-run.log",
+    "native-summary.json",
+    "red-green-mutation-summary.json",
+    "row-body-click.json",
+    "swift-build.log",
+    "swift-test.log",
+    "tdd-green-focused.log",
+    "tdd-red-preimplementation.log",
+    "xcodegen.log"
+  ],
+  "reusedLogsByteIdenticalTo215e4b3": [
+    "cjk-frames.json",
+    "focus-1100-before.json",
+    "focus-1100-returned.json",
+    "focus-1440-before.json",
+    "focus-1440-returned.json",
+    "focus-900-before.json",
+    "focus-900-returned.json",
+    "header-geometry.json",
+    "long-en-frames.json",
+    "missing-track-menu.json",
+    "multi-disc-boundaries.json",
+    "multi-disc-frames.json",
+    "nav-parity.json",
+    "options-menu-900.json",
+    "single-frames.json"
+  ],
+  "archiveDirectories": {
+    "logs/prior-round-a74eac3/": "Unmodified archived top-level logs from 215e4b3d4c6232da904c1144c6eefbf8edb02f09 that were overwritten or removed this round; native-summary.json / native-run.log row-click check explicitly invalidated (see its README.md).",
+    "logs/prior-round/": "Unmodified 19 baseline log files from ea015e7 (compressed album nav era); provenance only, never current evidence."
+  },
+  "newPNGs": [
+    "album-compact-1000x600.png",
+    "album-compact-wide-1280x799.png",
+    "album-compact-wide-1440x700.png",
+    "album-edition-inline.png"
+  ],
+  "recapturedPNGsOnCurrentCommit": [
+    "album-edition-standalone-900x640.png"
+  ],
+  "reusedPNGsByteIdenticalTo215e4b3": "All remaining 14 PNGs (verified byte-identical to commit 215e4b3)."
+}

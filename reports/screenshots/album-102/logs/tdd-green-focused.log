@@ -1,22 +1,26 @@
-Product commit: a74eac36d8a6b23b912ecba3b659e63de10ff1ba
-Command: swift test --filter 'AlbumDetailHeaderPlanTests|Wave2DetailLayoutTests' (exit 0)
-
 Building for debugging...
-[1 / 1]
-Build complete! (1.60 sec)
-Test Suite 'Selected tests' started at 2026-12-22 02:15:54.822.
-Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-22 02:15:54.823.
-Test Suite 'AlbumDetailHeaderPlanTests' started at 2026-12-22 02:15:54.823.
+[1 / 10] RebornZuneCore
+[2 / 7] RebornZuneCoreTests-product
+[4 / 9] RebornZuneCoreTests-product
+[9 / 13] RebornZuneCoreTests-product
+Build complete! (1.46 sec)
+Test Suite 'Selected tests' started at 2026-12-23 04:42:21.050.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-23 04:42:21.051.
+Test Suite 'AlbumDetailHeaderPlanTests' started at 2026-12-23 04:42:21.051.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testActionRowWidthMeasuresSecondaryLabelsAtRenderedFontSize]' started.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testActionRowWidthMeasuresSecondaryLabelsAtRenderedFontSize]' passed (0.000 seconds).
 Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testCompactDefinitionIsWidthBelow1000OrHeightBelow800]' started.
-Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testCompactDefinitionIsWidthBelow1000OrHeightBelow800]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testCompactDefinitionIsWidthBelow1000OrHeightBelow800]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionAccessibilityFullTextPreservesOriginalMixedCase]' started.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionAccessibilityFullTextPreservesOriginalMixedCase]' passed (0.029 seconds).
 Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionDroppedAsWholeFieldWithoutOrphanSeparatorKeepsFullTextForHelpAndAX]' started.
-Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionDroppedAsWholeFieldWithoutOrphanSeparatorKeepsFullTextForHelpAndAX]' passed (0.054 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionDroppedAsWholeFieldWithoutOrphanSeparatorKeepsFullTextForHelpAndAX]' passed (0.001 seconds).
 Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionInlineAllowedOnlyBelowBudget168AndTwoLines]' started.
-Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionInlineAllowedOnlyBelowBudget168AndTwoLines]' passed (0.004 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionInlineAllowedOnlyBelowBudget168AndTwoLines]' passed (0.001 seconds).
 Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionOmittedWhenFullFieldTooWideInsteadOfTruncating]' started.
 Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionOmittedWhenFullFieldTooWideInsteadOfTruncating]' passed (0.000 seconds).
 Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionStandaloneRequiredAtBudget168AndAboveNeverInline]' started.
-Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionStandaloneRequiredAtBudget168AndAboveNeverInline]' passed (0.036 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionStandaloneRequiredAtBudget168AndAboveNeverInline]' passed (0.025 seconds).
 Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testExact900And1000By600Geometry]' started.
 Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testExact900And1000By600Geometry]' passed (0.000 seconds).
 Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testExtremelyShortWindowAdaptsTitleToBudgetMinus48]' started.
@@ -24,9 +28,11 @@ Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testExtremelyShortWi
 Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testHeightAndWidthThresholdsOnBothSides]' started.
 Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testHeightAndWidthThresholdsOnBothSides]' passed (0.001 seconds).
 Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testMultiDiscFiveCompleteSongsAcrossAllRequiredBoundaries]' started.
-Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testMultiDiscFiveCompleteSongsAcrossAllRequiredBoundaries]' passed (0.002 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testMultiDiscFiveCompleteSongsAcrossAllRequiredBoundaries]' passed (0.001 seconds).
 Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testNavigationIsFixedByWidthWithoutAlbumOverrides]' started.
 Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testNavigationIsFixedByWidthWithoutAlbumOverrides]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testPlanDrivesActionHeightWidthAndFontAcrossCompactAndWideBoundaries]' started.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testPlanDrivesActionHeightWidthAndFontAcrossCompactAndWideBoundaries]' passed (0.001 seconds).
 Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testSingleLineFirstDropsStatsThenCombinesArtistAndActions]' started.
 Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testSingleLineFirstDropsStatsThenCombinesArtistAndActions]' passed (0.000 seconds).
 Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testSingleLineWithEditionKeepsSubtitleWhenItFitsElseFallsBack]' started.
@@ -34,10 +40,89 @@ Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testSingleLineWithEd
 Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testTwoLineWithoutEditionUses44LatinAnd36CJKAt900x600]' started.
 Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testTwoLineWithoutEditionUses44LatinAnd36CJKAt900x600]' passed (0.002 seconds).
 Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testWideOtherLayoutsAndActionCopyAreUnchanged]' started.
-Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testWideOtherLayoutsAndActionCopyAreUnchanged]' passed (0.001 seconds).
-Test Suite 'AlbumDetailHeaderPlanTests' passed at 2026-12-22 02:15:54.930.
-	 Executed 14 tests, with 0 failures (0 unexpected) in 0.106 (0.107) seconds
-Test Suite 'Wave2DetailLayoutTests' started at 2026-12-22 02:15:54.930.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testWideOtherLayoutsAndActionCopyAreUnchanged]' passed (0.000 seconds).
+Test Suite 'AlbumDetailHeaderPlanTests' passed at 2026-12-23 04:42:21.118.
+	 Executed 17 tests, with 0 failures (0 unexpected) in 0.066 (0.067) seconds
+Test Suite 'BrowseDetailSpecAlignmentTests' started at 2026-12-23 04:42:21.118.
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testAlbumDetailUsesResponsiveTextActionsAndOmitsGenreFromAlbumRows]' started.
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testAlbumDetailUsesResponsiveTextActionsAndOmitsGenreFromAlbumRows]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testAlbumRowsUseCollectionActionsWithoutPlaylistRemoval]' started.
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testAlbumRowsUseCollectionActionsWithoutPlaylistRemoval]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testAlbumTrackArtistNavigationUsesTrackCreditWithSafeFallbacks]' started.
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testAlbumTrackArtistNavigationUsesTrackCreditWithSafeFallbacks]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testAlbumTrackTitlesUseTitleOneWithoutChangingArtistOrPlaylistRows]' started.
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testAlbumTrackTitlesUseTitleOneWithoutChangingArtistOrPlaylistRows]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testArtistRowsUseSharedLowercaseInitialsAndUpToFourRealCovers]' started.
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testArtistRowsUseSharedLowercaseInitialsAndUpToFourRealCovers]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testArtistsHeaderCountsArtistsWithSingularAndPlural]' started.
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testArtistsHeaderCountsArtistsWithSingularAndPlural]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testArtistsIndexFindsOnlyAvailableLetterGroups]' started.
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testArtistsIndexFindsOnlyAvailableLetterGroups]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testEmptyPlaylistsHideDuplicateHeaderAndUseDashedPlaceholder]' started.
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testEmptyPlaylistsHideDuplicateHeaderAndUseDashedPlaceholder]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testNotFoundCopyAndCollectionActionAreContextual]' started.
+Test Case '-[RebornZuneCoreTests.BrowseDetailSpecAlignmentTests testNotFoundCopyAndCollectionActionAreContextual]' passed (0.000 seconds).
+Test Suite 'BrowseDetailSpecAlignmentTests' passed at 2026-12-23 04:42:21.120.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.001 (0.002) seconds
+Test Suite 'HomeHeroRenderingTests' started at 2026-12-23 04:42:21.120.
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testBackgroundLayoutFootprintMatchesWindowInsteadOfOversizedArtwork]' started.
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testBackgroundLayoutFootprintMatchesWindowInsteadOfOversizedArtwork]' passed (0.022 seconds).
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testBottomControlExclusionUsesActualScrubberFrameAtItsTrueUpperEdge]' started.
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testBottomControlExclusionUsesActualScrubberFrameAtItsTrueUpperEdge]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testCompactFirstLineInkStartsAt104]' started.
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testCompactFirstLineInkStartsAt104]' passed (0.019 seconds).
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testCompactTitleDescenderHasTwelvePointClearanceAboveActions]' started.
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testCompactTitleDescenderHasTwelvePointClearanceAboveActions]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testPagerHitRegionUsesActualWidthAndSharedOffset]' started.
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testPagerHitRegionUsesActualWidthAndSharedOffset]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testPreviewClickPolicyHandlesSamePointAndCrossBoundaryWithoutControlsOrDrags]' started.
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testPreviewClickPolicyHandlesSamePointAndCrossBoundaryWithoutControlsOrDrags]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testPreviewClickSessionCancelsPermanentlyAtEuclideanDragThreshold]' started.
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testPreviewClickSessionCancelsPermanentlyAtEuclideanDragThreshold]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testPreviewHitRegionCoversExposedTitleAndCoverWithoutNavigationPagerOrPlayer]' started.
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testPreviewHitRegionCoversExposedTitleAndCoverWithoutNavigationPagerOrPlayer]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testPreviewHitRegionUsesStrictExposedContentBoundaryAtAllLayouts]' started.
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testPreviewHitRegionUsesStrictExposedContentBoundaryAtAllLayouts]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testWideFirstLineInkStartsAt156]' started.
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testWideFirstLineInkStartsAt156]' passed (0.026 seconds).
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testWideTwoLineAlbumTitleWithEditionAlignsActionsToCoverBottom]' started.
+Test Case '-[RebornZuneCoreTests.HomeHeroRenderingTests testWideTwoLineAlbumTitleWithEditionAlignsActionsToCoverBottom]' passed (0.001 seconds).
+Test Suite 'HomeHeroRenderingTests' passed at 2026-12-23 04:42:21.190.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.069 (0.070) seconds
+Test Suite 'HomeTitleLayoutTests' started at 2026-12-23 04:42:21.190.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testBracketedEditionsMoveToSubtitle]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testBracketedEditionsMoveToSubtitle]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testBundledFontMeasurementsKeepPrototypeStressTitlesInsideTheirColumns]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testBundledFontMeasurementsKeepPrototypeStressTitlesInsideTheirColumns]' passed (0.002 seconds).
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testCompactAlbumDetailWithEditionUsesHeightSafeSmallestStep]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testCompactAlbumDetailWithEditionUsesHeightSafeSmallestStep]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testEnglishFallbackWrapsAtWordBoundariesAndPreservesSpacesOnLastLine]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testEnglishFallbackWrapsAtWordBoundariesAndPreservesSpacesOnLastLine]' passed (0.002 seconds).
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testExtraLargeWindowKeepsWideHeroWithinAvailableHeight]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testExtraLargeWindowKeepsWideHeroWithinAvailableHeight]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testFallbackLineCountRespectsRemainingHeightAndEdition]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testFallbackLineCountRespectsRemainingHeightAndEdition]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testHomeTrackRowsShowFiveThenMoreAtWideAndTwoThenMoreAtCompact]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testHomeTrackRowsShowFiveThenMoreAtWideAndTwoThenMoreAtCompact]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testIntermediateHeightUsesCompactHeroButWidthBasedGutter]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testIntermediateHeightUsesCompactHeroButWidthBasedGutter]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testLongCJKTitleUsesCompactArtboardStepWithoutOrphanCharacter]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testLongCJKTitleUsesCompactArtboardStepWithoutOrphanCharacter]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testLongEnglishTitleUsesArtboardStepAndLines]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testLongEnglishTitleUsesArtboardStepAndLines]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testSingleOversizedWordMayUseCharacterFallback]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testSingleOversizedWordMayUseCharacterFallback]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testSmallestStepTruncatesOnlyAsLastResortWithinThreeLines]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testSmallestStepTruncatesOnlyAsLastResortWithinThreeLines]' passed (0.009 seconds).
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testTitleTopUsesWidthAndHeightRules]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testTitleTopUsesWidthAndHeightRules]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testVeryLongCompactAlbumTitleStepsDownBeforeTruncating]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testVeryLongCompactAlbumTitleStepsDownBeforeTruncating]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testWindowMetricsMatchWideAndCompactArtboards]' started.
+Test Case '-[RebornZuneCoreTests.HomeTitleLayoutTests testWindowMetricsMatchWideAndCompactArtboards]' passed (0.000 seconds).
+Test Suite 'HomeTitleLayoutTests' passed at 2026-12-23 04:42:21.206.
+	 Executed 15 tests, with 0 failures (0 unexpected) in 0.016 (0.017) seconds
+Test Suite 'Wave2DetailLayoutTests' started at 2026-12-23 04:42:21.207.
 Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testCompactHeaderTokenAndCollapseThreshold]' started.
 Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testCompactHeaderTokenAndCollapseThreshold]' passed (0.000 seconds).
 Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testCompactLibraryStatusUsesScrollableCompactInsets]' started.
@@ -58,9 +143,9 @@ Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testNewPivotAndCompactTr
 Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testNewPivotAndCompactTrackGeometryMatchesHomeArtboards]' passed (0.000 seconds).
 Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testResponsiveDisplayTitlesUseTokenStepsAndCJKRules]' started.
 Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testResponsiveDisplayTitlesUseTokenStepsAndCJKRules]' passed (0.000 seconds).
-Test Suite 'Wave2DetailLayoutTests' passed at 2026-12-22 02:15:54.934.
+Test Suite 'Wave2DetailLayoutTests' passed at 2026-12-23 04:42:21.210.
 	 Executed 10 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
-Test Suite 'RebornZuneCoreTests.xctest' passed at 2026-12-22 02:15:54.934.
-	 Executed 24 tests, with 0 failures (0 unexpected) in 0.110 (0.111) seconds
-Test Suite 'Selected tests' passed at 2026-12-22 02:15:54.934.
-	 Executed 24 tests, with 0 failures (0 unexpected) in 0.110 (0.112) seconds
+Test Suite 'RebornZuneCoreTests.xctest' passed at 2026-12-23 04:42:21.210.
+	 Executed 62 tests, with 0 failures (0 unexpected) in 0.155 (0.159) seconds
+Test Suite 'Selected tests' passed at 2026-12-23 04:42:21.210.
+	 Executed 62 tests, with 0 failures (0 unexpected) in 0.155 (0.160) seconds
