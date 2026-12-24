@@ -1,0 +1,353 @@
+{
+  "allPassed": false,
+  "checks": [
+    {
+      "detail": {
+        "actions": {
+          "play": {
+            "help": "play album",
+            "inner": {
+              "bottom": 348,
+              "h": 36,
+              "right": 320.5,
+              "w": 96.5,
+              "x": 224,
+              "y": 312
+            },
+            "innerBasis": "axMinus3Halo",
+            "label": null,
+            "raw": {
+              "bottom": 351,
+              "h": 42,
+              "right": 323.5,
+              "w": 102.5,
+              "x": 221,
+              "y": 309
+            },
+            "text": "play album"
+          },
+          "playlist": {
+            "help": "Add album to playlist (Shift+F10)",
+            "inner": {
+              "bottom": 348,
+              "h": 36,
+              "right": 604,
+              "w": 100,
+              "x": 504,
+              "y": 312
+            },
+            "innerBasis": "rawExactFrame",
+            "label": null,
+            "raw": {
+              "bottom": 348,
+              "h": 36,
+              "right": 604,
+              "w": 100,
+              "x": 504,
+              "y": 312
+            },
+            "text": "Add album to playlist"
+          },
+          "queue": {
+            "help": "add to queue",
+            "inner": {
+              "bottom": 348,
+              "h": 36,
+              "right": 486.0,
+              "w": 84.5,
+              "x": 401.5,
+              "y": 312
+            },
+            "innerBasis": "axMinus3Halo",
+            "label": null,
+            "raw": {
+              "bottom": 351,
+              "h": 42,
+              "right": 489.0,
+              "w": 90.5,
+              "x": 398.5,
+              "y": 309
+            },
+            "text": "add to queue"
+          },
+          "shuffle": {
+            "help": "shuffle",
+            "inner": {
+              "bottom": 348,
+              "h": 36,
+              "right": 383.5,
+              "w": 45,
+              "x": 338.5,
+              "y": 312
+            },
+            "innerBasis": "axMinus3Halo",
+            "label": null,
+            "raw": {
+              "bottom": 351,
+              "h": 42,
+              "right": 386.5,
+              "w": 51,
+              "x": 335.5,
+              "y": 309
+            },
+            "text": "shuffle"
+          }
+        },
+        "errors": [],
+        "firstRowInnerY": 348
+      },
+      "name": "1440x700 compact wide-short plan drives 36pt actions and 100pt playlist without overlap",
+      "ok": true,
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "failed": []
+      },
+      "name": "1279/1280 x 799/800 and 1440x799 action plan boundary frames pass",
+      "ok": true,
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "count": 32,
+        "failed": []
+      },
+      "name": "boundary sweep all 32 width/height critical-side states pass on new commit",
+      "ok": true,
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "inlinePresent": false,
+        "standalonePresent": false,
+        "titleHelp": "The Unbearable Lightness of Being Awake at 4 A.M. (Deluxe Edition) [2024 Remaster]",
+        "titleLabel": null
+      },
+      "name": "omitted edition keeps full original-case title help and AX label with no edition elements",
+      "ok": true,
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "editionHelp": "Deluxe Edition · 2024 Remaster",
+        "editionLabel": null,
+        "editionRole": "AXStaticText",
+        "inlinePresent": false,
+        "standaloneY": 214,
+        "titleBottom": 213.5,
+        "titleLabel": null
+      },
+      "name": "standalone edition is its own AX element with original-case help and AX label (B=168)",
+      "ok": true,
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "artistRight": 490.5,
+        "inlineHelp": "Deluxe Edition · 2024 Remaster",
+        "inlineLabel": null,
+        "inlineW": 206.5,
+        "inlineX": 503.5,
+        "playlistX": 1040,
+        "size": [
+          1180,
+          640
+        ]
+      },
+      "name": "inline edition is its own AX element with original-case help and AX label (B<168)",
+      "ok": true,
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "editionHelp": "Deluxe Edition · 2024 Remaster",
+        "editionLabel": null
+      },
+      "name": "wide 1440x900 standalone edition original-case help and AX label",
+      "ok": true,
+      "status": "passed"
+    },
+    {
+      "detail": {
+        "attemptsSummary": [
+          {
+            "outcome": "not_verified_delivery_or_selection",
+            "playbackUnchanged": true,
+            "selectedAfter": [],
+            "strategy": "axhelper CGEvent postToPid left-click-at"
+          },
+          {
+            "outcome": "not_verified_delivery_or_selection",
+            "playbackUnchanged": true,
+            "selectedAfter": [],
+            "strategy": "orca computer click window coordinate background"
+          }
+        ],
+        "finalStatus": "unverified"
+      },
+      "name": "pure row-body click selects target row without increasing playback requests",
+      "ok": false,
+      "status": "unverified"
+    }
+  ],
+  "failedChecks": 0,
+  "frontmostPidSamples": [
+    32555,
+    32555,
+    32555,
+    32555,
+    32555,
+    32555,
+    32555,
+    32555
+  ],
+  "lifecycle": [
+    {
+      "detail": {
+        "afterFrontmost": 32555,
+        "beforeFrontmost": 32555,
+        "restoredFrontmost": false
+      },
+      "event": "isolated launch pid=18521",
+      "ok": true
+    },
+    {
+      "detail": {
+        "remainingPids": []
+      },
+      "event": "isolated instance closed pid=18521",
+      "ok": true
+    },
+    {
+      "detail": {
+        "afterFrontmost": 32555,
+        "beforeFrontmost": 32555,
+        "restoredFrontmost": false
+      },
+      "event": "isolated launch pid=19222",
+      "ok": true
+    },
+    {
+      "detail": {
+        "remainingPids": []
+      },
+      "event": "isolated instance closed pid=19222",
+      "ok": true
+    },
+    {
+      "detail": {
+        "afterFrontmost": 32555,
+        "beforeFrontmost": 32555,
+        "restoredFrontmost": false
+      },
+      "event": "isolated launch pid=19283",
+      "ok": true
+    },
+    {
+      "detail": {
+        "remainingPids": []
+      },
+      "event": "isolated instance closed pid=19283",
+      "ok": true
+    },
+    {
+      "detail": {
+        "finalFrontmost": 32555,
+        "pgrep": ""
+      },
+      "event": "no Reborn Zune process left running at end and foreground owner never taken",
+      "ok": true
+    }
+  ],
+  "lifecycleAllOk": true,
+  "passedChecks": 7,
+  "productCommitSHA": "db6ebe7abb1c83edfa4b26dc69a62dce9934c6ac",
+  "reusedEvidence": {
+    "evidenceCommitSHA": "215e4b3d4c6232da904c1144c6eefbf8edb02f09",
+    "items": [
+      {
+        "logs": [
+          "logs/options-menu-900.json"
+        ],
+        "status": "passed",
+        "summary": "options menu via background click after selection exposes contextual items with no Remove from Playlist; duration x fixed before/selected/menu; AXCancel closes menu and restores exact options focus"
+      },
+      {
+        "logs": [
+          "logs/missing-track-menu.json"
+        ],
+        "status": "passed",
+        "summary": "missing track renders MISSING label and menu disables Play Now / Play Next / Add to Queue with no playlist removal"
+      },
+      {
+        "logs": [
+          "logs/focus-900-before.json",
+          "logs/focus-900-returned.json",
+          "logs/focus-1100-before.json",
+          "logs/focus-1100-returned.json",
+          "logs/focus-1440-before.json",
+          "logs/focus-1440-returned.json"
+        ],
+        "status": "passed",
+        "summary": "Artist return at 900x600 / 1100x700 / 1440x900 restores exact row, nonzero scroll and exact options focus (asserted before toast dismissal)"
+      },
+      {
+        "logs": [
+          "logs/nav-parity.json"
+        ],
+        "status": "passed",
+        "summary": "Album and same-width Artist Pivot/back identical across 900/999/1000/1100/1440 widths (default PivotNav/ResonantBackRow metrics unchanged)"
+      },
+      {
+        "logs": [
+          "logs/multi-disc-boundaries.json"
+        ],
+        "status": "passed",
+        "summary": "Multi-disc 14-size sweep (999/1000 x 600,615,616,640,644,668,800): 13 compact states keep five cross-disc rows complete; non-compact 1000x800 keeps wide layout"
+      },
+      {
+        "logs": [
+          "logs/header-geometry.json",
+          "logs/single-frames.json",
+          "logs/long-en-frames.json",
+          "logs/cjk-frames.json",
+          "logs/multi-disc-frames.json"
+        ],
+        "status": "passed",
+        "summary": "Duration x fixed on selection and compact header geometry of reused baselines"
+      }
+    ],
+    "productCommitSHA": "a74eac36d8a6b23b912ecba3b659e63de10ff1ba",
+    "reason": "Code paths governing these checks were not modified between a74eac3 and db6ebe7 (track row tap/menu rendering, collectionMenuEntries, focus/scroll persistence and restoration, disc numbering rules, back/pivot default layout values). Files remain byte-identical to commit 215e4b3."
+  },
+  "supersededInvalidChecks": [
+    {
+      "invalidated": true,
+      "priorName": "row container click applies selected trait and stays on album",
+      "priorReportedOk": true,
+      "reason": "Element-index click landed on collectionTitleButton (focus album-track-title-a01-02) and requested playback (mini player — -> Cadence). Never valid as row-body select-without-play evidence. Prior allPassed 42/42 is superseded by this file (7 passed / 1 unverified / 0 failed for current-commit product checks, allPassed false due to 1 unverified).",
+      "sourceArchive": "logs/prior-round-a74eac3/native-summary.json"
+    }
+  ],
+  "totalChecks": 8,
+  "unverifiedChecks": 1,
+  "unverifiedNativeItems": [
+    {
+      "currentRoundStatus": "unverified",
+      "detailLog": "logs/row-body-click.json",
+      "item": "pure row-body click selects without playback",
+      "reason": "Point verified outside all button frames; two background delivery strategies returned tool ok:true but left selection [] and playback unchanged (delivery to non-key SwiftUI tap gesture not confirmed). Row selection semantics covered by unit tests."
+    },
+    {
+      "currentRoundStatus": "unverified",
+      "item": "right-click .contextMenu opened natively",
+      "reason": "Background right-click refused by tool / macOS context-menu routing on non-key window; context menu shares collectionMenuEntries (ResonantTrackRow.swift) and unit tests pass."
+    },
+    {
+      "currentRoundStatus": "unverified",
+      "item": "physical/synthetic keyboard Shift+F10, arrow traversal, Return-on-row, Esc menu dismissal in background",
+      "reason": "Key events route through key window; stealing foreground forbidden. Covered by passing unit tests (ResonantButtonKeyboardTests, Wave2TrackInteractionTests, etc.)."
+    }
+  ]
+}

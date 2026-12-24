@@ -1,56 +1,312 @@
 {
-  "currentProductCommitSHA": "db6ebe7abb1c83edfa4b26dc69a62dce9934c6ac",
-  "reusedProductCommitSHA": "a74eac36d8a6b23b912ecba3b659e63de10ff1ba",
-  "reusedEvidenceCommitSHA": "215e4b3d4c6232da904c1144c6eefbf8edb02f09",
-  "newLogs": [
-    "action-plan-boundaries.json",
-    "action-plan-geometry.json",
-    "app-build.log",
-    "boundary-geometry.json",
-    "edition-accessibility.json",
-    "mutation-action-row-width-font-by-width-red.log",
-    "mutation-edition-fulltext-lowercased-red.log",
-    "mutation-restore-green.log",
-    "mutation-wide-short-action-height-44-red.log",
-    "native-run.log",
-    "native-summary.json",
-    "red-green-mutation-summary.json",
-    "row-body-click.json",
-    "swift-build.log",
-    "swift-test.log",
-    "tdd-green-focused.log",
-    "tdd-red-preimplementation.log",
-    "xcodegen.log"
-  ],
-  "reusedLogsByteIdenticalTo215e4b3": [
-    "cjk-frames.json",
-    "focus-1100-before.json",
-    "focus-1100-returned.json",
-    "focus-1440-before.json",
-    "focus-1440-returned.json",
-    "focus-900-before.json",
-    "focus-900-returned.json",
-    "header-geometry.json",
-    "long-en-frames.json",
-    "missing-track-menu.json",
-    "multi-disc-boundaries.json",
-    "multi-disc-frames.json",
-    "nav-parity.json",
-    "options-menu-900.json",
-    "single-frames.json"
-  ],
-  "archiveDirectories": {
-    "logs/prior-round-a74eac3/": "Unmodified archived top-level logs from 215e4b3d4c6232da904c1144c6eefbf8edb02f09 that were overwritten or removed this round; native-summary.json / native-run.log row-click check explicitly invalidated (see its README.md).",
-    "logs/prior-round/": "Unmodified 19 baseline log files from ea015e7 (compressed album nav era); provenance only, never current evidence."
+  "productCommitSHA": "a22230a4db8a97b91016887dba3e9d26cc6c4dfb",
+  "priorBranchHeadForByteComparison": "f9eb050000e3404273f563e4b4729e6d86c7351b",
+  "note": "Byte comparisons against git blobs of f9eb050. Reused PNGs and JSONs were verified byte-for-byte identical. r3/ and prior-round* subdirectories hold additional logs/archives, not separately hashed in this flat top-level map.",
+  "countsByClassification": {
+    "reusedByteIdenticalFromF9eb050": 41,
+    "newOnProductCommit": 3,
+    "reCapturedOnProductCommit": 2,
+    "updatedOnEvidenceCommitForA22230a": 3,
+    "rebuiltOnProductCommitA22230a": 3,
+    "provenanceIndexWrittenInEvidenceCommit": 1,
+    "newOnProductCommitA22230a": 3,
+    "historicalPriorRoundArtifactUnmodified": 3
   },
-  "newPNGs": [
-    "album-compact-1000x600.png",
-    "album-compact-wide-1280x799.png",
-    "album-compact-wide-1440x700.png",
-    "album-edition-inline.png"
-  ],
-  "recapturedPNGsOnCurrentCommit": [
-    "album-edition-standalone-900x640.png"
-  ],
-  "reusedPNGsByteIdenticalTo215e4b3": "All remaining 14 PNGs (verified byte-identical to commit 215e4b3)."
+  "files": {
+    "album-1100.png": {
+      "sha256": "47e260aabbc980507040cb14ba31b4ac6ddf93881c1b044fab84caab1f876c1f",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 505494
+    },
+    "album-1440.png": {
+      "sha256": "e96c371371735635d4454823dfeb281dad9e8338be649e2c07c00262201649e5",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 761181
+    },
+    "album-actions-1000x800.png": {
+      "sha256": "5c78b230a7355c5457f2511e12bdd6413da04fdc596c9ab3dfef694859e83481",
+      "classification": "newOnProductCommit",
+      "bytes": 510526
+    },
+    "album-cjk-900.png": {
+      "sha256": "acd2a6043eb8121bebf2430701f07c97089ec2388fb8deedfc90a28d37a025df",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 378332
+    },
+    "album-compact-1000x600.png": {
+      "sha256": "938fc905f8bfd9448f8da0a6f59174318674315c23cd045d6614d55c170a11e3",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 408339
+    },
+    "album-compact-wide-1280x799.png": {
+      "sha256": "119cdab72817f32de372066657d9660e0a8307425dcaffb9b3b6986fc7b7c26e",
+      "classification": "reCapturedOnProductCommit",
+      "bytes": 635229
+    },
+    "album-compact-wide-1440x700.png": {
+      "sha256": "7ab2fe204a495c3e29e2440664a8d4adbd450a5d9d899494542054fb8c9ecc45",
+      "classification": "reCapturedOnProductCommit",
+      "bytes": 620894
+    },
+    "album-context-menu-900.png": {
+      "sha256": "1fda4c3b2e0874a7e3a84b79c282c5bf7177fe1bac854910a9bbb548a1de35cb",
+      "classification": "newOnProductCommit",
+      "bytes": 362347
+    },
+    "album-edition-inline.png": {
+      "sha256": "8103f4f7522df225665b0728a8e485a96bdfc81656ce7f926dba7b982195adc3",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 377050
+    },
+    "album-edition-standalone-900x640.png": {
+      "sha256": "a2a35a76ebc76dfc6a43d14007b3c7e48dd8a75a303948b05546c0f11d1ea24e",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 331718
+    },
+    "album-long-en-1440.png": {
+      "sha256": "edf620d0cceb4647a13303a001f4bd47c9c4f4c3a430ba4468548996ed798207",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 609351
+    },
+    "album-long-en-900.png": {
+      "sha256": "ec25d15cd892708ab08d8af4d6cf3fd8ee245253abf696ad1e724fd3aacee513",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 305172
+    },
+    "album-long-title-truncation-340.png": {
+      "sha256": "b9c23c76aa5eb79cf6e580d892c47e751565177073ec206752db3e563fe8946b",
+      "classification": "newOnProductCommit",
+      "bytes": 188400
+    },
+    "album-missing-900.png": {
+      "sha256": "d9d17b9f5b39af8e86a027225fc68339db264f1f208d6261de03da816bff3d2b",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 346816
+    },
+    "album-multi-disc-900.png": {
+      "sha256": "2b9806269bdf54c2fab04e0d0539dd7673eb3142fb9518f12ddce98b2ef308fd",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 305055
+    },
+    "album-single-900.png": {
+      "sha256": "965c400564f22c8c89481e95f4ae285cc3eef4497743dac1fe9f59f6e80efffd",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 376697
+    },
+    "artist-1100.png": {
+      "sha256": "b0d1bdaacfa3ddc873019b0fde1000bfe2c50ac92c24276fece96d75766d0c75",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 299748
+    },
+    "artist-900.png": {
+      "sha256": "7bac1a246ec12b99836abbef09afc91cd4cf661d6cdacbdbcc260742828cb9bb",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 234214
+    },
+    "playlist-1100.png": {
+      "sha256": "dd56a1088b36cccb3bf760f5c590453e4a6bbf2bd10d43c23a9acedd9449f820",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 317106
+    },
+    "scroll-focus-1100.png": {
+      "sha256": "612bde97aada910f0cbe7df7f40e9e6c8a3e3b3e2bbd42000125407901978042",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 479898
+    },
+    "scroll-focus-1440.png": {
+      "sha256": "4952ee4e77c46d9d4e0578c4a326d0232693e06decee573f380e9c982cb947f3",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 735707
+    },
+    "scroll-focus-900.png": {
+      "sha256": "7db9e82fc1123349e97dc219e3f47496247e7422b730b5bab22137c0262c29b9",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 338486
+    },
+    "logs/action-plan-boundaries.json": {
+      "sha256": "b99b8c7f24ba9540bc076c834699656895c2cf800b96392e3d8a7b8beadba966",
+      "classification": "updatedOnEvidenceCommitForA22230a",
+      "bytes": 13876
+    },
+    "logs/action-plan-geometry.json": {
+      "sha256": "5a1143aa24a5d356e00b4346a1ebd85e9fc95a951c0e2c823c9712737f4f006d",
+      "classification": "updatedOnEvidenceCommitForA22230a",
+      "bytes": 1788
+    },
+    "logs/app-build.log": {
+      "sha256": "c163ebb1cac9519847a031da27ccce4e7e339683c4a061820a49d39a4e49b43e",
+      "classification": "rebuiltOnProductCommitA22230a",
+      "bytes": 279345
+    },
+    "logs/boundary-geometry.json": {
+      "sha256": "8951baf2267db00d9b3199c44d49de5a9760803ecd9a603ac57459b59a1d987c",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 84019
+    },
+    "logs/cjk-frames.json": {
+      "sha256": "9c6fe1634b55127049499d8262221f1683ad5f4ef1e868339759cd623b86a736",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 1291
+    },
+    "logs/edition-accessibility.json": {
+      "sha256": "2668eb8eebc429bfa1fce49f626b2df02eecfb16020d97fe9007954bbe9568af",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 4472
+    },
+    "logs/evidence-provenance.json": {
+      "sha256": null,
+      "classification": "provenanceIndexWrittenInEvidenceCommit",
+      "note": "Self-referential hash omitted by construction"
+    },
+    "logs/focus-1100-before.json": {
+      "sha256": "3f4a51f2574ba25670b0e750d9e5511f5982c8ed43564e2d7fb26db1dc4a73e0",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 1325
+    },
+    "logs/focus-1100-returned.json": {
+      "sha256": "3f78ece8f73e58a8ce5556b5f09753b7fac26c86c5d6179ee41b626d7fb6ec99",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 1499
+    },
+    "logs/focus-1440-before.json": {
+      "sha256": "c34483f1574c6c2d43fa4693817982e96db99f483dd6b5ca61e52010c171d336",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 1325
+    },
+    "logs/focus-1440-returned.json": {
+      "sha256": "51ea31676907db11041cb25503966e5470bf529f34b2cfb115ba2e6dcf4f484e",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 1499
+    },
+    "logs/focus-900-before.json": {
+      "sha256": "137fcb668bf5b62af3e5c318f008dd7039f91114fe0361736da0edb8879146f1",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 1323
+    },
+    "logs/focus-900-returned.json": {
+      "sha256": "fee063e3803a66f929c814aa32b0a0f0277631dc45289ef0800611c3a95afa9d",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 1497
+    },
+    "logs/header-geometry.json": {
+      "sha256": "48eb2ad5cf8941e2c845edd9048aedc6815dd4ddeca7c8daf899425f77dae0e6",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 12035
+    },
+    "logs/long-en-frames.json": {
+      "sha256": "cb26b872df1a91191d04a055623d7b19aea5f7c4f388e92c251848a34037774a",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 2314
+    },
+    "logs/missing-track-menu.json": {
+      "sha256": "9f214bccc0d95eb63a40787170621a79b2ae8c9a44ebca5a124f413a1db9a9b2",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 396
+    },
+    "logs/multi-disc-boundaries.json": {
+      "sha256": "8db97c39975f10b55b86ecd78e9138c75f57893177367bfa0ba506650c8e27a6",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 17932
+    },
+    "logs/multi-disc-frames.json": {
+      "sha256": "7f7cd27a5df88da2c31fce54309de8348569428af6682fdea756c71ea84d4c62",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 2314
+    },
+    "logs/mutation-action-row-width-font-by-width-red.log": {
+      "sha256": "6cbb1ea75e53ea9ec534712c7d6e62ff6e1a990589c6fe1ce1120a8234cee13c",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 7661
+    },
+    "logs/mutation-edition-fulltext-lowercased-red.log": {
+      "sha256": "d2fac1869de1b36acb4813fe1040ac4f0acf900d8446c1b3a34a9aa7e7ffbd64",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 6954
+    },
+    "logs/mutation-restore-green.log": {
+      "sha256": "b844228eb1fd02faa0efe30cb4f8b25d4f4cdd34f0e2715cde0d8a5d472ea131",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 6269
+    },
+    "logs/mutation-wide-short-action-height-44-red.log": {
+      "sha256": "6458a6940f6124fab6e45f91e4c37fbfcd1f12ca6cb65819e1d5896951dba23a",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 9606
+    },
+    "logs/native-fg-detail.json": {
+      "sha256": "74e344ccead47b4f361c37046ac4c65fcdc85af50d9e92218fdf5a66d16608ff",
+      "classification": "newOnProductCommitA22230a",
+      "bytes": 23775
+    },
+    "logs/native-fg-run.log": {
+      "sha256": "3d95b210440f984c37e9e0a2ec464e9774c452341eaa9fd25b4bf148c7311643",
+      "classification": "newOnProductCommitA22230a",
+      "bytes": 2050
+    },
+    "logs/native-fg-summary.json": {
+      "sha256": "4613158da5246d21ecc0f147b22317c54a95ef9350c3d2db765a4e7679696b64",
+      "classification": "newOnProductCommitA22230a",
+      "bytes": 16204
+    },
+    "logs/native-run.log": {
+      "sha256": "6c5eac73d983e5a176226cfa84d640a2ac9c1f9424e5c459d2da7068fcd05958",
+      "classification": "historicalPriorRoundArtifactUnmodified",
+      "bytes": 3741
+    },
+    "logs/native-summary.json": {
+      "sha256": "0d352822651fa5cfb6c4bcee485819abd258fbf44a9c3850d7b90d862c6a519e",
+      "classification": "updatedOnEvidenceCommitForA22230a",
+      "bytes": 19092
+    },
+    "logs/nav-parity.json": {
+      "sha256": "ff0750ce6a379046b6d2eca4f2339b549aea55dbb6f0fc640e3303707afd14ff",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 3158
+    },
+    "logs/options-menu-900.json": {
+      "sha256": "1cd629196f24becddeb6a747b163f13da4565360f2164f1e91d267f9bbedfa18",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 475
+    },
+    "logs/red-green-mutation-summary.json": {
+      "sha256": "e5fafec02db22746c5e7df7626180d5c23621487cc3d3a02a721ed2cee76e1a4",
+      "classification": "historicalPriorRoundArtifactUnmodified",
+      "bytes": 1794
+    },
+    "logs/row-body-click.json": {
+      "sha256": "8a006caf4b542328728c623a3de352567f22a1c8bc9b146287b29dd0d03c81d7",
+      "classification": "historicalPriorRoundArtifactUnmodified",
+      "bytes": 7532
+    },
+    "logs/single-frames.json": {
+      "sha256": "fad1bf3c3cf38c8504b0d57da547d3e2006c3d6aec5e5e9b3a6d36bd873320a0",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 1895
+    },
+    "logs/swift-build.log": {
+      "sha256": "6fc53360c57feb7a037fe82b80628bf3d2e68819419e18bb5707b403aeb839f7",
+      "classification": "rebuiltOnProductCommitA22230a",
+      "bytes": 133
+    },
+    "logs/swift-test.log": {
+      "sha256": "2d764825d85efc0897025be288ce6e91cb9688feedaaea45dc9298db20d001fb",
+      "classification": "rebuiltOnProductCommitA22230a",
+      "bytes": 205991
+    },
+    "logs/tdd-green-focused.log": {
+      "sha256": "21acaec9881588f962df2790264d24ee37c2ea1fbd2e22414c6f0f434676970f",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 18223
+    },
+    "logs/tdd-red-preimplementation.log": {
+      "sha256": "5192f5469691c0e3eb0fd84412e7a6d0f539281481c204b160b937711321d39c",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 25762
+    },
+    "logs/xcodegen.log": {
+      "sha256": "243b0037d351d07e45167b3bf75d7f52c19c0efd4aaf7d5a7712a05b7469b2dc",
+      "classification": "reusedByteIdenticalFromF9eb050",
+      "bytes": 186
+    }
+  }
 }

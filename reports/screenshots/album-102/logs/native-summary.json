@@ -1,353 +1,713 @@
 {
+  "productCommitSHA": "a22230a4db8a97b91016887dba3e9d26cc6c4dfb",
+  "branchHeadBeforeEvidence": "f9eb050000e3404273f563e4b4729e6d86c7351b",
+  "inputMode": "Foreground short-session synthetic HID events (CGEvent posted to cghidEventTap) into one isolated Demo key window; physical hardware input NOT exercised; silent WAV media, no audible sound claimed",
+  "singleInstanceForegroundSession": true,
   "allPassed": false,
+  "totalChecks": 25,
+  "passedChecks": 24,
+  "failedChecks": 0,
+  "unverifiedChecks": 1,
   "checks": [
     {
+      "name": "AC2 native 1000x800 secondary 19pt, target 36pt, playlist 100pt",
+      "status": "passed",
+      "ok": true,
       "detail": {
-        "actions": {
-          "play": {
-            "help": "play album",
-            "inner": {
-              "bottom": 348,
-              "h": 36,
-              "right": 320.5,
-              "w": 96.5,
-              "x": 224,
-              "y": 312
-            },
-            "innerBasis": "axMinus3Halo",
-            "label": null,
-            "raw": {
-              "bottom": 351,
-              "h": 42,
-              "right": 323.5,
-              "w": 102.5,
-              "x": 221,
-              "y": 309
-            },
-            "text": "play album"
-          },
-          "playlist": {
-            "help": "Add album to playlist (Shift+F10)",
-            "inner": {
-              "bottom": 348,
-              "h": 36,
-              "right": 604,
-              "w": 100,
-              "x": 504,
-              "y": 312
-            },
-            "innerBasis": "rawExactFrame",
-            "label": null,
-            "raw": {
-              "bottom": 348,
-              "h": 36,
-              "right": 604,
-              "w": 100,
-              "x": 504,
-              "y": 312
-            },
-            "text": "Add album to playlist"
-          },
-          "queue": {
-            "help": "add to queue",
-            "inner": {
-              "bottom": 348,
-              "h": 36,
-              "right": 486.0,
-              "w": 84.5,
-              "x": 401.5,
-              "y": 312
-            },
-            "innerBasis": "axMinus3Halo",
-            "label": null,
-            "raw": {
-              "bottom": 351,
-              "h": 42,
-              "right": 489.0,
-              "w": 90.5,
-              "x": 398.5,
-              "y": 309
-            },
-            "text": "add to queue"
-          },
-          "shuffle": {
-            "help": "shuffle",
-            "inner": {
-              "bottom": 348,
-              "h": 36,
-              "right": 383.5,
-              "w": 45,
-              "x": 338.5,
-              "y": 312
-            },
-            "innerBasis": "axMinus3Halo",
-            "label": null,
-            "raw": {
-              "bottom": 351,
-              "h": 42,
-              "right": 386.5,
-              "w": 51,
-              "x": 335.5,
-              "y": 309
-            },
-            "text": "shuffle"
-          }
+        "secondaryFontSize": 19,
+        "actionHeight": 36,
+        "playlistWidth": 100,
+        "playlistInner": {
+          "x": 640,
+          "y": 420,
+          "w": 100,
+          "h": 36,
+          "bottom": 456,
+          "right": 740
         },
-        "errors": [],
-        "firstRowInnerY": 348
-      },
-      "name": "1440x700 compact wide-short plan drives 36pt actions and 100pt playlist without overlap",
-      "ok": true,
-      "status": "passed"
+        "shuffleInnerW": 45,
+        "queueInnerW": 84.5,
+        "artistInnerX": 360,
+        "expectedRightColumnX": 360,
+        "firstRowInnerY": 484,
+        "fifthRowInnerBottom": 764,
+        "errors": []
+      }
     },
     {
-      "detail": {
-        "failed": []
-      },
-      "name": "1279/1280 x 799/800 and 1440x799 action plan boundary frames pass",
+      "name": "AC2 native 1279x799 secondary 19pt, target 36pt, playlist 100pt",
+      "status": "passed",
       "ok": true,
-      "status": "passed"
+      "detail": {
+        "secondaryFontSize": 19,
+        "actionHeight": 36,
+        "playlistWidth": 100,
+        "playlistInner": {
+          "x": 488,
+          "y": 411,
+          "w": 100,
+          "h": 36,
+          "bottom": 447,
+          "right": 588
+        },
+        "shuffleInnerW": 45,
+        "queueInnerW": 84.5,
+        "artistInnerX": 208,
+        "expectedRightColumnX": 208,
+        "firstRowInnerY": 447,
+        "fifthRowInnerBottom": 727,
+        "errors": []
+      }
     },
     {
-      "detail": {
-        "count": 32,
-        "failed": []
-      },
-      "name": "boundary sweep all 32 width/height critical-side states pass on new commit",
+      "name": "AC2 native 1279x800 secondary 19pt, target 36pt, playlist 100pt",
+      "status": "passed",
       "ok": true,
-      "status": "passed"
+      "detail": {
+        "secondaryFontSize": 19,
+        "actionHeight": 36,
+        "playlistWidth": 100,
+        "playlistInner": {
+          "x": 640,
+          "y": 420,
+          "w": 100,
+          "h": 36,
+          "bottom": 456,
+          "right": 740
+        },
+        "shuffleInnerW": 45,
+        "queueInnerW": 84.5,
+        "artistInnerX": 360,
+        "expectedRightColumnX": 360,
+        "firstRowInnerY": 484,
+        "fifthRowInnerBottom": 764,
+        "errors": []
+      }
     },
     {
-      "detail": {
-        "inlinePresent": false,
-        "standalonePresent": false,
-        "titleHelp": "The Unbearable Lightness of Being Awake at 4 A.M. (Deluxe Edition) [2024 Remaster]",
-        "titleLabel": null
-      },
-      "name": "omitted edition keeps full original-case title help and AX label with no edition elements",
+      "name": "AC2 native 1280x799 secondary 21pt, target 36pt, playlist 100pt",
+      "status": "passed",
       "ok": true,
-      "status": "passed"
+      "detail": {
+        "secondaryFontSize": 21,
+        "actionHeight": 36,
+        "playlistWidth": 100,
+        "playlistInner": {
+          "x": 517.5,
+          "y": 411,
+          "w": 100,
+          "h": 36,
+          "bottom": 447,
+          "right": 617.5
+        },
+        "shuffleInnerW": 49.5,
+        "queueInnerW": 93.5,
+        "artistInnerX": 224,
+        "expectedRightColumnX": 224,
+        "firstRowInnerY": 447,
+        "fifthRowInnerBottom": 727,
+        "errors": []
+      }
     },
     {
-      "detail": {
-        "editionHelp": "Deluxe Edition · 2024 Remaster",
-        "editionLabel": null,
-        "editionRole": "AXStaticText",
-        "inlinePresent": false,
-        "standaloneY": 214,
-        "titleBottom": 213.5,
-        "titleLabel": null
-      },
-      "name": "standalone edition is its own AX element with original-case help and AX label (B=168)",
+      "name": "AC2 native 1280x800 secondary 21pt, target 44pt, playlist 110pt",
+      "status": "passed",
       "ok": true,
-      "status": "passed"
+      "detail": {
+        "secondaryFontSize": 21,
+        "actionHeight": 44,
+        "playlistWidth": 110,
+        "playlistInner": {
+          "x": 681,
+          "y": 412,
+          "w": 110,
+          "h": 44,
+          "bottom": 456,
+          "right": 791
+        },
+        "shuffleInnerW": 49.5,
+        "queueInnerW": 93.5,
+        "artistInnerX": 376,
+        "expectedRightColumnX": 376,
+        "firstRowInnerY": 484,
+        "fifthRowInnerBottom": 764,
+        "errors": []
+      }
     },
     {
+      "name": "AC2 native 1440x700 secondary 21pt, target 36pt, playlist 100pt",
+      "status": "passed",
+      "ok": true,
       "detail": {
-        "artistRight": 490.5,
-        "inlineHelp": "Deluxe Edition · 2024 Remaster",
-        "inlineLabel": null,
-        "inlineW": 206.5,
-        "inlineX": 503.5,
-        "playlistX": 1040,
-        "size": [
-          1180,
-          640
+        "secondaryFontSize": 21,
+        "actionHeight": 36,
+        "playlistWidth": 100,
+        "playlistInner": {
+          "x": 517.5,
+          "y": 312,
+          "w": 100,
+          "h": 36,
+          "bottom": 348,
+          "right": 617.5
+        },
+        "shuffleInnerW": 49.5,
+        "queueInnerW": 93.5,
+        "artistInnerX": 224,
+        "expectedRightColumnX": 224,
+        "firstRowInnerY": 348,
+        "fifthRowInnerBottom": 628,
+        "errors": []
+      }
+    },
+    {
+      "name": "AC2 native 1440x800 secondary 21pt, target 44pt, playlist 110pt",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "secondaryFontSize": 21,
+        "actionHeight": 44,
+        "playlistWidth": 110,
+        "playlistInner": {
+          "x": 681,
+          "y": 412,
+          "w": 110,
+          "h": 44,
+          "bottom": 456,
+          "right": 791
+        },
+        "shuffleInnerW": 49.5,
+        "queueInnerW": 93.5,
+        "artistInnerX": 376,
+        "expectedRightColumnX": 376,
+        "firstRowInnerY": 484,
+        "fifthRowInnerBottom": 764,
+        "errors": []
+      }
+    },
+    {
+      "name": "900x600 geometry and 56pt rows unchanged",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "window": [
+          900,
+          600
+        ],
+        "rowCount": 11,
+        "firstRowInnerY": 248,
+        "fifthRowInnerBottom": 528,
+        "rowHeights": [
+          56
+        ],
+        "backInnerBottom": 120,
+        "actionH": 36,
+        "playlistW": 100,
+        "ok": true
+      }
+    },
+    {
+      "name": "900x600 shows exactly 5 complete 56pt rows above MiniPlayer",
+      "status": "passed",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "name": "AC3 short title hit box = visible text bounds and click inside plays once",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "titleInner": {
+          "x": 72,
+          "y": 263,
+          "w": 92,
+          "h": 26,
+          "bottom": 289,
+          "right": 164
+        },
+        "titleText": "After Hours",
+        "fullTextW": 91.85,
+        "transportAfter": "Pause",
+        "selectedRows": [
+          "a01-06"
+        ],
+        "focusAfter": "album-track-title-a01-06",
+        "miniTitle": "After Hours"
+      }
+    },
+    {
+      "name": "AC3 rightBlank single click at same y selects only, zero play requests",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "point": [
+          437.5,
+          332.0
+        ],
+        "rowY": [
+          304,
+          319
+        ],
+        "buttonsContaining": [],
+        "transportBefore": "Play",
+        "transportAfter": "Play",
+        "selectedRows": [
+          "a01-01"
         ]
-      },
-      "name": "inline edition is its own AX element with original-case help and AX label (B<168)",
-      "ok": true,
-      "status": "passed"
+      }
     },
     {
-      "detail": {
-        "editionHelp": "Deluxe Edition · 2024 Remaster",
-        "editionLabel": null
-      },
-      "name": "wide 1440x900 standalone edition original-case help and AX label",
+      "name": "AC3 number single click at same y selects only, zero play requests",
+      "status": "passed",
       "ok": true,
-      "status": "passed"
+      "detail": {
+        "point": [
+          46,
+          332.0
+        ],
+        "rowY": [
+          304,
+          319
+        ],
+        "buttonsContaining": [],
+        "transportBefore": "Play",
+        "transportAfter": "Play",
+        "selectedRows": [
+          "a01-01"
+        ]
+      }
     },
     {
+      "name": "AC3 gap single click at same y selects only, zero play requests",
+      "status": "passed",
+      "ok": true,
       "detail": {
-        "attemptsSummary": [
+        "point": [
+          66,
+          332.0
+        ],
+        "rowY": [
+          304,
+          319
+        ],
+        "buttonsContaining": [],
+        "transportBefore": "Play",
+        "transportAfter": "Play",
+        "selectedRows": [
+          "a01-01"
+        ]
+      }
+    },
+    {
+      "name": "AC3 aboveLineBox single click at same y selects only, zero play requests",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "point": [
+          82,
+          364
+        ],
+        "rowY": [
+          360,
+          375
+        ],
+        "buttonsContaining": [],
+        "transportBefore": "Play",
+        "transportAfter": "Play",
+        "selectedRows": [
+          "a01-09"
+        ]
+      }
+    },
+    {
+      "name": "AC3 title double-click and row-body double-click each play target",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "titleDblPlayedTarget": true,
+        "bodyDblPlayedTarget": true
+      }
+    },
+    {
+      "name": "AC3 drag on title never plays",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "transportAfter": "Play",
+        "selectedAfter": [
+          "a01-10"
+        ]
+      }
+    },
+    {
+      "name": "AC3 command/shift multi-select preserved with zero playback requests",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "afterCmdTitle": [
+          "a01-06",
+          "a01-01"
+        ],
+        "afterShiftNumber": [
+          "a01-06",
+          "a01-01",
+          "a01-09"
+        ],
+        "transportAfter": "Play"
+      }
+    },
+    {
+      "name": "AC3 row Return on focused row plays once and does not open menu",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "focusVerified": true,
+        "focusedBefore": "album-track-title-a01-10",
+        "expectedFocus": "album-track-title-a01-10",
+        "transportBefore": "Play",
+        "transportAfter": "Pause",
+        "selectedAfter": [
+          "a01-10"
+        ],
+        "menuOpenAfter": false
+      }
+    },
+    {
+      "name": "AC3 options Return opens only menu, Esc dismisses and restores focus to options",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "optPresentBeforeFocus": true,
+        "focusedBeforeReturn": "album-song-options-a01-09",
+        "focusMatch": true,
+        "menuOpenAfterReturn": true,
+        "menuTitles": [
+          "Play Now",
+          "Play Next",
+          "Add to Queue",
+          "Add to Playlist",
+          "Go to Artist"
+        ],
+        "menuRolesAfterReturn": 1,
+        "transportWithMenuOpen": "Play",
+        "menuOpenAfterEsc": false,
+        "menuRolesAfterEsc": 0,
+        "focusAfterEsc": "album-song-options-a01-09"
+      }
+    },
+    {
+      "name": "AC3 right-click menu opens, duration fixed, arrow keys + Return execute once and close menu",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "menuOpen": true,
+        "titles": [
+          "Play Now",
+          "Play Next",
+          "Add to Queue",
+          "Add to Playlist",
+          "Go to Artist"
+        ],
+        "enabled": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "durBefore": 835.5,
+        "durWithMenu": 835.5,
+        "durAfterReturn": 835.5,
+        "arrows": [
           {
-            "outcome": "not_verified_delivery_or_selection",
-            "playbackUnchanged": true,
-            "selectedAfter": [],
-            "strategy": "axhelper CGEvent postToPid left-click-at"
+            "step": 1,
+            "highlighted": "Play Next",
+            "menuOpen": true
           },
           {
-            "outcome": "not_verified_delivery_or_selection",
-            "playbackUnchanged": true,
-            "selectedAfter": [],
-            "strategy": "orca computer click window coordinate background"
+            "step": 2,
+            "highlighted": "Add to Queue",
+            "menuOpen": true
           }
         ],
-        "finalStatus": "unverified"
-      },
-      "name": "pure row-body click selects target row without increasing playback requests",
-      "ok": false,
-      "status": "unverified"
-    }
-  ],
-  "failedChecks": 0,
-  "frontmostPidSamples": [
-    32555,
-    32555,
-    32555,
-    32555,
-    32555,
-    32555,
-    32555,
-    32555
-  ],
-  "lifecycle": [
-    {
-      "detail": {
-        "afterFrontmost": 32555,
-        "beforeFrontmost": 32555,
-        "restoredFrontmost": false
-      },
-      "event": "isolated launch pid=18521",
-      "ok": true
-    },
-    {
-      "detail": {
-        "remainingPids": []
-      },
-      "event": "isolated instance closed pid=18521",
-      "ok": true
-    },
-    {
-      "detail": {
-        "afterFrontmost": 32555,
-        "beforeFrontmost": 32555,
-        "restoredFrontmost": false
-      },
-      "event": "isolated launch pid=19222",
-      "ok": true
-    },
-    {
-      "detail": {
-        "remainingPids": []
-      },
-      "event": "isolated instance closed pid=19222",
-      "ok": true
-    },
-    {
-      "detail": {
-        "afterFrontmost": 32555,
-        "beforeFrontmost": 32555,
-        "restoredFrontmost": false
-      },
-      "event": "isolated launch pid=19283",
-      "ok": true
-    },
-    {
-      "detail": {
-        "remainingPids": []
-      },
-      "event": "isolated instance closed pid=19283",
-      "ok": true
-    },
-    {
-      "detail": {
-        "finalFrontmost": 32555,
-        "pgrep": ""
-      },
-      "event": "no Reborn Zune process left running at end and foreground owner never taken",
-      "ok": true
-    }
-  ],
-  "lifecycleAllOk": true,
-  "passedChecks": 7,
-  "productCommitSHA": "db6ebe7abb1c83edfa4b26dc69a62dce9934c6ac",
-  "reusedEvidence": {
-    "evidenceCommitSHA": "215e4b3d4c6232da904c1144c6eefbf8edb02f09",
-    "items": [
-      {
-        "logs": [
-          "logs/options-menu-900.json"
-        ],
-        "status": "passed",
-        "summary": "options menu via background click after selection exposes contextual items with no Remove from Playlist; duration x fixed before/selected/menu; AXCancel closes menu and restores exact options focus"
-      },
-      {
-        "logs": [
-          "logs/missing-track-menu.json"
-        ],
-        "status": "passed",
-        "summary": "missing track renders MISSING label and menu disables Play Now / Play Next / Add to Queue with no playlist removal"
-      },
-      {
-        "logs": [
-          "logs/focus-900-before.json",
-          "logs/focus-900-returned.json",
-          "logs/focus-1100-before.json",
-          "logs/focus-1100-returned.json",
-          "logs/focus-1440-before.json",
-          "logs/focus-1440-returned.json"
-        ],
-        "status": "passed",
-        "summary": "Artist return at 900x600 / 1100x700 / 1440x900 restores exact row, nonzero scroll and exact options focus (asserted before toast dismissal)"
-      },
-      {
-        "logs": [
-          "logs/nav-parity.json"
-        ],
-        "status": "passed",
-        "summary": "Album and same-width Artist Pivot/back identical across 900/999/1000/1100/1440 widths (default PivotNav/ResonantBackRow metrics unchanged)"
-      },
-      {
-        "logs": [
-          "logs/multi-disc-boundaries.json"
-        ],
-        "status": "passed",
-        "summary": "Multi-disc 14-size sweep (999/1000 x 600,615,616,640,644,668,800): 13 compact states keep five cross-disc rows complete; non-compact 1000x800 keeps wide layout"
-      },
-      {
-        "logs": [
-          "logs/header-geometry.json",
-          "logs/single-frames.json",
-          "logs/long-en-frames.json",
-          "logs/cjk-frames.json",
-          "logs/multi-disc-frames.json"
-        ],
-        "status": "passed",
-        "summary": "Duration x fixed on selection and compact header geometry of reused baselines"
+        "chosenItem": "Add to Queue",
+        "transportBeforeReturn": "Play",
+        "transportAfterReturn": "Play",
+        "menuOpenAfterReturn": false,
+        "focusAfterReturn": "album-track-title-a01-01",
+        "rawMenuElements": [
+          {
+            "role": "AXMenu",
+            "text": null,
+            "y": 327,
+            "focused": false,
+            "selected": false
+          },
+          {
+            "role": "AXMenuItem",
+            "text": "Play Now",
+            "y": 332,
+            "focused": false,
+            "selected": true
+          },
+          {
+            "role": "AXMenuItem",
+            "text": "Play Next",
+            "y": 356,
+            "focused": false,
+            "selected": false
+          },
+          {
+            "role": "AXMenuItem",
+            "text": "Add to Queue",
+            "y": 380,
+            "focused": false,
+            "selected": false
+          },
+          {
+            "role": "AXMenuItem",
+            "text": "Add to Playlist",
+            "y": 404,
+            "focused": false,
+            "selected": false
+          },
+          {
+            "role": "AXMenu",
+            "text": null,
+            "y": 902,
+            "focused": false,
+            "selected": false
+          },
+          {
+            "role": "AXMenuItem",
+            "text": "four covers",
+            "y": 902,
+            "focused": false,
+            "selected": false
+          },
+          {
+            "role": "AXMenuItem",
+            "text": "three covers",
+            "y": 902,
+            "focused": false,
+            "selected": false
+          },
+          {
+            "role": "AXMenuItem",
+            "text": "two covers",
+            "y": 902,
+            "focused": false,
+            "selected": false
+          },
+          {
+            "role": "AXMenuItem",
+            "text": "one cover",
+            "y": 902,
+            "focused": false,
+            "selected": false
+          },
+          {
+            "role": "AXMenuItem",
+            "text": "empty",
+            "y": 902,
+            "focused": false,
+            "selected": false
+          },
+          {
+            "role": "AXMenuItem",
+            "text": null,
+            "y": 902,
+            "focused": false,
+            "selected": false
+          },
+          {
+            "role": "AXMenuItem",
+            "text": "New Playlist…",
+            "y": 902,
+            "focused": false,
+            "selected": false
+          },
+          {
+            "role": "AXMenuItem",
+            "text": "Go to Artist",
+            "y": 428,
+            "focused": false,
+            "selected": false
+          }
+        ]
       }
-    ],
-    "productCommitSHA": "a74eac36d8a6b23b912ecba3b659e63de10ff1ba",
-    "reason": "Code paths governing these checks were not modified between a74eac3 and db6ebe7 (track row tap/menu rendering, collectionMenuEntries, focus/scroll persistence and restoration, disc numbering rules, back/pivot default layout values). Files remain byte-identical to commit 215e4b3."
-  },
-  "supersededInvalidChecks": [
+    },
     {
-      "invalidated": true,
-      "priorName": "row container click applies selected trait and stays on album",
-      "priorReportedOk": true,
-      "reason": "Element-index click landed on collectionTitleButton (focus album-track-title-a01-02) and requested playback (mini player — -> Cadence). Never valid as row-body select-without-play evidence. Prior allPassed 42/42 is superseded by this file (7 passed / 1 unverified / 0 failed for current-commit product checks, allPassed false due to 1 unverified).",
-      "sourceArchive": "logs/prior-round-a74eac3/native-summary.json"
+      "name": "AC3 Shift+F10 on focused row exposes identical menu and Esc closes it",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "focusBefore": "album-track-title-a01-01",
+        "focusMatch": true,
+        "titles": [
+          "Play Now",
+          "Play Next",
+          "Add to Queue",
+          "Add to Playlist",
+          "Go to Artist"
+        ],
+        "enabled": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "open": true,
+        "openAfterEsc": false,
+        "focusAfterEsc": "album-song-options-a01-01"
+      }
+    },
+    {
+      "name": "AC3 long title truncated: hit box < full text, right-end plays once and adjacent outside selects only",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "windowW": 340,
+        "text": "After Hours",
+        "fullTextW": 91.85,
+        "hitBoxW": 88,
+        "hitBoxH": 26,
+        "rightEdgePlays": true,
+        "outsidePointX": 165,
+        "outsideSelectsOnly": true
+      }
+    },
+    {
+      "name": "Artist row modifier multi-select regression (no playback)",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "points": [
+          [
+            127,
+            400.0
+          ],
+          [
+            127,
+            456.0
+          ]
+        ],
+        "buttonsAtPoints": [
+          [],
+          []
+        ],
+        "selectedElements": [
+          {
+            "id": null,
+            "role": "AXGroup",
+            "w": 1026,
+            "h": 62,
+            "text": "After Hours, Wayne Holloway, 3"
+          },
+          {
+            "id": null,
+            "role": "AXGroup",
+            "w": 1026,
+            "h": 62,
+            "text": "Cathode, Wayne Holloway, 3:51"
+          }
+        ],
+        "transport": "Play",
+        "artistTitleCount": 11
+      }
+    },
+    {
+      "name": "Playlist multi-select and Option+Down reorder regression",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "points": [
+          [
+            127,
+            393
+          ],
+          [
+            127,
+            449
+          ]
+        ],
+        "buttonsAtPoints": [
+          [],
+          []
+        ],
+        "focusAfterPlainClick": "playlist-track-title-E8A8C6FE-5188-43A7-A4A0-CA86C12C880C",
+        "focusBeforeOptDown": "playlist-track-title-E8A8C6FE-5188-43A7-A4A0-CA86C12C880C",
+        "multiSelectedIds": [
+          "playlist-entry-E8A8C6FE-5188-43A7-A4A0-CA86C12C880C",
+          "playlist-entry-CCCB755A-AC15-4ACD-B8E4-51D034CE3121"
+        ],
+        "beforeOptDown": [
+          "Play Cathode",
+          "Play Time and Space",
+          "Play After Hours",
+          "Play Pavilion"
+        ],
+        "afterOptDown": [
+          "Play Time and Space",
+          "Play Cathode",
+          "Play After Hours",
+          "Play Pavilion"
+        ]
+      }
+    },
+    {
+      "name": "Playlist native drag-to-reorder regression",
+      "status": "unverified",
+      "ok": false,
+      "detail": {
+        "before": [
+          "Play Time and Space",
+          "Play Cathode",
+          "Play After Hours",
+          "Play Pavilion"
+        ],
+        "after": [
+          "Play Time and Space",
+          "Play Cathode",
+          "Play After Hours",
+          "Play Pavilion"
+        ],
+        "changed": false
+      }
     }
   ],
-  "totalChecks": 8,
-  "unverifiedChecks": 1,
   "unverifiedNativeItems": [
     {
-      "currentRoundStatus": "unverified",
-      "detailLog": "logs/row-body-click.json",
-      "item": "pure row-body click selects without playback",
-      "reason": "Point verified outside all button frames; two background delivery strategies returned tool ok:true but left selection [] and playback unchanged (delivery to non-key SwiftUI tap gesture not confirmed). Row selection semantics covered by unit tests."
-    },
-    {
-      "currentRoundStatus": "unverified",
-      "item": "right-click .contextMenu opened natively",
-      "reason": "Background right-click refused by tool / macOS context-menu routing on non-key window; context menu shares collectionMenuEntries (ResonantTrackRow.swift) and unit tests pass."
-    },
-    {
-      "currentRoundStatus": "unverified",
-      "item": "physical/synthetic keyboard Shift+F10, arrow traversal, Return-on-row, Esc menu dismissal in background",
-      "reason": "Key events route through key window; stealing foreground forbidden. Covered by passing unit tests (ResonantButtonKeyboardTests, Wave2TrackInteractionTests, etc.)."
+      "item": "Playlist native drag-to-reorder via synthetic HID drag",
+      "reason": "Two materially different synthetic drag strategies (short hold and 500 ms hold with 16-step interpolation) left playlist order unchanged; stopped per CODING_STANDARDS retry limit. Covered by passing unit tests (PlaylistInteractionTests insertion/drop parity, PlaylistStoreTests moveEntry) and native Option+Down keyboard reorder passed.",
+      "evidence": "logs/native-fg-detail.json playlistDrag"
     }
+  ],
+  "physicalInputVerified": false,
+  "audiblePlaybackVerified": false,
+  "abortedOnFocusLoss": false,
+  "focusPauses": [],
+  "frontmostBefore": {
+    "frontmostPid": 99690,
+    "frontmostBundle": "com.stablyai.orca"
+  },
+  "frontmostAfterRestore": {
+    "frontmostPid": 99690,
+    "frontmostBundle": "com.stablyai.orca"
+  },
+  "focusRestoredToOriginal": true,
+  "remainingAppProcesses": [],
+  "lifecycleAllOk": true,
+  "reusedEvidence": [
+    "Missing-track menu disabling (logs/missing-track-menu.json, byte-identical to f9eb050; menu entry enable logic unchanged)",
+    "Three-size Artist return focus/scroll restoration (logs/focus-900/1100/1440-{before,returned}.json, byte-identical to f9eb050; AlbumScreen focus persistence/restoration code unchanged)",
+    "Options menu items and AXCancel focus return (logs/options-menu-900.json, byte-identical to f9eb050; options Button untouched)",
+    "Five-width Album/Artist nav parity (logs/nav-parity.json, byte-identical to f9eb050; PivotNav restored to 63a03ff and back row width metrics unchanged; also re-verified at back bottom 148/120 on a22230a)",
+    "Multi-disc boundary and frame logs (logs/multi-disc-*.json, byte-identical to f9eb050; disc numbering and 56pt rows unchanged)",
+    "14 unchanged screenshot PNGs byte-identical to f9eb050 (plus 3 other unchanged PNGs among the 17 byte-identical files listed in evidence-provenance.json)"
+  ],
+  "supersededInvalidChecks": [
+    "Prior a74eac3 row-container click pass counted inside 42/42 (already archived invalid in logs/prior-round-a74eac3/)",
+    "Prior f9eb050 row-body-click background unverified attempt (archived byte-identical in logs/prior-round-f9eb050/; replaced by passing foreground native right-blank click checks on a22230a)"
   ]
 }
