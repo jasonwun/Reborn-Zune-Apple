@@ -1,0 +1,78 @@
+{
+  "appFocusedAfterReturnBeforeToastDismiss": "album-song-options-a01-01",
+  "backOnAlbum": true,
+  "bannerGoneInScreenshot": true,
+  "commonRestoredFocusIdentifiers": [
+    "album-song-options-a01-01"
+  ],
+  "focusMatch": true,
+  "focusedTrackControlsAfterReturnBeforeToastDismiss": [
+    "album-song-options-a01-01"
+  ],
+  "inputNote": "Foreground isolated single instance: real body click + real Tab to options, real Return opens menu, AXPress on Go to Artist item, AXPress on Back button; focus and scroll read via AX after settle before any toast dismissal.",
+  "ok": true,
+  "onArtistVisited": true,
+  "pressMenuItemOK": true,
+  "rowFramesReturned": [
+    [
+      "album-track-a01-06",
+      252
+    ],
+    [
+      "album-track-a01-01",
+      308
+    ],
+    [
+      "album-track-a01-09",
+      364
+    ],
+    [
+      "album-track-a01-10",
+      420
+    ],
+    [
+      "album-track-a01-05",
+      476
+    ],
+    [
+      "album-track-a01-08",
+      532
+    ],
+    [
+      "album-track-a01-03",
+      588
+    ],
+    [
+      "album-track-a01-07",
+      644
+    ],
+    [
+      "album-track-a01-04",
+      700
+    ],
+    [
+      "album-track-a01-11",
+      756
+    ],
+    [
+      "album-track-a01-02",
+      812
+    ]
+  ],
+  "rowsMatch": true,
+  "scrollBarValueAfterToastDismiss": 0.3333333333333333,
+  "scrollBarValueBefore": 0.3333333333333333,
+  "scrollBarValueReturned": 0.3333333333333333,
+  "scrollMatch": true,
+  "size": [
+    1100,
+    700
+  ],
+  "window": {
+    "cgID": 79260,
+    "h": 700,
+    "w": 1100,
+    "x": 60,
+    "y": 80
+  }
+}

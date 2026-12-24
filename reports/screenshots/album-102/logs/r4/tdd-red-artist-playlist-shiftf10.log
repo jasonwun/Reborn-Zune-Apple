@@ -1,0 +1,16 @@
+$ xctest artist/playlist Shift+F10 pre-fix (exit 1)
+Test Suite 'Selected tests' started at 2026-12-23 22:47:33.466.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-23 22:47:33.467.
+Test Suite 'AlbumActionAndTitleHitTests' started at 2026-12-23 22:47:33.467.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testArtistAndPlaylistTitleShiftF10StillOpensOptionsMenu]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:618: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testArtistAndPlaylistTitleShiftF10StillOpensOptionsMenu] : XCTAssertEqual failed: ("0") is not equal to ("1") - artist title Shift+F10 opens options menu once; got 0
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:620: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testArtistAndPlaylistTitleShiftF10StillOpensOptionsMenu] : XCTAssertTrue failed - contextual menu items shown
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:618: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testArtistAndPlaylistTitleShiftF10StillOpensOptionsMenu] : XCTAssertEqual failed: ("0") is not equal to ("1") - playlist title Shift+F10 opens options menu once; got 0
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:620: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testArtistAndPlaylistTitleShiftF10StillOpensOptionsMenu] : XCTAssertTrue failed - contextual menu items shown
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testArtistAndPlaylistTitleShiftF10StillOpensOptionsMenu]' failed (2.020 seconds).
+Test Suite 'AlbumActionAndTitleHitTests' failed at 2026-12-23 22:47:35.487.
+	 Executed 1 test, with 4 failures (0 unexpected) in 2.020 (2.020) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-23 22:47:35.487.
+	 Executed 1 test, with 4 failures (0 unexpected) in 2.020 (2.020) seconds
+Test Suite 'Selected tests' failed at 2026-12-23 22:47:35.487.
+	 Executed 1 test, with 4 failures (0 unexpected) in 2.020 (2.022) seconds

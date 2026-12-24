@@ -1,0 +1,46 @@
+$ Pre-fix RED: final focus tests run against HEAD AlbumActionMenu.swift and ResonantTrackRow.swift (a22230a)
+$ xctest testTitleShiftF10RealMenuEscRestoresTitleFocus (exit 1)
+Test Suite 'Selected tests' started at 2026-12-23 22:35:23.242.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-23 22:35:23.243.
+Test Suite 'AlbumActionAndTitleHitTests' started at 2026-12-23 22:35:23.243.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testTitleShiftF10RealMenuEscRestoresTitleFocus]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:805: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testTitleShiftF10RealMenuEscRestoresTitleFocus] : XCTAssertTrue failed - after Esc row 2 title focus flags restored; got title=[false, false] options=[false, true]
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:808: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testTitleShiftF10RealMenuEscRestoresTitleFocus] : XCTAssertEqualWithAccuracy failed: ("764.0") is not equal to ("40.0") +/- ("0.5") - firstResponder minX
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:808: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testTitleShiftF10RealMenuEscRestoresTitleFocus] : XCTAssertEqualWithAccuracy failed: ("56.0") is not equal to ("71.0") +/- ("0.5") - firstResponder minY
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:808: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testTitleShiftF10RealMenuEscRestoresTitleFocus] : XCTAssertEqualWithAccuracy failed: ("84.0") is not equal to ("105.0") +/- ("0.5") - firstResponder width
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:808: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testTitleShiftF10RealMenuEscRestoresTitleFocus] : XCTAssertEqualWithAccuracy failed: ("56.0") is not equal to ("26.0") +/- ("0.5") - firstResponder height
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:809: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testTitleShiftF10RealMenuEscRestoresTitleFocus] : XCTAssertFalse failed
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testTitleShiftF10RealMenuEscRestoresTitleFocus]' failed (2.035 seconds).
+Test Suite 'AlbumActionAndTitleHitTests' failed at 2026-12-23 22:35:25.278.
+	 Executed 1 test, with 6 failures (0 unexpected) in 2.035 (2.035) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-23 22:35:25.278.
+	 Executed 1 test, with 6 failures (0 unexpected) in 2.035 (2.035) seconds
+Test Suite 'Selected tests' failed at 2026-12-23 22:35:25.278.
+	 Executed 1 test, with 6 failures (0 unexpected) in 2.035 (2.036) seconds
+
+$ xctest testOptionsReturnAndShiftF10RealMenuEscRestoresOptionsFocus (exit 0)
+Test Suite 'Selected tests' started at 2026-12-23 22:35:25.347.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-23 22:35:25.348.
+Test Suite 'AlbumActionAndTitleHitTests' started at 2026-12-23 22:35:25.348.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testOptionsReturnAndShiftF10RealMenuEscRestoresOptionsFocus]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testOptionsReturnAndShiftF10RealMenuEscRestoresOptionsFocus]' passed (2.796 seconds).
+Test Suite 'AlbumActionAndTitleHitTests' passed at 2026-12-23 22:35:28.145.
+	 Executed 1 test, with 0 failures (0 unexpected) in 2.796 (2.797) seconds
+Test Suite 'RebornZuneCoreTests.xctest' passed at 2026-12-23 22:35:28.145.
+	 Executed 1 test, with 0 failures (0 unexpected) in 2.796 (2.797) seconds
+Test Suite 'Selected tests' passed at 2026-12-23 22:35:28.145.
+	 Executed 1 test, with 0 failures (0 unexpected) in 2.796 (2.797) seconds
+
+$ xctest testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus (exit 0)
+Test Suite 'Selected tests' started at 2026-12-23 22:35:28.252.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-23 22:35:28.253.
+Test Suite 'AlbumActionAndTitleHitTests' started at 2026-12-23 22:35:28.253.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus]' passed (4.023 seconds).
+Test Suite 'AlbumActionAndTitleHitTests' passed at 2026-12-23 22:35:32.277.
+	 Executed 1 test, with 0 failures (0 unexpected) in 4.023 (4.023) seconds
+Test Suite 'RebornZuneCoreTests.xctest' passed at 2026-12-23 22:35:32.277.
+	 Executed 1 test, with 0 failures (0 unexpected) in 4.023 (4.023) seconds
+Test Suite 'Selected tests' passed at 2026-12-23 22:35:32.277.
+	 Executed 1 test, with 0 failures (0 unexpected) in 4.023 (4.025) seconds
+
