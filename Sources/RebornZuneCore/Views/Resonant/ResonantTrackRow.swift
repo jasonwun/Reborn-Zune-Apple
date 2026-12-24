@@ -13,7 +13,7 @@ public enum CollectionTrackRowLayout {
     public static let albumLineHeight: CGFloat = 22
     public static let optionsWidth: CGFloat = 84
 
-    static func measuredTitleWidth(_ title: String, size: CGFloat) -> CGFloat {
+    fileprivate static func measuredTitleWidth(_ title: String, size: CGFloat) -> CGFloat {
         ResonantFontRegistrar.ensureRegistered()
         let font = NSFont(name: "BarlowCondensed-Regular", size: size) ?? .systemFont(ofSize: size)
         let line = CTLineCreateWithAttributedString(NSAttributedString(string: title, attributes: [.font: font]))
@@ -220,6 +220,8 @@ public struct ResonantTrackRow: View {
     @State private var optionsFocused = false
     @State private var titleInteraction = TrackTitleInteractionState()
     @State private var rowContextMenuAnchor = AlbumMenuAnchor()
+    @State private var rowContextMonitorRef = RowContextMonitorRef()
+    @State private var localOptionsFocusRequest: UInt = 0
     @FocusState private var focused: Bool
     @FocusState private var removeFocused: Bool
     @Environment(\.resonantWindowSize) private var windowSize
@@ -389,6 +391,7 @@ public struct ResonantTrackRow: View {
                 selected ? ResonantColors.surfaceElevated : hovering ? palette.hoverBackground.color : Color.clear
                 if variant == .album {
                     albumRowBodyPointerLayer
+                    RowContextMenuMonitor(ref: rowContextMonitorRef, onRightMouseDown: handleRowRightMouseDown)
                 }
             }
         }
@@ -523,29 +526,117 @@ public struct ResonantTrackRow: View {
         .help(track.title)
         .overlay {
             TrackRowPointerLayer(
-                role: .title, disabled: disabled,
-                onTitleActivate: albumTitleButtonAction,
-                onSelect: { onSelect?() },
-                onBodyPlay: { if !disabled { onPlay?() } },
-                onFocusRow: { focused = true },
-                onContextMenu: presentAlbumContextMenu)
+                role: .title,
+                onSingleClick: { modifiers in
+                    if modifiers.contains(.command) || modifiers.contains(.shift) {
+                        onSelect?()
+                    } else if !disabled {
+                        onPlay?()
+                    } else {
+                        onSelect?()
+                    }
+                },
+                onDoubleClick: nil,
+                onFocusRow: { focused = true })
         }
     }
 
     private var albumRowBodyPointerLayer: some View {
         TrackRowPointerLayer(
-            role: .rowBody, disabled: disabled,
-            onTitleActivate: {},
-            onSelect: { onSelect?() },
-            onBodyPlay: { if !disabled { onPlay?() } },
-            onFocusRow: { focused = true },
-            onContextMenu: presentAlbumContextMenu)
+            role: .rowBody,
+            onSingleClick: { _ in onSelect?() },
+            onDoubleClick: { if !disabled { onPlay?() } },
+            onFocusRow: { focused = true })
     }
 
-    private func presentAlbumContextMenu(_ view: NSView, _ windowPoint: NSPoint) {
-        rowContextMenuAnchor.presentContextMenu(
-            title: "options", entries: collectionMenuEntries, in: view,
-            windowPoint: windowPoint, onDismiss: { focused = true })
+    private var rowMenuHandler: (() -> Void)? {
+        variant == .album ? { presentContextMenuFromRowKey() } : nil
+    }
+
+    private func presentContextMenuFromRowKey() {
+        guard let rowView = rowContextMonitorRef.view else { return }
+        let localPoint = titleMenuPoint(in: rowView)
+        presentRowContextMenu(in: rowView, localPoint: localPoint, origin: .title, restorePriorResponder: true)
+    }
+
+    private func titleMenuPoint(in rowView: NSView) -> NSPoint {
+        guard let rect = rowKeyViewRect(in: rowView, height: CollectionTrackRowLayout.albumTitleLineHeight),
+              let content = rowView.window?.contentView else { return NSPoint(x: 40, y: 28) }
+        let local = rowView.convert(rect, from: content)
+        return NSPoint(x: local.minX, y: local.minY - 4)
+    }
+
+    private func rowKeyViewRect(in rowView: NSView, height: CGFloat, width: CGFloat? = nil) -> CGRect? {
+        guard let window = rowView.window, let content = window.contentView else { return nil }
+        let rowRect = rowView.convert(rowView.bounds, to: content)
+        func find(_ v: NSView) -> CGRect? {
+            if v.acceptsFirstResponder, String(describing: type(of: v)) == "KeyViewProxy" {
+                let f = v.convert(v.bounds, to: content)
+                let center = NSPoint(x: f.midX, y: f.midY)
+                if abs(f.height - height) < 1.0, rowRect.contains(center),
+                   width == nil || abs(f.width - width!) < 1.0 { return f }
+            }
+            for sub in v.subviews { if let m = find(sub) { return m } }
+            return nil
+        }
+        return find(content)
+    }
+
+    private func handleRowRightMouseDown(_ rowView: NSView, _ localPoint: NSPoint) {
+        var origin: RowMenuFocusOrigin = .title
+        if let optionsView = rowContextMonitorRef.optionsView, optionsView.window === rowView.window {
+            let optLocal = rowView.convert(optionsView.bounds, from: optionsView)
+            if optLocal.contains(localPoint) { origin = .options }
+        }
+        presentRowContextMenu(in: rowView, localPoint: localPoint, origin: origin)
+    }
+
+    private func presentRowContextMenu(
+        in view: NSView, localPoint: NSPoint, origin: RowMenuFocusOrigin, restorePriorResponder: Bool = false
+    ) {
+        let entries = collectionMenuEntries
+        let priorResponder = restorePriorResponder ? view.window?.firstResponder as? NSView : nil
+        DispatchQueue.main.async { [rowContextMenuAnchor, weak view, weak priorResponder] in
+            rowContextMenuAnchor.present(
+                title: "options", entries: entries, at: localPoint, in: view,
+                onDismiss: { [weak view, weak priorResponder] in
+                    self.restoreContextMenuFocus(origin: origin, rowView: view, priorResponder: priorResponder)
+                })
+        }
+    }
+
+    private func restoreContextMenuFocus(origin: RowMenuFocusOrigin, rowView: NSView?, priorResponder: NSView? = nil) {
+        switch origin {
+        case .title:
+            focused = true
+            guard let window = (priorResponder ?? rowView)?.window else { return }
+            if let priorResponder {
+                let applyPrior = {
+                    if window.firstResponder !== priorResponder { window.makeFirstResponder(priorResponder) }
+                }
+                applyPrior()
+                DispatchQueue.main.async(execute: applyPrior)
+                return
+            }
+            if let rowView, let rect = rowKeyViewRect(in: rowView, height: CollectionTrackRowLayout.albumTitleLineHeight) {
+                restoreAppKitFocus(in: window, matching: rect)
+                DispatchQueue.main.async { restoreAppKitFocus(in: window, matching: rect) }
+            }
+        case .options:
+            localOptionsFocusRequest &+= 1
+            guard let rowView, let window = rowView.window else { return }
+            let rect: CGRect?
+            if let optionsView = rowContextMonitorRef.optionsView, optionsView.window === window {
+                rect = optionsView.convert(optionsView.bounds, to: window.contentView)
+            } else {
+                rect = rowKeyViewRect(
+                    in: rowView, height: resolvedRowHeight, width: CollectionTrackRowLayout.optionsWidth)
+            }
+            if let rect {
+                restoreAppKitFocus(in: window, matching: rect)
+                DispatchQueue.main.async { restoreAppKitFocus(in: window, matching: rect) }
+            }
+        }
     }
 
     private func selectOrPlay() {
@@ -591,12 +682,14 @@ public struct ResonantTrackRow: View {
                 height: resolvedRowHeight,
                 entries: collectionMenuEntries,
                 rowFocused: focused,
-                focusRequest: optionsFocusRequest,
+                focusRequest: optionsFocusRequest + localOptionsFocusRequest,
                 onFocusChange: { focused in
                     optionsFocused = focused
                     onOptionsFocusChange(focused)
-                }
+                },
+                onRowMenu: rowMenuHandler
             )
+            .background(OptionsFrameRefView(ref: rowContextMonitorRef))
             .artistGestureExcluded()
             .opacity(showsActions ? 1 : 0)
             .allowsHitTesting(showsActions)
@@ -771,6 +864,77 @@ private struct ResonantTrackRowTapBehavior: ViewModifier {
 }
 
 
+private enum RowMenuFocusOrigin {
+    case title
+    case options
+}
+
+private final class RowContextMonitorRef {
+    weak var view: NSView?
+    weak var optionsView: NSView?
+}
+
+private struct OptionsFrameRefView: NSViewRepresentable {
+    let ref: RowContextMonitorRef
+
+    func makeNSView(context: Context) -> NSView {
+        let view = RightClickMonitorNSView()
+        ref.optionsView = view
+        return view
+    }
+
+    func updateNSView(_ view: NSView, context: Context) {
+        ref.optionsView = view
+    }
+}
+
+private final class RightClickMonitorNSView: NSView {
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+}
+
+private struct RowContextMenuMonitor: NSViewRepresentable {
+    let ref: RowContextMonitorRef
+    let onRightMouseDown: (NSView, NSPoint) -> Void
+
+    final class Coordinator {
+        var monitor: Any?
+        weak var view: NSView?
+        var onRightMouseDown: ((NSView, NSPoint) -> Void)?
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeNSView(context: Context) -> NSView {
+        let view = RightClickMonitorNSView()
+        context.coordinator.view = view
+        context.coordinator.onRightMouseDown = onRightMouseDown
+        ref.view = view
+        install(context.coordinator)
+        return view
+    }
+
+    func updateNSView(_ view: NSView, context: Context) {
+        context.coordinator.view = view
+        context.coordinator.onRightMouseDown = onRightMouseDown
+        ref.view = view
+    }
+
+    private func install(_ coordinator: Coordinator) {
+        coordinator.monitor = NSEvent.addLocalMonitorForEvents(matching: .rightMouseDown) { event in
+            guard let view = coordinator.view, let window = view.window,
+                  event.window == window, !view.isHiddenOrHasHiddenAncestor else { return event }
+            let local = view.convert(event.locationInWindow, from: nil)
+            guard view.bounds.contains(local) else { return event }
+            MainActor.assumeIsolated { coordinator.onRightMouseDown?(view, local) }
+            return nil
+        }
+    }
+
+    static func dismantleNSView(_ view: NSView, coordinator: Coordinator) {
+        if let monitor = coordinator.monitor { NSEvent.removeMonitor(monitor) }
+    }
+}
+
 enum TrackRowPointerRole {
     case title
     case rowBody
@@ -778,12 +942,9 @@ enum TrackRowPointerRole {
 
 final class TrackRowPointerNSView: NSView {
     var role: TrackRowPointerRole = .title
-    var disabled = false
-    var onTitleActivate: (() -> Void)?
-    var onSelect: (() -> Void)?
-    var onBodyPlay: (() -> Void)?
-    var onFocusRow: (() -> Void)?
-    var onContextMenu: ((NSView, NSPoint) -> Void)?
+    fileprivate var onSingleClick: ((NSEvent.ModifierFlags) -> Void)?
+    fileprivate var onDoubleClick: (() -> Void)?
+    fileprivate var onFocusRow: (() -> Void)?
 
     private var downPoint: NSPoint?
     private var hasDragged = false
@@ -809,36 +970,19 @@ final class TrackRowPointerNSView: NSView {
         let dragged = hasDragged
         defer { downPoint = nil; hasDragged = false }
         guard !dragged else { return }
-        let modifiers = event.modifierFlags
-        switch role {
-        case .title:
-            if modifiers.contains(.command) || modifiers.contains(.shift) {
-                onSelect?()
-            } else if event.clickCount <= 1 {
-                onTitleActivate?()
-            }
-        case .rowBody:
-            if event.clickCount <= 1 {
-                onSelect?()
-            } else if event.clickCount == 2 {
-                onBodyPlay?()
-            }
+        if event.clickCount == 2 {
+            onDoubleClick?()
+        } else if event.clickCount <= 1 {
+            onSingleClick?(event.modifierFlags)
         }
-    }
-
-    override func rightMouseDown(with event: NSEvent) {
-        onContextMenu?(self, event.locationInWindow)
     }
 }
 
 private struct TrackRowPointerLayer: NSViewRepresentable {
     let role: TrackRowPointerRole
-    let disabled: Bool
-    let onTitleActivate: () -> Void
-    let onSelect: () -> Void
-    let onBodyPlay: () -> Void
+    let onSingleClick: (NSEvent.ModifierFlags) -> Void
+    let onDoubleClick: (() -> Void)?
     let onFocusRow: () -> Void
-    let onContextMenu: (NSView, NSPoint) -> Void
 
     func makeNSView(context: Context) -> NSView {
         let view = TrackRowPointerNSView()
@@ -854,12 +998,9 @@ private struct TrackRowPointerLayer: NSViewRepresentable {
 
     private func apply(_ view: TrackRowPointerNSView) {
         view.role = role
-        view.disabled = disabled
-        view.onTitleActivate = onTitleActivate
-        view.onSelect = onSelect
-        view.onBodyPlay = onBodyPlay
+        view.onSingleClick = onSingleClick
+        view.onDoubleClick = onDoubleClick
         view.onFocusRow = onFocusRow
-        view.onContextMenu = onContextMenu
     }
 }
 

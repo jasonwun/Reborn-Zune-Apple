@@ -1,6 +1,9 @@
 import SwiftUI
 
 struct ResonantHeroButton: View {
+    static func fontSize(forHeight height: CGFloat) -> CGFloat { height == 36 ? 17 : 18 }
+    static func horizontalPadding(forHeight height: CGFloat) -> CGFloat { height == 36 ? 16 : 20 }
+
     let title: String
     let primary: Bool
     let height: CGFloat
@@ -10,9 +13,9 @@ struct ResonantHeroButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(ResonantFont.display(height == 36 ? 17 : 18, weight: .medium))
+                .font(ResonantFont.display(Self.fontSize(forHeight: height), weight: .medium))
                 .foregroundColor(primary ? ResonantColors.onAccent : ResonantColors.ink)
-                .padding(.horizontal, height == 36 ? 16 : 20)
+                .padding(.horizontal, Self.horizontalPadding(forHeight: height))
                 .frame(height: height)
                 .background(primary
                             ? (hovering ? ResonantColors.accentHover : ResonantColors.accent)

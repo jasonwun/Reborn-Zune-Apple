@@ -134,22 +134,25 @@ enum AlbumDetailLayout {
         return NSAttributedString(string: text, attributes: [.font: font]).size().width
     }
 
-    static func halfPointUp(_ width: CGFloat) -> CGFloat { (width * 2).rounded(.up) / 2 }
+    static func pixelCeil(_ width: CGFloat, scale: CGFloat) -> CGFloat {
+        ceil(width * scale - 0.0001) / scale
+    }
 
     static func actionRowWidth(
         windowSize: CGSize,
         hasPlaylistActions: Bool,
+        pixelScale: CGFloat = NSScreen.main?.backingScaleFactor ?? 2,
         measure: ((String, CGFloat) -> CGFloat)? = nil
     ) -> CGFloat {
         let measureLabel = measure ?? { AlbumDetailLayout.measureActionText($0, size: $1) }
         let actionHeight = AlbumDetailActionLayout.buttonSize(windowSize: windowSize)
         let secondarySize = AlbumDetailActionLayout.secondaryFontSize(windowWidth: windowSize.width)
         let playlistBox = AlbumDetailActionLayout.playlistButtonWidth(windowSize: windowSize)
-        let playSize: CGFloat = actionHeight == 36 ? 17 : 18
-        let playPadding: CGFloat = actionHeight == 36 ? 32 : 40
-        let play = halfPointUp(measureLabel("play album", playSize)) + playPadding
-        let shuffle = halfPointUp(measureLabel("shuffle", secondarySize))
-        let queue = halfPointUp(measureLabel("add to queue", secondarySize))
+        let playSize = ResonantHeroButton.fontSize(forHeight: actionHeight)
+        let playPadding = ResonantHeroButton.horizontalPadding(forHeight: actionHeight) * 2
+        let play = pixelCeil(measureLabel("play album", playSize) + playPadding, scale: pixelScale)
+        let shuffle = pixelCeil(measureLabel("shuffle", secondarySize), scale: pixelScale)
+        let queue = pixelCeil(measureLabel("add to queue", secondarySize), scale: pixelScale)
         let itemCount: CGFloat = hasPlaylistActions ? 4 : 3
         return play + shuffle + queue + (hasPlaylistActions ? playlistBox : 0)
             + (itemCount - 1) * AlbumDetailActionLayout.actionSpacing
@@ -160,6 +163,7 @@ enum AlbumDetailLayout {
         artist: String,
         hasPlaylistActions: Bool = true,
         windowSize: CGSize,
+        pixelScale: CGFloat = NSScreen.main?.backingScaleFactor ?? 2,
         measureTitle: (String, CGFloat, Bool) -> CGFloat,
         measureUI: (String, CGFloat) -> CGFloat
     ) -> AlbumHeaderPlan {
@@ -172,7 +176,7 @@ enum AlbumDetailLayout {
             - cover - columnGap)
         let actionHeight = AlbumDetailActionLayout.buttonSize(windowSize: windowSize)
         let actionsWidth = actionRowWidth(
-            windowSize: windowSize, hasPlaylistActions: hasPlaylistActions)
+            windowSize: windowSize, hasPlaylistActions: hasPlaylistActions, pixelScale: pixelScale)
         let split = HomeTitleFitter.split(title)
         let isCJK = HomeTitleFitter.containsCJK(split.main)
         let mainTitle = isCJK ? split.main : split.main.lowercased()

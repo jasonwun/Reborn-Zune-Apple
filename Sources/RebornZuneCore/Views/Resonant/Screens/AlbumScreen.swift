@@ -45,6 +45,7 @@ public struct AlbumScreen: View {
     @State private var focusedTrackID: String?
     @FocusState private var artistCreditFocused: Bool
     @Environment(\.resonantWindowSize) private var windowSize
+    @Environment(\.displayScale) private var displayScale
 
     public init(album: Album, spacing: ResonantSpacing,
                 engine: PlaybackEngine,
@@ -293,6 +294,7 @@ public struct AlbumScreen: View {
             artist: album.albumArtist,
             hasPlaylistActions: playlistActions != nil,
             windowSize: windowSize,
+            pixelScale: displayScale,
             measureTitle: { text, size, isCJK in
                 HomeTitleTypography.width(text, size: size, isCJK: isCJK, light: true)
             },

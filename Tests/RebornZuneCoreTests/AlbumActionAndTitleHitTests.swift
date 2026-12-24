@@ -41,11 +41,10 @@ final class AlbumActionAndTitleHitTests: XCTestCase {
     }
 
     private func regularFontWidth(_ text: String, size: CGFloat) -> CGFloat {
+        ResonantFontRegistrar.ensureRegistered()
         let font = NSFont(name: "BarlowCondensed-Regular", size: size) ?? .systemFont(ofSize: size)
         return NSAttributedString(string: text, attributes: [.font: font]).size().width
     }
-
-    private func halfPointUp(_ value: CGFloat) -> CGFloat { (value * 2).rounded(.up) / 2 }
 
     private func makeAlbum(title: String = "Long Island City", trackTitles: [String]? = nil) -> Album {
         let names = trackTitles ?? (0..<11).map { $0 == 0 ? "Undertow" : "Track \($0)" }
@@ -58,10 +57,10 @@ final class AlbumActionAndTitleHitTests: XCTestCase {
         return Album(id: "a01", title: title, albumArtist: "Wayne Holloway", year: 2024, tracks: tracks)
     }
 
-    private func makeHeaderPlan(size: CGSize) -> AlbumHeaderPlan {
+    private func makeHeaderPlan(size: CGSize, pixelScale: CGFloat = NSScreen.main?.backingScaleFactor ?? 2) -> AlbumHeaderPlan {
         AlbumDetailLayout.headerPlan(
             title: "Long Island City", artist: "Wayne Holloway", hasPlaylistActions: true,
-            windowSize: size,
+            windowSize: size, pixelScale: pixelScale,
             measureTitle: { HomeTitleTypography.width($0, size: $1, isCJK: $2, light: true) },
             measureUI: { self.regularFontWidth($0, size: $1) })
     }
@@ -86,6 +85,25 @@ final class AlbumActionAndTitleHitTests: XCTestCase {
             XCTAssertEqual(plan.secondaryFontSize, font, "secondaryFontSize at \(size)")
             XCTAssertEqual(plan.actionHeight, height, "actionHeight at \(size)")
             XCTAssertEqual(plan.playlistButtonWidth, playlistWidth, "playlistButtonWidth at \(size)")
+        }
+    }
+
+    func testActionRowWidthUsesBackingPixelGridCeilingNotHardcodedHalfPoint() {
+        let synthetic: (String, CGFloat) -> CGFloat = { _, _ in 50.25 }
+        let scale1 = AlbumDetailLayout.actionRowWidth(
+            windowSize: CGSize(width: 1280, height: 799), hasPlaylistActions: true,
+            pixelScale: 1, measure: synthetic)
+        let scale2 = AlbumDetailLayout.actionRowWidth(
+            windowSize: CGSize(width: 1280, height: 799), hasPlaylistActions: true,
+            pixelScale: 2, measure: synthetic)
+        XCTAssertEqual(scale1, CGFloat(51 * 3 + 32 + 100 + 54), "1x rounds each label width up to whole points plus integer play padding")
+        XCTAssertEqual(scale2, CGFloat(50.5 * 3 + 32 + 100 + 54), "2x rounds each label width up to half points plus integer play padding")
+
+        for size in [CGSize(width: 1280, height: 799), CGSize(width: 1440, height: 700)] {
+            let oneX = makeHeaderPlan(size: size, pixelScale: 1).actionRowWidth
+            let twoX = makeHeaderPlan(size: size, pixelScale: 2).actionRowWidth
+            XCTAssertEqual(oneX, 395.0, "1x rendered span at \(size) is 97 + 50 + 94 + 100 + 54")
+            XCTAssertEqual(twoX, 393.5, "2x rendered span at \(size) is 96.5 + 49.5 + 93.5 + 100 + 54")
         }
     }
 
@@ -144,21 +162,23 @@ final class AlbumActionAndTitleHitTests: XCTestCase {
                 XCTFail("expected exactly 4 deduplicated action outer frames at \(size), got \(frames)")
                 continue
             }
+            let scale = w.backingScaleFactor
+            let scaledPlan = makeHeaderPlan(size: size, pixelScale: scale)
             let play = frames[0], shuffle = frames[1], queue = frames[2], playlist = frames[3]
             XCTAssertEqual(playlist.width, plan.playlistButtonWidth, accuracy: 0.5, "rendered playlist button width at \(size)")
             XCTAssertEqual(playlist.height, plan.actionHeight, accuracy: 0.5, "rendered playlist button height at \(size)")
-            let expectedShuffleW = halfPointUp(regularFontWidth("shuffle", size: plan.secondaryFontSize))
-            let expectedQueueW = halfPointUp(regularFontWidth("add to queue", size: plan.secondaryFontSize))
-            XCTAssertEqual(shuffle.width, expectedShuffleW, accuracy: 1.0, "rendered shuffle width matches secondary font size at \(size)")
-            XCTAssertEqual(queue.width, expectedQueueW, accuracy: 1.0, "rendered queue width matches secondary font size at \(size)")
-            let expectedPlayW = halfPointUp(NSAttributedString(string: "play album", attributes: [.font: NSFont(name: "BarlowCondensed-Medium", size: plan.actionHeight == 36 ? 17 : 18)!]).size().width) + (plan.actionHeight == 36 ? 32 : 40)
-            XCTAssertEqual(play.width, expectedPlayW, accuracy: 1.0, "rendered play button width at \(size)")
+            let expectedShuffleW = AlbumDetailLayout.pixelCeil(regularFontWidth("shuffle", size: plan.secondaryFontSize), scale: scale)
+            let expectedQueueW = AlbumDetailLayout.pixelCeil(regularFontWidth("add to queue", size: plan.secondaryFontSize), scale: scale)
+            XCTAssertEqual(shuffle.width, expectedShuffleW, "rendered shuffle width matches secondary font size at \(size)")
+            XCTAssertEqual(queue.width, expectedQueueW, "rendered queue width matches secondary font size at \(size)")
+            let expectedPlayW = AlbumDetailLayout.pixelCeil(NSAttributedString(string: "play album", attributes: [.font: NSFont(name: "BarlowCondensed-Medium", size: ResonantHeroButton.fontSize(forHeight: plan.actionHeight))!]).size().width, scale: scale) + (plan.actionHeight == 36 ? 32 : 40)
+            XCTAssertEqual(play.width, expectedPlayW, "rendered play button width at \(size)")
             XCTAssertLessThanOrEqual(shuffle.maxX, queue.minX + 0.5, "shuffle and queue do not overlap at \(size)")
             XCTAssertLessThanOrEqual(queue.maxX, playlist.minX + 0.5, "queue and playlist do not overlap at \(size)")
-            XCTAssertEqual(plan.actionRowWidth, playlist.maxX - play.minX, accuracy: 1.0, "plan actionRowWidth equals rendered span (same-source measurement) at \(size)")
+            XCTAssertEqual(scaledPlan.actionRowWidth, playlist.maxX - play.minX, "plan actionRowWidth equals rendered span (same-source measurement) at \(size)")
             // Font size independence check: rendered label width matches plan.secondaryFontSize, not actionHeight
             let wrongFont: CGFloat = plan.secondaryFontSize == 21 ? 19 : 21
-            XCTAssertNotEqual(shuffle.width, halfPointUp(regularFontWidth("shuffle", size: wrongFont)), accuracy: 1.0)
+            XCTAssertNotEqual(shuffle.width, AlbumDetailLayout.pixelCeil(regularFontWidth("shuffle", size: wrongFont), scale: scale), accuracy: 1.0)
         }
     }
 
@@ -569,68 +589,373 @@ final class AlbumActionAndTitleHitTests: XCTestCase {
         XCTAssertEqual(plays, 0, "missing track body double-click never plays")
     }
 
-    func testRightClickAndShiftF10ExposeSameMenuWithFocusRestorationAndEsc() throws {
-        let track = Music(
-            id: "menu-t", url: URL(fileURLWithPath: "/tmp/menu-t.m4a"), title: "Low Tide",
-            artist: "Marisol", albumArtist: "Marisol", albumTitle: "Low Tide", year: nil,
-            duration: 219, artworkData: nil)
-        var plays = 0
-        var titleFocused = false
-        let trigger = FocusTrigger()
-        let win = host(
-            RowFocusHost(
-                track: track, trigger: trigger,
-                onPlay: { plays += 1 },
-                onRowFocusChange: { titleFocused = $0 },
-                onOptionsFocusChange: { _ in })
-            .environment(\.resonantWindowSize, CGSize(width: 900, height: 600)),
-            size: CGSize(width: 900, height: 56))
-        win.makeKey()
-        trigger.focusRow()
-        pump(0.2)
-        XCTAssertTrue(titleFocused, "row title focused before menu shortcuts")
-        guard let cv = win.contentView, let tf = titleKVPFrame(in: win) else { return XCTFail("missing title frame") }
-        guard installMenuGuard() else { return XCTFail("menu guard failed") }
-        defer { AlbumMenuPresentationState.shared.isOpen = false }
+    private var menuPopUpCancelled: [Bool] = []
 
-        // Right-click via real hit view rightMouseDown dispatch
-        let rcPoint = CGPoint(x: max(tf.maxX + 30, 200), y: tf.midY)
-        let rcHit = cv.hitTest(rcPoint)
-        XCTAssertNotNil(rcHit)
-        let rcEvent = NSEvent.mouseEvent(
-            with: .rightMouseDown, location: cv.convert(rcPoint, to: nil), modifierFlags: [],
-            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: win.windowNumber,
-            context: nil, eventNumber: eventSeq + 1, clickCount: 1, pressure: 1)!
-        eventSeq &+= 1
-        menuPopupCount = 0
-        rcHit?.rightMouseDown(with: rcEvent)
-        pump(0.1)
-        XCTAssertEqual(menuPopupCount, 1, "right-click presents menu once")
-        XCTAssertEqual(plays, 0, "right-click does not play")
-        let rightTitles = lastMenuTitles, rightEnabled = lastMenuEnabled
-        XCTAssertTrue(rightTitles.contains("Play Now") && rightTitles.contains("Play Next") && rightTitles.contains("Add to Queue"), "contextual playback/queue items present")
-        XCTAssertFalse(rightTitles.contains("Remove from Playlist"), "no Playlist-only removal on Album")
-        AlbumMenuPresentationState.shared.isOpen = false
-
-        // Shift+F10 on focused row via key event dispatch (runs local key monitors)
-        menuPopupCount = 0
-        for type in [NSEvent.EventType.keyDown, .keyUp] {
-            let ev = NSEvent.keyEvent(
-                with: type, location: .zero, modifierFlags: [.shift],
-                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: win.windowNumber,
-                context: nil, characters: type == .keyDown ? "\u{F710}" : "", charactersIgnoringModifiers: "\u{F710}",
-                isARepeat: false, keyCode: 109)!
-            NSApp.sendEvent(ev)
-            pump(0.05)
+    func testArtistAndPlaylistTitleShiftF10StillOpensOptionsMenu() throws {
+        let track = Music(id: "ap-sh", url: URL(fileURLWithPath: "/tmp/ap.m4a"), title: "Row Song",
+                          artist: "Artist", albumArtist: "Artist", albumTitle: "Album", year: nil,
+                          duration: 120, artworkData: nil)
+        for variant in [ResonantTrackRow.Variant.artist, .playlist] {
+            window?.orderOut(nil)
+            var plays = 0
+            let row = ResonantTrackRow(
+                variant: variant, number: 1, track: track, onPlay: { plays += 1 }, revealsActions: true)
+            let win = host(
+                row.frame(width: 1000, height: 56).environment(\.resonantWindowSize, CGSize(width: 1000, height: 700)),
+                size: CGSize(width: 1000, height: 56))
+            win.makeKey()
+            pump(0.15)
+            guard let titleK = focusableKVPs(in: win).first(where: { abs(rectInContent($0, win).height - 25) < 2 }) else {
+                return XCTFail("missing title KVP for \(variant)")
+            }
+            win.makeFirstResponder(titleK)
+            pump(0.1)
+            guard installMenuGuard() else { return XCTFail("menu guard failed") }
+            defer { restoreMenuPopup(); AlbumMenuPresentationState.shared.isOpen = false }
+            menuPopupCount = 0
+            NSApp.sendEvent(keyEvent(win, type: .keyDown, keyCode: 109, chars: "\u{F710}", modifiers: [.shift]))
+            pump(0.3)
+            XCTAssertEqual(menuPopupCount, 1, "\(variant) title Shift+F10 opens options menu once; got \(menuPopupCount)")
+            XCTAssertEqual(plays, 0, "Shift+F10 never plays on \(variant)")
+            XCTAssertTrue(lastMenuTitles.contains("Play Now"), "contextual menu items shown")
+            restoreMenuPopup()
+            AlbumMenuPresentationState.shared.isOpen = false
         }
-        pump(0.2)
-        XCTAssertEqual(menuPopupCount, 1, "Shift+F10 on focused row presents menu once; got \(menuPopupCount)")
-        XCTAssertEqual(plays, 0, "Shift+F10 never plays")
-        if menuPopupCount == 1 {
-            XCTAssertEqual(lastMenuTitles, rightTitles, "Shift+F10 menu items identical to right-click menu")
-            XCTAssertEqual(lastMenuEnabled, rightEnabled, "Shift+F10 enabled states match right-click menu")
-        }
-        AlbumMenuPresentationState.shared.isOpen = false
     }
 
+    private final class MenuEscTimerBox: @unchecked Sendable {
+        weak var window: NSWindow?
+        weak var menu: NSMenu?
+        var menuWasOpenAtEsc = false
+        var usedFallbackCancel = false
+        var sendEsc: ((NSWindow) -> Void)?
+    }
+
+    private func installMenuSpyWithEscTimers(box: MenuEscTimerBox) -> Bool {
+        restoreMenuPopup()
+        menuPopupCount = 0
+        lastMenuTitles = []
+        lastMenuEnabled = []
+        menuPopUpCancelled = []
+        let selector = NSSelectorFromString("popUpMenuPositioningItem:atLocation:inView:")
+        guard let method = class_getInstanceMethod(NSMenu.self, selector) else { return false }
+        let originalIMP = method_getImplementation(method)
+        typealias PopUpFn = @convention(c) (NSMenu, Selector, NSMenuItem?, CGPoint, NSView?) -> Bool
+        let originalFn = unsafeBitCast(originalIMP, to: PopUpFn.self)
+        let escBox = box
+        let replacement: @convention(block) (NSMenu, NSMenuItem?, CGPoint, NSView?) -> Bool = { menu, item, loc, view in
+            MainActor.assumeIsolated {
+                self.menuPopupCount += 1
+                let items = menu.items.filter { !$0.isSeparatorItem }
+                self.lastMenuTitles = items.map(\.title)
+                self.lastMenuEnabled = items.map(\.isEnabled)
+            }
+            var localTimers: [Timer] = []
+            MainActor.assumeIsolated { escBox.menu = menu }
+            let t1 = Timer(timeInterval: 0.12, repeats: false) { _ in
+                MainActor.assumeIsolated {
+                    escBox.menuWasOpenAtEsc = AlbumMenuPresentationState.shared.isOpen
+                    if let w = escBox.window { escBox.sendEsc?(w) }
+                }
+            }
+            let t2 = Timer(timeInterval: 0.6, repeats: false) { _ in
+                MainActor.assumeIsolated {
+                    escBox.usedFallbackCancel = true
+                    escBox.menu?.cancelTracking()
+                }
+            }
+            localTimers = [t1, t2]
+            for t in localTimers { RunLoop.main.add(t, forMode: .common) }
+            let result = originalFn(menu, selector, item, loc, view)
+            for t in localTimers { t.invalidate() }
+            MainActor.assumeIsolated { self.menuPopUpCancelled.append(!result) }
+            return result
+        }
+        let replacementImp = imp_implementationWithBlock(replacement)
+        replacementMenuPopupImplementation = replacementImp
+        originalMenuPopupImplementation = originalIMP
+        method_setImplementation(method, replacementImp)
+        return true
+    }
+
+    private func makeEscBox(for w: NSWindow) -> MenuEscTimerBox {
+        let box = MenuEscTimerBox()
+        box.window = w
+        box.sendEsc = { window in
+            let esc = NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                context: nil, characters: "\u{1b}", charactersIgnoringModifiers: "\u{1b}",
+                isARepeat: false, keyCode: 53)!
+            NSApp.sendEvent(esc)
+        }
+        return box
+    }
+
+    private func focusableKVPs(in w: NSWindow) -> [NSView] {
+        var out: [NSView] = []
+        func walk(_ v: NSView) {
+            if v.acceptsFirstResponder, String(describing: type(of: v)) == "KeyViewProxy" {
+                out.append(v)
+            }
+            for s in v.subviews { walk(s) }
+        }
+        if let cv = w.contentView { walk(cv) }
+        return out
+    }
+
+    private func rectInContent(_ v: NSView, _ w: NSWindow) -> CGRect {
+        v.convert(v.bounds, to: w.contentView)
+    }
+
+    private func assertFirstResponderFrame(
+        _ w: NSWindow, equals target: NSView, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        guard let fr = w.firstResponder as? NSView else {
+            XCTFail("window.firstResponder is not an NSView: \(String(describing: w.firstResponder))", file: file, line: line)
+            return
+        }
+        let f = rectInContent(fr, w), t = rectInContent(target, w)
+        XCTAssertEqual(f.minX, t.minX, accuracy: 0.5, "firstResponder minX", file: file, line: line)
+        XCTAssertEqual(f.minY, t.minY, accuracy: 0.5, "firstResponder minY", file: file, line: line)
+        XCTAssertEqual(f.width, t.width, accuracy: 0.5, "firstResponder width", file: file, line: line)
+        XCTAssertEqual(f.height, t.height, accuracy: 0.5, "firstResponder height", file: file, line: line)
+    }
+
+    private final class TwoRowMenuBox {
+        var plays = 0
+        var selects = 0
+        var titleFocus = [false, false]
+        var optionsFocus = [false, false]
+    }
+
+    private struct TwoRowMenuHost: View {
+        let tracks: [Music]
+        let box: TwoRowMenuBox
+        var body: some View {
+            VStack(spacing: 0) {
+                ForEach(Array(tracks.enumerated()), id: \.offset) { idx, track in
+                    ResonantTrackRow(
+                        variant: .album, number: idx + 1, track: track,
+                        onPlay: { box.plays += 1 },
+                        onSelect: { box.selects += 1 },
+                        onOptionsFocusChange: { box.optionsFocus[idx] = $0 },
+                        onRowFocusChange: { box.titleFocus[idx] = $0 },
+                        revealsActions: true
+                    )
+                    .frame(width: 900, height: 56)
+                    .environment(\.resonantWindowSize, CGSize(width: 900, height: 600))
+                }
+            }
+            .frame(width: 900, height: 112)
+        }
+    }
+
+    private func setupTwoRowWindow() -> (NSWindow, TwoRowMenuBox, [NSView], [NSView])? {
+        let tracks = ["First Song", "Second Tune"].enumerated().map { i, name in
+            Music(id: "fr\(i)", url: URL(fileURLWithPath: "/tmp/fr\(i).m4a"), title: name,
+                  artist: "Marisol", albumArtist: "Marisol", albumTitle: "Low Tide", year: nil,
+                  duration: 200, artworkData: nil)
+        }
+        let box = TwoRowMenuBox()
+        let win = host(
+            TwoRowMenuHost(tracks: tracks, box: box),
+            size: CGSize(width: 900, height: 112))
+        win.orderFrontRegardless()
+        win.makeKey()
+        pump(0.25)
+        let kvps = focusableKVPs(in: win)
+        let titles = kvps.filter { abs(rectInContent($0, win).height - 26) < 1 }
+            .sorted { rectInContent($0, win).minY < rectInContent($1, win).minY } // flipped NSHostingView: ascending minY is top row first
+        guard titles.count == 2 else {
+            XCTFail("expected 2 title KVPs, got \(kvps.map { rectInContent($0, win) })")
+            return nil
+        }
+        var options: [NSView] = []
+        for t in titles {
+            let ty = rectInContent(t, win).midY
+            let opt = kvps.first {
+                let f = rectInContent($0, win)
+                return abs(f.width - 84) < 1 && abs(f.height - 56) < 1 && abs(f.midY - ty) < 3
+            }
+            guard let opt else {
+                XCTFail("no options KVP paired to title frame \(rectInContent(t, win))")
+                return nil
+            }
+            options.append(opt)
+        }
+        return (win, box, titles, options)
+    }
+
+    private func focusRowControl(
+        row: Int, options: Bool, in win: NSWindow, box: TwoRowMenuBox, candidates: [NSView]
+    ) -> NSView? {
+        for c in candidates {
+            win.makeFirstResponder(c)
+            pump(0.1)
+            let ok = options ? (box.optionsFocus[row] && !box.titleFocus.contains(true))
+                             : (box.titleFocus[row] && !box.optionsFocus.contains(true))
+            if ok { return c }
+        }
+        return nil
+    }
+
+    private func keyEvent(
+        _ w: NSWindow, type: NSEvent.EventType, keyCode: UInt16,
+        chars: String, modifiers: NSEvent.ModifierFlags = []
+    ) -> NSEvent {
+        NSEvent.keyEvent(
+            with: type, location: .zero, modifierFlags: modifiers,
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: w.windowNumber,
+            context: nil, characters: type == .keyDown ? chars : "",
+            charactersIgnoringModifiers: chars, isARepeat: false, keyCode: keyCode)!
+    }
+
+    func testTitleShiftF10RealMenuEscRestoresTitleFocus() throws {
+        guard let (win, box, titles, options) = setupTwoRowWindow() else { return }
+        let escBox = makeEscBox(for: win)
+        guard installMenuSpyWithEscTimers(box: escBox) else { return XCTFail("spy failed") }
+        guard let focusedTitle = focusRowControl(row: 1, options: false, in: win, box: box, candidates: titles) else {
+            return XCTFail("could not focus row 2 title before Shift+F10")
+        }
+        XCTAssertTrue(box.titleFocus[1] && !box.optionsFocus[1])
+        assertFirstResponderFrame(win, equals: focusedTitle)
+
+        menuPopupCount = 0
+        escBox.menuWasOpenAtEsc = false
+        NSApp.sendEvent(keyEvent(win, type: .keyDown, keyCode: 109, chars: "\u{F710}", modifiers: [.shift]))
+        pump(0.4)
+        NSApp.sendEvent(keyEvent(win, type: .keyUp, keyCode: 109, chars: "\u{F710}", modifiers: [.shift]))
+        pump(0.2)
+
+        XCTAssertTrue(escBox.menuWasOpenAtEsc, "menu was genuinely open before Esc")
+        XCTAssertFalse(escBox.usedFallbackCancel, "Esc itself closed menu without fallback cancelTracking")
+        XCTAssertEqual(menuPopupCount, 1, "Shift+F10 on title presents menu exactly once")
+        XCTAssertEqual(menuPopUpCancelled, [true], "Esc cancelled menu tracking (popUp returned false)")
+        XCTAssertFalse(AlbumMenuPresentationState.shared.isOpen, "menu closed via Esc lifecycle, not test isOpen write")
+        XCTAssertEqual(box.plays, 0, "Shift+F10 + Esc plays nothing")
+        XCTAssertTrue(box.titleFocus[1] && !box.optionsFocus[1],
+                      "after Esc row 2 title focus flags restored; got title=\(box.titleFocus) options=\(box.optionsFocus)")
+        XCTAssertFalse(box.titleFocus[0], "other row title not focused")
+        assertFirstResponderFrame(win, equals: focusedTitle)
+        XCTAssertFalse(win.firstResponder === options[1])
+    }
+
+    func testOptionsReturnAndShiftF10RealMenuEscRestoresOptionsFocus() throws {
+        guard let (win, box, _, options) = setupTwoRowWindow() else { return }
+        let escBox = makeEscBox(for: win)
+        guard installMenuSpyWithEscTimers(box: escBox) else { return XCTFail("spy failed") }
+        guard let focusedOpt = focusRowControl(row: 1, options: true, in: win, box: box, candidates: options) else {
+            return XCTFail("could not focus row 2 options before Return")
+        }
+        XCTAssertTrue(box.optionsFocus[1] && !box.titleFocus[1], "options focused before Return")
+        assertFirstResponderFrame(win, equals: focusedOpt)
+
+        menuPopupCount = 0
+        escBox.menuWasOpenAtEsc = false
+        escBox.usedFallbackCancel = false
+        NSApp.sendEvent(keyEvent(win, type: .keyDown, keyCode: 36, chars: "\r"))
+        pump(0.4)
+        NSApp.sendEvent(keyEvent(win, type: .keyUp, keyCode: 36, chars: "\r"))
+        pump(0.2)
+
+        XCTAssertTrue(escBox.menuWasOpenAtEsc, "options Return menu open before Esc")
+        XCTAssertFalse(escBox.usedFallbackCancel)
+        XCTAssertEqual(menuPopupCount, 1, "options Return opens menu exactly once")
+        XCTAssertEqual(menuPopUpCancelled, [true])
+        XCTAssertFalse(AlbumMenuPresentationState.shared.isOpen)
+        XCTAssertEqual(box.plays, 0, "options Return + Esc never plays")
+        XCTAssertTrue(box.optionsFocus[1] && !box.titleFocus[1], "options focus restored after Return Esc; got title=\(box.titleFocus) opt=\(box.optionsFocus)")
+        assertFirstResponderFrame(win, equals: focusedOpt)
+
+        // Shift+F10 while options itself focused also returns to options
+        menuPopupCount = 0
+        menuPopUpCancelled = []
+        escBox.menuWasOpenAtEsc = false
+        escBox.usedFallbackCancel = false
+        NSApp.sendEvent(keyEvent(win, type: .keyDown, keyCode: 109, chars: "\u{F710}", modifiers: [.shift]))
+        pump(0.4)
+        NSApp.sendEvent(keyEvent(win, type: .keyUp, keyCode: 109, chars: "\u{F710}", modifiers: [.shift]))
+        pump(0.2)
+        XCTAssertTrue(escBox.menuWasOpenAtEsc)
+        XCTAssertFalse(escBox.usedFallbackCancel)
+        XCTAssertEqual(menuPopupCount, 1)
+        XCTAssertEqual(menuPopUpCancelled, [true])
+        XCTAssertFalse(AlbumMenuPresentationState.shared.isOpen)
+        XCTAssertTrue(box.optionsFocus[1] && !box.titleFocus[1])
+        assertFirstResponderFrame(win, equals: focusedOpt)
+    }
+
+    func testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus() throws {
+        guard let (win, box, titles, options) = setupTwoRowWindow() else { return }
+        guard let cv = win.contentView else { return XCTFail("no contentView") }
+        let escBox = makeEscBox(for: win)
+        guard installMenuSpyWithEscTimers(box: escBox) else { return XCTFail("spy failed") }
+
+        func rightClick(at cvPoint: CGPoint) {
+            let loc = cv.convert(cvPoint, to: nil)
+            eventSeq &+= 1
+            let down = NSEvent.mouseEvent(
+                with: .rightMouseDown, location: loc, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: win.windowNumber,
+                context: nil, eventNumber: eventSeq, clickCount: 1, pressure: 1)!
+            eventSeq &+= 1
+            let up = NSEvent.mouseEvent(
+                with: .rightMouseUp, location: loc, modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: win.windowNumber,
+                context: nil, eventNumber: eventSeq, clickCount: 1, pressure: 0)!
+            NSApp.sendEvent(down)
+            pump(0.4)
+            NSApp.sendEvent(up)
+            pump(0.15)
+        }
+
+        // Start with row 1 title focused so returning to row 2 / options requires real restoration
+        XCTAssertNotNil(focusRowControl(row: 0, options: false, in: win, box: box, candidates: titles))
+        XCTAssertTrue(box.titleFocus[0])
+        var expectedTitles: [String]? = nil
+
+        // 1. Right-click row 2 title
+        let tFrame = rectInContent(titles[1], win)
+        menuPopupCount = 0
+        rightClick(at: CGPoint(x: tFrame.minX + 12, y: tFrame.midY))
+        XCTAssertTrue(escBox.menuWasOpenAtEsc && !escBox.usedFallbackCancel)
+        XCTAssertFalse(AlbumMenuPresentationState.shared.isOpen)
+        XCTAssertEqual(menuPopupCount, 1, "right-click on title opens menu once")
+        XCTAssertTrue(lastMenuTitles.contains("Play Now") && lastMenuTitles.contains("Play Next") && lastMenuTitles.contains("Add to Queue"))
+        XCTAssertFalse(lastMenuTitles.contains("Remove from Playlist"))
+        XCTAssertEqual(box.plays, 0, "right-click + Esc on title does not play")
+        XCTAssertEqual(box.selects, 0, "right-click + Esc on title does not select")
+        XCTAssertTrue(box.titleFocus[1] && !box.optionsFocus[1], "right-click title Esc restores row 2 title focus; got \(box.titleFocus) \(box.optionsFocus)")
+        assertFirstResponderFrame(win, equals: titles[1])
+        expectedTitles = lastMenuTitles
+
+        // 2. Right-click row 2 blank space (right of title, left of options)
+        XCTAssertNotNil(focusRowControl(row: 0, options: false, in: win, box: box, candidates: titles))
+        let blankPoint = CGPoint(x: tFrame.maxX + 90, y: tFrame.midY)
+        menuPopupCount = 0
+        escBox.menuWasOpenAtEsc = false
+        rightClick(at: blankPoint)
+        XCTAssertTrue(escBox.menuWasOpenAtEsc && !escBox.usedFallbackCancel)
+        XCTAssertFalse(AlbumMenuPresentationState.shared.isOpen)
+        XCTAssertEqual(menuPopupCount, 1, "right-click on row blank opens menu once")
+        XCTAssertEqual(lastMenuTitles, expectedTitles ?? [], "blank right-click menu matches title right-click menu")
+        XCTAssertEqual(box.plays, 0)
+        XCTAssertTrue(box.titleFocus[1] && !box.optionsFocus[1], "right-click blank Esc restores row 2 title focus; got \(box.titleFocus) \(box.optionsFocus)")
+        assertFirstResponderFrame(win, equals: titles[1])
+
+        // 3. Right-click options button on row 2
+        XCTAssertNotNil(focusRowControl(row: 0, options: false, in: win, box: box, candidates: titles))
+        let oFrame = rectInContent(options[1], win)
+        menuPopupCount = 0
+        escBox.menuWasOpenAtEsc = false
+        rightClick(at: CGPoint(x: oFrame.midX, y: oFrame.midY))
+        XCTAssertTrue(escBox.menuWasOpenAtEsc && !escBox.usedFallbackCancel)
+        XCTAssertFalse(AlbumMenuPresentationState.shared.isOpen)
+        XCTAssertEqual(menuPopupCount, 1, "right-click on options button opens menu once")
+        XCTAssertEqual(lastMenuTitles, expectedTitles ?? [], "options right-click menu matches title right-click menu")
+        XCTAssertEqual(box.plays, 0)
+        XCTAssertTrue(box.optionsFocus[1] && !box.titleFocus[1], "right-click options Esc restores options focus; got title=\(box.titleFocus) opt=\(box.optionsFocus)")
+        assertFirstResponderFrame(win, equals: options[1])
+    }
 }
