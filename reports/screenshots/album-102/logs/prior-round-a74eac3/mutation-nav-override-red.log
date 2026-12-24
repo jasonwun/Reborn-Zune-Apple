@@ -1,0 +1,109 @@
+Mutation 1: narrowed backLinkTop narrow-width inset 12 -> 4 (simulating album-specific nav compression). Restored file byte-identically after run. Exit code was 1.
+
+Building for debugging...
+[2 / 11] RebornZuneCore
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/Screens/AlbumDetailLayout.swift:360:16: warning: immutable value 'edition' was never used; consider replacing with '_' or removing it [#NoUsage]
+358 | 
+359 |         // Two-line compact title paths.
+360 |         if let edition, editionDisplay != nil {
+    |                `- warning: immutable value 'edition' was never used; consider replacing with '_' or removing it [#NoUsage]
+361 |             let withEditionSize: CGFloat = isCJK ? 40 : 48
+362 |             let withEditionLH = lineHeight(for: withEditionSize)
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+[4 / 13] RebornZuneCore
+[8 / 16]
+[9 / 16] RebornZuneCore
+[11 / 12] RebornZuneCore-product
+[11 / 12] RebornZuneCoreTests-product
+[13 / 15] RebornZuneCoreTests-product
+Build complete! (18.80 sec)
+Test Suite 'Selected tests' started at 2026-12-22 01:41:45.551.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-22 01:41:45.552.
+Test Suite 'AlbumDetailHeaderPlanTests' started at 2026-12-22 01:41:45.552.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testCompactDefinitionIsWidthBelow1000OrHeightBelow800]' started.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testCompactDefinitionIsWidthBelow1000OrHeightBelow800]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionDroppedAsWholeFieldWithoutOrphanSeparatorKeepsFullTextForHelpAndAX]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumDetailHeaderPlanTests.swift:232: error: -[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionDroppedAsWholeFieldWithoutOrphanSeparatorKeepsFullTextForHelpAndAX] : XCTAssertEqual failed: ("136.0") is not equal to ("128.0")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumDetailHeaderPlanTests.swift:237: error: -[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionDroppedAsWholeFieldWithoutOrphanSeparatorKeepsFullTextForHelpAndAX] : XCTAssertEqual failed: ("48.0") is not equal to ("44.0")
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionDroppedAsWholeFieldWithoutOrphanSeparatorKeepsFullTextForHelpAndAX]' failed (2.995 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionInlineAllowedOnlyBelowBudget168AndTwoLines]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumDetailHeaderPlanTests.swift:206: error: -[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionInlineAllowedOnlyBelowBudget168AndTwoLines] : XCTAssertEqual failed: ("158.0") is not equal to ("150.0")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumDetailHeaderPlanTests.swift:220: error: -[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionInlineAllowedOnlyBelowBudget168AndTwoLines] : XCTAssertEqual failed: ("176.0") is not equal to ("168.0")
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionInlineAllowedOnlyBelowBudget168AndTwoLines]' failed (0.008 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionOmittedWhenFullFieldTooWideInsteadOfTruncating]' started.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionOmittedWhenFullFieldTooWideInsteadOfTruncating]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionStandaloneRequiredAtBudget168AndAboveNeverInline]' started.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionStandaloneRequiredAtBudget168AndAboveNeverInline]' passed (0.210 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testExact900And1000By600Geometry]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumDetailHeaderPlanTests.swift:66: error: -[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testExact900And1000By600Geometry] : XCTAssertEqual failed: ("112.0") is not equal to ("120.0")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumDetailHeaderPlanTests.swift:67: error: -[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testExact900And1000By600Geometry] : XCTAssertEqual failed: ("136.0") is not equal to ("128.0")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumDetailHeaderPlanTests.swift:68: error: -[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testExact900And1000By600Geometry] : XCTAssertEqual failed: ("136.0") is not equal to ("128.0")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumDetailHeaderPlanTests.swift:72: error: -[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testExact900And1000By600Geometry] : XCTAssertEqualWithAccuracy failed: ("112.0") is not equal to ("120.0") +/- ("0.001")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumDetailHeaderPlanTests.swift:73: error: -[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testExact900And1000By600Geometry] : XCTAssertEqualWithAccuracy failed: ("136.0") is not equal to ("128.0") +/- ("0.001")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumDetailHeaderPlanTests.swift:74: error: -[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testExact900And1000By600Geometry] : XCTAssertEqualWithAccuracy failed: ("192.0") is not equal to ("184.0") +/- ("0.001")
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testExact900And1000By600Geometry]' failed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testExtremelyShortWindowAdaptsTitleToBudgetMinus48]' started.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testExtremelyShortWindowAdaptsTitleToBudgetMinus48]' passed (0.004 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testHeightAndWidthThresholdsOnBothSides]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumDetailHeaderPlanTests.swift:94: error: -[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testHeightAndWidthThresholdsOnBothSides] : XCTAssertEqual failed: ("144.0") is not equal to ("143.0")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumDetailHeaderPlanTests.swift:97: error: -[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testHeightAndWidthThresholdsOnBothSides] : XCTAssertEqual failed: ("175.0") is not equal to ("167.0")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumDetailHeaderPlanTests.swift:98: error: -[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testHeightAndWidthThresholdsOnBothSides] : XCTAssertEqual failed: ("176.0") is not equal to ("168.0")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumDetailHeaderPlanTests.swift:107: error: -[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testHeightAndWidthThresholdsOnBothSides] : XCTAssertEqual failed: ("112.0") is not equal to ("120.0")
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testHeightAndWidthThresholdsOnBothSides]' failed (0.079 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testMultiDiscFiveCompleteSongsAcrossAllRequiredBoundaries]' started.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testMultiDiscFiveCompleteSongsAcrossAllRequiredBoundaries]' passed (0.005 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testNavigationIsFixedByWidthWithoutAlbumOverrides]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumDetailHeaderPlanTests.swift:48: error: -[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testNavigationIsFixedByWidthWithoutAlbumOverrides] : XCTAssertEqual failed: ("84.0") is not equal to ("92.0")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumDetailHeaderPlanTests.swift:49: error: -[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testNavigationIsFixedByWidthWithoutAlbumOverrides] : XCTAssertEqual failed: ("112.0") is not equal to ("120.0")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumDetailHeaderPlanTests.swift:50: error: -[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testNavigationIsFixedByWidthWithoutAlbumOverrides] : XCTAssertEqual failed: ("120.0") is not equal to ("112.0")
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testNavigationIsFixedByWidthWithoutAlbumOverrides]' failed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testSingleLineFirstDropsStatsThenCombinesArtistAndActions]' started.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testSingleLineFirstDropsStatsThenCombinesArtistAndActions]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testSingleLineWithEditionKeepsSubtitleWhenItFitsElseFallsBack]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumDetailHeaderPlanTests.swift:249: error: -[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testSingleLineWithEditionKeepsSubtitleWhenItFitsElseFallsBack] : XCTAssertEqual failed: ("152.0") is not equal to ("144.0")
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testSingleLineWithEditionKeepsSubtitleWhenItFitsElseFallsBack]' failed (0.002 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testTwoLineWithoutEditionUses44LatinAnd36CJKAt900x600]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumDetailHeaderPlanTests.swift:127: error: -[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testTwoLineWithoutEditionUses44LatinAnd36CJKAt900x600] : XCTAssertEqual failed: ("48.0") is not equal to ("44.0")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumDetailHeaderPlanTests.swift:128: error: -[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testTwoLineWithoutEditionUses44LatinAnd36CJKAt900x600] : XCTAssertEqual failed: ("43.0") is not equal to ("40.0")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumDetailHeaderPlanTests.swift:139: error: -[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testTwoLineWithoutEditionUses44LatinAnd36CJKAt900x600] : XCTAssertEqual failed: ("40.0") is not equal to ("36.0")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumDetailHeaderPlanTests.swift:140: error: -[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testTwoLineWithoutEditionUses44LatinAnd36CJKAt900x600] : XCTAssertEqual failed: ("43.0") is not equal to ("39.0")
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testTwoLineWithoutEditionUses44LatinAnd36CJKAt900x600]' failed (0.034 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testWideOtherLayoutsAndActionCopyAreUnchanged]' started.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testWideOtherLayoutsAndActionCopyAreUnchanged]' passed (0.001 seconds).
+Test Suite 'AlbumDetailHeaderPlanTests' failed at 2026-12-22 01:41:48.900.
+	 Executed 14 tests, with 22 failures (0 unexpected) in 3.343 (3.348) seconds
+Test Suite 'Wave2DetailLayoutTests' started at 2026-12-22 01:41:48.900.
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testCompactHeaderTokenAndCollapseThreshold]' started.
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testCompactHeaderTokenAndCollapseThreshold]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testCompactLibraryStatusUsesScrollableCompactInsets]' started.
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testCompactLibraryStatusUsesScrollableCompactInsets]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testCompactTwoLineAlbumHeroAlignsActionAndCoverBottoms]' started.
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testCompactTwoLineAlbumHeroAlignsActionAndCoverBottoms]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testMinimumAlbumMultiDiscKeepsFiveSongRowsWithInlineDiscBoundaries]' started.
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testMinimumAlbumMultiDiscKeepsFiveSongRowsWithInlineDiscBoundaries]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testMinimumAlbumTitlesFitHeaderBudgetThroughPlanner]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/Wave2DetailLayoutTests.swift:92: error: -[RebornZuneCoreTests.Wave2DetailLayoutTests testMinimumAlbumTitlesFitHeaderBudgetThroughPlanner] : XCTAssertEqual failed: ("40.0") is not equal to ("36.0")
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testMinimumAlbumTitlesFitHeaderBudgetThroughPlanner]' failed (0.011 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testMinimumAlbumWindowUsesFixedNavigationAndFiveCompleteRows]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/Wave2DetailLayoutTests.swift:67: error: -[RebornZuneCoreTests.Wave2DetailLayoutTests testMinimumAlbumWindowUsesFixedNavigationAndFiveCompleteRows] : XCTAssertEqual failed: ("84.0") is not equal to ("92.0")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/Wave2DetailLayoutTests.swift:68: error: -[RebornZuneCoreTests.Wave2DetailLayoutTests testMinimumAlbumWindowUsesFixedNavigationAndFiveCompleteRows] : XCTAssertEqual failed: ("112.0") is not equal to ("120.0")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/Wave2DetailLayoutTests.swift:69: error: -[RebornZuneCoreTests.Wave2DetailLayoutTests testMinimumAlbumWindowUsesFixedNavigationAndFiveCompleteRows] : XCTAssertEqual failed: ("136.0") is not equal to ("128.0")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/Wave2DetailLayoutTests.swift:70: error: -[RebornZuneCoreTests.Wave2DetailLayoutTests testMinimumAlbumWindowUsesFixedNavigationAndFiveCompleteRows] : XCTAssertEqual failed: ("136.0") is not equal to ("128.0")
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testMinimumAlbumWindowUsesFixedNavigationAndFiveCompleteRows]' failed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testMinimumWindowTrackViewportFitsSevenRowsAfterCollapse]' started.
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testMinimumWindowTrackViewportFitsSevenRowsAfterCollapse]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testMosaicCellsCanFillTheirTwoCoverRectsWithoutAspectRatioOverflow]' started.
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testMosaicCellsCanFillTheirTwoCoverRectsWithoutAspectRatioOverflow]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testNewPivotAndCompactTrackGeometryMatchesHomeArtboards]' started.
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testNewPivotAndCompactTrackGeometryMatchesHomeArtboards]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testResponsiveDisplayTitlesUseTokenStepsAndCJKRules]' started.
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testResponsiveDisplayTitlesUseTokenStepsAndCJKRules]' passed (0.000 seconds).
+Test Suite 'Wave2DetailLayoutTests' failed at 2026-12-22 01:41:48.914.
+	 Executed 10 tests, with 5 failures (0 unexpected) in 0.013 (0.014) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-22 01:41:48.914.
+	 Executed 24 tests, with 27 failures (0 unexpected) in 3.356 (3.362) seconds
+Test Suite 'Selected tests' failed at 2026-12-22 01:41:48.914.
+	 Executed 24 tests, with 27 failures (0 unexpected) in 3.356 (3.363) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)

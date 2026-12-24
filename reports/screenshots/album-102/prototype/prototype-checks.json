@@ -1,0 +1,489 @@
+{
+  "passed": 16,
+  "failed": 0,
+  "results": [
+    {
+      "name": "layout 900x600",
+      "ok": true,
+      "detail": {
+        "rowHeights": [
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56
+        ],
+        "titleFs": 24,
+        "titleLh": "26px",
+        "titleW": 77.859375,
+        "snumHint": "单击选择，双击播放",
+        "firstRowTop": 248,
+        "ops": [
+          [
+            "play album",
+            17,
+            36,
+            99.7
+          ],
+          [
+            "shuffle",
+            19,
+            36,
+            44.7
+          ],
+          [
+            "add to queue",
+            19,
+            36,
+            84.2
+          ],
+          [
+            "add to playlist",
+            19,
+            36,
+            100
+          ]
+        ],
+        "fifthBottom": 528,
+        "mpTop": 528
+      }
+    },
+    {
+      "name": "layout 1000x800",
+      "ok": true,
+      "detail": {
+        "rowHeights": [
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56
+        ],
+        "titleFs": 24,
+        "titleLh": "26px",
+        "titleW": 77.859375,
+        "snumHint": "单击选择，双击播放",
+        "firstRowTop": 484,
+        "ops": [
+          [
+            "play album",
+            17,
+            36,
+            99.7
+          ],
+          [
+            "shuffle",
+            19,
+            36,
+            44.7
+          ],
+          [
+            "add to queue",
+            19,
+            36,
+            84.2
+          ],
+          [
+            "add to playlist",
+            19,
+            36,
+            100
+          ]
+        ],
+        "fifthBottom": 764,
+        "mpTop": 728
+      }
+    },
+    {
+      "name": "layout 1279x799",
+      "ok": true,
+      "detail": {
+        "rowHeights": [
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56
+        ],
+        "titleFs": 24,
+        "titleLh": "26px",
+        "titleW": 77.859375,
+        "snumHint": "单击选择，双击播放",
+        "firstRowTop": 447,
+        "ops": [
+          [
+            "play album",
+            17,
+            36,
+            99.7
+          ],
+          [
+            "shuffle",
+            19,
+            36,
+            44.7
+          ],
+          [
+            "add to queue",
+            19,
+            36,
+            84.2
+          ],
+          [
+            "add to playlist",
+            19,
+            36,
+            100
+          ]
+        ],
+        "fifthBottom": 727,
+        "mpTop": 727
+      }
+    },
+    {
+      "name": "layout 1279x800",
+      "ok": true,
+      "detail": {
+        "rowHeights": [
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56
+        ],
+        "titleFs": 24,
+        "titleLh": "26px",
+        "titleW": 77.859375,
+        "snumHint": "单击选择，双击播放",
+        "firstRowTop": 484,
+        "ops": [
+          [
+            "play album",
+            17,
+            36,
+            99.7
+          ],
+          [
+            "shuffle",
+            19,
+            36,
+            44.7
+          ],
+          [
+            "add to queue",
+            19,
+            36,
+            84.2
+          ],
+          [
+            "add to playlist",
+            19,
+            36,
+            100
+          ]
+        ],
+        "fifthBottom": 764,
+        "mpTop": 728
+      }
+    },
+    {
+      "name": "layout 1280x799",
+      "ok": true,
+      "detail": {
+        "rowHeights": [
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56
+        ],
+        "titleFs": 24,
+        "titleLh": "26px",
+        "titleW": 77.859375,
+        "snumHint": "单击选择，双击播放",
+        "firstRowTop": 447,
+        "ops": [
+          [
+            "play album",
+            17,
+            36,
+            99.7
+          ],
+          [
+            "shuffle",
+            21,
+            36,
+            49.4
+          ],
+          [
+            "add to queue",
+            21,
+            36,
+            93.1
+          ],
+          [
+            "add to playlist",
+            21,
+            36,
+            100
+          ]
+        ],
+        "fifthBottom": 727,
+        "mpTop": 727
+      }
+    },
+    {
+      "name": "layout 1440x700",
+      "ok": true,
+      "detail": {
+        "rowHeights": [
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56
+        ],
+        "titleFs": 24,
+        "titleLh": "26px",
+        "titleW": 77.859375,
+        "snumHint": "单击选择，双击播放",
+        "firstRowTop": 348,
+        "ops": [
+          [
+            "play album",
+            17,
+            36,
+            99.7
+          ],
+          [
+            "shuffle",
+            21,
+            36,
+            49.4
+          ],
+          [
+            "add to queue",
+            21,
+            36,
+            93.1
+          ],
+          [
+            "add to playlist",
+            21,
+            36,
+            100
+          ]
+        ],
+        "fifthBottom": 628,
+        "mpTop": 628
+      }
+    },
+    {
+      "name": "layout 1280x800",
+      "ok": true,
+      "detail": {
+        "rowHeights": [
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56
+        ],
+        "titleFs": 24,
+        "titleLh": "26px",
+        "titleW": 77.859375,
+        "snumHint": "单击选择，双击播放",
+        "firstRowTop": 484,
+        "ops": [
+          [
+            "play album",
+            18,
+            44,
+            111.6
+          ],
+          [
+            "shuffle",
+            21,
+            44,
+            49.4
+          ],
+          [
+            "add to queue",
+            21,
+            44,
+            93.1
+          ],
+          [
+            "add to playlist",
+            21,
+            44,
+            110
+          ]
+        ],
+        "fifthBottom": 764,
+        "mpTop": 728
+      }
+    },
+    {
+      "name": "layout 1440x800",
+      "ok": true,
+      "detail": {
+        "rowHeights": [
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56
+        ],
+        "titleFs": 24,
+        "titleLh": "26px",
+        "titleW": 77.859375,
+        "snumHint": "单击选择，双击播放",
+        "firstRowTop": 484,
+        "ops": [
+          [
+            "play album",
+            18,
+            44,
+            111.6
+          ],
+          [
+            "shuffle",
+            21,
+            44,
+            49.4
+          ],
+          [
+            "add to queue",
+            21,
+            44,
+            93.1
+          ],
+          [
+            "add to playlist",
+            21,
+            44,
+            110
+          ]
+        ],
+        "fifthBottom": 764,
+        "mpTop": 728
+      }
+    },
+    {
+      "name": "snum single click selects only (0 play)",
+      "ok": true,
+      "detail": {
+        "sel": 1,
+        "plays": 0,
+        "playing": false,
+        "mark": true
+      }
+    },
+    {
+      "name": "snum double click plays exactly once",
+      "ok": true,
+      "detail": {
+        "sel": 1,
+        "plays": 1,
+        "playing": true
+      }
+    },
+    {
+      "name": "title single click inside text plays once",
+      "ok": true,
+      "detail": {
+        "sel": 1,
+        "plays": 1,
+        "playing": true
+      }
+    },
+    {
+      "name": "row right blank click selects only, 0 play",
+      "ok": true,
+      "detail": {
+        "sel": 2,
+        "plays": 0,
+        "playing": false
+      }
+    },
+    {
+      "name": "title double click plays exactly once",
+      "ok": true,
+      "detail": {
+        "sel": 1,
+        "plays": 1,
+        "playing": true
+      }
+    },
+    {
+      "name": "row body double click plays exactly once",
+      "ok": true,
+      "detail": {
+        "sel": 2,
+        "plays": 1,
+        "playing": true
+      }
+    },
+    {
+      "name": "modifier (meta) click on title selects only, 0 play",
+      "ok": true,
+      "detail": {
+        "sel": 1,
+        "plays": 0,
+        "playing": false,
+        "mark": true
+      }
+    },
+    {
+      "name": "modifier (shift) click on title selects only, 0 play",
+      "ok": true,
+      "detail": {
+        "sel": 1,
+        "plays": 0,
+        "playing": false,
+        "mark": true
+      }
+    }
+  ]
+}

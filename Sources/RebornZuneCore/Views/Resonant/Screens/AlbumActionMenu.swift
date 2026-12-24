@@ -62,6 +62,28 @@ final class AlbumMenuPresentationState {
     }
 }
 
+@MainActor
+func restoreAppKitFocus(in window: NSWindow?, matching rectInContent: NSRect) {
+    guard let window, let content = window.contentView else { return }
+    func find(_ view: NSView) -> NSView? {
+        if view.acceptsFirstResponder, !view.isHiddenOrHasHiddenAncestor {
+            let f = view.convert(view.bounds, to: content)
+            if abs(f.minX - rectInContent.minX) <= 0.5,
+               abs(f.minY - rectInContent.minY) <= 0.5,
+               abs(f.width - rectInContent.width) <= 0.5,
+               abs(f.height - rectInContent.height) <= 0.5 {
+                return view
+            }
+        }
+        for subview in view.subviews {
+            if let match = find(subview) { return match }
+        }
+        return nil
+    }
+    guard let target = find(content) else { return }
+    if window.firstResponder !== target { window.makeFirstResponder(target) }
+}
+
 private final class AlbumMenuCloseDelegate: NSObject, NSMenuDelegate {
     var onDismiss: () -> Void = {}
 
@@ -76,10 +98,62 @@ private final class AlbumMenuCloseDelegate: NSObject, NSMenuDelegate {
 }
 
 @MainActor
-private final class AlbumMenuAnchor {
-    weak var view: NSView?
-    var targets: [AlbumMenuTarget] = []
-    let delegate = AlbumMenuCloseDelegate()
+final class AlbumMenuAnchor {
+    fileprivate weak var view: NSView?
+    private var targets: [AlbumMenuTarget] = []
+    private let delegate = AlbumMenuCloseDelegate()
+    private var dismissHandler: (() -> Void)?
+
+    init() {
+        delegate.onDismiss = { [weak self] in
+            guard let self else { return }
+            let handler = dismissHandler
+            dismissHandler = nil
+            handler?()
+        }
+    }
+
+    func present(
+        title: String,
+        entries: [AlbumMenuEntry],
+        at location: NSPoint? = nil,
+        in targetView: NSView? = nil,
+        onDismiss: (() -> Void)? = nil
+    ) {
+        guard let anchorView = targetView ?? view else { return }
+        targets = []
+        dismissHandler = onDismiss
+        let menu = makeMenu(title: title, entries: entries)
+        menu.appearance = NSAppearance(named: .darkAqua)
+        menu.delegate = delegate
+        AlbumMenuPresentationState.shared.isOpen = true
+        let point = location ?? NSPoint(x: 0, y: -4)
+        menu.popUp(positioning: menu.items.first, at: point, in: anchorView)
+    }
+
+    private func makeMenu(title: String, entries: [AlbumMenuEntry]) -> NSMenu {
+        let menu = NSMenu(title: title)
+        if entries.contains(where: { !$0.isEnabled }) { menu.autoenablesItems = false }
+        for entry in entries {
+            if entry.isDivider {
+                menu.addItem(.separator())
+                continue
+            }
+            let item = NSMenuItem(title: entry.title, action: nil, keyEquivalent: "")
+            item.isEnabled = entry.isEnabled
+            if let action = entry.action {
+                let target = AlbumMenuTarget(action: action)
+                targets.append(target)
+                item.target = target
+                item.action = #selector(AlbumMenuTarget.invoke)
+            }
+            if !entry.children.isEmpty {
+                item.submenu = makeMenu(title: entry.title, entries: entry.children)
+            }
+            menu.addItem(item)
+        }
+        return menu
+    }
 }
 
 private final class AlbumMenuTarget: NSObject {
@@ -126,21 +200,18 @@ private final class AlbumMenuAnchorNSView: NSView {
 
 private struct AlbumMenuAnchorView: NSViewRepresentable {
     let anchor: AlbumMenuAnchor
-    var onDismiss: () -> Void = {}
     var onReady: () -> Void = {}
 
     func makeNSView(context: Context) -> NSView {
         let view = AlbumMenuAnchorNSView()
         view.onReady = onReady
         anchor.view = view
-        anchor.delegate.onDismiss = onDismiss
         view.notifyReady()
         return view
     }
 
     func updateNSView(_ nsView: NSView, context: Context) {
         anchor.view = nsView
-        anchor.delegate.onDismiss = onDismiss
         (nsView as? AlbumMenuAnchorNSView)?.onReady = onReady
         (nsView as? AlbumMenuAnchorNSView)?.notifyReady()
     }
@@ -197,50 +268,10 @@ struct AlbumActionMenu: View {
 
     private func openMenu() {
         if NSApp.currentEvent?.type == .keyDown {
-            DispatchQueue.main.async { presentMenu() }
+            DispatchQueue.main.async { anchor.present(title: label, entries: entries) }
         } else {
-            presentMenu()
+            anchor.present(title: label, entries: entries)
         }
-    }
-
-    private func presentMenu() {
-        anchor.present(title: label, entries: entries)
-    }
-}
-
-private extension AlbumMenuAnchor {
-    func present(title: String, entries: [AlbumMenuEntry]) {
-        guard let view else { return }
-        targets = []
-        let menu = makeMenu(title: title, entries: entries)
-        menu.appearance = NSAppearance(named: .darkAqua)
-        menu.delegate = delegate
-        AlbumMenuPresentationState.shared.isOpen = true
-        menu.popUp(positioning: menu.items.first, at: NSPoint(x: 0, y: -4), in: view)
-    }
-
-    func makeMenu(title: String, entries: [AlbumMenuEntry]) -> NSMenu {
-        let menu = NSMenu(title: title)
-        if entries.contains(where: { !$0.isEnabled }) { menu.autoenablesItems = false }
-        for entry in entries {
-            if entry.isDivider {
-                menu.addItem(.separator())
-                continue
-            }
-            let item = NSMenuItem(title: entry.title, action: nil, keyEquivalent: "")
-            item.isEnabled = entry.isEnabled
-            if let action = entry.action {
-                let target = AlbumMenuTarget(action: action)
-                targets.append(target)
-                item.target = target
-                item.action = #selector(AlbumMenuTarget.invoke)
-            }
-            if !entry.children.isEmpty {
-                item.submenu = makeMenu(title: entry.title, entries: entry.children)
-            }
-            menu.addItem(item)
-        }
-        return menu
     }
 }
 
@@ -255,6 +286,7 @@ struct AlbumTextMenu: View {
     let rowFocused: Bool
     var focusRequest: UInt = 0
     var onFocusChange: (Bool) -> Void = { _ in }
+    var onRowMenu: (() -> Void)? = nil
 
     @State private var anchor = AlbumMenuAnchor()
     @State private var hovering = false
@@ -268,11 +300,10 @@ struct AlbumTextMenu: View {
             .frame(width: width, height: height)
             .contentShape(Rectangle())
             .onHover { hovering = $0 }
-            .background(AlbumMenuAnchorView(
-                anchor: anchor,
-                onDismiss: { focused = true },
-                onReady: restoreFocusAfterMount))
-            .background(AlbumTextMenuKeyMonitor(rowFocused: rowFocused || focused, action: openMenu))
+            .background(AlbumMenuAnchorView(anchor: anchor, onReady: restoreFocusAfterMount))
+            .background(AlbumTextMenuKeyMonitor(
+                rowFocused: rowFocused || focused,
+                action: focused || !rowFocused ? openMenu : (onRowMenu ?? openMenu)))
             .resonantFocusable(focused: $focused)
             .resonantKeyboardActivation(action: openMenu)
             .onAppear {
@@ -293,15 +324,35 @@ struct AlbumTextMenu: View {
               view.isReadyForFocus, view.handledFocusRequest != focusRequest else { return }
         view.handledFocusRequest = focusRequest
         focused = true
+        if let window = view.window {
+            let rect = view.convert(view.bounds, to: window.contentView)
+            DispatchQueue.main.async {
+                restoreAppKitFocus(in: window, matching: rect)
+            }
+        }
+    }
+
+    private func restoreOptionsFocus() {
+        focused = true
+        guard let view = anchor.view, let window = view.window else { return }
+        let rect = view.convert(view.bounds, to: window.contentView)
+        restoreAppKitFocus(in: window, matching: rect)
+        DispatchQueue.main.async {
+            restoreAppKitFocus(in: window, matching: rect)
+        }
     }
 
     private func openMenu() {
         focused = true
         if NSApp.currentEvent?.type == .keyDown {
-            DispatchQueue.main.async { anchor.present(title: title, entries: entries) }
+            DispatchQueue.main.async { presentOptionsMenu() }
         } else {
-            anchor.present(title: title, entries: entries)
+            presentOptionsMenu()
         }
+    }
+
+    private func presentOptionsMenu() {
+        anchor.present(title: title, entries: entries, onDismiss: restoreOptionsFocus)
     }
 }
 
@@ -321,6 +372,8 @@ private struct AlbumTextMenuKeyMonitor: NSViewRepresentable {
     func makeNSView(context: Context) -> NSView {
         let view = NSView()
         context.coordinator.view = view
+        context.coordinator.rowFocused = rowFocused
+        context.coordinator.action = action
         install(context.coordinator)
         return view
     }

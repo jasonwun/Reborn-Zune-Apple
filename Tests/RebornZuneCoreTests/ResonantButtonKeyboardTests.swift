@@ -115,6 +115,58 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         XCTAssertFalse(unexpectedMenu, "Return on the title must not open the options menu")
     }
 
+    func testFocusedAlbumTrackReturnPlaysOnce() {
+        var activationCount = 0
+        let track = Music(
+            id: "album-track", url: URL(fileURLWithPath: "/tmp/album-track.m4a"), title: "Track",
+            artist: "Artist", albumArtist: "Artist", albumTitle: "Album", year: nil,
+            duration: 60, artworkData: nil)
+        var titleFocused = false
+        host(ResonantTrackRow(
+            variant: .album, track: track, onPlay: { activationCount += 1 },
+            onRowFocusChange: { titleFocused = $0 }))
+        for _ in 0..<4 where !titleFocused { focusButton() }
+        guard titleFocused else {
+            XCTFail("Could not focus the album track title")
+            return
+        }
+        unexpectedMenu = false
+        guard installMenuCancellationGuard() else { return }
+        defer { restoreMenuPopup() }
+
+        sendKeyAndWaitForMainQueue(keyCode: 36, characters: "\r")
+        XCTAssertEqual(activationCount, 1)
+        XCTAssertFalse(unexpectedMenu)
+    }
+
+    func testFocusedAlbumOptionsReturnOnlyOpensMenu() {
+        var activationCount = 0
+        var optionsFocused = false
+        host(AlbumTextMenu(
+            title: "options",
+            accessibilityLabel: "Song options for Track",
+            accessibilityID: "album-song-options-album-track",
+            fontSize: 19,
+            width: 84,
+            height: 56,
+            entries: [AlbumMenuEntry(title: "Play Now") { activationCount += 1 }],
+            rowFocused: false,
+            onFocusChange: { optionsFocused = $0 }
+        ))
+        focusButton()
+        guard optionsFocused else {
+            XCTFail("Could not focus the album song options")
+            return
+        }
+        unexpectedMenu = false
+        guard installMenuCancellationGuard() else { return }
+        defer { restoreMenuPopup() }
+
+        sendKeyAndWaitForMainQueue(keyCode: 36, characters: "\r")
+        XCTAssertEqual(activationCount, 0)
+        XCTAssertTrue(unexpectedMenu)
+    }
+
     func testUpNextRemoveButtonActivatesOnceOnSpaceAndReturn() {
         var removalCount = 0
         let track = Music(

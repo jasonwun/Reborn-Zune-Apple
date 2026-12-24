@@ -1,0 +1,97 @@
+{
+  "productSHA": "066b505144cb2633a46f4d054c5da879bbecc8b6",
+  "inputKind": "foreground synthetic HID via CGEvent to .cghidEventTap (simulated input, real AppKit/SwiftUI view & NSMenu tracking); AXPress only for menu item Go to Artist, Back button and Pivot navigation",
+  "physicalHardwareInput": false,
+  "audibleOutput": "silent WAV fixtures; playback transport and track title observed via AX, sound not claimed",
+  "frontmostBefore": {
+    "frontmostPid": 99690,
+    "frontmostBundle": "com.stablyai.orca"
+  },
+  "checks": [
+    {
+      "name": "Menu arrows highlight items, Return on Add to Queue runs without playing and restores title focus; duration fixed",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "initialHighlight": "Play Now",
+        "afterDown1": "Play Next",
+        "afterDown2": "Add to Queue",
+        "menuOpenAfterReturn": false,
+        "transportAfter": "Play",
+        "focusAfter": "album-track-title-a01-06",
+        "expectedFocus": "album-track-title-a01-06",
+        "durX": [
+          835.5,
+          835.5,
+          835.5
+        ]
+      }
+    },
+    {
+      "name": "AC3 short title hugs text rect, inside click plays, same-y blank/number/gap select with zero playback",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "shortTitle": "Hold",
+        "advanceW": 35.784000000000006,
+        "titleInnerW": 36,
+        "titleH": 26,
+        "hugOk": true,
+        "insidePlayed": true,
+        "blanks": [
+          {
+            "kind": "rightBlank",
+            "point": [
+              168,
+              388.0
+            ],
+            "selected": [
+              "a01-09"
+            ],
+            "transport": "Play",
+            "ok": true
+          },
+          {
+            "kind": "number",
+            "point": [
+              46,
+              388.0
+            ],
+            "selected": [
+              "a01-09"
+            ],
+            "transport": "Play",
+            "ok": true
+          },
+          {
+            "kind": "gap",
+            "point": [
+              66,
+              388.0
+            ],
+            "selected": [
+              "a01-09"
+            ],
+            "transport": "Play",
+            "ok": true
+          }
+        ]
+      }
+    }
+  ],
+  "abortedOnFocusLoss": false,
+  "remainingAppProcesses": [],
+  "focusPauses": [],
+  "focusPauseCount": 0,
+  "frontmostAfterRestore": {
+    "frontmostPid": 99690,
+    "frontmostBundle": "com.stablyai.orca"
+  },
+  "targetRestorePid": 99690,
+  "focusRestoredToOriginal": true,
+  "focusRestoredToOriginalBundle": true,
+  "durationSec": 15.28,
+  "passedCount": 2,
+  "failedCount": 0,
+  "unverifiedCount": 0
+}

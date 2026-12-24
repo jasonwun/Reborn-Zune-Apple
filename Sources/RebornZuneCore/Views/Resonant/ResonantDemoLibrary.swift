@@ -96,6 +96,8 @@ public enum ResonantDemoLibrary {
                     : renderedArtwork(title: seed.title, artist: seed.artist)
                         ?? synthesizedArtwork(albumIndex: albumIndex)
             let perTrack = seed.runtimeSec / Double(seed.trackCount)
+            let multiDiscFixture = ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_MULTIDISC_FIXTURE"] == "1"
+                && seed.id == "stress-english"
             for n in 0..<seed.trackCount {
                 let titleIdx = (abs(seed.id.hashValue) &+ n * 31) % trackPool.count
                 let isNavigationFixture = ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_NAVIGATION_FIXTURE"] == "1"
@@ -114,6 +116,8 @@ public enum ResonantDemoLibrary {
                     albumArtist: seed.artist,
                     albumTitle: seed.title,
                     year: seed.year,
+                    trackNumber: multiDiscFixture ? (n < 2 ? n + 1 : n - 1) : nil,
+                    discNumber: multiDiscFixture ? (n < 2 ? 1 : 2) : nil,
                     genre: ["Ambient", "Electronic", "Jazz", "City Pop"][albumIndex % 4],
                     duration: perTrack,
                     artworkData: artwork

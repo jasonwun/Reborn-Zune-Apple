@@ -1,0 +1,227 @@
+{
+  "productSHA": "066b505144cb2633a46f4d054c5da879bbecc8b6",
+  "inputKind": "foreground synthetic HID via CGEvent to .cghidEventTap (simulated input, real AppKit/SwiftUI view & NSMenu tracking); AXPress only for menu item Go to Artist, Back button and Pivot navigation",
+  "physicalHardwareInput": false,
+  "audibleOutput": "silent WAV fixtures; playback transport and track title observed via AX, sound not claimed",
+  "frontmostBefore": {
+    "frontmostPid": 99690,
+    "frontmostBundle": "com.stablyai.orca"
+  },
+  "checks": [
+    {
+      "name": "AC2 native boundary 1000x800 (19/36/100)",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "firstTop": 484,
+        "fifthBottom": 764,
+        "shuffleW": 45,
+        "queueW": 84.5
+      }
+    },
+    {
+      "name": "AC2 native boundary 1279x799 (19/36/100)",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "firstTop": 447,
+        "fifthBottom": 727,
+        "shuffleW": 45,
+        "queueW": 84.5
+      }
+    },
+    {
+      "name": "AC2 native boundary 1279x800 (19/36/100)",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "firstTop": 484,
+        "fifthBottom": 764,
+        "shuffleW": 45,
+        "queueW": 84.5
+      }
+    },
+    {
+      "name": "AC2 native boundary 1280x799 (21/36/100)",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "firstTop": 447,
+        "fifthBottom": 727,
+        "shuffleW": 49.5,
+        "queueW": 93.5
+      }
+    },
+    {
+      "name": "AC2 native boundary 1280x800 (21/44/110)",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "firstTop": 484,
+        "fifthBottom": 764,
+        "shuffleW": 49.5,
+        "queueW": 93.5
+      }
+    },
+    {
+      "name": "AC2 native boundary 1440x700 (21/36/100)",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "firstTop": 348,
+        "fifthBottom": 628,
+        "shuffleW": 49.5,
+        "queueW": 93.5
+      }
+    },
+    {
+      "name": "AC2 native boundary 1440x800 (21/44/110)",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "firstTop": 484,
+        "fifthBottom": 764,
+        "shuffleW": 49.5,
+        "queueW": 93.5
+      }
+    },
+    {
+      "name": "Three-size Artist return restores row focus and scroll at 900x600 (new on 066b505)",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "focusBefore": [
+          "album-song-options-a01-01"
+        ],
+        "focusAfter": [
+          "album-song-options-a01-01"
+        ],
+        "commonFocus": [
+          "album-song-options-a01-01"
+        ],
+        "sb": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ],
+        "rowsMatch": true,
+        "onArtistVisited": true
+      }
+    },
+    {
+      "name": "Three-size Artist return restores row focus and scroll at 1100x700 (new on 066b505)",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "focusBefore": [
+          "album-song-options-a01-01"
+        ],
+        "focusAfter": [
+          "album-song-options-a01-01"
+        ],
+        "commonFocus": [
+          "album-song-options-a01-01"
+        ],
+        "sb": [
+          0.3333333333333333,
+          0.3333333333333333,
+          0.3333333333333333
+        ],
+        "rowsMatch": true,
+        "onArtistVisited": true
+      }
+    },
+    {
+      "name": "Three-size Artist return restores row focus and scroll at 1440x900 (new on 066b505)",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "focusBefore": [
+          "album-song-options-a01-01"
+        ],
+        "focusAfter": [
+          "album-song-options-a01-01"
+        ],
+        "commonFocus": [
+          "album-song-options-a01-01"
+        ],
+        "sb": [
+          0.4285714285714285,
+          0.4285714285714285,
+          0.4285714285714285
+        ],
+        "rowsMatch": true,
+        "onArtistVisited": true
+      }
+    },
+    {
+      "name": "Artist row modifier multi-select and Artist title Shift+F10 menu regression",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "selectedCount": 2,
+        "transportMulti": "Play",
+        "focusBeforeShiftF10": "artist-track-title-a01-06",
+        "menuOpenOnShiftF10": true,
+        "menuTitles": [
+          "Play Now",
+          "Play Next",
+          "Add to Queue",
+          "Add to Playlist",
+          "Go to Album"
+        ],
+        "menuOpenAfterEsc": false
+      }
+    },
+    {
+      "name": "Playlist multi-select and Option+Down keyboard reorder regression (drag not retried)",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "selected": [
+          "playlist-entry-ACA45B79-F067-4E28-A827-D06E258582B9",
+          "playlist-entry-F8F766D8-545E-4A7A-9E2D-0F23002C1ED4"
+        ],
+        "focusBeforeOptDown": "playlist-track-title-ACA45B79-F067-4E28-A827-D06E258582B9",
+        "before": [
+          "Play Cathode",
+          "Play Time and Space",
+          "Play After Hours",
+          "Play Pavilion"
+        ],
+        "after": [
+          "Play Time and Space",
+          "Play Cathode",
+          "Play After Hours",
+          "Play Pavilion"
+        ]
+      }
+    },
+    {
+      "name": "Playlist native drag-to-reorder regression",
+      "status": "unverified",
+      "ok": false,
+      "detail": {
+        "reason": "Retained from prior rounds: two synthetic HID drag strategies already failed to trigger SwiftUI .draggable and stopped per standards; task explicitly forbids repeating ineffective drag strategies. Unit drop/move tests green and keyboard Option+Down verified above."
+      }
+    }
+  ],
+  "abortedOnFocusLoss": false,
+  "remainingAppProcesses": [],
+  "focusPauses": [],
+  "focusPauseCount": 0,
+  "frontmostAfterRestore": {
+    "frontmostPid": 99690,
+    "frontmostBundle": "com.stablyai.orca"
+  },
+  "targetRestorePid": 99690,
+  "focusRestoredToOriginal": true,
+  "focusRestoredToOriginalBundle": true,
+  "durationSec": 54.73,
+  "passedCount": 12,
+  "failedCount": 0,
+  "unverifiedCount": 1
+}

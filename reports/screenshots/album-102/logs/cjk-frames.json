@@ -1,0 +1,74 @@
+[
+  {
+    "height": 62,
+    "identifier": "album-track-stress-cjk-08",
+    "innerBottom": 304,
+    "innerY": 248,
+    "width": 842,
+    "x": 29,
+    "y": 245
+  },
+  {
+    "height": 62,
+    "identifier": "album-track-stress-cjk-03",
+    "innerBottom": 360,
+    "innerY": 304,
+    "width": 842,
+    "x": 29,
+    "y": 301
+  },
+  {
+    "height": 62,
+    "identifier": "album-track-stress-cjk-02",
+    "innerBottom": 416,
+    "innerY": 360,
+    "width": 842,
+    "x": 29,
+    "y": 357
+  },
+  {
+    "height": 62,
+    "identifier": "album-track-stress-cjk-07",
+    "innerBottom": 472,
+    "innerY": 416,
+    "width": 842,
+    "x": 29,
+    "y": 413
+  },
+  {
+    "height": 62,
+    "identifier": "album-track-stress-cjk-01",
+    "innerBottom": 528,
+    "innerY": 472,
+    "width": 842,
+    "x": 29,
+    "y": 469
+  },
+  {
+    "height": 62,
+    "identifier": "album-track-stress-cjk-05",
+    "innerBottom": 584,
+    "innerY": 528,
+    "width": 842,
+    "x": 29,
+    "y": 525
+  },
+  {
+    "height": 62,
+    "identifier": "album-track-stress-cjk-06",
+    "innerBottom": 640,
+    "innerY": 584,
+    "width": 842,
+    "x": 29,
+    "y": 581
+  },
+  {
+    "height": 62,
+    "identifier": "album-track-stress-cjk-04",
+    "innerBottom": 696,
+    "innerY": 640,
+    "width": 842,
+    "x": 29,
+    "y": 637
+  }
+]

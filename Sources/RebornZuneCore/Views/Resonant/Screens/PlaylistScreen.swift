@@ -390,7 +390,7 @@ public struct PlaylistScreen: View {
             addQueueFocused = true
         case .editPlaylist:
             editFocusRequest &+= 1
-        case .album, .pivot, .shuffle, nil:
+        case .album, .pivot, .shuffle, .artistCredit, nil:
             break
         }
     }
@@ -499,12 +499,16 @@ public struct PlaylistScreen: View {
                         .accessibilityIdentifier("playlist-play-button")
                         CollectionActionWord(
                             "add songs", height: metrics.actionHeight,
+                            fontSize: metrics.actionHeight == 44 ? 21 : 19,
                             accessibilityID: "playlist-add-songs-button") {
                             persistFocus(.addSongs)
                             onAddTracks()
                         }
                             .focused($addTracksFocused)
-                        CollectionActionWord("add to queue", height: metrics.actionHeight) {
+                        CollectionActionWord(
+                            "add to queue", height: metrics.actionHeight,
+                            fontSize: metrics.actionHeight == 44 ? 21 : 19
+                        ) {
                             engine.playLater(
                                 resolvedTracks, sourceEntryIDs: resolvedEntries.map(\.id))
                         }

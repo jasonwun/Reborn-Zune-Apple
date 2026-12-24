@@ -250,7 +250,12 @@ private struct ResonantHost: View {
                     return await library.trackPickerTracks(matching: query)
                 },
                 trackAvailability: { track in
-                    if Self.usesDemoLibrary { return .unknown }
+                    if Self.usesDemoLibrary {
+                        if track.id == ProcessInfo.processInfo.environment["REBORN_ZUNE_DEBUG_MISSING_TRACK_ID"] {
+                            return .missing
+                        }
+                        return .unknown
+                    }
                     return await library.trackAvailability(for: track)
                 },
                 searchClient: Self.usesDemoLibrary ? demoSearchClient(library: resonantLibrary) : LibrarySearchClient(

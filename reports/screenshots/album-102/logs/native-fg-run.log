@@ -1,0 +1,26 @@
+15:41:49 launched single isolated pid=28352
+15:41:51 PASSED AC2 native 1000x800 (19/36/100)
+15:41:53 PASSED AC2 native 1279x799 (19/36/100)
+15:41:53 PASSED AC2 native 1279x800 (19/36/100)
+15:41:54 PASSED AC2 native 1280x799 (21/36/100)
+15:41:56 PASSED AC2 native 1280x800 (21/44/110)
+15:41:56 PASSED AC2 native 1440x700 (21/36/100)
+15:41:58 PASSED AC2 native 1440x800 (21/44/110)
+15:41:59 PASSED 900x600 geometry and 56pt rows unchanged
+15:41:59 PASSED 900x600 shows exactly 5 complete 56pt rows above MiniPlayer
+15:42:01 PASSED AC3 short title hit box = visible text bounds and click inside plays once
+15:42:03 PASSED AC3 rightBlank single click at same y selects only, zero play requests
+15:42:04 PASSED AC3 number single click at same y selects only, zero play requests
+15:42:06 PASSED AC3 gap single click at same y selects only, zero play requests
+15:42:07 PASSED AC3 aboveLineBox single click at same y selects only, zero play requests
+15:42:11 PASSED AC3 title double-click and row-body double-click each play target
+15:42:14 PASSED AC3 drag on title never plays
+15:42:17 PASSED AC3 command/shift multi-select preserved with zero playback requests
+15:42:21 PASSED AC3 row Return on focused row plays once and does not open menu
+15:42:26 PASSED AC3 options Return opens only menu, Esc dismisses and restores focus to options
+15:42:34 PASSED AC3 right-click menu opens, duration fixed, arrow keys + Return execute once and close menu
+15:42:34 PASSED AC3 Shift+F10 on focused row exposes identical menu and Esc closes it
+15:42:44 PASSED AC3 long title truncated: hit box < full text, right-end plays once and adjacent outside selects only
+15:42:53 PASSED Artist row modifier multi-select regression (no playback)
+15:43:04 PASSED Playlist multi-select and Option+Down reorder regression
+15:43:04 UNVERIFIED Playlist native drag-to-reorder regression :: {"before": ["Play Time and Space", "Play Cathode", "Play After Hours", "Play Pavilion"], "after": ["Play Time and Space", "Play Cathode", "Play After Hours", "Play Pavilion"], "changed": false}

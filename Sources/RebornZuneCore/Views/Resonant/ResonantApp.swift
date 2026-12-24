@@ -556,7 +556,8 @@ public struct ResonantApp: View {
                                 router: router,
                                 onBack: { goBack(to: .albums) },
                                 onArtist: openArtist(named:),
-                                playlistActions: playlistActions)
+                                playlistActions: playlistActions,
+                                trackAvailability: trackAvailability)
                 } else {
                     ResonantNotFoundView(
                         entity: .album,

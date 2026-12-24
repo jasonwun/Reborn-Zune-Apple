@@ -1,0 +1,26 @@
+04:51:13 LAUNCH OK pid=18521 meta={'beforeFrontmost': 32555, 'afterFrontmost': 32555, 'restoredFrontmost': False}
+04:51:13 PASSED 1440x700 compact wide-short plan drives 36pt actions and 100pt playlist without overlap
+04:51:13 capture album-compact-wide-1440x700.png frontmost=32555 pid=18521
+04:51:16 capture album-compact-wide-1280x799.png frontmost=32555 pid=18521
+04:51:19 PASSED 1279/1280 x 799/800 and 1440x799 action plan boundary frames pass
+04:51:32 capture album-compact-1000x600.png frontmost=32555 pid=18521
+04:51:43 PASSED boundary sweep all 32 width/height critical-side states pass on new commit
+04:51:44 CLOSE OK pid=18521 remaining=[]
+04:51:45 LAUNCH OK pid=19222 meta={'beforeFrontmost': 32555, 'afterFrontmost': 32555, 'restoredFrontmost': False}
+04:51:46 PASSED omitted edition keeps full original-case title help and AX label with no edition elements
+04:51:47 PASSED standalone edition is its own AX element with original-case help and AX label (B=168)
+04:51:47 capture album-edition-standalone-900x640.png frontmost=32555 pid=19222
+04:51:50 PASSED inline edition is its own AX element with original-case help and AX label (B<168)
+04:51:50 capture album-edition-inline.png frontmost=32555 pid=19222
+04:51:51 PASSED wide 1440x900 standalone edition original-case help and AX label
+04:51:52 CLOSE OK pid=19222 remaining=[]
+04:51:54 LAUNCH OK pid=19283 meta={'beforeFrontmost': 32555, 'afterFrontmost': 32555, 'restoredFrontmost': False}
+04:51:54 row-body point precheck {"windowPoint": {"x": 66, "y": 332}, "rowInnerFrame": {"x": 32, "y": 304, "w": 836, "h": 56, "bottom": 360, "right": 868}, "titleButtonRawFrame": {"x": 72, "y": 319, "w": 648, "h": 26, "bottom": 345, "right": 720}, "buttonsContainingPoint": [], "selectedBefore": [], "bottomBarBefore": [{"role": "AXButton", "x": 32, "y": 540, "text": "Open Now Playing", "label": ""}, {"role": "AXStaticText", "x": 32, "y": 547.5, "text": "06", "label": ""}, {"role": "AXButton", "x": 72, "y": 543, "text": "Play Outline", "label": ""}, {"role": "AXButton", "x": 92, "y": 543, "text": "\u2014", "label": ""}, {"role": "AXStaticText", "x": 308.5, "y": 533.5, "text": "0:00", "label": ""}, {"role": "AXButton", "x": 360, "y": 560, "text": "Shuffle", "label": ""}, {"role": "AXButton", "x": 396, "y": 560, "text": "Back", "label": ""}, {"role": "AXButton", "x": 432, "y": 556, "text": "Play", "label": ""}, {"role": "AXButton", "x": 476, "y": 560, "text": "Forward", "label": ""}, {"role": "AXButton", "x": 512, "y": 560, "text": "Repeat 1", "label": ""}, {"role": "AXStaticText", "x": 560, "y": 533.5, "text": "0:00", "label": ""}, {"role": "AXStaticText", "x": 835.5, "y": 547.5, "text": "3:51", "label": ""}, {"role": "AXButton", "x": 837, "y": 547, "text": "Up Next", "label": ""}], "playbackErrorsBefore": [], "frontmostBefore": 32555}
+04:51:55 row-body attempt axhelper CGEvent postToPid left-click-at: outcome=not_verified_delivery_or_selection selected=[] playbackUnchanged=True
+04:51:57 row-body attempt orca computer click window coordinate background: outcome=not_verified_delivery_or_selection selected=[] playbackUnchanged=True
+04:51:57 UNVERIFIED pure row-body click selects target row without increasing playback requests
+04:51:57 CLOSE OK pid=19283 remaining=[]
+
+# Summary for product commit db6ebe7abb1c83edfa4b26dc69a62dce9934c6ac: current-commit product checks = 8 total -> 7 passed, 1 unverified (pure row-body click), 0 failed. allPassed=false.
+# Lifecycle checks all ok: 3 isolated background launches, 3 clean closes, 0 remaining Reborn Zune processes, frontmostPid stayed 32555 (owner app) throughout.
+# Reused checks from product a74eac3 (evidence 215e4b3) were NOT re-run in this log and are indexed under reusedEvidence in native-summary.json.

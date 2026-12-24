@@ -1,0 +1,30 @@
+Building for debugging...
+[1 / 1]
+[2 / 7] RebornZuneCoreTests-product
+[7 / 12] RebornZuneCoreTests-product
+[10 / 13] RebornZuneCoreTests-product
+[12 / 16] RebornZuneCoreTests-product
+Build complete! (3.30 sec)
+Test Suite 'Selected tests' started at 2026-12-23 22:16:22.060.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-23 22:16:22.061.
+Test Suite 'AlbumActionAndTitleHitTests' started at 2026-12-23 22:16:22.061.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testActionRowWidthMeasuresAtRenderedSecondaryFontSizeAndMatchesRealButtons]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testActionRowWidthMeasuresAtRenderedSecondaryFontSizeAndMatchesRealButtons]' passed (2.824 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testActionRowWidthUsesBackingPixelGridCeilingNotHardcodedHalfPoint]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:99: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testActionRowWidthUsesBackingPixelGridCeilingNotHardcodedHalfPoint] : XCTAssertEqual failed: ("337.5") is not equal to ("339.0") - 1x rounds each label width up to whole points plus integer play padding
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:105: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testActionRowWidthUsesBackingPixelGridCeilingNotHardcodedHalfPoint] : XCTAssertEqual failed: ("393.5") is not equal to ("395.0") - 1x rendered span at (1280.0, 799.0) is 97 + 50 + 94 + 100 + 54
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:105: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testActionRowWidthUsesBackingPixelGridCeilingNotHardcodedHalfPoint] : XCTAssertEqual failed: ("393.5") is not equal to ("395.0") - 1x rendered span at (1440.0, 700.0) is 97 + 50 + 94 + 100 + 54
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testActionRowWidthUsesBackingPixelGridCeilingNotHardcodedHalfPoint]' failed (0.227 seconds).
+Test Suite 'AlbumActionAndTitleHitTests' failed at 2026-12-23 22:16:25.111.
+	 Executed 2 tests, with 3 failures (0 unexpected) in 3.051 (3.051) seconds
+Test Suite 'AlbumDetailHeaderPlanTests' started at 2026-12-23 22:16:25.111.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testActionRowWidthMeasuresSecondaryLabelsAtRenderedFontSize]' started.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testActionRowWidthMeasuresSecondaryLabelsAtRenderedFontSize]' passed (0.000 seconds).
+Test Suite 'AlbumDetailHeaderPlanTests' passed at 2026-12-23 22:16:25.112.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-23 22:16:25.112.
+	 Executed 3 tests, with 3 failures (0 unexpected) in 3.051 (3.051) seconds
+Test Suite 'Selected tests' failed at 2026-12-23 22:16:25.112.
+	 Executed 3 tests, with 3 failures (0 unexpected) in 3.051 (3.052) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)

@@ -1,0 +1,54 @@
+{
+  "id": "d8f30629-352d-4f27-a14c-bbcdb2f9c9ba",
+  "ok": true,
+  "result": {
+    "screenshotStatus": {
+      "reason": "no_screenshot_flag",
+      "state": "skipped"
+    },
+    "snapshot": {
+      "app": {
+        "name": "Reborn Zune",
+        "pid": 89069,
+        "bundleId": "dev.yjd.rebornzune.macos"
+      },
+      "id": "CEC8CC61-A5CC-44F8-B023-E20DBAAF4C10",
+      "window": {
+        "isMinimized": false,
+        "title": "Reborn Zune",
+        "platform": {
+          "layer": 0
+        },
+        "width": 900,
+        "screenIndex": 0,
+        "id": 70562,
+        "y": 33,
+        "x": 0,
+        "isOffscreen": false,
+        "height": 600
+      },
+      "treeText": "App=dev.yjd.rebornzune.macos (pid 89069)\nWindow: \"Reborn Zune\", App: Reborn Zune.\n\n0 standard window Reborn Zune\n\t332 button home\n\t333 button albums\n\t334 button playlists\n\t335 button artists\n\t336 button search\n\t337 button Settings\n\t338 button Back to albums\n\t8 button Open Now Playing\n\t9 text 0:00\n\t10 button —\n\t11 container (disabled) Playback position 0:00 / 0:00, Secondary Actions: increment, decrement\n\t12 text 0:00\n\t13 button (disabled) Shuffle\n\t14 button (disabled) Back\n\t15 button (disabled) Play\n\t16 button (disabled) Forward\n\t17 button (disabled) Repeat 1\n\t18 image Volume High\n\t19 slider (settable) Volume, Value: 100, Secondary Actions: increment, decrement\n\t\t20 value indicator\n\t21 button Up Next\n\t339 scroll area, Secondary Actions: scroll up, scroll down\n\t\t340 list, Secondary Actions: scroll to top, scroll to bottom\n\t\t\t341 image\n\t\t\t342 text long island city\n\t\t\t343 button Wayne Holloway\n\t\t\t344 text 2024, 11 tracks, 42:18\n\t\t\t345 button play album\n\t\t\t346 button shuffle\n\t\t\t347 button add to queue\n\t\t\t348 button Add album to playlist\n\t\t\t349 container Anchor, Wayne Holloway, 3:51\n\t\t\t\t350 text 01\n\t\t\t\t351 button Play Anchor\n\t\t\t\t352 text 3:51\n\t\t\t353 container Borrowed Window, Wayne Holloway, 3:51\n\t\t\t\t354 text 02\n\t\t\t\t355 button Play Borrowed Window\n\t\t\t\t356 text 3:51\n\t\t\t357 container Bridge Hours, Wayne Holloway, 3:51\n\t\t\t\t358 text 03\n\t\t\t\t359 button Play Bridge Hours\n\t\t\t\t360 text 3:51\n\t\t\t361 container Drift, Wayne Holloway, 3:51\n\t\t\t\t362 text 04\n\t\t\t\t363 button Play Drift\n\t\t\t\t364 text 3:51\n\t\t\t365 container Heliotrope, Wayne Holloway, 3:51\n\t\t\t\t366 text 05\n\t\t\t\t367 button Play Heliotrope\n\t\t\t\t368 text 3:51\n\t\t\t369 container Hold, Wayne Holloway, 3:51\n\t\t\t\t370 text 06\n\t\t\t\t371 button Play Hold\n\t\t\t\t372 text 3:51\n\t\t\t373 container Late Light, Wayne Holloway, 3:51\n\t\t\t\t374 text 07\n\t\t\t\t375 button Play Late Light\n\t\t\t\t376 text 3:51\n\t\t\t377 container Mile Marker, Wayne Holloway, 3:51\n\t\t\t\t378 text 08\n\t\t\t\t379 button Play Mile Marker\n\t\t\t\t380 text 3:51\n\t\t\t381 container Pavilion, Wayne Holloway, 3:51\n\t\t\t\t382 text 09\n\t\t\t\t383 button Play Pavilion\n\t\t\t\t384 text 3:51\n\t\t\t385 container Slow Year, Wayne Holloway, 3:51\n\t\t\t\t386 text 10\n\t\t\t\t387 button Play Slow Year\n\t\t\t\t388 text 3:51\n\t\t\t389 container Time and Space, Wayne Holloway, 3:51\n\t\t\t\t390 text 11\n\t\t\t\t391 button Play Time and Space\n\t\t\t\t392 text 3:51\n\t\t393 scroll bar 0\n\t\t\t394 value indicator 0\n\t\t\t395 increment arrow button\n\t\t\t396 decrement arrow button\n\t\t\t397 increment page button\n\t\t\t398 decrement page button\n\t82 close button\n\t83 full screen button, Secondary Actions: zoom the window\n\t84 minimize button\n\nThe focused UI element is 343 button Wayne Holloway.",
+      "truncation": {
+        "truncated": false,
+        "maxDepth": 64,
+        "maxNodes": 1200,
+        "maxDepthReached": false
+      },
+      "coordinateSpace": "window",
+      "elementCount": 85,
+      "disabledElementIndexes": [
+        11,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "focusedElementId": 343
+    },
+    "screenshot": null
+  },
+  "_meta": {
+    "runtimeId": "11ebe9aa-afab-450d-b5f0-c9ed52ff7741"
+  }
+}

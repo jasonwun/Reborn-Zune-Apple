@@ -137,11 +137,14 @@ public enum HomeTitleFitter {
         measure: (String, CGFloat, Bool) -> CGFloat
     ) -> HomeTitleLayout {
         let isCJK = containsCJK(title)
-        let steps: [(size: CGFloat, lines: Int)] = compact
-            ? (edition == nil
-               ? [(isCJK ? 56 : 64, 1), (isCJK ? 56 : 64, 2), (isCJK ? 40 : 48, 2)]
-               : [(isCJK ? 56 : 64, 1), (isCJK ? 40 : 48, 2)])
-            : [(isCJK ? 112 : 132, 1), (isCJK ? 68 : 80, 2)]
+        let steps: [(size: CGFloat, lines: Int)]
+        if compact {
+            steps = (edition == nil
+                ? [(isCJK ? 56 : 64, 1), (isCJK ? 56 : 64, 2), (isCJK ? 40 : 48, 2)]
+                : [(isCJK ? 56 : 64, 1), (isCJK ? 40 : 48, 2)])
+        } else {
+            steps = [(isCJK ? 112 : 132, 1), (isCJK ? 68 : 80, 2)]
+        }
         for step in steps {
             let candidates = breakCandidates(in: title, isCJK: isCJK)
             if let lines = bestLines(
@@ -164,7 +167,7 @@ public enum HomeTitleFitter {
             isCJK: isCJK, isTruncated: fallback.truncated, usesLightWeight: true)
     }
 
-    private static func breakCandidates(in title: String, isCJK: Bool) -> [String.Index] {
+    static func breakCandidates(in title: String, isCJK: Bool) -> [String.Index] {
         var result: [String.Index] = []
         for index in title.indices {
             let next = title.index(after: index)
@@ -179,7 +182,7 @@ public enum HomeTitleFitter {
         return result
     }
 
-    private static func bestLines(
+    static func bestLines(
         _ title: String,
         count: Int,
         candidates: [String.Index],
@@ -217,7 +220,7 @@ public enum HomeTitleFitter {
         return best?.lines
     }
 
-    private static func truncate(
+    static func truncate(
         _ title: String,
         maxLines: Int,
         size: CGFloat,
@@ -230,7 +233,7 @@ public enum HomeTitleFitter {
             : truncateWords(title, maxLines: maxLines, size: size, maxWidth: maxWidth, measure: measure)
     }
 
-    private static func truncateWords(
+    static func truncateWords(
         _ title: String,
         maxLines: Int,
         size: CGFloat,
@@ -284,7 +287,7 @@ public enum HomeTitleFitter {
         return (lines, truncated)
     }
 
-    private static func truncateCharacters(
+    static func truncateCharacters(
         _ title: String,
         maxLines: Int,
         size: CGFloat,

@@ -1,0 +1,145 @@
+[
+  {
+    "album": {
+      "backHelp": "Back to albums (\u2318[)",
+      "backInnerBottom": 120,
+      "backInnerHeight": 28,
+      "backInnerY": 92,
+      "pivotInnerHeight": 40,
+      "pivotInnerTop": 36
+    },
+    "artist": {
+      "backHelp": "Back to album (\u2318[)",
+      "backInnerBottom": 120,
+      "backInnerHeight": 28,
+      "backInnerY": 92,
+      "pivotInnerHeight": 40,
+      "pivotInnerTop": 36
+    },
+    "ok": true,
+    "size": [
+      900,
+      600
+    ],
+    "toastFree": true,
+    "toastPresent": false
+  },
+  {
+    "album": {
+      "backHelp": "Back to albums (\u2318[)",
+      "backInnerBottom": 120,
+      "backInnerHeight": 28,
+      "backInnerY": 92,
+      "pivotInnerHeight": 40,
+      "pivotInnerTop": 36
+    },
+    "albumReturned": {
+      "backHelp": "Back to albums (\u2318[)",
+      "backInnerBottom": 120,
+      "backInnerHeight": 28,
+      "backInnerY": 92,
+      "pivotInnerHeight": 40,
+      "pivotInnerTop": 36
+    },
+    "artist": {
+      "backHelp": "Back to album (\u2318[)",
+      "backInnerBottom": 120,
+      "backInnerHeight": 28,
+      "backInnerY": 92,
+      "pivotInnerHeight": 40,
+      "pivotInnerTop": 36
+    },
+    "ok": true,
+    "size": [
+      999,
+      600
+    ]
+  },
+  {
+    "album": {
+      "backHelp": "Back to albums (\u2318[)",
+      "backInnerBottom": 148,
+      "backInnerHeight": 28,
+      "backInnerY": 120,
+      "pivotInnerHeight": 48,
+      "pivotInnerTop": 48
+    },
+    "albumReturned": {
+      "backHelp": "Back to albums (\u2318[)",
+      "backInnerBottom": 148,
+      "backInnerHeight": 28,
+      "backInnerY": 120,
+      "pivotInnerHeight": 48,
+      "pivotInnerTop": 48
+    },
+    "artist": {
+      "backHelp": "Back to album (\u2318[)",
+      "backInnerBottom": 148,
+      "backInnerHeight": 28,
+      "backInnerY": 120,
+      "pivotInnerHeight": 48,
+      "pivotInnerTop": 48
+    },
+    "ok": true,
+    "size": [
+      1000,
+      600
+    ]
+  },
+  {
+    "album": {
+      "backHelp": "Back to albums (\u2318[)",
+      "backInnerBottom": 148,
+      "backInnerHeight": 28,
+      "backInnerY": 120,
+      "pivotInnerHeight": 48,
+      "pivotInnerTop": 48
+    },
+    "artist": {
+      "backHelp": "Back to album (\u2318[)",
+      "backInnerBottom": 148,
+      "backInnerHeight": 28,
+      "backInnerY": 120,
+      "pivotInnerHeight": 48,
+      "pivotInnerTop": 48
+    },
+    "ok": true,
+    "size": [
+      1100,
+      700
+    ],
+    "toastFree": true,
+    "toastPresent": false
+  },
+  {
+    "album": {
+      "backHelp": "Back to albums (\u2318[)",
+      "backInnerBottom": 148,
+      "backInnerHeight": 28,
+      "backInnerY": 120,
+      "pivotInnerHeight": 48,
+      "pivotInnerTop": 48
+    },
+    "albumReturned": {
+      "backHelp": "Back to albums (\u2318[)",
+      "backInnerBottom": 148,
+      "backInnerHeight": 28,
+      "backInnerY": 120,
+      "pivotInnerHeight": 48,
+      "pivotInnerTop": 48
+    },
+    "artist": {
+      "backHelp": "Back to album (\u2318[)",
+      "backInnerBottom": 148,
+      "backInnerHeight": 28,
+      "backInnerY": 120,
+      "pivotInnerHeight": 48,
+      "pivotInnerTop": 48
+    },
+    "ok": true,
+    "size": [
+      1440,
+      900
+    ]
+  }
+]

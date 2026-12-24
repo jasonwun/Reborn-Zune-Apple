@@ -1,0 +1,41 @@
+Mutation: right-click-options-restores-title-origin
+File: Sources/RebornZuneCore/Views/Resonant/ResonantTrackRow.swift
+SHA before: 0c7baebd714d96cfbf23af0f702aa7110bdee60896e2604976918044022132d4
+Change: 'if optLocal.contains(localPoint) { origin = .options }' -> 'if optLocal.contains(localPoint) { origin = .title }'
+
+$ swift build --build-tests (exit 0)
+Building for debugging...
+[2 / 4] RebornZuneCore
+[5 / 7] RebornZuneCore
+[10 / 11] RebornZuneCore
+[11 / 12] RebornZuneCoreTests-product
+Build complete! (3.59 sec)
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/ResonantTrackRow.swift:618:51: warning: converting non-Sendable function value to '@MainActor @Sendable @convention(block) () -> Void' may introduce data races
+ 616 |                 }
+ 617 |                 applyPrior()
+ 618 |                 DispatchQueue.main.async(execute: applyPrior)
+     |                                                   `- warning: converting non-Sendable function value to '@MainActor @Sendable @convention(block) () -> Void' may introduce data races
+ 619 |                 return
+ 620 |             }
+
+
+$ xctest RebornZuneCoreTests.AlbumActionAndTitleHitTests/testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus (exit 1)
+Test Suite 'Selected tests' started at 2026-12-23 23:02:19.251.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-23 23:02:19.251.
+Test Suite 'AlbumActionAndTitleHitTests' started at 2026-12-23 23:02:19.251.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:958: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus] : XCTAssertTrue failed - right-click options Esc restores options focus; got title=[false, true] opt=[false, false]
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:959: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus] : XCTAssertEqualWithAccuracy failed: ("40.0") is not equal to ("764.0") +/- ("0.5") - firstResponder minX
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:959: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus] : XCTAssertEqualWithAccuracy failed: ("71.0") is not equal to ("56.0") +/- ("0.5") - firstResponder minY
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:959: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus] : XCTAssertEqualWithAccuracy failed: ("105.0") is not equal to ("84.0") +/- ("0.5") - firstResponder width
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:959: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus] : XCTAssertEqualWithAccuracy failed: ("26.0") is not equal to ("56.0") +/- ("0.5") - firstResponder height
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus]' failed (2.815 seconds).
+Test Suite 'AlbumActionAndTitleHitTests' failed at 2026-12-23 23:02:22.067.
+	 Executed 1 test, with 5 failures (0 unexpected) in 2.815 (2.815) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-23 23:02:22.067.
+	 Executed 1 test, with 5 failures (0 unexpected) in 2.815 (2.815) seconds
+Test Suite 'Selected tests' failed at 2026-12-23 23:02:22.067.
+	 Executed 1 test, with 5 failures (0 unexpected) in 2.815 (2.816) seconds
+
+
+Restored file; SHA after restore: 0c7baebd714d96cfbf23af0f702aa7110bdee60896e2604976918044022132d4 (byte-identical: True)

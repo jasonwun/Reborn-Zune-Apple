@@ -1,0 +1,84 @@
+Mutation: action-width-hardcoded-2x-rounding
+File: Sources/RebornZuneCore/Views/Resonant/Screens/AlbumDetailLayout.swift
+SHA before: 2f665ae29aead8a98cdd29aeab0ab2bc4e0db590114f4ed49201a08ae1624ae8
+Change: 'ceil(width * scale - 0.0001) / scale' -> '(width * 2).rounded(.up) / 2'
+
+$ swift build --build-tests (exit 0)
+Building for debugging...
+[4 / 14] RebornZuneCore
+[16 / 31] RebornZuneCore_RebornZuneCore
+[20 / 33] RebornZuneCore
+[22 / 35] RebornZuneCore
+[31 / 38] RebornZuneCore
+[34 / 39] RebornZuneCoreTests-product
+[36 / 41] RebornZuneCoreTests-product
+[43 / 44] RebornZuneCoreTests-product
+Build complete! (4.16 sec)
+sonantHeroButton.fontSize(forHeight: actionHeight)
+    |                                           `- warning: call to main actor-isolated static method 'fontSize(forHeight:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+152 |         let playPadding = ResonantHeroButton.horizontalPadding(forHeight: actionHeight) * 2
+153 |         let play = pixelCeil(measureLabel("play album", playSize) + playPadding, scale: pixelScale)
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/ResonantHeroButton.swift:4:17: note: calls to static method 'fontSize(forHeight:)' from outside of its actor context are implicitly asynchronous
+ 2 | 
+ 3 | struct ResonantHeroButton: View {
+ 4 |     static func fontSize(forHeight height: CGFloat) -> CGFloat { height == 36 ? 17 : 18 }
+   |                 |- note: calls to static method 'fontSize(forHeight:)' from outside of its actor context are implicitly asynchronous
+   |                 `- note: main actor isolation inferred from conformance to protocol 'View'
+ 5 |     static func horizontalPadding(forHeight height: CGFloat) -> CGFloat { height == 36 ? 16 : 20 }
+ 6 | 
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/Screens/AlbumDetailLayout.swift:152:46: warning: call to main actor-isolated static method 'horizontalPadding(forHeight:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+139 |     }
+140 | 
+141 |     static func actionRowWidth(
+    |                 `- note: add '@MainActor' to make static method 'actionRowWidth(windowSize:hasPlaylistActions:pixelScale:measure:)' part of global actor 'MainActor'
+142 |         windowSize: CGSize,
+143 |         hasPlaylistActions: Bool,
+    :
+150 |         let playlistBox = AlbumDetailActionLayout.playlistButtonWidth(windowSize: windowSize)
+151 |         let playSize = ResonantHeroButton.fontSize(forHeight: actionHeight)
+152 |         let playPadding = ResonantHeroButton.horizontalPadding(forHeight: actionHeight) * 2
+    |                                              `- warning: call to main actor-isolated static method 'horizontalPadding(forHeight:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+153 |         let play = pixelCeil(measureLabel("play album", playSize) + playPadding, scale: pixelScale)
+154 |         let shuffle = pixelCeil(measureLabel("shuffle", secondarySize), scale: pixelScale)
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/ResonantHeroButton.swift:5:17: note: calls to static method 'horizontalPadding(forHeight:)' from outside of its actor context are implicitly asynchronous
+ 3 | struct ResonantHeroButton: View {
+ 4 |     static func fontSize(forHeight height: CGFloat) -> CGFloat { height == 36 ? 17 : 18 }
+ 5 |     static func horizontalPadding(forHeight height: CGFloat) -> CGFloat { height == 36 ? 16 : 20 }
+   |                 |- note: calls to static method 'horizontalPadding(forHeight:)' from outside of its actor context are implicitly asynchronous
+   |                 `- note: main actor isolation inferred from conformance to protocol 'View'
+ 6 | 
+ 7 |     let title: String
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/Screens/AlbumDetailLayout.swift:381:16: warning: immutable value 'edition' was never used; consider replacing with '_' or removing it [#NoUsage]
+379 | 
+380 |         // Two-line compact title paths.
+381 |         if let edition, editionDisplay != nil {
+    |                `- warning: immutable value 'edition' was never used; consider replacing with '_' or removing it [#NoUsage]
+382 |             let withEditionSize: CGFloat = isCJK ? 40 : 48
+383 |             let withEditionLH = lineHeight(for: withEditionSize)
+
+[#ActorIsolatedCall]: <https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call>
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+
+
+$ xctest RebornZuneCoreTests.AlbumActionAndTitleHitTests/testActionRowWidthUsesBackingPixelGridCeilingNotHardcodedHalfPoint (exit 1)
+Test Suite 'Selected tests' started at 2026-12-23 23:02:07.728.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-23 23:02:07.729.
+Test Suite 'AlbumActionAndTitleHitTests' started at 2026-12-23 23:02:07.729.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testActionRowWidthUsesBackingPixelGridCeilingNotHardcodedHalfPoint]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:99: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testActionRowWidthUsesBackingPixelGridCeilingNotHardcodedHalfPoint] : XCTAssertEqual failed: ("337.5") is not equal to ("339.0") - 1x rounds each label width up to whole points plus integer play padding
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:105: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testActionRowWidthUsesBackingPixelGridCeilingNotHardcodedHalfPoint] : XCTAssertEqual failed: ("393.5") is not equal to ("395.0") - 1x rendered span at (1280.0, 799.0) is 97 + 50 + 94 + 100 + 54
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:105: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testActionRowWidthUsesBackingPixelGridCeilingNotHardcodedHalfPoint] : XCTAssertEqual failed: ("393.5") is not equal to ("395.0") - 1x rendered span at (1440.0, 700.0) is 97 + 50 + 94 + 100 + 54
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testActionRowWidthUsesBackingPixelGridCeilingNotHardcodedHalfPoint]' failed (0.257 seconds).
+Test Suite 'AlbumActionAndTitleHitTests' failed at 2026-12-23 23:02:07.986.
+	 Executed 1 test, with 3 failures (0 unexpected) in 0.257 (0.257) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-23 23:02:07.986.
+	 Executed 1 test, with 3 failures (0 unexpected) in 0.257 (0.257) seconds
+Test Suite 'Selected tests' failed at 2026-12-23 23:02:07.986.
+	 Executed 1 test, with 3 failures (0 unexpected) in 0.257 (0.258) seconds
+
+
+Restored file; SHA after restore: 2f665ae29aead8a98cdd29aeab0ab2bc4e0db590114f4ed49201a08ae1624ae8 (byte-identical: True)

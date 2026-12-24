@@ -1,0 +1,44 @@
+Mutation: options-dismiss-clears-options-focus
+File: Sources/RebornZuneCore/Views/Resonant/Screens/AlbumActionMenu.swift
+SHA before: 520019de6aa47fdaca2247ec3f830a9795267261795369305796d2eccf004b1e
+Change: '    private func restoreOptionsFocus() {\n        focused = true' -> '    private func restoreOptionsFocus() {\n        focused = false'
+
+$ swift build --build-tests (exit 0)
+Building for debugging...
+[1 / 3]
+[2 / 4] RebornZuneCore
+[5 / 7] RebornZuneCore
+[10 / 11] RebornZuneCore
+[11 / 12] RebornZuneCoreTests-product
+Build complete! (3.93 sec)
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/ResonantTrackRow.swift:618:51: warning: converting non-Sendable function value to '@MainActor @Sendable @convention(block) () -> Void' may introduce data races
+ 616 |                 }
+ 617 |                 applyPrior()
+ 618 |                 DispatchQueue.main.async(execute: applyPrior)
+     |                                                   `- warning: converting non-Sendable function value to '@MainActor @Sendable @convention(block) () -> Void' may introduce data races
+ 619 |                 return
+ 620 |             }
+
+
+$ xctest RebornZuneCoreTests.AlbumActionAndTitleHitTests/testOptionsReturnAndShiftF10RealMenuEscRestoresOptionsFocus (exit 1)
+Test Suite 'Selected tests' started at 2026-12-23 23:02:27.108.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-23 23:02:27.109.
+Test Suite 'AlbumActionAndTitleHitTests' started at 2026-12-23 23:02:27.109.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testOptionsReturnAndShiftF10RealMenuEscRestoresOptionsFocus]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:868: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testOptionsReturnAndShiftF10RealMenuEscRestoresOptionsFocus] : XCTAssertTrue failed - options focus restored after Return Esc; got title=[false, false] opt=[false, false]
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:869: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testOptionsReturnAndShiftF10RealMenuEscRestoresOptionsFocus] : failed - window.firstResponder is not an NSView: Optional(<NSWindow: 0x7ba8980280>)
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:880: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testOptionsReturnAndShiftF10RealMenuEscRestoresOptionsFocus] : XCTAssertTrue failed
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:882: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testOptionsReturnAndShiftF10RealMenuEscRestoresOptionsFocus] : XCTAssertEqual failed: ("0") is not equal to ("1")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:883: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testOptionsReturnAndShiftF10RealMenuEscRestoresOptionsFocus] : XCTAssertEqual failed: ("[]") is not equal to ("[true]")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:885: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testOptionsReturnAndShiftF10RealMenuEscRestoresOptionsFocus] : XCTAssertTrue failed
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:886: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testOptionsReturnAndShiftF10RealMenuEscRestoresOptionsFocus] : failed - window.firstResponder is not an NSView: Optional(<NSWindow: 0x7ba8980280>)
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testOptionsReturnAndShiftF10RealMenuEscRestoresOptionsFocus]' failed (2.636 seconds).
+Test Suite 'AlbumActionAndTitleHitTests' failed at 2026-12-23 23:02:29.745.
+	 Executed 1 test, with 7 failures (0 unexpected) in 2.636 (2.636) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-23 23:02:29.745.
+	 Executed 1 test, with 7 failures (0 unexpected) in 2.636 (2.636) seconds
+Test Suite 'Selected tests' failed at 2026-12-23 23:02:29.745.
+	 Executed 1 test, with 7 failures (0 unexpected) in 2.636 (2.637) seconds
+
+
+Restored file; SHA after restore: 520019de6aa47fdaca2247ec3f830a9795267261795369305796d2eccf004b1e (byte-identical: True)

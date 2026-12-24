@@ -441,7 +441,7 @@ struct MacArtistScreen: View {
             focusedPivot = value
         case .shuffle:
             shuffleFocused = true
-        case .play, .addSongs, .addToQueue, .editPlaylist, nil:
+        case .play, .addSongs, .addToQueue, .editPlaylist, .artistCredit, nil:
             break
         }
     }

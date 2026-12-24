@@ -1,0 +1,170 @@
+{
+  "productSHA": "066b505144cb2633a46f4d054c5da879bbecc8b6",
+  "inputKind": "foreground synthetic HID via CGEvent to .cghidEventTap (simulated input, real AppKit/SwiftUI view & NSMenu tracking); AXPress only for menu item Go to Artist, Back button and Pivot navigation",
+  "physicalHardwareInput": false,
+  "audibleOutput": "silent WAV fixtures; playback transport and track title observed via AX, sound not claimed",
+  "frontmostBefore": {
+    "frontmostPid": 99690,
+    "frontmostBundle": "com.stablyai.orca"
+  },
+  "checks": [
+    {
+      "name": "Menu focus precondition: row 3 title focused by real body click",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "focusBefore": "album-track-title-a01-09",
+        "expected": "album-track-title-a01-09"
+      }
+    },
+    {
+      "name": "Title Shift+F10 opens menu and Esc returns focus to the same title (not options)",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "focusBefore": "album-track-title-a01-09",
+        "menuOpen": true,
+        "titles": [
+          "Play Now",
+          "Play Next",
+          "Add to Queue",
+          "Add to Playlist",
+          "Go to Artist"
+        ],
+        "enabled": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "transportWithMenu": "Play",
+        "menuOpenAfterEsc": false,
+        "menuRolesAfterEsc": 0,
+        "focusAfterEsc": "album-track-title-a01-09",
+        "onAlbumAfterEsc": true,
+        "screenshot": "native-shiftf10-menu-open-900.png"
+      }
+    },
+    {
+      "name": "Shift+F10 on 4 different titles each Esc-restores that exact title focus",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "count": 4,
+        "focusIds": [
+          "album-track-title-a01-06",
+          "album-track-title-a01-01",
+          "album-track-title-a01-10",
+          "album-track-title-a01-05"
+        ]
+      }
+    },
+    {
+      "name": "Options precondition: options focused via real click + Tab",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "focusBefore": "album-song-options-a01-05",
+        "expected": "album-song-options-a01-05"
+      }
+    },
+    {
+      "name": "options Return and options Shift+F10 menus both restore focus to options itself on Esc",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "return": {
+          "focusBefore": "album-song-options-a01-05",
+          "menuOpen": true,
+          "titles": [
+            "Play Now",
+            "Play Next",
+            "Add to Queue",
+            "Add to Playlist",
+            "Go to Artist"
+          ],
+          "menuOpenAfterEsc": false,
+          "focusAfterEsc": "album-song-options-a01-05"
+        },
+        "shiftF10": {
+          "focusBefore": "album-song-options-a01-05",
+          "menuOpen": true,
+          "menuOpenAfterEsc": false,
+          "focusAfterEsc": "album-song-options-a01-05"
+        }
+      }
+    },
+    {
+      "name": "Right-click on title, row blank, and options button opens same menu and Esc restores entry focus",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "title": {
+          "focusBefore": "album-track-title-a01-06",
+          "open": true,
+          "titles": [
+            "Play Now",
+            "Play Next",
+            "Add to Queue",
+            "Add to Playlist",
+            "Go to Artist"
+          ],
+          "focusAfterEsc": "album-track-title-a01-01",
+          "expected": "album-track-title-a01-01"
+        },
+        "blank": {
+          "point": [
+            168,
+            388.0
+          ],
+          "open": true,
+          "titles": [
+            "Play Now",
+            "Play Next",
+            "Add to Queue",
+            "Add to Playlist",
+            "Go to Artist"
+          ],
+          "focusAfterEsc": "album-track-title-a01-09",
+          "expected": "album-track-title-a01-09"
+        },
+        "optionsButton": {
+          "point": [
+            774.0,
+            332.0
+          ],
+          "buttonsAtPoint": [
+            "album-song-options-a01-01"
+          ],
+          "open": true,
+          "titles": [
+            "Play Now",
+            "Play Next",
+            "Add to Queue",
+            "Add to Playlist",
+            "Go to Artist"
+          ],
+          "focusAfterEsc": "album-song-options-a01-01",
+          "expected": "album-song-options-a01-01",
+          "screenshot": "native-rightclick-options-menu-900.png"
+        }
+      }
+    }
+  ],
+  "abortedOnFocusLoss": false,
+  "remainingAppProcesses": [],
+  "focusPauses": [],
+  "focusPauseCount": 0,
+  "frontmostAfterRestore": {
+    "frontmostPid": 99690,
+    "frontmostBundle": "com.stablyai.orca"
+  },
+  "targetRestorePid": 99690,
+  "focusRestoredToOriginal": true,
+  "focusRestoredToOriginalBundle": true,
+  "durationSec": 39.61,
+  "passedCount": 6,
+  "failedCount": 0,
+  "unverifiedCount": 0
+}

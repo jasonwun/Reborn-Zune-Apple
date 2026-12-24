@@ -1,0 +1,27 @@
+{
+  "productCommit": "a74eac36d8a6b23b912ecba3b659e63de10ff1ba",
+  "tddPreImplementationCompileRedExit": 1,
+  "focusedGreenExit": 0,
+  "focusedGreenTests": 24,
+  "mutations": [
+    {
+      "name": "narrow backLinkTop inset 12 -> 4 (album nav compression)",
+      "exitCode": 1,
+      "log": "logs/mutation-nav-override-red.log",
+      "assertionFailureLines": 27
+    },
+    {
+      "name": "compact coverSize forced to 144",
+      "exitCode": 1,
+      "log": "logs/mutation-cover-fixed-144-red.log",
+      "assertionFailureLines": 9
+    },
+    {
+      "name": "B >= 168 inline edition branch allowed",
+      "exitCode": 1,
+      "log": "logs/mutation-edition-inline-threshold-red.log",
+      "assertionFailureLines": 10
+    }
+  ],
+  "restoredVerification": "Planner file restored byte-identically; focused tests 24/24 green and full swift test 625 passed (3 skipped, 0 failures) on committed product tree."
+}

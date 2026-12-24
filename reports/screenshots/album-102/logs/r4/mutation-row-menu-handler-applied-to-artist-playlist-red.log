@@ -1,0 +1,40 @@
+Mutation: row-menu-handler-applied-to-artist-playlist
+File: Sources/RebornZuneCore/Views/Resonant/ResonantTrackRow.swift
+SHA before: 0c7baebd714d96cfbf23af0f702aa7110bdee60896e2604976918044022132d4
+Change: 'variant == .album ? { presentContextMenuFromRowKey() } : nil' -> '{ presentContextMenuFromRowKey() }'
+
+$ swift build --build-tests (exit 0)
+Building for debugging...
+[2 / 4] RebornZuneCore
+[5 / 7] RebornZuneCore
+[10 / 11] RebornZuneCore
+[11 / 12] RebornZuneCoreTests-product
+Build complete! (3.66 sec)
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/ResonantTrackRow.swift:618:51: warning: converting non-Sendable function value to '@MainActor @Sendable @convention(block) () -> Void' may introduce data races
+ 616 |                 }
+ 617 |                 applyPrior()
+ 618 |                 DispatchQueue.main.async(execute: applyPrior)
+     |                                                   `- warning: converting non-Sendable function value to '@MainActor @Sendable @convention(block) () -> Void' may introduce data races
+ 619 |                 return
+ 620 |             }
+
+
+$ xctest RebornZuneCoreTests.AlbumActionAndTitleHitTests/testArtistAndPlaylistTitleShiftF10StillOpensOptionsMenu (exit 1)
+Test Suite 'Selected tests' started at 2026-12-23 23:02:34.516.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-23 23:02:34.517.
+Test Suite 'AlbumActionAndTitleHitTests' started at 2026-12-23 23:02:34.517.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testArtistAndPlaylistTitleShiftF10StillOpensOptionsMenu]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:618: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testArtistAndPlaylistTitleShiftF10StillOpensOptionsMenu] : XCTAssertEqual failed: ("0") is not equal to ("1") - artist title Shift+F10 opens options menu once; got 0
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:620: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testArtistAndPlaylistTitleShiftF10StillOpensOptionsMenu] : XCTAssertTrue failed - contextual menu items shown
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:618: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testArtistAndPlaylistTitleShiftF10StillOpensOptionsMenu] : XCTAssertEqual failed: ("0") is not equal to ("1") - playlist title Shift+F10 opens options menu once; got 0
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:620: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testArtistAndPlaylistTitleShiftF10StillOpensOptionsMenu] : XCTAssertTrue failed - contextual menu items shown
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testArtistAndPlaylistTitleShiftF10StillOpensOptionsMenu]' failed (1.923 seconds).
+Test Suite 'AlbumActionAndTitleHitTests' failed at 2026-12-23 23:02:36.440.
+	 Executed 1 test, with 4 failures (0 unexpected) in 1.923 (1.923) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-23 23:02:36.440.
+	 Executed 1 test, with 4 failures (0 unexpected) in 1.923 (1.923) seconds
+Test Suite 'Selected tests' failed at 2026-12-23 23:02:36.440.
+	 Executed 1 test, with 4 failures (0 unexpected) in 1.923 (1.924) seconds
+
+
+Restored file; SHA after restore: 0c7baebd714d96cfbf23af0f702aa7110bdee60896e2604976918044022132d4 (byte-identical: True)
