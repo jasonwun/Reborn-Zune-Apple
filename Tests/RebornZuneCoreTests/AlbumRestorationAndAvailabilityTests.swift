@@ -436,18 +436,29 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
                 let persistedShuffle = await awaitCond(2) { router.albumDetailState(for: album.id).focusedTarget == .shuffle }
                 XCTAssertTrue(persistedShuffle, "moving focus from options to Shuffle must persist .shuffle instead of stale .options; got \(String(describing: router.albumDetailState(for: album.id).focusedTarget))")
             } else {
-                let chrome = kvps(in: win).first { c in
-                    let r = self.rectInContent(c, win)
-                    return !c.isHiddenOrHasHiddenAncestor && c.window === win && r.height == 28 && r.minY < 140
+                // Move focus via real Tab keyDown+keyUp delivered through NSApp.sendEvent (triggers bridge local monitor
+                // and AppKit key-view traversal, unlike programmatic makeFirstResponder which bypasses both).
+                var landedOnNonAnchorChrome = false
+                for _ in 0..<60 {
+                    for type in [NSEvent.EventType.keyDown, .keyUp] {
+                        if let tabEv = NSEvent.keyEvent(
+                            with: type, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                            windowNumber: win.windowNumber, context: nil, characters: type == .keyDown ? "\t" : "\t",
+                            charactersIgnoringModifiers: "\t", isARepeat: false, keyCode: 48) {
+                            NSApp.sendEvent(tabEv)
+                        }
+                    }
+                    await drainMainActorAndQueue()
+                    let nonAnchor = AlbumFocusTargetLookup.targetFromFirstResponder(in: win) == nil
+                    let routerCleared = router.albumDetailState(for: album.id).focusedTarget == nil
+                    if nonAnchor && routerCleared {
+                        landedOnNonAnchorChrome = true
+                        break
+                    }
                 }
-                guard let chrome else { return XCTFail("no visible chrome control kvp") }
-                let optionsResponder = win.firstResponder
-                let movedResponder = win.makeFirstResponder(chrome)
-                let leftOptions = await awaitCond(2) { win.firstResponder !== optionsResponder }
-                XCTAssertTrue(movedResponder && leftOptions,
-                              "chrome KVP makeFirstResponder must move AppKit firstResponder away from options; moved=\(movedResponder) before=\(String(describing: optionsResponder)) now=\(String(describing: win.firstResponder)) chromeRect=\(rectInContent(chrome, win))")
-                let cleared = await awaitCond(2) { router.albumDetailState(for: album.id).focusedTarget == nil }
-                XCTAssertTrue(cleared, "moving focus from options to chrome must clear stale focusedTarget, got \(String(describing: router.albumDetailState(for: album.id).focusedTarget)); responder=\(String(describing: (win.firstResponder as? NSView).map { rectInContent($0, win) }))")
+                XCTAssertTrue(landedOnNonAnchorChrome,
+                              "Tab traversal reached non-anchor chrome control and persisted nil focusedTarget; final responder=\(String(describing: (win.firstResponder as? NSView).map { rectInContent($0, win) })) targetFromFR=\(String(describing: AlbumFocusTargetLookup.targetFromFirstResponder(in: win))) routerTarget=\(String(describing: router.albumDetailState(for: album.id).focusedTarget))")
+                XCTAssertEqual(router.albumDetailState(for: album.id).focusedTarget, nil)
             }
         }
     }
