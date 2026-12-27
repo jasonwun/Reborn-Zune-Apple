@@ -1,0 +1,16 @@
+Product SHA: 794151ddf2b351be7a85aa4851cec67f553ca843
+Environment: local non-intrusive (no window ordered on screen, no NSEvent injection, no app activation, no pointer move)
+Command: xcodebuild -project RebornZune.xcodeproj -scheme RebornZune-macOS -destination 'platform=macOS' build
+Exit: 0 (full BUILD SUCCEEDED line verified from raw output below)
+Extracted key lines (full log re-runnable via Command above):
+[debug]: Compiling plugin to executable at /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-gkhubhefybrupabflqtficnvrepu/Build/Products/PluginExecutables/MetalCompilerPlugin
+SwiftCompile normal arm64 Compiling\ AlbumRestoration.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/Screens/AlbumRestoration.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+SwiftCompile normal arm64 Compiling\ AlbumActionMenu.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/Screens/AlbumActionMenu.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+SwiftCompile normal arm64 Compiling\ ResonantTrackRow.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/ResonantTrackRow.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+SwiftCompile normal arm64 Compiling\ AlbumAvailability.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/Screens/AlbumAvailability.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+SwiftDriverJobDiscovery normal arm64 Compiling AlbumRestoration.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+SwiftDriverJobDiscovery normal arm64 Compiling AlbumAvailability.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+SwiftDriverJobDiscovery normal arm64 Compiling AlbumActionMenu.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+SwiftDriverJobDiscovery normal arm64 Compiling ResonantTrackRow.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+** BUILD SUCCEEDED **
+BUILD SUCCEEDED: True

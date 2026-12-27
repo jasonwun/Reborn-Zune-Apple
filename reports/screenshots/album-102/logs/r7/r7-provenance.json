@@ -135,10 +135,11 @@
       "origin": "prototype-cdp-headless-verification"
     },
     "prototype/check_proto.mjs": {
-      "sha256": "d6be3a52be73d31690006178d30c729478853ecc67371cdf62453cec1df4b9d1",
+      "sha256": "b88fb58527c433d85070b5fe3cccc8ed22628fb1fe42f4882089ecf9fdd3fcca",
       "kind": "mjs",
       "origin": "prototype-cdp-headless-verification",
-      "sha256RefreshedInR8": true
+      "sha256RefreshedInR8": true,
+      "sha256RefreshedInR9": true
     },
     "prototype/prototype-album-1280x799.png": {
       "sha256": "d2cf20131015384e01b4a88adea0cc60a851ed3f5afa03f7a6d6a7ebaa4fb4b2",
@@ -167,10 +168,11 @@
       "sha256RefreshedInR8": true
     },
     "prototype/prototype-album-missing-menu.png": {
-      "sha256": "912ee8a6ada083b3544feaeb950b920778a28b0e448cc9eb1a3628e19456f271",
+      "sha256": "f05bc03a836ccaf0d215dc85e573e8d124b01fd03fd74cd33e0d2bda69a376bc",
       "kind": "png",
       "origin": "prototype-cdp-screenshot-headless",
-      "sha256RefreshedInR8": true
+      "sha256RefreshedInR8": true,
+      "sha256RefreshedInR9": true
     },
     "prototype/prototype-album-modifier-title-select-only.png": {
       "sha256": "80888e3f344f0f719c8312d112741ca8aff8e4022221b14663cc1b33611e3529",
@@ -189,10 +191,11 @@
       "origin": "prototype-cdp-headless-verification"
     },
     "prototype/prototype-checks.json": {
-      "sha256": "39b6d8e43a42cb5f2cbc331080c48f03c75597089201208aa5d032ae13f99d45",
+      "sha256": "a05650d984df2beba7e1bc32aa3645f3d4268fb6a9a6f2b54125696d00a83f19",
       "kind": "json",
       "origin": "prototype-cdp-headless-verification",
-      "sha256RefreshedInR8": true
+      "sha256RefreshedInR8": true,
+      "sha256RefreshedInR9": true
     },
     "tools/AxProbe.swift": {
       "sha256": "359ea14d744052eff73619f688be1a4424eded5724882dc4c666f318baa8737a",
@@ -200,10 +203,11 @@
       "origin": "ci-or-verification-entry-script"
     },
     "tools/run_mutations_r6.py": {
-      "sha256": "436b46d443e93c2729cd95af3977bea556d0d3e5d401d60a9a5df6760a76ccd5",
+      "sha256": "e18938c10f8a4c4004cbf35e1a8c74c7be7ede6afd84e663f01d82f0a7ea8f1d",
       "kind": "py",
       "origin": "windowless-mutation-summary-or-restore-run",
-      "sha256RefreshedInR8": true
+      "sha256RefreshedInR8": true,
+      "sha256RefreshedInR9": true
     },
     "tools/verify_album_r6_extra.py": {
       "sha256": "9a904f4bd59b890438ab984e8cd16faa19edcc4c55f74b673cbf08265d64a95e",
@@ -211,5 +215,6 @@
       "origin": "ci-or-verification-entry-script"
     }
   },
-  "r8RefreshedHashesCount": 5
+  "r8RefreshedHashesCount": 5,
+  "r9RefreshedHashesCount": 4
 }

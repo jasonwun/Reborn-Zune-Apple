@@ -1,0 +1,9 @@
+Product SHA: 1d4c721b6097932c73904a23595b7e1dfb94f292 (pre-Round-9 Flow-Prototype.html from HEAD)
+Command: node reports/screenshots/album-102/prototype/check_proto.mjs design/canvas/Flow-Prototype.html <tmp-out>
+Environment: headless Chrome (--headless=new), exit 1; 68 checks completed, 0 harness exceptions; 4 new r9 checks RED + 1 unknown parity guard passed on prototype
+
+SUMMARY passed=64 failed=4
+FAIL: Prototype earlier Add to Queue pending batch survives later single deferral and inserts at its block position {"afterAddLen":17,"finalLen":17,"pendAfter":4}
+FAIL: Prototype duplicate pending occurrences in one batch resolve to exact duplicate count and order {"initOrdered":[0,2],"finalOrdered":[0,1,2]}
+FAIL: Prototype qclear clears queue, cancels pending single intent and forbids late batch refill on late resolution {"rightAfterQClear":{"qlen":0,"pend":1},"afterLateQClear":{"qlen":8,"cur":1}}
+FAIL: Prototype manual pause via real transport toggle after pending A cancels intent so late resolution never starts playback {"pendBeforePause":{"pendingPlayId":3,"current":1,"playing":true},"afterPauseClick":{"current":1,"q":[2,3,4,5,6,7,8,9],"playing":false,"pendingPlayId":3,"ordered":[1,2,3,4,5,6,7,8,9]},"afterLatePause":{"current":3,"q":[4,5,6,7,8,9],"playing":true,"pendingPlayId":null,"ordered":[3,4,5,6,7,8,9]}}

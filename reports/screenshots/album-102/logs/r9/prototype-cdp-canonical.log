@@ -1,0 +1,4 @@
+Product SHA: 794151ddf2b351be7a85aa4851cec67f553ca843
+Command: node reports/screenshots/album-102/prototype/check_proto.mjs design/canvas/Flow-Prototype.html reports/screenshots/album-102/prototype shots
+Environment: headless Chrome (--headless=new), exit 0, SUMMARY passed=68 failed=0; Flow-Prototype.html and check_proto.mjs SHA-256 verified byte-identical to 794151ddf2b351be7a85aa4851cec67f553ca843 git tree
+SUMMARY passed=68 failed=0

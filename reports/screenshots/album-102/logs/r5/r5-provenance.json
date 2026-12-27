@@ -328,5 +328,6 @@
   "r6RefreshedHashesCount": 1,
   "r6Note": "r5 productSHA labels historical evidence on cd0cf3b (unchanged). Only tools/AxProbe.swift hash refreshed in r6 for added read-only user-input-idle subcommand; r5 JSON snapshots left byte-unchanged.",
   "r7RefreshedHashesCount": 0,
-  "r8RefreshedHashesCount": 0
+  "r8RefreshedHashesCount": 0,
+  "r9RefreshedHashesCount": 0
 }

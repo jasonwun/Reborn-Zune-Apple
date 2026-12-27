@@ -1,0 +1,15 @@
+Product SHA: 1d4c721b6097932c73904a23595b7e1dfb94f292 (pre-Round-9 product code)
+Command: swift test --filter AlbumPlaybackSafetyAndLoaderWindowlessTests/testLateFollowUpDuplicateOccurrencesKeepExactMultiplicityWindowless
+Note: Isolated pure windowless runtime RED for duplicate track IDs in batch: pre-fix Dictionary(uniqueKeysWithValues:) crashes on duplicate key 'dup'
+
+Building for debugging...
+[1 / 4] RebornZuneCore
+Build complete! (0.25 sec)
+error: Process '/Applications/Xcode.app/Contents/Developer/usr/bin/xctest -XCTest RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests/testLateFollowUpDuplicateOccurrencesKeepExactMultiplicityWindowless /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/.build/out/Products/Debug/RebornZuneCoreTests.xctest' exited with unexpected signal code 5
+Test Suite 'Selected tests' started at 2026-12-27 04:47:24.310.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-27 04:47:24.311.
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' started at 2026-12-27 04:47:24.311.
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLateFollowUpDuplicateOccurrencesKeepExactMultiplicityWindowless]' started.
+Swift/NativeDictionary.swift:823: Fatal error: Duplicate values for key: 'dup'
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)

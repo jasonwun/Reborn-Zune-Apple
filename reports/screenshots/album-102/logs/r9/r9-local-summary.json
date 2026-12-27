@@ -1,0 +1,24 @@
+{
+  "productSHA": "794151ddf2b351be7a85aa4851cec67f553ca843",
+  "steps": {
+    "xcodegen": 0,
+    "pbxprojClean": true,
+    "swiftBuild": 0,
+    "buildTests": 0,
+    "xcodebuild": 0,
+    "appBuildSucceeded": true,
+    "windowlessTests": 0,
+    "windowlessTestCount": 63,
+    "sharedEngineWindowlessTests": 64,
+    "windowlessMutations": 15,
+    "windowlessMutantsTotal": 15
+  },
+  "prototypeCDP": {
+    "checksVersion": "album-102-r9",
+    "passed": 68,
+    "failed": 0,
+    "exitCode": 0
+  },
+  "windowlessMutationsMaxDurationSec": 14.3,
+  "windowlessAnyTimedOut": false
+}

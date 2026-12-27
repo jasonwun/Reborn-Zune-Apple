@@ -1,0 +1,57 @@
+Product SHA: 1d4c721b6097932c73904a23595b7e1dfb94f292 (pre-Round-9 product code)
+Command: swift test --filter AlbumPlaybackSafetyAndLoaderWindowlessTests/testLateUnknownResolutionMatchesImmediateQueueabilityWindowless
+Note: Pure windowless runtime assertion RED on pre-fix product; late .unknown tracks dropped from follow-up queue unlike early .unknown tracks
+
+Building for debugging...
+[1 / 10]
+[2 / 6] RebornZuneCoreTests-product
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:396:27: warning: string interpolation produces a debug description for an optional value; did you mean to make this explicit?
+394 |         let albumTracks = makeTracks(6)
+395 |         let otherTracks = (6..<9).map { i in
+396 |             Music(id: "o\(i)", url: URL(fileURLWithPath: "/virtual/other-\(i).m4a"), title: "Other \(i)",
+    |                           |- warning: string interpolation produces a debug description for an optional value; did you mean to make this explicit?
+    |                           |- note: use a default value parameter to avoid this warning
+    |                           |- note: provide a default value to avoid this warning
+    |                           `- note: use 'String(describing:)' to silence this warning
+397 |                   artist: "Other", albumArtist: "Other", albumTitle: "OtherAlbum", year: nil,
+398 |                   trackNumber: i, discNumber: 1, duration: 90, artworkData: nil)
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:396:76: warning: string interpolation produces a debug description for an optional value; did you mean to make this explicit?
+394 |         let albumTracks = makeTracks(6)
+395 |         let otherTracks = (6..<9).map { i in
+396 |             Music(id: "o\(i)", url: URL(fileURLWithPath: "/virtual/other-\(i).m4a"), title: "Other \(i)",
+    |                                                                            |- warning: string interpolation produces a debug description for an optional value; did you mean to make this explicit?
+    |                                                                            |- note: use a default value parameter to avoid this warning
+    |                                                                            |- note: provide a default value to avoid this warning
+    |                                                                            `- note: use 'String(describing:)' to silence this warning
+397 |                   artist: "Other", albumArtist: "Other", albumTitle: "OtherAlbum", year: nil,
+398 |                   trackNumber: i, discNumber: 1, duration: 90, artworkData: nil)
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:396:102: warning: string interpolation produces a debug description for an optional value; did you mean to make this explicit?
+394 |         let albumTracks = makeTracks(6)
+395 |         let otherTracks = (6..<9).map { i in
+396 |             Music(id: "o\(i)", url: URL(fileURLWithPath: "/virtual/other-\(i).m4a"), title: "Other \(i)",
+    |                                                                                                      |- warning: string interpolation produces a debug description for an optional value; did you mean to make this explicit?
+    |                                                                                                      |- note: use a default value parameter to avoid this warning
+    |                                                                                                      |- note: provide a default value to avoid this warning
+    |                                                                                                      `- note: use 'String(describing:)' to silence this warning
+397 |                   artist: "Other", albumArtist: "Other", albumTitle: "OtherAlbum", year: nil,
+398 |                   trackNumber: i, discNumber: 1, duration: 90, artworkData: nil)
+[4 / 8] RebornZuneCoreTests-product
+[9 / 11] RebornZuneCoreTests-product
+Build complete! (1.75 sec)
+Test Suite 'Selected tests' started at 2026-12-27 04:47:22.613.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-27 04:47:22.614.
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' started at 2026-12-27 04:47:22.614.
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLateUnknownResolutionMatchesImmediateQueueabilityWindowless]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:619: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLateUnknownResolutionMatchesImmediateQueueabilityWindowless] : XCTAssertEqual failed: ("["base-h1", "w0"]") is not equal to ("["base-h1", "w0", "w1", "w2"]") - late .unknown follow-up tracks must join queue exactly as early .unknown tracks do (never dropped like missing)
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:629: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLateUnknownResolutionMatchesImmediateQueueabilityWindowless] : XCTAssertEqual failed: ("["base-h1", "w0"]") is not equal to ("["base-h1", "w0", "w1"]")
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLateUnknownResolutionMatchesImmediateQueueabilityWindowless]' failed (0.355 seconds).
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' failed at 2026-12-27 04:47:22.969.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.355 (0.355) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-27 04:47:22.969.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.355 (0.355) seconds
+Test Suite 'Selected tests' failed at 2026-12-27 04:47:22.969.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.355 (0.356) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)

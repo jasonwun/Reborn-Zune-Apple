@@ -1,7 +1,7 @@
 {
-  "checksVersion": "album-102-r8",
+  "checksVersion": "album-102-r9",
   "inputKind": "CDP trusted keyboard/mouse input events plus DOM/CSS read-back and Accessibility.getFullAXTree; headless Chrome, no physical hardware input",
-  "passed": 63,
+  "passed": 68,
   "failed": 0,
   "focusReturnRecords": [
     {
@@ -259,6 +259,15 @@
       "queueClickOK": true,
       "navCancelOK": true,
       "contextOK": true,
+      "ok": true
+    },
+    {
+      "kind": "r9-batches-unknown-qclear-pause-matrix",
+      "unknownParityOK": true,
+      "batchBoundaryOK": true,
+      "dupCountOK": true,
+      "qclearOK": true,
+      "pauseAntiOK": true,
       "ok": true
     }
   ],
@@ -1275,12 +1284,12 @@
           6
         ],
         "stShuffle": [
-          1,
-          0,
-          3,
           9,
-          5,
-          6
+          7,
+          8,
+          1,
+          6,
+          3
         ]
       }
     },
@@ -1451,7 +1460,7 @@
             ],
             "current": 12,
             "playing": true,
-            "elapsed": 23.29980000019074,
+            "elapsed": 23.307,
             "pendingPlayId": 3,
             "toastHidden": true
           },
@@ -1465,7 +1474,7 @@
             ],
             "current": 12,
             "playing": true,
-            "elapsed": 23.603,
+            "elapsed": 23.606800000190734,
             "pendingPlayId": 3,
             "toastHidden": true
           },
@@ -1479,7 +1488,7 @@
             ],
             "current": 12,
             "playing": true,
-            "elapsed": 23.898400000572206,
+            "elapsed": 23.904400000572206,
             "pendingPlayId": 3,
             "toastHidden": true
           }
@@ -1604,6 +1613,93 @@
         "qLen": 5,
         "qAllFromAlbum0": true,
         "qNotDecoy": true
+      }
+    },
+    {
+      "name": "Prototype late unknown follow-up tracks join queue like early unknown (missing excluded)",
+      "ok": true,
+      "detail": {
+        "pbLateInitCurrent": 3,
+        "finalQ0": [
+          3,
+          1,
+          2,
+          4
+        ],
+        "expQ0": [
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "name": "Prototype earlier Add to Queue pending batch survives later single deferral and inserts at its block position",
+      "ok": true,
+      "detail": {
+        "afterAddLen": 17,
+        "finalLen": 18,
+        "pendAfter": 4
+      }
+    },
+    {
+      "name": "Prototype duplicate pending occurrences in one batch resolve to exact duplicate count and order",
+      "ok": true,
+      "detail": {
+        "initOrdered": [
+          0,
+          2
+        ],
+        "finalOrdered": [
+          0,
+          1,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "name": "Prototype qclear clears queue, cancels pending single intent and forbids late batch refill on late resolution",
+      "ok": true,
+      "detail": {
+        "rightAfterQClear": {
+          "qlen": 0,
+          "pend": null
+        },
+        "afterLateQClear": {
+          "qlen": 0,
+          "cur": 0
+        }
+      }
+    },
+    {
+      "name": "Prototype manual pause via real transport toggle after pending A cancels intent so late resolution never starts playback",
+      "ok": true,
+      "detail": {
+        "pendBeforePause": {
+          "pendingPlayId": 3,
+          "current": 0,
+          "playing": true
+        },
+        "afterPauseClick": {
+          "current": 0,
+          "q": [],
+          "playing": false,
+          "pendingPlayId": null,
+          "ordered": [
+            0
+          ]
+        },
+        "afterLatePause": {
+          "current": 0,
+          "q": [],
+          "playing": false,
+          "pendingPlayId": null,
+          "ordered": [
+            0
+          ]
+        }
       }
     },
     {
