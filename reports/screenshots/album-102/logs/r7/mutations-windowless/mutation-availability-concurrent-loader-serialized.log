@@ -1,0 +1,29 @@
+Command: swift test --filter AlbumPlaybackSafetyAndLoaderWindowlessTests/testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded
+Product SHA: 5802be13d3ab702e0f472ae05ded13c2dfccbc5d
+Building for debugging...
+[2 / 11] RebornZuneCore
+[4 / 13] RebornZuneCore
+[9 / 16] RebornZuneCore
+[11 / 12] RebornZuneCoreTests-product
+Build complete! (3.74 sec)
+Test Suite 'Selected tests' started at 2026-12-27 02:51:41.559.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-27 02:51:41.560.
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' started at 2026-12-27 02:51:41.560.
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:188: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded] : XCTAssertEqual failed: ("1") is not equal to ("8") - at most 8 concurrent provider checks in flight; peak=1
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:189: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded] : XCTAssertEqual failed: ("1") is not equal to ("8")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:190: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded] : XCTAssertTrue failed
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:198: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded] : XCTAssertEqual failed: ("1") is not equal to ("24") - all non-slow tracks started even while track 0 still unresolved; started=1
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:199: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded] : XCTAssertTrue failed - last track started without waiting for slow first track
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:202: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded] : XCTAssertEqual failed: ("0") is not equal to ("23")
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded]' failed (0.827 seconds).
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' failed at 2026-12-27 02:51:42.387.
+	 Executed 1 test, with 6 failures (0 unexpected) in 0.827 (0.827) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-27 02:51:42.387.
+	 Executed 1 test, with 6 failures (0 unexpected) in 0.827 (0.827) seconds
+Test Suite 'Selected tests' failed at 2026-12-27 02:51:42.387.
+	 Executed 1 test, with 6 failures (0 unexpected) in 0.827 (0.828) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)
+
+Exit: 1 timedOut=False durationSec=6.47

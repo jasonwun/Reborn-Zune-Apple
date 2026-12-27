@@ -1,0 +1,10 @@
+Product SHA: 50a28d0 (pre-Round-7 baseline design/canvas/Flow-Prototype.html from git show 50a28d0:design/canvas/Flow-Prototype.html)
+Command: node <updated check_proto.mjs> <baseline Flow-Prototype.html> <tmp out> (no shots); exit 1
+SUMMARY passed=49 failed=7
+FAIL: First track missing: Play Album starts first available track and preserves exact available queue order {"expFirstMissing":[1,2,3,4,5],"stFirst":{"current":1,"playing":false,"q":[2,3,4,5],"ordered":[1,2,3,4,5],"pendingPlayId":null}}
+FAIL: Header Add to Queue filters missing/pending, keeps appended order and never interrupts current playback {"beforeCurrent":4,"afterCurrent":4,"beforeAddPlaying":true,"afterAddPlaying":true,"beforeQLen":4,"afterQLen":14,"actualAppended":[0,1,2,3,4,5,6,7,8,9],"expectedAppended":[0,1,2,3,4,5,6,7,8],"beforeQ":[5,6,7,8],"missing9":9,"hasMissing9InQ":true}
+FAIL: All tracks missing: Play Album / Shuffle / Add to Queue never start playback or change queue/order {"pre":{"current":5,"qlen":15},"post":{"current":5,"playing":false,"qlen":25}}
+FAIL: Pending track excluded from immediate bulk Play Album queue while other available tracks keep order {"ordered":[0,1,2,3,4],"expected":[0,2,3,4,5]}
+FAIL: Pending track menu disables unsafe playback items and keeps metadata items enabled (native parity) {"disabled":[false,false,false,false,false]}
+FAIL: Pending title click records deferred intent without immediate play and plays exact track once resolved available {"pendingPlayIdAtClick":null,"resolvedCurrent":1,"expected":1}
+FAIL: next() never advances into a missing queue item and preserves next available track order {"current":7,"expected":8}

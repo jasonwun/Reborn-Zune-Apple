@@ -1,0 +1,31 @@
+Command: swift test --filter RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests/testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing
+Product SHA: 5802be13d3ab702e0f472ae05ded13c2dfccbc5d
+Building for debugging...
+[1 / 1]
+[2 / 11] RebornZuneCore
+[4 / 13] RebornZuneCore
+[9 / 16] RebornZuneCore
+[11 / 12] RebornZuneCoreTests-product
+Build complete! (3.67 sec)
+Test Suite 'Selected tests' started at 2026-12-27 02:51:52.771.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-27 02:51:52.772.
+Test Suite 'AlbumRestorationAndAvailabilityTests' started at 2026-12-27 02:51:52.772.
+Test Case '-[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:517: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("t5")")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:519: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing] : XCTAssertNotNil failed
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:520: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(["t5"])") - only resolved non-missing target enters immediate start queue while others still pending
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:522: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing] : XCTAssertEqual failed: ("nil") is not equal to ("Optional(0)") - only resolved non-missing target enters immediate start queue so startIndex is 0
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:523: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing] : XCTAssertEqual failed: ("nil") is not equal to ("Optional("t5")")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:524: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing] : XCTAssertFalse failed - missing track 0 not in start queue
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:525: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing] : XCTAssertFalse failed - missing track 2 not in start queue
+Test Case '-[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing]' failed (0.243 seconds).
+Test Suite 'AlbumRestorationAndAvailabilityTests' failed at 2026-12-27 02:51:53.015.
+	 Executed 1 test, with 7 failures (0 unexpected) in 0.243 (0.243) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-27 02:51:53.015.
+	 Executed 1 test, with 7 failures (0 unexpected) in 0.243 (0.243) seconds
+Test Suite 'Selected tests' failed at 2026-12-27 02:51:53.015.
+	 Executed 1 test, with 7 failures (0 unexpected) in 0.243 (0.244) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)
+
+Exit: 1 timedOut=False durationSec=5.32
