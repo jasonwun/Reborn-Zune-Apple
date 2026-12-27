@@ -286,6 +286,36 @@ public final class PlaybackEngine {
         insert([item], afterCurrent: false, sourceEntryIDs: sourceEntryID.map { [$0] })
     }
 
+    /// Inserts a batch of Tracks at an explicit position in the active Queue without changing or restarting the current Track.
+    public func insertUpcomingBatch(_ items: [Music], atQueueIndex requestedIndex: Int) {
+        guard !items.isEmpty else { return }
+        let activeIndex = max(0, min(requestedIndex, queue.count))
+        let entryIDs = items.map { _ in UUID() }
+        queue.insert(contentsOf: items, at: activeIndex)
+        activeEntryIDs.insert(contentsOf: entryIDs, at: activeIndex)
+
+        let originalIndex: Int
+        if activeIndex > 0, let neighborPos = originalEntryIDs.firstIndex(of: activeEntryIDs[activeIndex - 1]) {
+            originalIndex = min(neighborPos + 1, originalQueue.count)
+        } else if activeIndex + items.count < activeEntryIDs.count,
+                  let neighborPos = originalEntryIDs.firstIndex(of: activeEntryIDs[activeIndex + items.count]) {
+            originalIndex = min(neighborPos, originalQueue.count)
+        } else {
+            originalIndex = originalQueue.count
+        }
+        originalQueue.insert(contentsOf: items, at: originalIndex)
+        originalEntryIDs.insert(contentsOf: entryIDs, at: originalIndex)
+
+        if let ci = currentIndex, activeIndex <= ci {
+            currentIndex = ci + items.count
+        } else if currentIndex == nil {
+            currentIndex = activeIndex
+            updateCurrentItem(to: queue[activeIndex])
+            transition(to: .paused)
+        }
+        reconcileCurrentPlayer()
+    }
+
     /// Appends a snapshot of Tracks to the logical Queue.
     public func playLater(_ items: [Music], sourceEntryIDs: [UUID]? = nil) {
         insert(items, afterCurrent: false, sourceEntryIDs: sourceEntryIDs)

@@ -135,7 +135,14 @@ public struct AlbumScreen: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .onChange(of: engine.currentItem?.id) { _, newID in
+            availabilityModel.noteExternalCurrentItem(newID)
+        }
+        .onChange(of: router.route) { _, _ in
+            if !isCurrentAlbumRoute { availabilityModel.cancelPendingPlay() }
+        }
         .onDisappear {
+            availabilityModel.cancelPendingPlay()
             availabilityLoader.cancel()
             focusSyncBox.cancel()
             restorationController.hostWindow = nil
@@ -150,9 +157,11 @@ public struct AlbumScreen: View {
             }
             availabilityModel.hasProvider = true
             availabilityModel.resetAvailability()
+            availabilityModel.noteModelStartedCurrentItem(engine.currentItem?.id)
             availabilityLoader.start(tracks: album.tracks, provider: trackAvailability) { track, value in
                 if let start = availabilityModel.applyResolved(
-                    trackID: track.id, value: value, tracks: album.tracks) {
+                    trackID: track.id, value: value, tracks: album.tracks,
+                    engine: engine, isRouteActive: isCurrentAlbumRoute) {
                     executePlayback(start, requestedTrackID: track.id)
                 }
             }
@@ -177,6 +186,7 @@ public struct AlbumScreen: View {
             playlistActions: playlistActions,
             onPlay: { play(row.track, at: row.queueIndex) },
             onSelect: { select(row.track.id) },
+            onSelectModifiers: { mods in select(row.track.id, modifiers: mods) },
             onPlayNext: { if availabilityModel.canImmediatelyQueueTrack(row.track.id) { engine.playNext(row.track) } },
             onPlayLater: { if availabilityModel.canImmediatelyQueueTrack(row.track.id) { engine.playLater(row.track) } },
             onOpenArtist: AlbumArtistNavigation.trackArtist(for: row.track).map { artist in
@@ -294,6 +304,7 @@ public struct AlbumScreen: View {
         case .start(let start):
             executePlayback(start, requestedTrackID: track.id)
         case .deferUntilAvailable:
+            availabilityModel.noteModelStartedCurrentItem(engine.currentItem?.id)
             trackInteraction.handle(
                 .returnKey, trackID: track.id, orderedTrackIDs: album.tracks.map(\.id))
             persistSelection()
@@ -309,39 +320,29 @@ public struct AlbumScreen: View {
         persistSelection()
         engine.setQueue(start.queue, startingAt: start.startIndex)
         engine.play()
+        availabilityModel.noteModelStartedCurrentItem(engine.currentItem?.id)
     }
 
     private func playWholeAlbum() {
-        availabilityModel.cancelPendingPlay()
-        let queue = availabilityModel.playableTracks(from: album.tracks)
-        guard !queue.isEmpty else { return }
-        engine.setQueue(queue)
-        engine.play()
+        availabilityModel.playWholeAlbum(engine: engine, tracks: album.tracks)
     }
 
     private func shuffleWholeAlbum() {
-        availabilityModel.cancelPendingPlay()
-        let queue = availabilityModel.playableTracks(from: album.tracks)
-        guard !queue.isEmpty else { return }
-        engine.shuffleArtist(queue)
+        availabilityModel.shuffleWholeAlbum(engine: engine, tracks: album.tracks)
     }
 
     private func addWholeAlbumToQueue() {
-        // Non-interrupting queue addition: never interrupts playback and keeps pending single-track intent.
-        let queue = availabilityModel.playableTracks(from: album.tracks)
-        guard !queue.isEmpty else { return }
-        engine.playLater(queue)
+        availabilityModel.addWholeAlbumToQueue(engine: engine, tracks: album.tracks)
     }
 
     private func playNextWholeAlbum() {
-        let queue = availabilityModel.playableTracks(from: album.tracks)
-        guard !queue.isEmpty else { return }
-        engine.playNext(queue)
+        availabilityModel.playNextWholeAlbum(engine: engine, tracks: album.tracks)
     }
 
-    private func select(_ trackID: String) {
-        let event = ResonantTrackInteractionState.clickEvent(
-            modifiers: NSApp.currentEvent?.modifierFlags.union(NSEvent.modifierFlags) ?? NSEvent.modifierFlags)
+    private func select(_ trackID: String, modifiers pointerModifiers: NSEvent.ModifierFlags? = nil) {
+        let flags = pointerModifiers
+            ?? (NSApp.currentEvent?.modifierFlags.union(NSEvent.modifierFlags) ?? NSEvent.modifierFlags)
+        let event = ResonantTrackInteractionState.clickEvent(modifiers: flags)
         trackInteraction.handle(event, trackID: trackID, orderedTrackIDs: album.tracks.map(\.id))
         focusedOptionsTrackID = nil
         focusedTrackID = trackID

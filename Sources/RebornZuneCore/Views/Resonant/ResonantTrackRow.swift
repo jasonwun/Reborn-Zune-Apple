@@ -206,6 +206,7 @@ public struct ResonantTrackRow: View {
     let playlistActions: PlaylistActions?
     let onPlay: (() -> Void)?
     let onSelect: (() -> Void)?
+    let onSelectModifiers: ((NSEvent.ModifierFlags) -> Void)?
     let onPlayNext: () -> Void
     let onPlayLater: () -> Void
     let onRemove: (() -> Void)?
@@ -248,6 +249,7 @@ public struct ResonantTrackRow: View {
         playlistActions: PlaylistActions? = nil,
         onPlay: (() -> Void)? = nil,
         onSelect: (() -> Void)? = nil,
+        onSelectModifiers: ((NSEvent.ModifierFlags) -> Void)? = nil,
         onPlayNext: @escaping () -> Void = {},
         onPlayLater: @escaping () -> Void = {},
         onRemove: (() -> Void)? = nil,
@@ -274,6 +276,7 @@ public struct ResonantTrackRow: View {
         self.playlistActions = playlistActions
         self.onPlay = onPlay
         self.onSelect = onSelect
+        self.onSelectModifiers = onSelectModifiers
         self.onPlayNext = onPlayNext
         self.onPlayLater = onPlayLater
         self.onRemove = onRemove
@@ -521,6 +524,14 @@ public struct ResonantTrackRow: View {
         .frame(height: lineHeight)
     }
 
+    private func selectWithPointerModifiers(_ modifiers: NSEvent.ModifierFlags) {
+        if let onSelectModifiers {
+            onSelectModifiers(modifiers)
+        } else {
+            onSelect?()
+        }
+    }
+
     private var albumTitleButtonAction: () -> Void {
         {
             let event = ResonantTrackInteractionState.clickEvent(
@@ -558,11 +569,11 @@ public struct ResonantTrackRow: View {
                 role: .title,
                 onSingleClick: { modifiers in
                     if modifiers.contains(.command) || modifiers.contains(.shift) {
-                        onSelect?()
+                        selectWithPointerModifiers(modifiers)
                     } else if !blocksDirectPlayback {
                         onPlay?()
                     } else {
-                        onSelect?()
+                        selectWithPointerModifiers(modifiers)
                     }
                 },
                 onDoubleClick: nil,
@@ -573,7 +584,7 @@ public struct ResonantTrackRow: View {
     private var albumRowBodyPointerLayer: some View {
         TrackRowPointerLayer(
             role: .rowBody,
-            onSingleClick: { _ in onSelect?() },
+            onSingleClick: { modifiers in selectWithPointerModifiers(modifiers) },
             onDoubleClick: { if !blocksDirectPlayback { onPlay?() } },
             onFocusRow: { focused = true })
     }

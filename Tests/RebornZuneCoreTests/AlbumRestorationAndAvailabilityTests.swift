@@ -21,7 +21,8 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
         var onPlaybackStatusChange: ((QueuePlaybackStatus) -> Void)?
         var onItemEnd: (() -> Void)?
         var playCalls = 0
-        func replaceItems(with urls: [URL]) {}
+        var firstPath: String?
+        func replaceItems(with urls: [URL]) { firstPath = urls.first?.path }
         func play() { playCalls += 1 }
         func pause() {}
         func seek(to seconds: TimeInterval) {}
@@ -62,6 +63,24 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
     private func makeEngine() -> (PlaybackEngine, FakePlayer) {
         let p = FakePlayer()
         return (PlaybackEngine(playerFactory: { p }, timeSource: { 0 }, nowPlaying: FakeCenter()), p)
+    }
+
+    private final class PlayerListBox: @unchecked Sendable {
+        var players: [FakePlayer] = []
+    }
+
+    private func makeTrackingEngine() -> (PlaybackEngine, PlayerListBox) {
+        let box = PlayerListBox()
+        let engine = PlaybackEngine(playerFactory: {
+            let fp = FakePlayer()
+            box.players.append(fp)
+            return fp
+        }, timeSource: { 0 }, nowPlaying: FakeCenter())
+        return (engine, box)
+    }
+
+    private func trackStartCount(_ box: PlayerListBox, track: Music) -> Int {
+        box.players.filter { $0.playCalls > 0 && $0.firstPath == track.url.path }.count
     }
 
     private func makeTracks(count: Int, idPrefix: String = "t", zeroPad: Bool = false) -> [Music] {
@@ -107,24 +126,34 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
         return win
     }
 
-    private func awaitCond(_ timeout: TimeInterval = 3, _ predicate: () -> Bool) -> Bool {
+    private func awaitCond(_ timeout: TimeInterval = 3, _ predicate: @MainActor () -> Bool) async -> Bool {
         if predicate() { return true }
         let deadline = Date(timeIntervalSinceNow: timeout)
         while Date() < deadline {
-            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.005))
+            if Task.isCancelled { return false }
+            try? await Task.sleep(for: .milliseconds(5))
             if predicate() { return true }
         }
         return predicate()
     }
 
-    private func awaitValue<T>(_ timeout: TimeInterval, _ body: () -> T?) -> T? {
+    private func awaitValue<T>(_ timeout: TimeInterval, _ body: @MainActor () -> T?) async -> T? {
         if let v = body() { return v }
         let deadline = Date(timeIntervalSinceNow: timeout)
         while Date() < deadline {
-            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.005))
+            if Task.isCancelled { return nil }
+            try? await Task.sleep(for: .milliseconds(5))
             if let v = body() { return v }
         }
         return body()
+    }
+
+    private func drainMainActorAndQueue() async {
+        await Task { @MainActor in }.value
+        await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
+            DispatchQueue.main.async { c.resume() }
+        }
+        await Task { @MainActor in }.value
     }
 
     private func restorationController(in w: NSWindow) -> AlbumRestorationController? {
@@ -172,10 +201,10 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
         return out.sorted()
     }
 
-    private func rowZeroDocY(in win: NSWindow, scroll: NSScrollView) -> CGFloat? {
+    private func rowZeroDocY(in win: NSWindow, scroll: NSScrollView) async -> CGFloat? {
         let saved = scroll.contentView.bounds.origin.y
         setClipY(0, in: win)
-        guard (awaitCond(2.5) { abs(scroll.contentView.bounds.origin.y) <= 0.5 && self.rowBodyDocYs(in: win, scroll: scroll).count >= 3 }) else { return nil }
+        guard (await awaitCond(2.5) { abs(scroll.contentView.bounds.origin.y) <= 0.5 && self.rowBodyDocYs(in: win, scroll: scroll).count >= 3 }) else { return nil }
         let zero = rowBodyDocYs(in: win, scroll: scroll).min()
         setClipY(saved, in: win)
         return zero
@@ -224,7 +253,7 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
 
     // MARK: - AC5 exact restoration
 
-    func testAlbumRoundTripExactClipFocusAndRouterRestorationAcrossSpecSizes() throws {
+    func testAlbumRoundTripExactClipFocusAndRouterRestorationAcrossSpecSizes() async throws {
         let sizes = [CGSize(width: 900, height: 600), CGSize(width: 1100, height: 700), CGSize(width: 1440, height: 900)]
         for size in sizes {
             let album = makeAlbum()
@@ -242,12 +271,12 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
                 guard let scroll = findScroll(win.contentView!) else { XCTFail("no scrollView"); return }
                 let expectedFocus: DetailFocusTarget = kind == "track" ? .track(targetID)
                     : kind == "options" ? .options(targetID) : .artistCredit
-                _ = awaitCond(3) { self.rowBodyDocYs(in: win, scroll: scroll).count >= 3 }
-                guard let r0 = rowZeroDocY(in: win, scroll: scroll) else {
+                _ = await awaitCond(3) { self.rowBodyDocYs(in: win, scroll: scroll).count >= 3 }
+                guard let r0 = await rowZeroDocY(in: win, scroll: scroll) else {
                     XCTFail("row0 docY unavailable"); continue
                 }
 
-                let initialReady = awaitCond(4) {
+                let initialReady = await awaitCond(4) {
                     guard abs(scroll.contentView.bounds.origin.y - scrollY) <= 0.5,
                           abs(router.albumDetailState(for: album.id).scrollOffset - scrollY) <= 0.5,
                           router.albumDetailState(for: album.id).focusedTarget == expectedFocus,
@@ -265,10 +294,11 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
                 let beforeFrame = rectInContent(win.firstResponder as! NSView, win)
 
                 router.go(.artist(album.albumArtist))
-                XCTAssertTrue(awaitCond { if case .artist = router.route { return true }; return false })
+                let wentArtistRoute = await awaitCond { if case .artist = router.route { return true }; return false }
+                XCTAssertTrue(wentArtistRoute)
                 router.back()
 
-                let restored = awaitCond(4) {
+                let restored = await awaitCond(4) {
                     guard let liveScroll = self.findScroll(win.contentView!) else { return false }
                     let liveClipY = liveScroll.contentView.bounds.origin.y
                     guard router.route == .album(album.id),
@@ -285,14 +315,14 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
         }
     }
 
-    func testRoundTripAt1100RestoresBottomClampedA01_07Row() throws {
+    func testRoundTripAt1100RestoresBottomClampedA01_07Row() async throws {
         let size = CGSize(width: 1100, height: 700)
         let probeTracks = makeTracks(count: 20, idPrefix: "a01-", zeroPad: true)
         let probeRouter = ResonantRouter(initial: .album("a01"))
         let (probeEngine, _) = makeEngine()
         let probeAlbum = Album(id: "a01", title: "Long Island City", albumArtist: "Wayne Holloway", year: 2024, tracks: probeTracks)
         let probeWin = mount(probeAlbum, router: probeRouter, engine: probeEngine, size: size)
-        guard let probeScroll = findScroll(probeWin.contentView!), let probeR0 = rowZeroDocY(in: probeWin, scroll: probeScroll) else {
+        guard let probeScroll = findScroll(probeWin.contentView!), let probeR0 = await rowZeroDocY(in: probeWin, scroll: probeScroll) else {
             return XCTFail("no probe geometry")
         }
         let baseDocH = probeScroll.documentView!.bounds.height - CGFloat(probeTracks.count) * 56
@@ -315,7 +345,7 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
             }
             let win = mount(album, router: router, engine: engine, size: size)
             guard let scroll = findScroll(win.contentView!) else { return XCTFail("no scroll") }
-            let settled = awaitCond(3) {
+            let settled = await awaitCond(3) {
                 guard let fr = win.firstResponder as? NSView, let af = self.anchorFrame(expectedFocus, in: win) else { return false }
                 return AlbumFocusTargetLookup.rectsMatch(self.rectInContent(fr, win), af)
                     && abs(scroll.contentView.bounds.origin.y - maxOffset) <= 0.5
@@ -328,10 +358,11 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
             XCTAssertEqual(beforeScroll, maxOffset, accuracy: 0.5)
 
             router.go(.artist("Wayne Holloway"))
-            XCTAssertTrue(awaitCond { if case .artist = router.route { return true }; return false })
+            let wentArtistRoute = await awaitCond { if case .artist = router.route { return true }; return false }
+                XCTAssertTrue(wentArtistRoute)
             router.back()
 
-            let restored = awaitCond(4) {
+            let restored = await awaitCond(4) {
                 guard let liveScroll = self.findScroll(win.contentView!), let fr = win.firstResponder as? NSView else { return false }
                 let liveY = liveScroll.contentView.bounds.origin.y
                 return router.route == .album(album.id)
@@ -345,7 +376,7 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
         }
     }
 
-    func testClipPerturbationDuringInitialRestoreConvergesToSavedOffset() throws {
+    func testClipPerturbationDuringInitialRestoreConvergesToSavedOffset() async throws {
         let size = CGSize(width: 1440, height: 900)
         let album = makeAlbum()
         let targetID = album.tracks[4].id
@@ -359,7 +390,7 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
         guard let scroll = findScroll(win.contentView!) else { return XCTFail("no scrollView") }
         // Inject perturbation immediately after mount (first restoration window, no wall-clock delay).
         setClipY(420, in: win)
-        let converged = awaitCond(3) {
+        let converged = await awaitCond(3) {
             abs(scroll.contentView.bounds.origin.y - 140) <= 0.5
                 && abs(router.albumDetailState(for: album.id).scrollOffset - 140) <= 0.5
                 && router.albumDetailState(for: album.id).focusedTarget == .track(targetID)
@@ -382,7 +413,7 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
             .sorted { rectInContent($0, win).minX < rectInContent($1, win).minX }
     }
 
-    func testBlurFromOptionsToShufflePersistsShuffleAndBlurToChromeClearsStaleTarget() throws {
+    func testBlurFromOptionsToShufflePersistsShuffleAndBlurToChromeClearsStaleTarget() async throws {
         for destination in ["shuffle", "chrome"] {
             let album = makeAlbum()
             let router = ResonantRouter(initial: .album(album.id))
@@ -390,17 +421,19 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
             let oid = album.tracks[2].id
             router.updateAlbumDetailState(for: album.id) { $0.focusedTarget = .options(oid) }
             let win = mount(album, router: router, engine: engine, size: CGSize(width: 1100, height: 700))
-            XCTAssertTrue(awaitCond(3) {
-                guard let fr = win.firstResponder as? NSView, let af = self.anchorFrame(.options(oid), in: win) else { return false }
+            let initialFocusSettled = await awaitCond(3) {
+                guard let fr = win.firstResponder as? NSView,
+                      let af = self.anchorFrame(.options(oid), in: win) else { return false }
                 return AlbumFocusTargetLookup.rectsMatch(self.rectInContent(fr, win), af)
                     && router.albumDetailState(for: album.id).focusedTarget == .options(oid)
-            }, "initial options focus restored to anchor frame")
+            }
+            XCTAssertTrue(initialFocusSettled, "initial options focus restored to anchor frame")
 
             if destination == "shuffle" {
                 let actions = headerActionKVPs(in: win)
                 guard actions.count >= 2 else { return XCTFail("expected header action KVPs, got \(actions.count)") }
                 win.makeFirstResponder(actions[1])
-                let persistedShuffle = awaitCond(2) { router.albumDetailState(for: album.id).focusedTarget == .shuffle }
+                let persistedShuffle = await awaitCond(2) { router.albumDetailState(for: album.id).focusedTarget == .shuffle }
                 XCTAssertTrue(persistedShuffle, "moving focus from options to Shuffle must persist .shuffle instead of stale .options; got \(String(describing: router.albumDetailState(for: album.id).focusedTarget))")
             } else {
                 let chrome = kvps(in: win).first { c in
@@ -409,7 +442,7 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
                 }
                 guard let chrome else { return XCTFail("no chrome control kvp") }
                 win.makeFirstResponder(chrome)
-                let cleared = awaitCond(2) { router.albumDetailState(for: album.id).focusedTarget == nil }
+                let cleared = await awaitCond(2) { router.albumDetailState(for: album.id).focusedTarget == nil }
                 XCTAssertTrue(cleared, "moving focus from options to chrome must clear stale focusedTarget, got \(String(describing: router.albumDetailState(for: album.id).focusedTarget))")
             }
         }
@@ -459,7 +492,7 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
         }
     }
 
-    func testAvailabilityChecksAreConcurrentSoSlowTrackDoesNotBlockLaterTracks() throws {
+    func testAvailabilityChecksAreConcurrentSoSlowTrackDoesNotBlockLaterTracks() async throws {
         let album = makeAlbum(trackCount: 12)
         let slowID = album.tracks[0].id
         let rec = AvailabilityRecorder(gatedIDs: [slowID])
@@ -468,12 +501,12 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
         _ = mount(album, router: router, engine: engine, size: CGSize(width: 1100, height: 700), trackAvailability: { t in
             await rec.check(t)
         })
-        let allStarted = awaitCond(2.5) { Set(rec.started()).count == album.tracks.count }
+        let allStarted = await awaitCond(2.5) { Set(rec.started()).count == album.tracks.count }
         XCTAssertTrue(allStarted, "all track availability checks must start without waiting for slow track 0; started count=\(rec.started().count)")
         rec.resolve(slowID, to: .missing)
     }
 
-    func testPendingTrackReturnDefersUntilAvailableAndPlaysOnce() throws {
+    func testPendingTrackReturnDefersUntilAvailableAndPlaysOnce() async throws {
         let album = makeAlbum(trackCount: 12)
         let t1 = album.tracks[1]
         let rec = AvailabilityRecorder(gatedIDs: [t1.id])
@@ -483,19 +516,21 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
             await rec.check(t)
         })
         guard let scroll = findScroll(win.contentView!) else { return XCTFail("no scroll") }
-        XCTAssertTrue(awaitCond(2.5) { rec.started().contains(t1.id) && self.rowBodyDocYs(in: win, scroll: scroll).count >= 4 })
-        guard let r0 = rowZeroDocY(in: win, scroll: scroll),
-              let t1KVP = awaitValue(2, { self.rowControlKVP(rowIndex: 1, options: false, row0DocY: r0, in: win) }) else {
+        let assertVal2 = await awaitCond(2.5) { rec.started().contains(t1.id) && self.rowBodyDocYs(in: win, scroll: scroll).count >= 4 }
+        XCTAssertTrue(assertVal2)
+        guard let r0 = await rowZeroDocY(in: win, scroll: scroll),
+              let t1KVP = await awaitValue(2, { self.rowControlKVP(rowIndex: 1, options: false, row0DocY: r0, in: win) }) else {
             return XCTFail("no t1 kvp")
         }
         win.makeFirstResponder(t1KVP)
-        XCTAssertTrue(awaitCond(2) { router.albumDetailState(for: album.id).focusedTarget == .track(t1.id) })
+        let assertVal3 = await awaitCond(2) { router.albumDetailState(for: album.id).focusedTarget == .track(t1.id) }
+        XCTAssertTrue(assertVal3)
         sendKeyToApp(win, type: .keyDown, keyCode: 36, chars: "\r")
         sendKeyToApp(win, type: .keyUp, keyCode: 36, chars: "\r")
         XCTAssertEqual(player.playCalls, 0, "pending track must not start playback before availability resolves")
 
         rec.resolve(t1.id, to: .available)
-        let playedAvailable = awaitCond(3) { player.playCalls == 1 && engine.currentItem?.id == t1.id }
+        let playedAvailable = await awaitCond(3) { player.playCalls == 1 && engine.currentItem?.id == t1.id }
         XCTAssertTrue(playedAvailable, "pending play intent must execute once availability resolves .available; playCalls=\(player.playCalls) item=\(String(describing: engine.currentItem?.id))")
     }
 
@@ -549,8 +584,7 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
         s.isOpen = true
         s.closeAfterDismissal()
         s.isOpen = true
-        await Task.yield()
-        await Task.yield()
+        await drainMainActorAndQueue()
         XCTAssertTrue(s.isOpen, "an earlier menu's deferred isOpen=false clear must not clear a newly presented menu's isOpen")
         s.isOpen = false
     }
@@ -573,25 +607,49 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
         defer {
             for w in [w1, w2] { w.orderOut(nil); w.contentView = nil }
         }
-        for _ in 0..<30 { await Task.yield() }
+        await drainMainActorAndQueue()
+        XCTAssertNotEqual(w1.windowNumber, w2.windowNumber)
 
-        func sendEsc(to w: NSWindow) {
-            let ev = NSEvent.keyEvent(
-                with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
-                windowNumber: w.windowNumber, context: nil, characters: "\u{1b}",
-                charactersIgnoringModifiers: "\u{1b}", isARepeat: false, keyCode: 53)!
-            NSApp.sendEvent(ev)
+        func sendEscPair(to w: NSWindow) {
+            for type in [NSEvent.EventType.keyDown, .keyUp] {
+                let ev = NSEvent.keyEvent(
+                    with: type, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                    windowNumber: w.windowNumber, context: nil, characters: type == .keyDown ? "\u{1b}" : "",
+                    charactersIgnoringModifiers: "\u{1b}", isARepeat: false, keyCode: 53)!
+                XCTAssertEqual(ev.windowNumber, w.windowNumber)
+                NSApp.sendEvent(ev)
+            }
         }
-        w2.makeKey()
-        sendEsc(to: w2)
-        XCTAssertTrue(awaitCond(1.5) { secondEscCount == 1 })
-        for _ in 0..<20 { await Task.yield() }
-        XCTAssertEqual(firstEscCount, 0, "Escape sent to window 2 must not trigger window 1's Escape monitor")
 
-        w1.makeKey()
-        sendEsc(to: w1)
-        XCTAssertTrue(awaitCond(1.5) { firstEscCount == 1 })
+        // Full Esc keyDown + keyUp into window 2: triggers only window 2's monitor exactly once.
+        w2.makeKey()
+        sendEscPair(to: w2)
+        let w2Handled = await awaitCond(2) { secondEscCount == 1 }
+        await drainMainActorAndQueue()
+        XCTAssertTrue(w2Handled, "window 2 Esc keyDown+keyUp must reach window 2 monitor")
+        XCTAssertEqual(firstEscCount, 0, "Escape sent to window 2 must not trigger window 1's Escape monitor")
         XCTAssertEqual(secondEscCount, 1)
+
+        // keyUp alone on window 2 must not increment Escape count (monitor handles keyDown only).
+        if let upOnly = NSEvent.keyEvent(
+            with: .keyUp, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+            windowNumber: w2.windowNumber, context: nil, characters: "", charactersIgnoringModifiers: "\u{1b}",
+            isARepeat: false, keyCode: 53) {
+            NSApp.sendEvent(upOnly)
+        }
+        await drainMainActorAndQueue()
+        XCTAssertEqual(secondEscCount, 1, "keyUp alone never triggers Escape monitor")
+
+        // Full Esc pair into window 1: triggers only window 1, leaving window 2 at 1.
+        w1.makeKey()
+        sendEscPair(to: w1)
+        let w1Handled = await awaitCond(2) { firstEscCount == 1 }
+        await drainMainActorAndQueue()
+        XCTAssertTrue(w1Handled)
+        XCTAssertEqual(firstEscCount, 1)
+        XCTAssertEqual(secondEscCount, 1)
+
+        XCTAssertTrue(w1.windowNumber > 0 && w2.windowNumber > 0 && w1.windowNumber != w2.windowNumber, "both windows have valid distinct windowNumbers")
     }
 
     func testUserClickDuringInitialRestorationStopsLaterScrollOverride() async throws {
@@ -606,7 +664,7 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
         let win = mount(album, router: router, engine: engine, size: CGSize(width: 1440, height: 900))
         guard let scroll = findScroll(win.contentView!) else { return XCTFail("no scroll") }
         // Deliver a user left-mouse-down during pending restoration (mouseDown only; buttons fire on mouseUp).
-        for _ in 0..<4 { await Task.yield() }
+        await drainMainActorAndQueue()
         if let down = NSEvent.mouseEvent(
             with: .leftMouseDown, location: NSPoint(x: 700, y: 18), modifierFlags: [],
             timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: win.windowNumber,
@@ -614,14 +672,15 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
             NSApp.sendEvent(down)
         }
         // User scrolls to a new position afterwards; must never snap back to 900.
-        for _ in 0..<4 { await Task.yield() }
+        await drainMainActorAndQueue()
         setClipY(333, in: win)
-        let settledToUser = awaitCond(2) {
+        let settledToUser = await awaitCond(2) {
             abs(scroll.contentView.bounds.origin.y - 333) <= 0.5
                 && abs(router.albumDetailState(for: album.id).scrollOffset - 333) <= 0.5
         }
         XCTAssertTrue(settledToUser, "user scroll after interruption must persist; clipY=\(scroll.contentView.bounds.origin.y) routerY=\(router.albumDetailState(for: album.id).scrollOffset)")
-        for _ in 0..<60 { await Task.yield() }
+        let snappedBack = await awaitCond(0.3) { abs(scroll.contentView.bounds.origin.y - 333) > 0.5 }
+        XCTAssertFalse(snappedBack, "user scroll must never be snapped back to restoration target during observation window")
         XCTAssertEqual(scroll.contentView.bounds.origin.y, 333, accuracy: 0.5, "user scroll position must not be snapped back after restoration window")
         XCTAssertEqual(router.albumDetailState(for: album.id).scrollOffset, 333, accuracy: 0.5)
     }
@@ -635,21 +694,38 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
         loader.start(tracks: album.tracks, provider: { t in await rec.check(t) }) { track, _ in
             applied.append(track.id)
         }
-        XCTAssertTrue(awaitCond(2) { rec.started().contains(t0.id) })
+        let started = await awaitCond(2) { rec.started().contains(t0.id) }
+        XCTAssertTrue(started, "worker started gated track before cancellation")
         loader.cancel()
         rec.resolve(t0.id, to: .available)
-        for _ in 0..<80 { await Task.yield() }
+        await loader.waitForWorkersToFinish()
         XCTAssertFalse(applied.contains(t0.id), "cancelled availability load must not apply a late result from a gated track; applied=\(applied)")
+
+        // Uncancelled control with same gate: resolution after release delivers result once.
+        let recControl = AvailabilityRecorder(gatedIDs: [t0.id])
+        let controlLoader = TrackAvailabilityLoader()
+        var controlApplied: [String] = []
+        controlLoader.start(tracks: album.tracks, provider: { t in await recControl.check(t) }) { track, _ in
+            controlApplied.append(track.id)
+        }
+        let controlStarted = await awaitCond(2) { recControl.started().contains(t0.id) }
+        XCTAssertTrue(controlStarted)
+        recControl.resolve(t0.id, to: .available)
+        await controlLoader.waitForWorkersToFinish()
+        XCTAssertEqual(controlApplied.filter { $0 == t0.id }.count, 1,
+                       "uncancelled control delivers t0 once after gate release; got \(controlApplied)")
+        controlLoader.cancel()
     }
 
-    func testRestorationNeverStealsFocusBackBetweenExplicitSteps() throws {
+    func testRestorationNeverStealsFocusBackBetweenExplicitSteps() async throws {
         let album = makeAlbum()
         let targetID = album.tracks[1].id
         let router = ResonantRouter(initial: .album(album.id))
         let (engine, _) = makeEngine()
         let win = mount(album, router: router, engine: engine, size: CGSize(width: 1100, height: 700))
         guard let scroll = findScroll(win.contentView!), let content = win.contentView else { return XCTFail("no scroll/content") }
-        XCTAssertTrue(awaitCond(2.5) { self.anchorFrame(.track(targetID), in: win) != nil })
+        let assertVal4 = await awaitCond(2.5) { self.anchorFrame(.track(targetID), in: win) != nil }
+        XCTAssertTrue(assertVal4)
         guard let targetFrame = anchorFrame(.track(targetID), in: win),
               let externalKVP = headerActionKVPs(in: win).dropFirst().first else {
             return XCTFail("missing target anchor or external control")
@@ -689,7 +765,7 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
                       "late restoration step must never override external focus change; fr moved back to \(rectInContent(fr2, win))")
     }
 
-    func testRestorationControllerStepRequestsFollowUpWhileTargetNotYetReached() throws {
+    func testRestorationControllerStepRequestsFollowUpWhileTargetNotYetReached() async throws {
         let album = makeAlbum()
         let targetID = album.tracks[3].id
         let router = ResonantRouter(initial: .album(album.id))
@@ -728,7 +804,7 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
 
         win.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
-        let converged = awaitCond(4) {
+        let converged = await awaitCond(4) {
             _ = controller.step(scrollView: scroll, contentView: content, window: win, onProgress: { _ in }, onFinished: { _, _ in })
             return !controller.isRestoring
                 && abs(scroll.contentView.bounds.origin.y - 140) <= 0.5
@@ -753,11 +829,13 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
         win.contentView = hosting
         win.setContentSize(size)
         window = win
-        // Not ordered in yet: run loop turns pass while window invisible.
-        for _ in 0..<30 { await Task.yield() }
+        // Bridge attached and main-queue turns drained while window invisible (no fixed yield loops, no ordered window).
+        let bridgeAttached = await awaitCond(2) { self.restorationController(in: win) != nil }
+        XCTAssertTrue(bridgeAttached, "restoration bridge attached while window invisible")
+        await drainMainActorAndQueue()
         win.orderFront(nil) // order front WITHOUT making key window (no didBecomeKeyNotification)
         guard let scroll = findScroll(win.contentView!) else { return XCTFail("no scroll") }
-        let restored = awaitCond(4) {
+        let restored = await awaitCond(4) {
             abs(scroll.contentView.bounds.origin.y - 300) <= 0.5
                 && abs(router.albumDetailState(for: album.id).scrollOffset - 300) <= 0.5
                 && (win.firstResponder as? NSView).map { self.rectInContent($0, win).height <= 26.5 } == true
@@ -768,29 +846,33 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
     // MARK: - Windowed-only regression tests (run on remote CI / isolated GUI session ONLY, never on interactive desktop)
 
     private var windowClickSeq = 0
-    private func sendWindowClick(contentPoint: CGPoint, modifiers: NSEvent.ModifierFlags = [], in win: NSWindow) {
-        guard let cv = win.contentView else { return }
+    @discardableResult
+    private func sendWindowClick(contentPoint: CGPoint, modifiers: NSEvent.ModifierFlags = [], in win: NSWindow) -> (typeName: String, rect: CGRect)? {
+        guard let cv = win.contentView else { XCTFail("no contentView"); return nil }
+        guard let hit = cv.hitTest(contentPoint) else { XCTFail("no hit view at \(contentPoint)"); return nil }
         let local = cv.convert(contentPoint, to: nil)
         windowClickSeq += 1
         let seq = windowClickSeq
-        if let down = NSEvent.mouseEvent(
+        guard let down = NSEvent.mouseEvent(
             with: .leftMouseDown, location: local, modifierFlags: modifiers,
             timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: win.windowNumber,
-            context: nil, eventNumber: seq * 2, clickCount: 1, pressure: 1) {
-            win.sendEvent(down)
+            context: nil, eventNumber: seq * 2, clickCount: 1, pressure: 1),
+              let up = NSEvent.mouseEvent(
+                with: .leftMouseUp, location: local, modifierFlags: modifiers,
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: win.windowNumber,
+                context: nil, eventNumber: seq * 2 + 1, clickCount: 1, pressure: 0) else {
+            XCTFail("failed to build NSEvent mouse pair")
+            return nil
         }
-        if let up = NSEvent.mouseEvent(
-            with: .leftMouseUp, location: local, modifierFlags: modifiers,
-            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: win.windowNumber,
-            context: nil, eventNumber: seq * 2 + 1, clickCount: 1, pressure: 0) {
-            win.sendEvent(up)
-        }
+        hit.mouseDown(with: down)
+        hit.mouseUp(with: up)
+        return (String(describing: type(of: hit)), rectInContent(hit, win))
     }
 
     @discardableResult
-    private func focusViaAnchorFrame(_ target: DetailFocusTarget, in win: NSWindow, router: ResonantRouter, albumID: String) -> CGRect? {
+    private func focusViaAnchorFrame(_ target: DetailFocusTarget, in win: NSWindow, router: ResonantRouter, albumID: String) async -> CGRect? {
         guard let ar = anchorFrame(target, in: win) else { return nil }
-        let ok = awaitCond(3) {
+        let ok = await awaitCond(3) {
             _ = restoreAppKitFocus(in: win, matching: ar)
             guard let fr = win.firstResponder as? NSView else { return false }
             return AlbumFocusTargetLookup.rectsMatch(self.rectInContent(fr, win), ar)
@@ -799,7 +881,7 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
         return ok ? rectInContent(win.firstResponder as! NSView, win) : nil
     }
 
-    func testWindowedAC5LongENCJKMissingMatrixAtThreeSizes() throws {
+    func testWindowedAC5LongENCJKMissingMatrixAtThreeSizes() async throws {
         let sizes = [CGSize(width: 900, height: 600), CGSize(width: 1100, height: 700), CGSize(width: 1440, height: 900)]
         let titles = ["The Unbearable Lightness of Being Awake at 4 A.M. (Deluxe Edition)", "潮汐与灯塔之间的漫长夏天和海边来信"]
         for size in sizes {
@@ -822,7 +904,7 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
                         t.id == missingID ? .missing : .available
                     })
                     guard let liveScrollInit = findScroll(win.contentView!) else { XCTFail("no live scroll at mount"); return }
-                    let initialReady = awaitCond(4) {
+                    let initialReady = await awaitCond(4) {
                         guard let ls = self.findScroll(win.contentView!), let af = self.anchorFrame(expectedFocus, in: win), let fr = win.firstResponder as? NSView else { return false }
                         return abs(ls.contentView.bounds.origin.y - scrollY) <= 0.5
                             && abs(router.albumDetailState(for: album.id).scrollOffset - scrollY) <= 0.5
@@ -836,10 +918,11 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
                     let beforeScroll = findScroll(win.contentView!)!.contentView.bounds.origin.y
 
                     router.go(.artist("Wayne Holloway"))
-                    XCTAssertTrue(awaitCond(3) { if case .artist = router.route { return true }; return false })
+        let assertVal5 = await awaitCond(3) { if case .artist = router.route { return true }; return false }
+        XCTAssertTrue(assertVal5)
                     router.back()
 
-                    let restored = awaitCond(4) {
+                    let restored = await awaitCond(4) {
                         guard let ls = self.findScroll(win.contentView!), let fr = win.firstResponder as? NSView else { return false }
                         return router.route == .album(album.id)
                             && abs(ls.contentView.bounds.origin.y - beforeScroll) <= 0.5
@@ -869,7 +952,7 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
             let win = mount(mAlbum, router: router, engine: engine, size: CGSize(width: 1100, height: 700), trackAvailability: { t in
                 t.id == targetID ? .missing : .available
             })
-            let baseReady = awaitCond(4) {
+            let baseReady = await awaitCond(4) {
                 guard let ls = self.findScroll(win.contentView!), let af = self.anchorFrame(expectedFocus, in: win), let fr = win.firstResponder as? NSView else { return false }
                 return abs(ls.contentView.bounds.origin.y - 240) <= 0.5
                     && router.albumDetailState(for: mAlbum.id).focusedTarget == expectedFocus
@@ -880,9 +963,10 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
             let bf = rectInContent(win.firstResponder as! NSView, win)
             let bs = findScroll(win.contentView!)!.contentView.bounds.origin.y
             router.go(.artist("Wayne Holloway"))
-            XCTAssertTrue(awaitCond(3) { if case .artist = router.route { return true }; return false })
+        let assertVal6 = await awaitCond(3) { if case .artist = router.route { return true }; return false }
+        XCTAssertTrue(assertVal6)
             router.back()
-            let restored = awaitCond(4) {
+            let restored = await awaitCond(4) {
                 guard let ls = self.findScroll(win.contentView!), let fr = win.firstResponder as? NSView else { return false }
                 return abs(ls.contentView.bounds.origin.y - bs) <= 0.5
                     && abs(router.albumDetailState(for: mAlbum.id).scrollOffset - bs) <= 0.5
@@ -893,7 +977,7 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
         }
     }
 
-    func testWindowedFocusMovedMultiSelectSurviveArtistReturn() throws {
+    func testWindowedFocusMovedMultiSelectSurviveArtistReturn() async throws {
         let album = makeAlbum(trackCount: 20)
         let optionsRowID = album.tracks[2].id
         let departRowID = album.tracks[5].id
@@ -901,138 +985,211 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
         let (engine, player) = makeEngine()
         router.updateAlbumDetailState(for: album.id) { $0.focusedTarget = .options(optionsRowID) }
         let win = mount(album, router: router, engine: engine, size: CGSize(width: 1100, height: 700))
-        guard let initialFr = awaitValue(4, { self.anchorFrame(.options(optionsRowID), in: win) }) else { XCTFail("options anchor missing"); return }
-        XCTAssertTrue(awaitCond(4) {
+        guard let initialFr = await awaitValue(4, { self.anchorFrame(.options(optionsRowID), in: win) }) else { XCTFail("options anchor missing"); return }
+        let initialFocused = await awaitCond(4) {
             guard let fr = win.firstResponder as? NSView else { return false }
             return AlbumFocusTargetLookup.rectsMatch(self.rectInContent(fr, win), initialFr)
-        }, "initial options focus restored")
+        }
+        XCTAssertTrue(initialFocused, "initial options focus restored")
 
-        // 移焦: move focus away from options to another row title.
-        let departFrame = focusViaAnchorFrame(.track(departRowID), in: win, router: router, albumID: album.id)
+        // Move focus away from options to another row title.
+        let departFrame = await focusViaAnchorFrame(.track(departRowID), in: win, router: router, albumID: album.id)
         XCTAssertNotNil(departFrame, "moved focus to departure row title")
         XCTAssertEqual(router.albumDetailState(for: album.id).focusedTarget, .track(departRowID))
 
-        // Multi-select via real Command-click on two titles (selection only, zero playback).
+        // Multi-select via real Command-click on two titles (selection only, zero playback, exact set after each click).
         for idx in [1, 3] {
-            guard let tRect = anchorFrame(.track(album.tracks[idx].id), in: win) else { XCTFail("title anchor missing for select"); continue }
-            sendWindowClick(contentPoint: CGPoint(x: tRect.minX + min(20, tRect.width / 2), y: tRect.midY), modifiers: [.command], in: win)
-            let expectedCount = idx == 1 ? 1 : 2
-            XCTAssertTrue(awaitCond(2) { router.albumDetailState(for: album.id).trackInteraction.selectedTrackIDs.count == expectedCount },
-                          "modifier click selection count \(expectedCount), got \(router.albumDetailState(for: album.id).trackInteraction.selectedTrackIDs)")
+            guard let tRect = anchorFrame(.track(album.tracks[idx].id), in: win) else { XCTFail("title anchor missing for select"); return }
+            let clickPt = CGPoint(x: tRect.minX + min(20, tRect.width / 2), y: tRect.midY)
+            guard let hitInfo = sendWindowClick(contentPoint: clickPt, modifiers: [.command], in: win) else { return }
+            XCTAssertTrue(AlbumFocusTargetLookup.rectsMatch(hitInfo.rect, tRect, tolerance: 0.5),
+                          "pointer click hit exact title control frame: hit=\(hitInfo.typeName) rect=\(hitInfo.rect) want \(tRect)")
+            let expectedIDs: Set<String> = idx == 1 ? [album.tracks[1].id] : [album.tracks[1].id, album.tracks[3].id]
+            let selectedOK = await awaitCond(2) {
+                router.albumDetailState(for: album.id).trackInteraction.selectedTrackIDs == expectedIDs
+            }
+            XCTAssertTrue(selectedOK,
+                          "Command-click idx \(idx) accumulates exact selection set \(expectedIDs), got \(router.albumDetailState(for: album.id).trackInteraction.selectedTrackIDs)")
         }
         XCTAssertEqual(player.playCalls, 0, "multi-select clicks never start playback")
         let selectedBefore = router.albumDetailState(for: album.id).trackInteraction.selectedTrackIDs
         XCTAssertEqual(selectedBefore, [album.tracks[1].id, album.tracks[3].id])
-        // Focus is still depart row title after modifier clicks (selection focus tracking in select() sets focus to clicked row — capture actual before departure).
-        guard let frBefore = win.firstResponder as? NSView else { XCTFail("no responder before departure"); return }
-        let actualBeforeFrame = rectInContent(frBefore, win)
-        let actualBeforeTarget = router.albumDetailState(for: album.id).focusedTarget
-        let beforeScroll = findScroll(win.contentView!)!.contentView.bounds.origin.y
+        let focusAndScrollStable = await awaitCond(3) {
+            guard let t = router.albumDetailState(for: album.id).focusedTarget,
+                  let af = self.anchorFrame(t, in: win),
+                  let ls = self.findScroll(win.contentView!) else { return false }
+            return AlbumFocusTargetLookup.firstResponderMatches(anchorRect: af, in: win)
+                && abs(ls.contentView.bounds.origin.y - router.albumDetailState(for: album.id).scrollOffset) <= 0.5
+        }
+        XCTAssertTrue(focusAndScrollStable, "focus and scroll settled on a stable anchor before departure")
+        guard focusAndScrollStable, let actualBeforeTarget = router.albumDetailState(for: album.id).focusedTarget,
+              let beforeAnchorFrame = anchorFrame(actualBeforeTarget, in: win),
+              let lsBefore = findScroll(win.contentView!) else {
+            return XCTFail("no stable departure focus anchor")
+        }
+        let actualBeforeFrame = beforeAnchorFrame
+        let beforeScroll = lsBefore.contentView.bounds.origin.y
 
         router.go(.artist("Wayne Holloway"))
-        XCTAssertTrue(awaitCond(3) { if case .artist = router.route { return true }; return false })
+        let wentArtist = await awaitCond(3) { if case .artist = router.route { return true }; return false }
+        XCTAssertTrue(wentArtist)
         router.back()
 
-        let restored = awaitCond(4) {
-            guard let ls = self.findScroll(win.contentView!), let fr = win.firstResponder as? NSView else { return false }
-            return router.route == .album(album.id)
-                && abs(ls.contentView.bounds.origin.y - beforeScroll) <= 0.5
-                && router.albumDetailState(for: album.id).focusedTarget == actualBeforeTarget
-                && AlbumFocusTargetLookup.rectsMatch(self.rectInContent(fr, win), actualBeforeFrame)
-        }
-        XCTAssertTrue(restored, "after 移焦/multi-select, Artist return restores actual departure focus/frame/scroll (not stale options)")
-        XCTAssertEqual(router.albumDetailState(for: album.id).trackInteraction.selectedTrackIDs, selectedBefore, "multi-select set preserved across return")
-        XCTAssertEqual(player.playCalls, 0, "no accidental playback during select/return sequence")
-    }
-
-    func testWindowedCompactStickyArtistLinkAnchorFocusAndRoundTrip() throws {
-        let album = makeAlbum(trackCount: 30)
-        let router = ResonantRouter(initial: .album(album.id))
-        let (engine, _) = makeEngine()
-        router.updateAlbumDetailState(for: album.id) { $0.scrollOffset = 900 }
-        let win = mount(album, router: router, engine: engine, size: CGSize(width: 1100, height: 700))
-        // Compact anchor visible once deep scroll collapses header.
-        let compactAnchorReady = awaitCond(4) {
-            guard let cv = win.contentView else { return false }
-            let artists = AlbumFocusTargetLookup.allAnchors(in: cv).filter { $0.target == .artistCredit }
-            guard artists.count >= 2, let pick = self.anchorFrame(.artistCredit, in: win) else { return false }
-            // Visible clip bounds in content coordinates:
-            guard let ls = self.findScroll(win.contentView!) else { return false }
-            let clipRect = ls.contentView.convert(ls.contentView.bounds, to: cv)
-            return clipRect.insetBy(dx: -2, dy: -2).contains(CGPoint(x: pick.midX, y: pick.midY)) && pick.height <= 40
-        }
-        XCTAssertTrue(compactAnchorReady, "sticky compact Artist link anchor exists alongside hero anchor and lies inside visible viewport band")
-        guard let cRect = anchorFrame(.artistCredit, in: win) else { return }
-        win.makeKeyAndOrderFront(nil)
-        let frOK = awaitCond(3) {
-            _ = restoreAppKitFocus(in: win, matching: cRect)
-            guard let fr = win.firstResponder as? NSView else { return false }
-            return AlbumFocusTargetLookup.rectsMatch(self.rectInContent(fr, win), cRect)
-                && router.albumDetailState(for: album.id).focusedTarget == .artistCredit
-        }
-        XCTAssertTrue(frOK, "focusing compact sticky Artist link persists .artistCredit in router (not nil); routerFocus=\(String(describing: router.albumDetailState(for: album.id).focusedTarget))")
-        guard frOK else { return }
-        let beforeFrame = rectInContent(win.firstResponder as! NSView, win)
-        let beforeScroll = findScroll(win.contentView!)!.contentView.bounds.origin.y
-        XCTAssertGreaterThan(beforeScroll, 500, "baseline is genuinely deep-scrolled")
-
-        router.go(.artist(album.albumArtist))
-        XCTAssertTrue(awaitCond(3) { if case .artist = router.route { return true }; return false })
-        router.back()
-
-        let restored = awaitCond(4) {
+        let restored = await awaitCond(4) {
             guard let ls = self.findScroll(win.contentView!), let fr = win.firstResponder as? NSView else { return false }
             return router.route == .album(album.id)
                 && abs(ls.contentView.bounds.origin.y - beforeScroll) <= 0.5
                 && abs(router.albumDetailState(for: album.id).scrollOffset - beforeScroll) <= 0.5
-                && router.albumDetailState(for: album.id).focusedTarget == .artistCredit
-                && AlbumFocusTargetLookup.rectsMatch(self.rectInContent(fr, win), beforeFrame)
+                && router.albumDetailState(for: album.id).focusedTarget == actualBeforeTarget
+                && AlbumFocusTargetLookup.firstResponderMatches(anchorRect: actualBeforeFrame, in: win)
+                && AlbumFocusTargetLookup.rectsMatch(self.rectInContent(fr, win), actualBeforeFrame)
         }
-        XCTAssertTrue(restored, "return from Artist restores focus to compact sticky Artist link and exact deep scroll; fr=\(String(describing: (win.firstResponder as? NSView).map { self.rectInContent($0, win) })) before=\(beforeFrame)")
+        XCTAssertTrue(restored, "after focus move/multi-select, Artist return restores actual departure focus/frame/scroll within 0.5pt (not stale options); fr=\(String(describing: (win.firstResponder as? NSView).map { self.rectInContent($0, win) })) want=\(actualBeforeFrame) clipY=\(findScroll(win.contentView!)?.contentView.bounds.origin.y ?? -1) wantY=\(beforeScroll)")
+        XCTAssertEqual(router.albumDetailState(for: album.id).trackInteraction.selectedTrackIDs, selectedBefore, "multi-select set preserved across return")
+        XCTAssertEqual(player.playCalls, 0, "no accidental playback during select/return sequence")
     }
 
-    func testWindowedPendingTitlePointerClickDefersAndSupersededIntentNeverHijacks() throws {
+    func testWindowedCompactStickyArtistLinkAnchorFocusAndRoundTrip() async throws {
+        let album = makeAlbum(trackCount: 40)
+        let router = ResonantRouter(initial: .album(album.id))
+        let (engine, _) = makeEngine()
+        // Clean initial state (no pre-seeded router scroll): scroll real NSScrollView deep so compact header becomes genuinely visible.
+        let win = mount(album, router: router, engine: engine, size: CGSize(width: 1100, height: 700))
+        guard let scroll = findScroll(win.contentView!) else { XCTFail("no live NSScrollView"); return }
+        let initialReady = await awaitCond(4) { self.rowBodyDocYs(in: win, scroll: scroll).count >= 5 }
+        XCTAssertTrue(initialReady, "rows materialized before programmatic deep scroll")
+
+        let deepTarget: CGFloat = 800
+        setClipY(deepTarget, in: win)
+        // Compact Artist anchor: center lies in top 56pt compact band of visible clip rect, hero anchor center is above visible clip rect,
+        // and AlbumFocusTargetLookup.anchor returns this exact compact anchor view instance.
+        var compactRectStorage: CGRect?
+        let compactAnchorReady = await awaitCond(4) {
+            guard let cv = win.contentView, let ls = self.findScroll(win.contentView!) else { return false }
+            let clipYNow = ls.contentView.bounds.origin.y
+            guard abs(clipYNow - deepTarget) <= 0.5 else { return false }
+            let clipRect = ls.contentView.convert(ls.contentView.bounds, to: cv)
+            let artists = AlbumFocusTargetLookup.allAnchors(in: cv).filter { $0.target == .artistCredit }
+            guard artists.count >= 2 else { return false }
+            guard let compactA = artists.first(where: {
+                let f = $0.convert($0.bounds, to: cv)
+                let c = CGPoint(x: f.midX, y: f.midY)
+                return f.minY >= clipRect.minY - 2 && c.y <= clipRect.minY + ResonantDetailLayout.compactHeaderHeight + 2
+                    && clipRect.contains(c)
+            }) else { return false }
+            let heroOffscreen = artists.contains { a in
+                a !== compactA
+                    && !clipRect.insetBy(dx: -2, dy: -2).contains(CGPoint(x: a.convert(a.bounds, to: cv).midX, y: a.convert(a.bounds, to: cv).midY))
+            }
+            guard heroOffscreen else { return false }
+            let picked = AlbumFocusTargetLookup.anchor(for: .artistCredit, in: cv)
+            guard picked === compactA else { return false }
+            compactRectStorage = compactA.convert(compactA.bounds, to: cv)
+            return true
+        }
+        XCTAssertTrue(compactAnchorReady, "deep real scroll collapses header, compact anchor inside compact band, hero anchor offscreen and lookup selects compact anchor")
+        guard let cRect = compactRectStorage, let ctrl = restorationController(in: win) else {
+            return XCTFail("missing compact anchor rect or restoration controller")
+        }
+        XCTAssertFalse(ctrl.isRestoring, "initial non-seeded restoration not running before user-style deep scroll")
+
+        let frOK = await awaitCond(3) {
+            _ = restoreAppKitFocus(in: win, matching: cRect)
+            return AlbumFocusTargetLookup.firstResponderMatches(anchorRect: cRect, in: win)
+                && router.albumDetailState(for: album.id).focusedTarget == .artistCredit
+        }
+        XCTAssertTrue(frOK, "focusing compact sticky Artist link persists .artistCredit in router")
+        guard frOK, let frNow = win.firstResponder as? NSView else { return }
+
+        // Let scrollOffset snapshot settle to real live clip Y before departure; never allow abort to overwrite it.
+        let routerScrollSynced = await awaitCond(2) {
+            guard let ls = self.findScroll(win.contentView!) else { return false }
+            let liveY = ls.contentView.bounds.origin.y
+            return abs(liveY - router.albumDetailState(for: album.id).scrollOffset) <= 0.5 && liveY > 500
+        }
+        XCTAssertTrue(routerScrollSynced, "router scrollOffset synced to live deep clip offset within 0.5 before navigation")
+        guard routerScrollSynced else { return }
+
+        let beforeFrame = rectInContent(frNow, win)
+        guard let liveScrollBefore = findScroll(win.contentView!) else { return XCTFail("scroll gone") }
+        let beforeScroll = liveScrollBefore.contentView.bounds.origin.y
+        XCTAssertGreaterThan(beforeScroll, 500, "baseline is genuinely deep-scrolled")
+        XCTAssertTrue(AlbumFocusTargetLookup.rectsMatch(beforeFrame, cRect, tolerance: 0.5),
+                      "focused responder frame matches compact Artist anchor within 0.5; fr=\(beforeFrame) anchor=\(cRect)")
+        XCTAssertFalse(ctrl.didHitAbortTimeout)
+
+        router.go(.artist(album.albumArtist))
+        let wentArtist = await awaitCond(3) { if case .artist = router.route { return true }; return false }
+        XCTAssertTrue(wentArtist)
+        router.back()
+
+        let restored = await awaitCond(5) {
+            guard let ls = self.findScroll(win.contentView!), let fr = win.firstResponder as? NSView else { return false }
+            let liveY = ls.contentView.bounds.origin.y
+            return router.route == .album(album.id)
+                && abs(liveY - beforeScroll) <= 0.5
+                && abs(router.albumDetailState(for: album.id).scrollOffset - beforeScroll) <= 0.5
+                && router.albumDetailState(for: album.id).focusedTarget == .artistCredit
+                && AlbumFocusTargetLookup.rectsMatch(self.rectInContent(fr, win), beforeFrame, tolerance: 0.5)
+        }
+        let afterCtrl = restorationController(in: win)
+        XCTAssertEqual(afterCtrl?.didHitAbortTimeout, false, "round-trip restoration committed via verified finish, never abort timeout")
+        XCTAssertEqual(afterCtrl?.isRestoring, false, "restoration finished and is no longer pending")
+        XCTAssertTrue(restored, "return from Artist restores actual compact Artist focus and deep scroll within 0.5pt; fr=\(String(describing: (win.firstResponder as? NSView).map { self.rectInContent($0, win) })) before=\(beforeFrame) clipY=\(findScroll(win.contentView!)?.contentView.bounds.origin.y ?? -1) wantY=\(beforeScroll) routerY=\(router.albumDetailState(for: album.id).scrollOffset)")
+    }
+
+    func testWindowedPendingTitlePointerClickDefersAndSupersededIntentNeverHijacks() async throws {
         let album = makeAlbum(trackCount: 12)
         let tA = album.tracks[1], tB = album.tracks[2], tC = album.tracks[6]
         let rec = AvailabilityRecorder(gatedIDs: [tA.id, tB.id])
         let router = ResonantRouter(initial: .album(album.id))
-        let (engine, player) = makeEngine()
+        let (engine, players) = makeTrackingEngine()
         let win = mount(album, router: router, engine: engine, size: CGSize(width: 1100, height: 700), trackAvailability: { t in
             await rec.check(t)
         })
-        XCTAssertTrue(awaitCond(3) { rec.started().contains(tA.id) && rec.started().contains(tB.id) })
-        XCTAssertTrue(awaitCond(3) { self.anchorFrame(.track(tA.id), in: win) != nil })
+        let checksStarted = await awaitCond(3) { rec.started().contains(tA.id) && rec.started().contains(tB.id) }
+        XCTAssertTrue(checksStarted)
+        guard let tARect = await awaitValue(3, { self.anchorFrame(.track(tA.id), in: win) }) else {
+            return XCTFail("no tA anchor rect")
+        }
 
-        // Pending title pointer click: same defer-and-play semantics as Return (must not play while pending).
-        guard let tARect = anchorFrame(.track(tA.id), in: win) else { return XCTFail("no tA anchor rect") }
-        sendWindowClick(contentPoint: CGPoint(x: tARect.midX, y: tARect.midY), in: win)
-        XCTAssertTrue(awaitCond(2) {
-            (win.firstResponder as? NSView).map {
-                AlbumFocusTargetLookup.rectsMatch(self.rectInContent($0, win), tARect)
-            } == true
-        }, "title pointer click focused row A title before availability resolves")
-        XCTAssertEqual(player.playCalls, 0, "pending title click never plays immediately")
+        // Real hit-tested pointer click on title A while pending:
+        let ptA = CGPoint(x: tARect.minX + min(16, tARect.width / 2), y: tARect.midY)
+        guard let hitA = sendWindowClick(contentPoint: ptA, in: win) else { return }
+        XCTAssertTrue(hitA.typeName == "TrackRowPointerNSView" || AlbumFocusTargetLookup.rectsMatch(hitA.rect, tARect, tolerance: 0.5),
+                      "click physically hit title pointer/control view: type=\(hitA.typeName) rect=\(hitA.rect) anchor=\(tARect)")
+        let focusedA = await awaitCond(2) {
+            AlbumFocusTargetLookup.firstResponderMatches(anchorRect: tARect, in: win)
+        }
+        XCTAssertTrue(focusedA, "title pointer click focused row A title control; responder=\(String(describing: (win.firstResponder as? NSView).map { self.rectInContent($0, win) })) want=\(tARect)")
+        XCTAssertEqual(trackStartCount(players, track: tA), 0, "pending title click never plays immediately")
+        XCTAssertEqual(engine.currentItem?.id == tA.id, false)
+
         rec.resolve(tA.id, to: .available)
-        let aPlayed = awaitCond(3) { player.playCalls == 1 && engine.currentItem?.id == tA.id }
-        XCTAssertTrue(aPlayed, "pending title pointer click must defer intent and play once on .available (parity with Return/double-click); playCalls=\(player.playCalls)")
+        let aPlayed = await awaitCond(3) { self.trackStartCount(players, track: tA) == 1 && engine.currentItem?.id == tA.id }
+        XCTAssertTrue(aPlayed, "pending title pointer click must defer intent and play once on .available; A track starts=\(trackStartCount(players, track: tA)) current=\(String(describing: engine.currentItem?.id))")
+        XCTAssertFalse(engine.queue.map(\.id).contains(tB.id), "still-pending B never placed into active queue prematurely")
 
-        // Superseded pending intent: pending B via Return -> play available C -> late resolve B must not hijack.
-        let beforeB = player.playCalls
-        XCTAssertNotNil(focusViaAnchorFrame(.track(tB.id), in: win, router: router, albumID: album.id))
+        // Superseded pending intent: pending B via Return (full keyDown+keyUp) -> play available C via real title pointer click -> late resolve B must not hijack.
+        let assertVal7 = await focusViaAnchorFrame(.track(tB.id), in: win, router: router, albumID: album.id)
+        XCTAssertNotNil(assertVal7)
         sendKeyToApp(win, type: .keyDown, keyCode: 36, chars: "\r")
         sendKeyToApp(win, type: .keyUp, keyCode: 36, chars: "\r")
-        XCTAssertFalse(awaitCond(0.15) { player.playCalls > beforeB }, "pending B Return does not play immediately")
+        let bPlayedImmediately = await awaitCond(0.15) { engine.currentItem?.id == tB.id || self.trackStartCount(players, track: tB) > 0 }
+        XCTAssertFalse(bPlayedImmediately, "pending B Return does not play immediately")
 
-        // Start available C via real title pointer click:
-        guard let tCRect = awaitValue(3, { self.anchorFrame(.track(tC.id), in: win) }) else { return XCTFail("no tC anchor") }
-        sendWindowClick(contentPoint: CGPoint(x: tCRect.midX, y: tCRect.midY), in: win)
-        let cPlayed = awaitCond(3) { player.playCalls == beforeB + 1 && engine.currentItem?.id == tC.id }
-        XCTAssertTrue(cPlayed, "available track C started from title pointer click")
+        guard let tCRect = await awaitValue(3, { self.anchorFrame(.track(tC.id), in: win) }) else { return XCTFail("no tC anchor") }
+        let ptC = CGPoint(x: tCRect.minX + min(16, tCRect.width / 2), y: tCRect.midY)
+        guard let hitC = sendWindowClick(contentPoint: ptC, in: win) else { return }
+        XCTAssertTrue(hitC.typeName == "TrackRowPointerNSView" || AlbumFocusTargetLookup.rectsMatch(hitC.rect, tCRect, tolerance: 0.5),
+                      "click C hit title pointer/control view: \(hitC.typeName) \(hitC.rect)")
+        let cPlayed = await awaitCond(3) { engine.currentItem?.id == tC.id && self.trackStartCount(players, track: tC) >= 1 }
+        XCTAssertTrue(cPlayed, "available track C started from real title pointer click")
 
         rec.resolve(tB.id, to: .available)
-        let hijacked = awaitCond(0.4) { player.playCalls > beforeB + 1 || engine.currentItem?.id == tB.id }
+        let hijacked = await awaitCond(0.4) { engine.currentItem?.id == tB.id || self.trackStartCount(players, track: tB) > 0 }
         XCTAssertFalse(hijacked, "late availability resolution of superseded pending track B must never hijack playback of C")
         XCTAssertEqual(engine.currentItem?.id, tC.id)
-        XCTAssertEqual(player.playCalls, beforeB + 1)
+        XCTAssertEqual(trackStartCount(players, track: tB), 0, "superseded B never started playback")
     }
 }

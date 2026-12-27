@@ -1245,39 +1245,74 @@ function sound(){
  last=performance.now();synth()
 }
 function shuffleIds(ids){let a=ids.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-let pendingPlayId=null;
+let pendingPlayId=null,pendingPlayContext=null,pendingPlayRouteKey=null,queueFollow=null;
 const isPlayableNow=id=>{const t=tracks[id];return !!t&&!t.missing&&!t.pending};
 const playableQueue=ids=>ids.filter(isPlayableNow);
+const curRouteKey=()=>route.p+':'+(route.i??'')+':'+(route.term||'');
+function cancelDeferredPlayback(){pendingPlayId=null;pendingPlayContext=null;pendingPlayRouteKey=null;queueFollow=null}
+function setQueueFollow(ids,mode){
+ const rem=new Set(ids.filter(id=>tracks[id]?.pending));
+ if(!rem.size){queueFollow=null;return}
+ queueFollow={order:ids.slice(),ranks:new Map(ids.map((id,i)=>[id,i])),remaining:rem,mode,routeKey:curRouteKey()};
+}
 function play(ids,idx=0,mix=false){
  const target=ids[idx];
- if(target===undefined||tracks[target]?.missing)return;
- if(tracks[target]?.pending){pendingPlayId=target;return}
- pendingPlayId=null;
+ if(target===undefined||tracks[target]?.missing)return false;
+ if(tracks[target]?.pending){
+  pendingPlayId=target;pendingPlayContext=ids.slice();pendingPlayRouteKey=curRouteKey();queueFollow=null;return true
+ }
+ pendingPlayId=null;pendingPlayContext=null;pendingPlayRouteKey=null;
  const playable=playableQueue(ids),start=playable.indexOf(target);
- if(start<0)return;
+ if(start<0)return false;
+ setQueueFollow(ids,'afterCurrent');
  shuffle=mix;cycle=playable.slice();const order=mix?shuffleIds(playable):playable.slice();
- past=order.slice(0,start);current=order[start];q=order.slice(start+1);beginSong()
+ past=order.slice(0,start);current=order[start];q=order.slice(start+1);beginSong();return true
 }
 function playBulk(ids,mix=false){
- pendingPlayId=null;
  const playable=playableQueue(ids);
- if(!playable.length)return;
+ if(!playable.length)return false;
+ pendingPlayId=null;pendingPlayContext=null;pendingPlayRouteKey=null;
+ setQueueFollow(ids,'afterCurrent');
  shuffle=mix;cycle=playable.slice();const order=mix?shuffleIds(playable):playable.slice();
- past=[];current=order[0];q=order.slice(1);beginSong()
+ past=[];current=order[0];q=order.slice(1);beginSong();return true
+}
+function addBatchToQueue(ids){
+ const playable=playableQueue(ids);
+ if(!playable.length)return false;
+ qchange(q.concat(playable));
+ setQueueFollow(ids,'appendEnd');
+ toast('已加入队列');return true
 }
 function resolveTrackAvailability(id,state){
  const t=tracks[id];if(!t)return;
  t.pending=state==='pending';t.missing=state==='missing';
- if(t.missing){q=q.filter(x=>x!==id);if(pendingPlayId===id)pendingPlayId=null}
+ if(pendingPlayRouteKey!==null&&pendingPlayId!==null&&pendingPlayRouteKey!==curRouteKey()){
+  pendingPlayId=null;pendingPlayContext=null;pendingPlayRouteKey=null;
+ }
+ if(queueFollow&&queueFollow.routeKey!==curRouteKey())queueFollow=null;
+ if(t.missing){
+  q=q.filter(x=>x!==id);
+  if(queueFollow)queueFollow.remaining.delete(id);
+  if(pendingPlayId===id){pendingPlayId=null;pendingPlayContext=null;pendingPlayRouteKey=null}
+ }
  if(!t.pending&&!t.missing&&pendingPlayId===id){
-  const want=pendingPlayId;pendingPlayId=null;
-  const base=playableQueue(visibleIds),singleQ=base.includes(want)?base:[want];
-  play(singleQ,singleQ.indexOf(want));
+  const want=pendingPlayId,ctx=pendingPlayContext&&pendingPlayContext.includes(want)?pendingPlayContext.slice():[want];
+  pendingPlayId=null;pendingPlayContext=null;pendingPlayRouteKey=null;queueFollow=null;
+  play(ctx,ctx.indexOf(want));
+ }else if(!t.pending&&!t.missing&&queueFollow&&queueFollow.remaining.has(id)){
+  const f=queueFollow;f.remaining.delete(id);
+  if(f.mode==='appendEnd'){if(!q.includes(id))q.push(id)}
+  else if(!q.includes(id)&&current!==id){
+   const r=f.ranks.get(id);let pos=-1;
+   for(let k=0;k<q.length;k++){const rk=f.ranks.get(q[k]);if(rk===undefined)continue;if(rk>r){pos=k;break}pos=k+1}
+   q.splice(pos<0?0:pos,0,id);
+  }
  }
  paintPage();update();
 }
 function beginSong(){playedMs=0;demoMode=false;last=performance.now();teaseKey='';$('#toast').hidden=true;queueUndo=null;elapsed=0;playing=true;beat=-1;sound();update()}
 function next(auto=false){
+ pendingPlayId=null;pendingPlayContext=null;pendingPlayRouteKey=null;queueFollow=null;
  if(auto&&repeat===2&&!tracks[current]?.missing){beginSong();return}
  const restQ=playableQueue(q);
  if(!restQ.length&&repeat===1){cycle=playableQueue(cycle);q=shuffle?shuffleIds(cycle):cycle.slice();past=[]}
@@ -1285,7 +1320,7 @@ function next(auto=false){
  if(!q2.length){q=[];playing=false;elapsed=0;sound();update();return}
  past.push(current);current=q2[0];q=q2.slice(1);beginSong()
 }
-function previous(){if(past.length&&elapsed<4){q.unshift(current);current=past.pop()}beginSong()}
+function previous(){cancelDeferredPlayback();if(past.length&&elapsed<4){q.unshift(current);current=past.pop()}beginSong()}
 function toggle(){teaseKey='';if(!source)return;playing=!playing;beat=-1;sound();update()}
 function seekTo(v){elapsed=clamp(v,0,tracks[current].d);beat=-1;last=performance.now();clock()}
 function transport(full=false){
@@ -1601,6 +1636,7 @@ function passage(dir,render){
 function endTour(){}
 many('[data-page]').forEach(b=>b.onclick=()=>{
  if(!source)return settings();
+ if(typeof cancelDeferredPlayback==='function')cancelDeferredPlayback();
  stopFlight();dismiss();now=rail=false;stack=[{p:'home',depth:true}];route={p:b.dataset.page,i:0,y:0};paintPage(0)
 });
 reduced.addEventListener('change',()=>stopFlight());
@@ -1612,6 +1648,7 @@ function visit(p,i){
  }
  const depth=!titles.includes(p)||now;
  if(!now&&route.p===p&&route.i===i)return;
+ cancelDeferredPlayback();
  remember();
  passage(depth?1:0,()=>{
   stack.push({...route,depth,restoreNow:now});now=false;
@@ -1622,9 +1659,10 @@ function back(){
  if(overlay){dismiss();return}
  if(rail){rail=false;update();return}
  if(now){passage(-1,()=>{now=false;update();help()});return}
- if(route.p==='search'&&route.filter){route.filter=0;paintPage(-1);return}
- if(route.p==='search'&&route.term){route.term='';paintPage(0);return}
+ if(route.p==='search'&&route.filter){cancelDeferredPlayback();route.filter=0;paintPage(-1);return}
+ if(route.p==='search'&&route.term){cancelDeferredPlayback();route.term='';paintPage(0);return}
  if(!stack.length&&route.p==='home')return;
+ cancelDeferredPlayback();
  const dest=stack.pop()||{p:'home',depth:true};
  passage(dest.depth?-1:0,()=>{
   const {depth,restoreNow,...r}=dest;route=r;now=!!restoreNow;
@@ -1691,7 +1729,7 @@ function action(code,srcEl=null){
  case 'clear':route.term='';route.filter=0;paintPage();break;
  case 'playalbum':playBulk(albums[i].ids);break;
  case 'playlist':playBulk(lists[i].ids);break;
- case 'mix':playBulk(visibleIds,true);break;
+ case 'mix':playBulk(route.p==='album'?albums[route.i].ids:visibleIds,true);break;
  case 'playgroup':playBulk(visibleIds);break;
  case 'row':play(visibleIds,i);break;
  case 'now':visit('now');break;
@@ -1702,7 +1740,7 @@ function action(code,srcEl=null){
  case 'shuffle':shuffle=!shuffle;q=shuffle?shuffleIds(q):q.slice().sort((a,b)=>cycle.indexOf(a)-cycle.indexOf(b));update();toast(shuffle?'随机播放':'顺序播放');break;
  case 'mute':muted=!muted;sound();update();break;
  case 'queue':rail=!rail;update();break;
- case 'qplay':if(q[i]!==undefined&&isPlayableNow(q[i])){past.push(current,...q.slice(0,i));current=q[i];q=playableQueue(q.slice(i+1));beginSong()}break;
+ case 'qplay':if(q[i]!==undefined&&isPlayableNow(q[i])){cancelDeferredPlayback();past.push(current,...q.slice(0,i));current=q[i];q=playableQueue(q.slice(i+1));beginSong()}break;
  case 'qclear':qchange([]);break;
  case 'qdel':qchange(q.filter((_,j)=>j!==i));break;
  case 'qtop':qchange([q[i],...q.filter((_,j)=>j!==i)]);break;
@@ -1710,7 +1748,7 @@ function action(code,srcEl=null){
  case 'saveq':nameList(q);break;
  case 'more':menu(visibleIds[i],i,null,srcEl);break;
  case 'songmenu':menu(current);break;
- case 'queuealbum':dismiss();qchange(q.concat(playableQueue(albums[route.i].ids)));toast('已加入队列');break;
+ case 'queuealbum':dismiss();if(albums[route.i])addBatchToQueue(albums[route.i].ids);break;
  case 'pickalbum':pickList(albums[route.i].ids);break;
  case 'immediate':dismiss();play([selTrack,...q]);break;
  case 'front':case 'last':dismiss();if(selTrack!==undefined&&isPlayableNow(selTrack)){qchange(a==='front'?[selTrack,...playableQueue(q)]:[...q,selTrack]);toast(a==='front'?'下一首播放':'已加入队列',cmd('queue','查看队列'))}break;
@@ -1719,7 +1757,7 @@ function action(code,srcEl=null){
  case 'new':nameList();break;
  case 'newfrom':nameList(picking);break;
  case 'manage':sheet('manage',list.name,opts([['rename','rename playlist'],['delete','delete playlist']]));break;
- case 'queuelist':dismiss();qchange(q.concat(playableQueue(list.ids)));toast('已加入队列');break;
+ case 'queuelist':dismiss();if(list)addBatchToQueue(list.ids);break;
  case 'rename':nameList([],true);break;
  case 'delete':sheet('delete','delete playlist?',`<p class="soft">${esc(list.name)} · songs stay in your library.</p>`,confirmButtons('discard','delete'));break;
  case 'discard':dismiss();lists.splice(route.i,1);stack=stack.filter(r=>r.p!=='list');route={p:'playlists'};paintPage(-1);break;
