@@ -13,13 +13,16 @@ final class AlbumPlaybackSafetyAndLoaderWindowlessTests: XCTestCase {
         var onPlaybackStatusChange: ((QueuePlaybackStatus) -> Void)?
         var onItemEnd: (() -> Void)?
         var playCalls = 0
+        var pauseCalls = 0
+        var seekCalls = 0
+        var invalidateCalls = 0
         var replacedPaths: [[String]] = []
         var firstPath: String?
         func replaceItems(with urls: [URL]) { firstPath = urls.first?.path; replacedPaths.append(urls.map(\.path)) }
         func play() { playCalls += 1 }
-        func pause() {}
-        func seek(to seconds: TimeInterval) {}
-        func invalidate() {}
+        func pause() { pauseCalls += 1 }
+        func seek(to seconds: TimeInterval) { seekCalls += 1 }
+        func invalidate() { invalidateCalls += 1 }
     }
 
     private final class SilentCenter: NowPlayingCentering {
@@ -351,6 +354,7 @@ final class AlbumPlaybackSafetyAndLoaderWindowlessTests: XCTestCase {
         engine.setQueue(start.queue, startingAt: start.startIndex)
         engine.play()
         model.noteModelStartedCurrentItem(engine.currentItem?.id)
+        model.noteImmediateStartExecuted(engine: engine)
     }
 
     // R8-1: Deferred single-track queue must not permanently truncate to currently resolved subset; late-resolved tracks join exact queue without restarting A.
@@ -543,15 +547,17 @@ final class AlbumPlaybackSafetyAndLoaderWindowlessTests: XCTestCase {
     func testPointerSelectModifiersClosureReceivesExactFlagsWindowless() {
         let track = makeTracks(1)[0]
         var received: [NSEvent.ModifierFlags] = []
+        var plainSelectCalls = 0
         let row = ResonantTrackRow(
             variant: .album, track: track,
             onPlay: {},
-            onSelect: { received.append([]) },
+            onSelect: { plainSelectCalls += 1 },
             onSelectModifiers: { flags in received.append(flags) })
         XCTAssertNotNil(row.onSelectModifiers, "row exposes pointer-modifier selection callback for Album pointer layer")
-        row.onSelectModifiers?(.command)
-        row.onSelectModifiers?([.shift, .command])
-        row.onSelectModifiers?([])
+        row.selectWithPointerModifiers(.command)
+        row.selectWithPointerModifiers([.shift, .command])
+        row.selectWithPointerModifiers([])
+        XCTAssertEqual(plainSelectCalls, 0, "pointer select uses onSelectModifiers path rather than parameterless onSelect when provided")
         XCTAssertEqual(received.count, 3)
         XCTAssertEqual(received[0], .command)
         XCTAssertEqual(received[1], [.shift, .command])
@@ -560,5 +566,357 @@ final class AlbumPlaybackSafetyAndLoaderWindowlessTests: XCTestCase {
         XCTAssertEqual(ResonantTrackInteractionState.clickEvent(modifiers: received[1]), .commandClick,
                        "Command+Shift click event rule: command maps to commandClick (shift alone is range)")
         XCTAssertEqual(ResonantTrackInteractionState.clickEvent(modifiers: [.shift]), .shiftClick)
+    }
+
+    private struct EngineMetrics {
+        let factoryCount: Int
+        let playCalls: Int
+        let pauseCalls: Int
+        let seekCalls: Int
+        let invalidateCalls: Int
+        let replaceCalls: Int
+    }
+
+    private func metrics(_ box: PlayerListBox) -> EngineMetrics {
+        let ps = box.players
+        return EngineMetrics(factoryCount: ps.count, playCalls: ps.reduce(0) { $0 + $1.playCalls },
+                             pauseCalls: ps.reduce(0) { $0 + $1.pauseCalls },
+                             seekCalls: ps.reduce(0) { $0 + $1.seekCalls },
+                             invalidateCalls: ps.reduce(0) { $0 + $1.invalidateCalls },
+                             replaceCalls: ps.reduce(0) { $0 + $1.replacedPaths.count })
+    }
+
+    private func otherMusic(_ id: String, _ title: String) -> Music {
+        Music(id: id, url: URL(fileURLWithPath: "/virtual/\(id).m4a"), title: title,
+              artist: "Other", albumArtist: "Other", albumTitle: "Other", year: nil,
+              trackNumber: 1, discNumber: 1, duration: 100, artworkData: nil)
+    }
+
+    // R9-H1: Late .unknown resolution must match immediate .unknown queueability (resolved != .missing is playable everywhere).
+    func testLateUnknownResolutionMatchesImmediateQueueabilityWindowless() {
+        let tracks = makeTracks(4)
+        let base = otherMusic("base-h1", "Base")
+
+        // Early-resolution reference: t1 and t2 resolved .unknown BEFORE Add to Queue.
+        let (engineEarly, _) = makeTrackingEngine()
+        engineEarly.setQueue([base]); engineEarly.play()
+        let earlyModel = AlbumTrackAvailabilityModel(hasProvider: true)
+        _ = earlyModel.applyResolved(trackID: tracks[0].id, value: .available, tracks: tracks)
+        _ = earlyModel.applyResolved(trackID: tracks[3].id, value: .missing, tracks: tracks)
+        _ = earlyModel.applyResolved(trackID: tracks[1].id, value: .unknown, tracks: tracks)
+        _ = earlyModel.applyResolved(trackID: tracks[2].id, value: .unknown, tracks: tracks)
+        XCTAssertTrue(earlyModel.addWholeAlbumToQueue(engine: engineEarly, tracks: tracks))
+        let expectedIDs = engineEarly.queue.map(\.id)
+
+        // Late-resolution model: t1 and t2 still unresolved at click time, resolve .unknown afterwards.
+        let (engineLate, _) = makeTrackingEngine()
+        engineLate.setQueue([base]); engineLate.play()
+        let lateModel = AlbumTrackAvailabilityModel(hasProvider: true)
+        _ = lateModel.applyResolved(trackID: tracks[0].id, value: .available, tracks: tracks)
+        _ = lateModel.applyResolved(trackID: tracks[3].id, value: .missing, tracks: tracks)
+        XCTAssertTrue(lateModel.addWholeAlbumToQueue(engine: engineLate, tracks: tracks))
+        _ = lateModel.applyResolved(trackID: tracks[1].id, value: .unknown, tracks: tracks, engine: engineLate)
+        _ = lateModel.applyResolved(trackID: tracks[2].id, value: .unknown, tracks: tracks, engine: engineLate)
+
+        XCTAssertEqual(expectedIDs, [base.id, tracks[0].id, tracks[1].id, tracks[2].id])
+        XCTAssertEqual(engineLate.queue.map(\.id), expectedIDs,
+                       "late .unknown follow-up tracks must join queue exactly as early .unknown tracks do (never dropped like missing)")
+
+        // Also cover Play Next late .unknown parity:
+        let (enginePN, _) = makeTrackingEngine()
+        enginePN.setQueue([base]); enginePN.play()
+        let pnModel = AlbumTrackAvailabilityModel(hasProvider: true)
+        _ = pnModel.applyResolved(trackID: tracks[0].id, value: .available, tracks: Array(tracks.prefix(2)))
+        XCTAssertTrue(pnModel.playNextWholeAlbum(engine: enginePN, tracks: Array(tracks.prefix(2))))
+        _ = pnModel.applyResolved(trackID: tracks[1].id, value: .unknown, tracks: Array(tracks.prefix(2)), engine: enginePN)
+        XCTAssertEqual(enginePN.queue.map(\.id), [base.id, tracks[0].id, tracks[1].id])
+    }
+
+    // R9-H2: Independent Add to Queue and Play Next batches keep block boundaries, insertion positions and original batch order despite later calls and out-of-order resolution.
+    func testFollowUpBatchesPreserveBoundariesInsertionModesAndOverOrderWindowless() {
+        let albumTracks = makeTracks(6)
+        let b0 = otherMusic("b0", "B0"), b1 = otherMusic("b1", "B1"), b2 = otherMusic("b2", "B2")
+        let (engine, _) = makeTrackingEngine()
+        engine.setQueue([b0, b1, b2], startingAt: 0); engine.play()
+        let model = AlbumTrackAvailabilityModel(hasProvider: true)
+        model.noteModelStartedCurrentItem(engine.currentItem?.id)
+
+        // Batch A (Add to Queue): a0 available, a1 pending, a2 available:
+        let tracksA = [otherMusic("a0", "A0"), albumTracks[1], otherMusic("a2", "A2")]
+        // Make distinct IDs for a0/a2 consistent with model track IDs:
+        let a0 = tracksA[0], a2 = tracksA[2], a1 = tracksA[1]
+        _ = model.applyResolved(trackID: a0.id, value: .available, tracks: tracksA)
+        _ = model.applyResolved(trackID: a2.id, value: .available, tracks: tracksA)
+        XCTAssertTrue(model.addWholeAlbumToQueue(engine: engine, tracks: tracksA))
+
+        // Batch B (Play Next): c0 available, c1 pending, c2 available (c1 == another pending track id):
+        let c0 = otherMusic("c0", "C0"), c1 = otherMusic("c1-pn", "C1"), c2 = otherMusic("c2", "C2")
+        let tracksB = [c0, c1, c2]
+        _ = model.applyResolved(trackID: c0.id, value: .available, tracks: tracksB)
+        _ = model.applyResolved(trackID: c2.id, value: .available, tracks: tracksB)
+        XCTAssertTrue(model.playNextWholeAlbum(engine: engine, tracks: tracksB))
+
+        // Resolve B's pending c1 first, then A's pending a1 (out-of-order vs queue positions):
+        _ = model.applyResolved(trackID: c1.id, value: .available, tracks: tracksB, engine: engine)
+        _ = model.applyResolved(trackID: a1.id, value: .available, tracks: tracksA, engine: engine)
+
+        XCTAssertEqual(engine.queue.map(\.id), [b0.id, c0.id, c1.id, c2.id, b1.id, b2.id, a0.id, a1.id, a2.id],
+                       "each batch's late-resolved track stays inside its own batch block in original relative order: Play Next block after current stays intact, Add to Queue block at end keeps its promised position and is not moved after current or before b1/b2")
+        XCTAssertEqual(engine.currentItem?.id, b0.id)
+        _ = (albumTracks, tracksA)
+    }
+
+    // R9-H2b: Deferring a single pending track intent must not wipe earlier Add to Queue / Play Next pending batch tracking.
+    func testDeferringSingleIntentDoesNotWipePriorQueueBatchesWindowless() {
+        let tracks = makeTracks(6)
+        let base = otherMusic("base-h2b", "Base")
+        let (engine, _) = makeTrackingEngine()
+        engine.setQueue([base]); engine.play()
+        let model = AlbumTrackAvailabilityModel(hasProvider: true)
+        model.noteModelStartedCurrentItem(engine.currentItem?.id)
+
+        let tracksA = [otherMusic("qa0", "QA0"), tracks[2], otherMusic("qa2", "QA2")]
+        let a0 = tracksA[0], a2 = tracksA[2], pendingA1 = tracksA[1]
+        _ = model.applyResolved(trackID: a0.id, value: .available, tracks: tracksA)
+        _ = model.applyResolved(trackID: a2.id, value: .available, tracks: tracksA)
+        XCTAssertTrue(model.addWholeAlbumToQueue(engine: engine, tracks: tracksA))
+
+        // Defer a different pending single track intent:
+        XCTAssertEqual(model.playDecision(for: tracks[4].id, tracks: tracks), .deferUntilAvailable)
+        XCTAssertEqual(model.pendingPlayTrackID, tracks[4].id)
+
+        // Non-target pending batch track resolves before target single intent resolves:
+        _ = model.applyResolved(trackID: pendingA1.id, value: .available, tracks: tracksA, engine: engine)
+        XCTAssertEqual(engine.queue.map(\.id), [base.id, a0.id, pendingA1.id, a2.id],
+                       "earlier Add to Queue batch still completes its pending track even after user deferred a separate single-track play intent")
+
+        // Late single intent cancellation (manual next) so test leaves clean state:
+        engine.setQueue([base]); model.cancelPendingPlay()
+    }
+
+    // R9-H2c: Duplicate occurrences of the same track ID inside one batch are not collapsed into one insertion.
+    func testLateFollowUpDuplicateOccurrencesKeepExactMultiplicityWindowless() {
+        let base = otherMusic("base-dup", "Base")
+        let t0 = otherMusic("d0", "D0"), dup = otherMusic("dup", "Dup"), t3 = otherMusic("d3", "D3")
+        let tracks = [t0, dup, dup, t3] // two occurrences of dup at indices 1 and 2
+        let (engine, _) = makeTrackingEngine()
+        engine.setQueue([base]); engine.play()
+        let model = AlbumTrackAvailabilityModel(hasProvider: true)
+        model.noteModelStartedCurrentItem(engine.currentItem?.id)
+        _ = model.applyResolved(trackID: t0.id, value: .available, tracks: tracks)
+        _ = model.applyResolved(trackID: t3.id, value: .available, tracks: tracks)
+        XCTAssertTrue(model.playNextWholeAlbum(engine: engine, tracks: tracks))
+        // Immediate batch has [t0, t3] after base; pending dup occurs twice in batch -> must insert 2 occurrences on resolution:
+        _ = model.applyResolved(trackID: dup.id, value: .available, tracks: tracks, engine: engine)
+        XCTAssertEqual(engine.queue.map(\.id), [base.id, t0.id, dup.id, dup.id, t3.id],
+                       "two pending occurrences of duplicate track in batch both enter queue in exact batch order without collapsing or duplicating extra copies")
+    }
+
+    // R9-R3: Append/follow-up insertions outside materialized current window never rebuild player, never seek and never restart playback.
+    func testAppendFollowUpDoesNotRebuildSeekOrRestartCurrentPlayerWindowless() {
+        let base = (0..<8).map { otherMusic("cont-\($0)", "Cont \($0)") }
+        let (engine, players) = makeTrackingEngine()
+        engine.setQueue(base, startingAt: 0); engine.play()
+        players.players.last?.onTimeUpdate?(42.0, 200.0)
+        let before = metrics(players)
+        let revBefore = engine.seekRevision
+        let curBefore = engine.currentItem?.id
+        let signals = SignalBox()
+        engine.playbackSignalHandler = { s in signals.items.append(s) }
+
+        let album = makeTracks(5)
+        let model = AlbumTrackAvailabilityModel(hasProvider: true)
+        _ = model.applyResolved(trackID: album[0].id, value: .available, tracks: album)
+        XCTAssertTrue(model.addWholeAlbumToQueue(engine: engine, tracks: album))
+        // Resolve 4 late tracks one at a time in shuffled order (out-of-order availability):
+        for idx in [3, 1, 4, 2] {
+            _ = model.applyResolved(trackID: album[idx].id, value: .available, tracks: album, engine: engine)
+        }
+
+        let after = metrics(players)
+        XCTAssertEqual(after.factoryCount, before.factoryCount, "no new player instances created by late follow-up appends (current player not rebuilt)")
+        XCTAssertEqual(after.invalidateCalls, before.invalidateCalls, "current player never invalidated on append")
+        XCTAssertEqual(after.seekCalls, before.seekCalls, "no seek calls on player from append/follow-up")
+        XCTAssertEqual(engine.seekRevision, revBefore, "engine seekRevision unchanged by non-interrupting append")
+        XCTAssertEqual(after.playCalls, before.playCalls, "no extra player.play() calls from append follow-up")
+        XCTAssertEqual(after.pauseCalls, before.pauseCalls, "current player never paused by append")
+        XCTAssertEqual(after.replaceCalls, before.replaceCalls, "player replaceItems not re-invoked when append is outside materialized window")
+        XCTAssertEqual(engine.currentItem?.id, curBefore)
+        XCTAssertEqual(engine.state, .playing)
+        XCTAssertEqual(engine.currentTime, 42.0, accuracy: 0.001, "currentTime position continuous, never reset or seeked back")
+        let qIDs = engine.queue.map(\.id)
+        let expectedTail = model.playableTracks(from: album).map(\.id)
+        XCTAssertEqual(Array(qIDs.suffix(5)), expectedTail, "appended block lands at queue tail in exact original relative order despite resolution order [3,1,4,2]")
+        for s in signals.items {
+            switch s {
+            case .seek, .load:
+                XCTFail("append follow-up emitted playback-disrupting signal \(s)")
+            default:
+                break
+            }
+        }
+    }
+
+    private final class SignalBox: @unchecked Sendable {
+        var items: [PlaybackSignal] = []
+    }
+
+    // R9-Pause/Route: Pause after deferring (while playing) cancels pending intent so late resolve never plays; already-paused baseline intent is preserved; switch/leave cancel.
+    func testPauseSwitchOrLeavePageNeverPlaysLatePendingWindowless() {
+        let tracks = makeTracks(6)
+        let (engine, players) = makeTrackingEngine()
+        engine.setQueue(tracks, startingAt: 0); engine.play()
+        let model = AlbumTrackAvailabilityModel(hasProvider: true)
+
+        // A) Deferred A while playing at track 0 -> user pauses -> late .available resolve returns nil and never plays A:
+        model.noteDeferredPlayBaseline(currentItemID: engine.currentItem?.id, state: engine.state)
+        XCTAssertEqual(model.playDecision(for: tracks[3].id, tracks: tracks), .deferUntilAvailable)
+        engine.pause()
+        XCTAssertEqual(engine.state, .paused)
+        let afterPauseResolve = model.applyResolved(trackID: tracks[3].id, value: .available, tracks: tracks, engine: engine)
+        XCTAssertNil(afterPauseResolve, "pause after deferring cancels intent so late resolution cannot start playback")
+        XCTAssertNil(model.pendingPlayTrackID)
+        XCTAssertEqual(engine.currentItem?.id, tracks[0].id)
+        XCTAssertEqual(trackStartCount(players, trackID: tracks[3].id, tracks: tracks), 0, "paused user never hears late pending track start")
+
+        // View hook path cancels pendingPlayTrackID immediately on pause transition:
+        model.noteDeferredPlayBaseline(currentItemID: engine.currentItem?.id, state: .paused)
+        _ = model.playDecision(for: tracks[4].id, tracks: tracks)
+        model.noteDeferredPlayBaseline(currentItemID: engine.currentItem?.id, state: .playing)
+        model.noteEngineStateChanged(.paused)
+        XCTAssertNil(model.pendingPlayTrackID, "noteEngineStateChanged(.paused) clears pending intent immediately")
+
+        // B) Baseline already paused at defer and stays paused: user intent preserved (resolves to start decision once):
+        model.noteDeferredPlayBaseline(currentItemID: engine.currentItem?.id, state: engine.state)
+        XCTAssertEqual(model.playDecision(for: tracks[2].id, tracks: tracks), .deferUntilAvailable)
+        let preserved = model.applyResolved(trackID: tracks[2].id, value: .available, tracks: tracks, engine: engine)
+        XCTAssertNotNil(preserved, "baseline pause state unchanged since deferral keeps deferred play intent")
+
+        // C) Switch track / leave page:
+        model.noteDeferredPlayBaseline(currentItemID: engine.currentItem?.id, state: engine.state)
+        _ = model.playDecision(for: tracks[5].id, tracks: tracks)
+        engine.skip(to: tracks[1])
+        model.noteExternalCurrentItem(engine.currentItem?.id)
+        XCTAssertNil(model.pendingPlayTrackID)
+        XCTAssertNil(model.applyResolved(trackID: tracks[5].id, value: .available, tracks: tracks, engine: engine))
+        XCTAssertEqual(engine.currentItem?.id, tracks[1].id)
+
+        _ = model.playDecision(for: tracks[5].id, tracks: tracks)
+        XCTAssertNil(model.applyResolved(trackID: tracks[5].id, value: .available, tracks: tracks, engine: engine, isRouteActive: false))
+        XCTAssertNil(model.pendingPlayTrackID, "leaving album route cancels pending intent")
+    }
+
+    // R9-Clear/Replace: setQueue clear, clearUpNext and external setQueue replacement forbid late follow-up refill and pending start.
+    func testQueueClearOrReplaceBlocksLateFollowUpWindowless() {
+        let tracks = makeTracks(5)
+        let base = (0..<4).map { otherMusic("cb-\($0)", "CB \($0)") }
+        let (engine, _) = makeTrackingEngine()
+        engine.setQueue(base, startingAt: 0); engine.play()
+        let model = AlbumTrackAvailabilityModel(hasProvider: true)
+        model.noteModelStartedCurrentItem(engine.currentItem?.id)
+        _ = model.applyResolved(trackID: tracks[0].id, value: .available, tracks: tracks)
+        XCTAssertTrue(model.addWholeAlbumToQueue(engine: engine, tracks: tracks))
+        XCTAssertGreaterThan(model.activeFollowUpBatchCount, 0)
+
+        // clearUpNext clears upcoming appended block; late resolution of pending tracks must not refill cleared queue:
+        engine.clearUpNext()
+        let afterClearUpNext = engine.queue.map(\.id)
+        XCTAssertEqual(afterClearUpNext, [base[0].id], "precondition: clearUpNext removed all items after current")
+        _ = model.applyResolved(trackID: tracks[1].id, value: .available, tracks: tracks, engine: engine)
+        XCTAssertEqual(engine.queue.map(\.id), afterClearUpNext, "no late follow-up insertion after clearUpNext")
+
+        // setQueue replace forbids old batch insertion into new queue and forbids stale pending intent from starting:
+        let model2 = AlbumTrackAvailabilityModel(hasProvider: true)
+        let (engine2, players2) = makeTrackingEngine()
+        engine2.setQueue(base, startingAt: 0); engine2.play()
+        model2.noteModelStartedCurrentItem(engine2.currentItem?.id)
+        _ = model2.addWholeAlbumToQueue(engine: engine2, tracks: tracks)
+        let replacement = [otherMusic("new-q1", "NewQ1"), otherMusic("new-q2", "NewQ2")]
+        engine2.setQueue(replacement, startingAt: 0); engine2.play()
+        let qAfterReplace = engine2.queue.map(\.id)
+        _ = model2.applyResolved(trackID: tracks[1].id, value: .available, tracks: tracks, engine: engine2)
+        XCTAssertEqual(engine2.queue.map(\.id), qAfterReplace, "old batch late resolution never inserts into replacement queue")
+        // Stale pending single intent after external setQueue replace: currentItem unchanged if startingAt 0 same? Use skip to change or pause baseline:
+        _ = model2.playDecision(for: tracks[3].id, tracks: tracks)
+        model2.noteDeferredPlayBaseline(currentItemID: engine2.currentItem?.id, state: engine2.state)
+        engine2.setQueue([]) // explicit full clear
+        let emptyQ = engine2.queue.map(\.id)
+        let clearResolve = model2.applyResolved(trackID: tracks[3].id, value: .available, tracks: tracks, engine: engine2)
+        XCTAssertTrue(emptyQ.isEmpty)
+        XCTAssertEqual(engine2.queue.map(\.id), emptyQ, "setQueue([]) clear blocks late follow-up queue refill")
+        _ = clearResolve
+        _ = players2
+    }
+
+    // R9-Shuffle/originalQueue: originalQueue exact order and duplicate entry identity across insertUpcomingBatch and shuffle on/off.
+    func testInsertUpcomingBatchShuffleToggleOriginalOrderAndDuplicatesWindowless() {
+        let a = otherMusic("sq-a", "A"), b = otherMusic("sq-b", "B"), c = otherMusic("sq-c", "C")
+        let x = otherMusic("sq-x", "X"), y = otherMusic("sq-y", "Y"), z = otherMusic("sq-z", "Z")
+        let (engine, _) = makeTrackingEngine()
+        engine.setQueue([a, b, a, c]) // duplicate track ID 'sq-a' at two distinct queue entries
+        engine.play()
+        XCTAssertEqual(engine.queue.map(\.id), ["sq-a", "sq-b", "sq-a", "sq-c"])
+
+        let insertedIDs = engine.insertUpcomingBatch([x, y], atQueueIndex: 2)
+        XCTAssertEqual(insertedIDs.count, 2)
+        XCTAssertEqual(Array(engine.activeQueueEntryIDs[2..<4]), insertedIDs, "returned entry IDs correspond to inserted slice positions")
+        XCTAssertEqual(engine.originalQueueSnapshot.map(\.id), ["sq-a", "sq-b", "sq-x", "sq-y", "sq-a", "sq-c"],
+                       "non-shuffle originalQueue insertion matches exact active insertion order")
+        XCTAssertEqual(engine.originalEntryIDsSnapshot[2..<4].map { $0 }, insertedIDs)
+
+        let curBefore = engine.currentItem?.id
+        engine.isShuffling = true
+        XCTAssertTrue(engine.isShuffling)
+        XCTAssertEqual(engine.originalQueueSnapshot.map(\.id), ["sq-a", "sq-b", "sq-x", "sq-y", "sq-a", "sq-c"],
+                       "enabling shuffle never permutes originalQueue backing order")
+        XCTAssertEqual(engine.currentItem?.id, curBefore)
+
+        _ = engine.insertUpcomingBatch([z], atQueueIndex: engine.queue.count, atOriginalEnd: true)
+        XCTAssertEqual(engine.originalQueueSnapshot.map(\.id), ["sq-a", "sq-b", "sq-x", "sq-y", "sq-a", "sq-c", "sq-z"],
+                       "shuffled-mode tail insert with atOriginalEnd appends at exact originalQueue tail")
+
+        engine.isShuffling = false
+        XCTAssertFalse(engine.isShuffling)
+        XCTAssertEqual(engine.queue.map(\.id), ["sq-a", "sq-b", "sq-x", "sq-y", "sq-a", "sq-c", "sq-z"],
+                       "after shuffle toggle off, active queue equals exact originalQueue order including duplicates and insertions")
+        XCTAssertEqual(engine.activeQueueEntryIDs, engine.originalEntryIDsSnapshot,
+                       "after unshuffle active entry IDs are exact original entry IDs in order (duplicates stay distinct)")
+        XCTAssertEqual(Set(engine.activeQueueEntryIDs).count, engine.queue.count, "every duplicate occurrence retains distinct queue entry ID")
+        XCTAssertEqual(engine.currentItem?.id, curBefore, "current item preserved across shuffle toggles and insertions")
+
+        // Repeat shuffle on/off cycle to prove originalQueue order stays exact and stable:
+        engine.isShuffling = true
+        engine.isShuffling = false
+        XCTAssertEqual(engine.queue.map(\.id), ["sq-a", "sq-b", "sq-x", "sq-y", "sq-a", "sq-c", "sq-z"])
+    }
+
+    // R9-AllPending vs AllMissing: both no-op on empty playable batch (signed-off policy), but isMissing distinguishes them and direct play rules differ.
+    func testAllPendingVsAllMissingDistinguishedBothNoOpWindowless() {
+        let tracks = makeTracks(4)
+        let base = otherMusic("base-distinguish", "Base")
+        let (engineP, _) = makeTrackingEngine()
+        engineP.setQueue([base]); engineP.play()
+        let modelP = AlbumTrackAvailabilityModel(hasProvider: true)
+        XCTAssertTrue(tracks.allSatisfy { !modelP.isMissing($0.id) }, "all-pending tracks are not flagged missing/MISSING badge")
+        XCTAssertEqual(modelP.playableTracks(from: tracks), [])
+        XCTAssertFalse(modelP.playWholeAlbum(engine: engineP, tracks: tracks))
+        XCTAssertFalse(modelP.shuffleWholeAlbum(engine: engineP, tracks: tracks))
+        XCTAssertFalse(modelP.addWholeAlbumToQueue(engine: engineP, tracks: tracks))
+        XCTAssertFalse(modelP.playNextWholeAlbum(engine: engineP, tracks: tracks))
+        XCTAssertEqual(engineP.queue.map(\.id), [base.id], "all-pending empty batch preserves existing queue playback and items")
+        XCTAssertNil(modelP.pendingPlayTrackID)
+
+        let (engineM, _) = makeTrackingEngine()
+        engineM.setQueue([base]); engineM.play()
+        let modelM = AlbumTrackAvailabilityModel(hasProvider: true)
+        for t in tracks { _ = modelM.applyResolved(trackID: t.id, value: .missing, tracks: tracks) }
+        XCTAssertTrue(tracks.allSatisfy { modelM.isMissing($0.id) }, "all-missing tracks are flagged missing (distinct from pending)")
+        XCTAssertEqual(modelM.playableTracks(from: tracks), [])
+        XCTAssertFalse(modelM.playWholeAlbum(engine: engineM, tracks: tracks))
+        XCTAssertFalse(modelM.shuffleWholeAlbum(engine: engineM, tracks: tracks))
+        XCTAssertFalse(modelM.addWholeAlbumToQueue(engine: engineM, tracks: tracks))
+        XCTAssertFalse(modelM.playNextWholeAlbum(engine: engineM, tracks: tracks))
+        XCTAssertEqual(engineM.queue.map(\.id), [base.id], "all-missing empty batch also preserves existing queue unchanged")
+        XCTAssertEqual(modelM.playDecision(for: tracks[0].id, tracks: tracks), .doNotPlay, "confirmed missing track direct play stays blocked")
     }
 }

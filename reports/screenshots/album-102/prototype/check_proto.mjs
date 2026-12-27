@@ -807,6 +807,137 @@ try {
     await pauseBaseline();
   }
 
+  // ---- Round 9 prototype batch blocks, duplicates, qclear, unknown and pause anti-hijack ----
+  {
+    const headerPt9 = (label) => c.evaluate(`(()=>{const b=[...document.querySelectorAll('.album-ops [data-a]')].find(x=>x.textContent.trim()===${JSON.stringify(label)});if(!b)return null;const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()`);
+    const visibleRect9 = (sel) => c.evaluate(`(()=>{const el=[...document.querySelectorAll(${JSON.stringify(sel)})].find(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0});if(!el)return null;const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
+    const readSt = () => c.evaluate(`({ current, q: q.slice(), playing, pendingPlayId: typeof pendingPlayId!=='undefined'?pendingPlayId:null, ordered: [current, ...q] })`);
+
+    // R9-CDP-1: Late 'unknown' resolution matches early 'unknown' queueability:
+    const albumIds9 = await c.evaluate('albums[0].ids.slice()');
+    await c.evaluate(`(()=>{ if(route.p!=='album'||route.i!==0) return; })()`);
+    await c.evaluate(`action('album:0')`);
+    await waitDom(`route.p==='album' && document.querySelectorAll('.song.simple').length > 5`, 3000);
+    await c.evaluate(`layout(900,600)`);
+    // Early reference via playBulk after setting t1/t2 'unknown':
+    await c.evaluate(`(()=>{ const ids=albums[0].ids; ids.forEach(id=>{tracks[id].missing=false;tracks[id].pending=false;}); })()`);
+    await c.evaluate(`__setAvail(${albumIds9[1]}, 'unknown'); __setAvail(${albumIds9[2]}, 'unknown'); __setAvail(${albumIds9[0]}, 'missing');`);
+    await c.evaluate(`pauseBaselineStateForR9 = true; if(playing) toggle(); window.__beginCalls=0;`);
+    await c.evaluate(`playBulk(albums[0].ids.slice(), false)`);
+    const earlyUnknownQ = await c.evaluate('[current, ...q].slice()');
+    // Late: reset queue state, mark t1/t2 pending at click, click real Play Album, then resolve .unknown:
+    await c.evaluate(`(()=>{ if(playing) toggle(); albums[0].ids.forEach(id=>{tracks[id].missing=false;tracks[id].pending=false;}); tracks[${albumIds9[0]}].missing=true; pendingPlayId=null; window.__beginCalls=0; paintPage(); })()`);
+    await c.evaluate(`(()=>{ albums[0].ids.forEach(id=>{tracks[id].missing=false;tracks[id].pending=false;}); tracks[${albumIds9[0]}].missing=true; tracks[${albumIds9[1]}].pending=true; tracks[${albumIds9[2]}].pending=true; pendingPlayId=null; window.__beginCalls=0; paintPage(); })()`);
+    const beforeLateUnknown = await readSt();
+    const ptPA9 = await headerPt9('play album');
+    if (ptPA9) await clickAt(ptPA9.x, ptPA9.y);
+    const pbLateInit = await readSt();
+    await c.evaluate(`__setAvail(${albumIds9[2]}, 'unknown'); __setAvail(${albumIds9[1]}, 'unknown');`);
+    await waitDom(`!tracks[${albumIds9[1]}].pending && !tracks[${albumIds9[2]}].pending`, 2000);
+    const pbLateFinal = await c.evaluate('[current, ...q].slice()');
+    const expectedLateUnknown = albumIds9.filter(id => id !== albumIds9[0]);
+    const unknownParityOK = beforeLateUnknown.q.every(id => id !== albumIds9[0])
+      && pbLateInit.playing && !pbLateInit.q.includes(albumIds9[1]) && !pbLateInit.q.includes(albumIds9[2])
+      && pbLateFinal.length === expectedLateUnknown.length
+      && expectedLateUnknown.every(id => pbLateFinal.includes(id))
+      && pbLateFinal.indexOf(albumIds9[1]) < pbLateFinal.indexOf(albumIds9[2]);
+    record('Prototype late unknown follow-up tracks join queue like early unknown (missing excluded)', unknownParityOK,
+      { pbLateInitCurrent: pbLateInit.current, finalQ0: pbLateFinal.slice(0, 4), expQ0: expectedLateUnknown.slice(0, 4) });
+
+    // R9-CDP-2: Prior Add to Queue pending batch survives later single-track deferral and lands inside its appended block; duplicates keep exact multiplicity:
+    await c.evaluate(`(()=>{ albums[0].ids.forEach(id=>{tracks[id].missing=false;tracks[id].pending=false;}); tracks[${albumIds9[2]}].pending=true; if(playing) toggle(); pendingPlayId=null; window.__beginCalls=0; paintPage(); update(); })()`);
+    const ptAdd9 = await headerPt9('add to queue');
+    if (ptAdd9) await clickAt(ptAdd9.x, ptAdd9.y);
+    await waitDom(`q.length > 10`, 2000);
+    const afterAddBatch = await readSt();
+    // Defer another pending track via real title click (index 4):
+    await c.evaluate(`tracks[${albumIds9[4]}].pending=true; paintPage();`);
+    const riDefB = await rowInfo(4);
+    await clickAt(riDefB.title.x + 8, riDefB.title.cy);
+    await waitDom(`pendingPlayId===${albumIds9[4]}`, 2000);
+    // Resolve Add to Queue's pending t2 while B still pending:
+    await c.evaluate(`__setAvail(${albumIds9[2]}, 'available')`);
+    await waitDom(`!tracks[${albumIds9[2]}].pending`, 2000);
+    const afterBatchResolve = await readSt();
+    // Expected: original album playable list = all albumIds except none missing and t2 was pending only during initial click -> full albumIds order starting at current? Add to Queue preserves pre-existing q before click:
+    const expectedAfterBatchQ = afterAddBatch.q.slice();
+    expectedAfterBatchQ.splice(expectedAfterBatchQ.indexOf(albumIds9[3]), 0, albumIds9[2]);
+    const batchBoundaryOK = afterAddBatch.pendingPlayId === null
+      && afterBatchResolve.pendingPlayId === albumIds9[4]
+      && afterBatchResolve.current === afterAddBatch.current
+      && JSON.stringify(afterBatchResolve.q) === JSON.stringify(expectedAfterBatchQ);
+    record('Prototype earlier Add to Queue pending batch survives later single deferral and inserts at its block position',
+      batchBoundaryOK, { afterAddLen: afterAddBatch.q.length, finalLen: afterBatchResolve.q.length, pendAfter: afterBatchResolve.pendingPlayId });
+
+    // Duplicate batch: playBulk on synthetic list [a, dup, dup, b] with dup pending -> resolves to two dup occurrences:
+    const dA = albumIds9[0], dDup = albumIds9[1], dB = albumIds9[2];
+    await c.evaluate(`(()=>{ tracks[${dA}].pending=false;tracks[${dA}].missing=false; tracks[${dB}].pending=false;tracks[${dB}].missing=false; tracks[${dDup}].pending=true;tracks[${dDup}].missing=false; pendingPlayId=null; })()`);
+    await c.evaluate(`playBulk([${dA}, ${dDup}, ${dDup}, ${dB}], false)`);
+    const dupInit = await readSt();
+    await c.evaluate(`__setAvail(${dDup}, 'available')`);
+    await waitDom(`!tracks[${dDup}].pending`, 2000);
+    const dupFinal = await readSt();
+    const dupCountOK = dupInit.current === dA && dupFinal.current === dA
+      && JSON.stringify(dupFinal.ordered) === JSON.stringify([dA, dDup, dDup, dB]);
+    record('Prototype duplicate pending occurrences in one batch resolve to exact duplicate count and order',
+      dupCountOK, { initOrdered: dupInit.ordered.slice(0, 4), finalOrdered: dupFinal.ordered.slice(0, 5) });
+
+    // R9-CDP-3: qclear via real queue rail clear button cancels pending A and forbids late follow-up refill:
+    await c.evaluate(`(()=>{ dismiss(); overlay=null; rail=false; albums[0].ids.forEach(id=>{tracks[id].missing=false;tracks[id].pending=false;}); tracks[${albumIds9[1]}].pending=true; pendingPlayId=null; update(); paintPage(); })()`);
+    const riClearA = await rowInfo(1);
+    await clickAt(riClearA.title.x + 8, riClearA.title.cy);
+    await waitDom(`pendingPlayId===${albumIds9[1]}`, 2000);
+    // Add batch pending follow-up too (set track 3 pending):
+    await c.evaluate(`tracks[${albumIds9[3]}].pending=true; paintPage();`);
+    const ptAddQ3 = await headerPt9('add to queue'); if (ptAddQ3) await clickAt(ptAddQ3.x, ptAddQ3.y);
+    const beforeQClear = await readSt();
+    const qBtnPt = await visibleRect9('[data-a="queue"]');
+    if (qBtnPt) await clickAt(qBtnPt.x, qBtnPt.y);
+    await waitDom(`document.querySelector('[data-a="qclear"]') !== null`, 2000);
+    const qClearBtnPt = await visibleRect9('#rail [data-a="qclear"]');
+    if (qClearBtnPt) await clickAt(qClearBtnPt.x, qClearBtnPt.y);
+    await waitDom(`q.length===0`, 2000);
+    const rightAfterQClear = await readSt();
+    await c.evaluate(`__setAvail(${albumIds9[1]}, 'available'); __setAvail(${albumIds9[3]}, 'available'); rail=false; update();`);
+    await waitDom(`!tracks[${albumIds9[1]}].pending && !tracks[${albumIds9[3]}].pending`, 2000);
+    const afterLateQClear = await readSt();
+    const qclearOK = !!qClearBtnPt && beforeQClear.pendingPlayId === albumIds9[1]
+      && rightAfterQClear.q.length === 0 && rightAfterQClear.pendingPlayId === null
+      && afterLateQClear.q.length === 0 && afterLateQClear.current === rightAfterQClear.current
+      && afterLateQClear.pendingPlayId === null;
+    record('Prototype qclear clears queue, cancels pending single intent and forbids late batch refill on late resolution',
+      qclearOK, { rightAfterQClear: { qlen: rightAfterQClear.q.length, pend: rightAfterQClear.pendingPlayId }, afterLateQClear: { qlen: afterLateQClear.q.length, cur: afterLateQClear.current } });
+
+    // R9-CDP-4: Manual pause after pending intent prevents late play/hijack via real transport toggle button:
+    await c.evaluate(`(()=>{ dismiss(); overlay=null; rail=false; albums[0].ids.forEach(id=>{tracks[id].missing=false;tracks[id].pending=false;}); if(!playing) toggle(); tracks[${albumIds9[3]}].pending=true; pendingPlayId=null; update(); paintPage(); })()`);
+    const riPauseA = await rowInfo(3);
+    await clickAt(riPauseA.title.x + 8, riPauseA.title.cy);
+    await waitDom(`pendingPlayId===${albumIds9[3]}`, 2000);
+    const pendBeforePause = await c.evaluate(`({ pendingPlayId, current, playing })`);
+    const togglePt = await visibleRect9('.tp [data-a="toggle"]');
+    if (togglePt) await clickAt(togglePt.x, togglePt.y);
+    await waitDom(`!playing`, 2000);
+    const afterPauseClick = await readSt();
+    await c.evaluate(`__setAvail(${albumIds9[3]}, 'available')`);
+    await waitDom(`!tracks[${albumIds9[3]}].pending`, 2000);
+    const afterLatePause = await readSt();
+    const pauseAntiOK = pendBeforePause.pendingPlayId === albumIds9[3] && pendBeforePause.playing
+      && !!togglePt && !afterPauseClick.playing && afterPauseClick.pendingPlayId === null
+      && !afterLatePause.playing && afterLatePause.current === afterPauseClick.current;
+    record('Prototype manual pause via real transport toggle after pending A cancels intent so late resolution never starts playback',
+      pauseAntiOK, { pendBeforePause, afterPauseClick, afterLatePause });
+
+    menuAndMissingRecords.push({ kind: 'r9-batches-unknown-qclear-pause-matrix',
+      unknownParityOK, batchBoundaryOK, dupCountOK, qclearOK, pauseAntiOK,
+      ok: unknownParityOK && batchBoundaryOK && dupCountOK && qclearOK && pauseAntiOK });
+
+    // Clean restore for canonical shots/checks:
+    await c.evaluate(`action('album:0')`);
+    await waitDom(`route.p==='album' && route.i===0 && document.querySelectorAll('.song.simple').length > 5`, 3000);
+    await c.evaluate(`(()=>{ albums[0].ids.forEach(id=>{tracks[id].missing=false;tracks[id].pending=false;}); cancelDeferredPlayback(); if(typeof queueFollowBatches!=='undefined')queueFollowBatches=[]; rail=false; playing=false; elapsed=0; past=[]; current=albums[0].ids[0]; q=playableQueue(albums[0].ids.slice(1)); layout(900,600); paintPage(); update(); })()`);
+    await pauseBaseline();
+  }
+
   if (doShots) {
     await openViaShiftF10(1, 'title');
     await shot('prototype-album-context-menu-open-900.png');
@@ -943,7 +1074,7 @@ try {
   await c.close();
 }
 const summary = {
-  checksVersion: 'album-102-r8',
+  checksVersion: 'album-102-r9',
   inputKind: 'CDP trusted keyboard/mouse input events plus DOM/CSS read-back and Accessibility.getFullAXTree; headless Chrome, no physical hardware input',
   passed: results.filter(r => r.ok).length,
   failed: results.filter(r => !r.ok).length,

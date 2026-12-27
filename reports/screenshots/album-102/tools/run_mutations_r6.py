@@ -167,7 +167,46 @@ MUTANTS = [
         "filters": [f"{R6_TEST}/testEscapeMonitorOnlyRespondsToKeyEventsInOwnWindow"],
         "behavior": "ResonantEscapeKeyMonitor only handles Escape keyDown events belonging to its own NSWindow.",
     },
+    {
+        "id": "late-insertion-drops-unknown",
+        "file": AVAIL,
+        "old": "                if value != .missing {\n                    insertFollowUps(matching, batchIndex: i, engine: engine)",
+        "new": "                if value == .available {\n                    insertFollowUps(matching, batchIndex: i, engine: engine)",
+        "filters": ["AlbumPlaybackSafetyAndLoaderWindowlessTests/testLateUnknownResolutionMatchesImmediateQueueabilityWindowless"],
+        "windowlessFilters": ["AlbumPlaybackSafetyAndLoaderWindowlessTests/testLateUnknownResolutionMatchesImmediateQueueabilityWindowless"],
+        "behavior": "Late follow-up insertion accepts every resolved non-missing value (.available and .unknown), matching playableTracks/canImmediatelyQueueTrack.",
+    },
+    {
+        "id": "followup-batches-overwrite-instead-of-append",
+        "file": AVAIL,
+        "old": "        followUpBatches.append(batch)",
+        "new": "        followUpBatches = [batch]",
+        "filters": ["AlbumPlaybackSafetyAndLoaderWindowlessTests/testFollowUpBatchesPreserveBoundariesInsertionModesAndOverOrderWindowless",
+                    "AlbumPlaybackSafetyAndLoaderWindowlessTests/testDeferringSingleIntentDoesNotWipePriorQueueBatchesWindowless"],
+        "windowlessFilters": ["AlbumPlaybackSafetyAndLoaderWindowlessTests/testFollowUpBatchesPreserveBoundariesInsertionModesAndOverOrderWindowless",
+                              "AlbumPlaybackSafetyAndLoaderWindowlessTests/testDeferringSingleIntentDoesNotWipePriorQueueBatchesWindowless"],
+        "behavior": "Each bulk queue operation keeps an independent follow-up batch record instead of overwriting earlier batches.",
+    },
+    {
+        "id": "late-insertion-deduplicates-occurrences",
+        "file": AVAIL,
+        "old": "                let matching = batch.remaining.filter { $0.track.id == trackID }",
+        "new": "                let matching = Array(batch.remaining.filter { $0.track.id == trackID }.prefix(1))",
+        "filters": ["AlbumPlaybackSafetyAndLoaderWindowlessTests/testLateFollowUpDuplicateOccurrencesKeepExactMultiplicityWindowless"],
+        "windowlessFilters": ["AlbumPlaybackSafetyAndLoaderWindowlessTests/testLateFollowUpDuplicateOccurrencesKeepExactMultiplicityWindowless"],
+        "behavior": "Late resolution inserts every pending occurrence of a track ID in each batch (duplicate multiplicity preserved).",
+    },
+    {
+        "id": "pointer-modifier-callback-bypassed",
+        "file": ROW,
+        "old": "            onSelectModifiers(modifiers)",
+        "new": "            onSelect?()",
+        "filters": ["AlbumPlaybackSafetyAndLoaderWindowlessTests/testPointerSelectModifiersClosureReceivesExactFlagsWindowless"],
+        "windowlessFilters": ["AlbumPlaybackSafetyAndLoaderWindowlessTests/testPointerSelectModifiersClosureReceivesExactFlagsWindowless"],
+        "behavior": "Pointer selection with onSelectModifiers forwards actual pointer modifier flags through modifier-aware callback instead of dropping them to parameterless onSelect.",
+    },
 ]
+
 
 
 def sha256_bytes(b):

@@ -12,9 +12,23 @@ enum AlbumPlayDecision: Equatable {
     case doNotPlay
 }
 
-enum AlbumQueueFollowUpMode: Equatable {
-    case afterCurrent
-    case appendEnd
+private struct FollowUpOccurrence {
+    let rank: Int
+    let track: Music
+}
+
+private struct FollowUpBatch {
+    enum Placement {
+        case afterCurrentQueueItems
+        case ownBlock
+    }
+
+    let queueGeneration: Int
+    let placement: Placement
+    var presentRanks: [UUID: Int]
+    var remaining: [FollowUpOccurrence]
+    let fallbackAtQueueEnd: Bool
+    let insertAtOriginalEnd: Bool
 }
 
 @MainActor
@@ -74,12 +88,15 @@ final class TrackAvailabilityLoader {
 final class AlbumTrackAvailabilityModel {
     private(set) var availabilityByTrackID: [String: TrackAvailability] = [:]
     private(set) var pendingPlayTrackID: String?
-    private(set) var followUpMode: AlbumQueueFollowUpMode?
-    private var followUpTrackRanks: [String: Int] = [:]
-    private var followUpPendingIDs: Set<String> = []
-    private var lastModelStartedItemID: String?
 
     var hasProvider: Bool
+
+    private var followUpBatches: [FollowUpBatch] = []
+    private var currentContextTracks: [Music] = []
+    private var lastModelStartedItemID: String?
+    private var pendingPlayBaselineState: PlaybackState?
+
+    var activeFollowUpBatchCount: Int { followUpBatches.count }
 
     init(hasProvider: Bool = false) {
         self.hasProvider = hasProvider
@@ -92,28 +109,43 @@ final class AlbumTrackAvailabilityModel {
 
     func cancelPendingPlay() {
         pendingPlayTrackID = nil
-        followUpMode = nil
-        followUpPendingIDs = []
-        followUpTrackRanks = [:]
+        pendingPlayBaselineState = nil
+        followUpBatches.removeAll()
     }
 
     func noteModelStartedCurrentItem(_ id: String?) {
         lastModelStartedItemID = id
     }
 
+    func noteDeferredPlayBaseline(currentItemID: String?, state: PlaybackState) {
+        lastModelStartedItemID = currentItemID
+        pendingPlayBaselineState = state
+    }
+
     func noteExternalCurrentItem(_ id: String?) {
         if id != lastModelStartedItemID {
             pendingPlayTrackID = nil
+            pendingPlayBaselineState = nil
             lastModelStartedItemID = id
         }
+    }
+
+    func noteEngineStateChanged(_ state: PlaybackState) {
+        if pendingPlayTrackID != nil, (state == .paused || state == .stopped) {
+            pendingPlayTrackID = nil
+            pendingPlayBaselineState = nil
+        }
+    }
+
+    private func pruneStaleBatches(queueGeneration: Int) {
+        followUpBatches.removeAll { $0.queueGeneration != queueGeneration }
     }
 
     func isMissing(_ trackID: String) -> Bool {
         availabilityByTrackID[trackID] == .missing
     }
 
-    /// Tracks known to be resolved and not missing, preserving their original relative order.
-    /// Unresolved (pending) tracks are excluded from the immediate queue and reconciled as they resolve.
+    /// Tracks known to be resolved and not missing (`.available` or `.unknown`), preserving original relative order.
     func playableTracks(from tracks: [Music]) -> [Music] {
         guard hasProvider else { return tracks }
         return tracks.filter { availabilityByTrackID[$0.id].map { $0 != .missing } ?? false }
@@ -124,81 +156,161 @@ final class AlbumTrackAvailabilityModel {
         return availabilityByTrackID[trackID].map { $0 != .missing } ?? false
     }
 
-    private func unresolvedTrackIDs(in tracks: [Music]) -> Set<String> {
-        guard hasProvider else { return [] }
-        return Set(tracks.compactMap { availabilityByTrackID[$0.id] == nil ? $0.id : nil })
+    private func isUnresolved(_ track: Music) -> Bool {
+        hasProvider && availabilityByTrackID[track.id] == nil
     }
 
-    private func beginFollowUp(from tracks: [Music], mode: AlbumQueueFollowUpMode) {
-        let pending = unresolvedTrackIDs(in: tracks)
-        guard hasProvider, !pending.isEmpty else {
-            followUpMode = nil
-            followUpPendingIDs = []
-            followUpTrackRanks = [:]
-            return
+    private func makeBatch(
+        from tracks: [Music],
+        engine: PlaybackEngine,
+        placement: FollowUpBatch.Placement,
+        initialEntryIDs: [UUID],
+        fallbackAtQueueEnd: Bool,
+        insertAtOriginalEnd: Bool
+    ) -> FollowUpBatch? {
+        let pendingOccurrences = tracks.enumerated().compactMap { offset, track -> FollowUpOccurrence? in
+            isUnresolved(track) ? FollowUpOccurrence(rank: offset, track: track) : nil
         }
-        followUpMode = mode
-        followUpTrackRanks = Dictionary(uniqueKeysWithValues: tracks.map(\.id).enumerated().map { ($1, $0) })
-        followUpPendingIDs = pending
+        guard !pendingOccurrences.isEmpty else { return nil }
+        let queueIDs = engine.activeQueueEntryIDs
+        let queueItems = engine.queue
+        var presentRanks: [UUID: Int] = [:]
+        var usedIndices = Set<Int>()
+        for entryID in initialEntryIDs {
+            guard let pos = queueIDs.firstIndex(of: entryID), pos < queueItems.count else { continue }
+            let item = queueItems[pos]
+            if let idx = tracks.indices.first(where: { !usedIndices.contains($0) && tracks[$0].id == item.id }) {
+                presentRanks[entryID] = idx
+                usedIndices.insert(idx)
+            }
+        }
+        return FollowUpBatch(
+            queueGeneration: engine.queueGeneration,
+            placement: placement,
+            presentRanks: presentRanks,
+            remaining: pendingOccurrences.sorted { $0.rank < $1.rank },
+            fallbackAtQueueEnd: fallbackAtQueueEnd,
+            insertAtOriginalEnd: insertAtOriginalEnd)
     }
 
-    static func followUpInsertIndex(
-        queueIDs: [String],
-        searchStart: Int,
-        ranks: [String: Int],
-        trackID: String,
-        appendEnd: Bool
-    ) -> Int {
-        guard !appendEnd, let rank = ranks[trackID] else { return queueIDs.count }
-        let lower = min(max(0, searchStart), queueIDs.count)
-        var lastBatchPos: Int?
-        for i in lower..<queueIDs.count {
-            guard let itemRank = ranks[queueIDs[i]] else { continue }
-            if itemRank > rank { return i }
-            lastBatchPos = i
+    private func registerBatch(_ batch: FollowUpBatch?) {
+        guard let batch else { return }
+        followUpBatches.append(batch)
+    }
+
+    private func queueIndexForInsertion(in batch: FollowUpBatch, occ: FollowUpOccurrence, engine: PlaybackEngine) -> Int {
+        let ids = engine.activeQueueEntryIDs
+        let currentPos = engine.currentIndex ?? -1
+        var candidatePositions: [Int] = []
+        for (p, id) in ids.enumerated() {
+            guard batch.presentRanks[id] != nil else { continue }
+            if batch.placement == .afterCurrentQueueItems, p <= currentPos { continue }
+            candidatePositions.append(p)
         }
-        return lastBatchPos.map { $0 + 1 } ?? lower
+        var lastP: Int?
+        for p in candidatePositions {
+            guard let itemRank = batch.presentRanks[ids[p]] else { continue }
+            if itemRank > occ.rank { return min(p, engine.queue.count) }
+            lastP = p
+        }
+        if let lastP {
+            return min(lastP + 1, engine.queue.count)
+        }
+        return batch.fallbackAtQueueEnd
+            ? engine.queue.count
+            : min(max(0, currentPos + 1), engine.queue.count)
+    }
+
+    private func insertFollowUps(
+        _ occurrences: [FollowUpOccurrence],
+        batchIndex: Int,
+        engine: PlaybackEngine
+    ) {
+        guard batchIndex < followUpBatches.count else { return }
+        var batch = followUpBatches[batchIndex]
+        for occ in occurrences.sorted(by: { $0.rank < $1.rank }) {
+            let idx = queueIndexForInsertion(in: batch, occ: occ, engine: engine)
+            let newIDs = engine.insertUpcomingBatch(
+                [occ.track], atQueueIndex: idx, atOriginalEnd: batch.insertAtOriginalEnd)
+            if let firstID = newIDs.first {
+                batch.presentRanks[firstID] = occ.rank
+            }
+        }
+        followUpBatches[batchIndex] = batch
+    }
+
+    private func makeStart(trackID: String, tracks: [Music]) -> AlbumPlaybackStart? {
+        let queue = playableTracks(from: tracks)
+        guard let index = queue.firstIndex(where: { $0.id == trackID }) else { return nil }
+        return AlbumPlaybackStart(queue: queue, startIndex: index)
     }
 
     @discardableResult
     func playWholeAlbum(engine: PlaybackEngine, tracks: [Music]) -> Bool {
+        currentContextTracks = tracks
         let queue = playableTracks(from: tracks)
         guard !queue.isEmpty else { return false }
         cancelPendingPlay()
-        beginFollowUp(from: tracks, mode: .afterCurrent)
         engine.setQueue(queue)
         engine.play()
         noteModelStartedCurrentItem(engine.currentItem?.id)
+        registerBatch(makeBatch(
+            from: tracks, engine: engine, placement: .afterCurrentQueueItems,
+            initialEntryIDs: engine.activeQueueEntryIDs, fallbackAtQueueEnd: false, insertAtOriginalEnd: false))
         return true
     }
 
     @discardableResult
     func shuffleWholeAlbum(engine: PlaybackEngine, tracks: [Music]) -> Bool {
+        currentContextTracks = tracks
         let queue = playableTracks(from: tracks)
         guard !queue.isEmpty else { return false }
         cancelPendingPlay()
-        beginFollowUp(from: tracks, mode: .afterCurrent)
         engine.shuffleArtist(queue)
         noteModelStartedCurrentItem(engine.currentItem?.id)
+        registerBatch(makeBatch(
+            from: tracks, engine: engine, placement: .afterCurrentQueueItems,
+            initialEntryIDs: engine.activeQueueEntryIDs, fallbackAtQueueEnd: false, insertAtOriginalEnd: false))
         return true
     }
 
     @discardableResult
     func addWholeAlbumToQueue(engine: PlaybackEngine, tracks: [Music]) -> Bool {
+        currentContextTracks = tracks
         let queue = playableTracks(from: tracks)
         guard !queue.isEmpty else { return false }
-        beginFollowUp(from: tracks, mode: .appendEnd)
         engine.playLater(queue)
+        let endIdx = engine.activeQueueEntryIDs.count - queue.count
+        let newIDs = Array(engine.activeQueueEntryIDs[endIdx...])
+        registerBatch(makeBatch(
+            from: tracks, engine: engine, placement: .ownBlock,
+            initialEntryIDs: newIDs, fallbackAtQueueEnd: true, insertAtOriginalEnd: true))
         return true
     }
 
     @discardableResult
     func playNextWholeAlbum(engine: PlaybackEngine, tracks: [Music]) -> Bool {
+        currentContextTracks = tracks
         let queue = playableTracks(from: tracks)
         guard !queue.isEmpty else { return false }
-        beginFollowUp(from: tracks, mode: .afterCurrent)
+        let startIdx = engine.currentIndex.map { $0 + 1 } ?? 0
         engine.playNext(queue)
+        let endIdx = startIdx + queue.count
+        let newIDs = Array(engine.activeQueueEntryIDs[startIdx..<min(endIdx, engine.activeQueueEntryIDs.count)])
+        registerBatch(makeBatch(
+            from: tracks, engine: engine, placement: .ownBlock,
+            initialEntryIDs: newIDs, fallbackAtQueueEnd: false, insertAtOriginalEnd: false))
         return true
+    }
+
+    /// Called after the caller executes an immediate `.start` via `engine.setQueue` + `engine.play()`
+    /// so follow-up block references the new queue generation and its entry IDs.
+    func noteImmediateStartExecuted(engine: PlaybackEngine, tracks: [Music]? = nil) {
+        if let tracks { currentContextTracks = tracks }
+        followUpBatches.removeAll()
+        registerBatch(makeBatch(
+            from: currentContextTracks, engine: engine, placement: .afterCurrentQueueItems,
+            initialEntryIDs: engine.activeQueueEntryIDs, fallbackAtQueueEnd: false, insertAtOriginalEnd: false))
     }
 
     func applyResolved(
@@ -208,50 +320,56 @@ final class AlbumTrackAvailabilityModel {
         engine: PlaybackEngine? = nil,
         isRouteActive: Bool = true
     ) -> AlbumPlaybackStart? {
+        currentContextTracks = tracks
         guard isRouteActive else {
             cancelPendingPlay()
             return nil
         }
         if let engine {
+            pruneStaleBatches(queueGeneration: engine.queueGeneration)
             noteExternalCurrentItem(engine.currentItem?.id)
+            if pendingPlayTrackID != nil,
+               let baseline = pendingPlayBaselineState,
+               engine.state != baseline,
+               engine.state == .paused || engine.state == .stopped {
+                pendingPlayTrackID = nil
+                pendingPlayBaselineState = nil
+            }
         }
         availabilityByTrackID[trackID] = value
 
+        var immediateStart: AlbumPlaybackStart?
         if pendingPlayTrackID == trackID {
             pendingPlayTrackID = nil
-            guard value != .missing, let start = makeStart(trackID: trackID, tracks: tracks) else {
-                followUpMode = nil
-                followUpPendingIDs = []
-                return nil
+            pendingPlayBaselineState = nil
+            if value != .missing, let start = makeStart(trackID: trackID, tracks: tracks) {
+                lastModelStartedItemID = trackID
+                immediateStart = start
             }
-            beginFollowUp(from: tracks, mode: .afterCurrent)
-            lastModelStartedItemID = trackID
-            return start
         }
 
-        if let mode = followUpMode, followUpPendingIDs.remove(trackID) != nil {
-            if value == .available, let engine, let track = tracks.first(where: { $0.id == trackID }) {
-                let searchStart = engine.currentIndex.map { $0 + 1 } ?? 0
-                let idx = Self.followUpInsertIndex(
-                    queueIDs: engine.queue.map(\.id),
-                    searchStart: searchStart,
-                    ranks: followUpTrackRanks,
-                    trackID: trackID,
-                    appendEnd: mode == .appendEnd)
-                engine.insertUpcomingBatch([track], atQueueIndex: idx)
+        if let engine {
+            for i in followUpBatches.indices {
+                let batch = followUpBatches[i]
+                guard batch.queueGeneration == engine.queueGeneration else { continue }
+                let matching = batch.remaining.filter { $0.track.id == trackID }
+                guard !matching.isEmpty else { continue }
+                followUpBatches[i].remaining.removeAll { $0.track.id == trackID }
+                if value != .missing {
+                    insertFollowUps(matching, batchIndex: i, engine: engine)
+                }
             }
         }
-        return nil
+        return immediateStart
     }
 
     func playDecision(for trackID: String, tracks: [Music]) -> AlbumPlayDecision {
+        currentContextTracks = tracks
         guard hasProvider else {
             guard tracks.contains(where: { $0.id == trackID }) else { return .doNotPlay }
             return start(trackID: trackID, tracks: tracks)
         }
         guard let availability = availabilityByTrackID[trackID] else {
-            followUpMode = nil
-            followUpPendingIDs = []
             pendingPlayTrackID = trackID
             return .deferUntilAvailable
         }
@@ -261,15 +379,9 @@ final class AlbumTrackAvailabilityModel {
 
     private func start(trackID: String, tracks: [Music]) -> AlbumPlayDecision {
         guard let start = makeStart(trackID: trackID, tracks: tracks) else { return .doNotPlay }
-        beginFollowUp(from: tracks, mode: .afterCurrent)
+        pendingPlayBaselineState = nil
         lastModelStartedItemID = trackID
         pendingPlayTrackID = nil
         return .start(start)
-    }
-
-    private func makeStart(trackID: String, tracks: [Music]) -> AlbumPlaybackStart? {
-        let queue = playableTracks(from: tracks)
-        guard let index = queue.firstIndex(where: { $0.id == trackID }) else { return nil }
-        return AlbumPlaybackStart(queue: queue, startIndex: index)
     }
 }

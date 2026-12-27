@@ -138,6 +138,9 @@ public struct AlbumScreen: View {
         .onChange(of: engine.currentItem?.id) { _, newID in
             availabilityModel.noteExternalCurrentItem(newID)
         }
+        .onChange(of: engine.state) { _, newState in
+            availabilityModel.noteEngineStateChanged(newState)
+        }
         .onChange(of: router.route) { _, _ in
             if !isCurrentAlbumRoute { availabilityModel.cancelPendingPlay() }
         }
@@ -304,7 +307,7 @@ public struct AlbumScreen: View {
         case .start(let start):
             executePlayback(start, requestedTrackID: track.id)
         case .deferUntilAvailable:
-            availabilityModel.noteModelStartedCurrentItem(engine.currentItem?.id)
+            availabilityModel.noteDeferredPlayBaseline(currentItemID: engine.currentItem?.id, state: engine.state)
             trackInteraction.handle(
                 .returnKey, trackID: track.id, orderedTrackIDs: album.tracks.map(\.id))
             persistSelection()
@@ -321,6 +324,7 @@ public struct AlbumScreen: View {
         engine.setQueue(start.queue, startingAt: start.startIndex)
         engine.play()
         availabilityModel.noteModelStartedCurrentItem(engine.currentItem?.id)
+        availabilityModel.noteImmediateStartExecuted(engine: engine, tracks: album.tracks)
     }
 
     private func playWholeAlbum() {

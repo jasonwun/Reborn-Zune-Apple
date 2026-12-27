@@ -524,7 +524,7 @@ public struct ResonantTrackRow: View {
         .frame(height: lineHeight)
     }
 
-    private func selectWithPointerModifiers(_ modifiers: NSEvent.ModifierFlags) {
+    func selectWithPointerModifiers(_ modifiers: NSEvent.ModifierFlags) {
         if let onSelectModifiers {
             onSelectModifiers(modifiers)
         } else {
