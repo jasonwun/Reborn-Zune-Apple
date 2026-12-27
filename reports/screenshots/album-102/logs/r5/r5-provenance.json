@@ -309,9 +309,10 @@
       "origin": "fresh-run-on-product-commit"
     },
     "tools/AxProbe.swift": {
-      "sha256": "43be70c3c09add7ececc19bf03d6c6944654e8b757367af85910826e8891eeff",
+      "sha256": "359ea14d744052eff73619f688be1a4424eded5724882dc4c666f318baa8737a",
       "kind": "verification-script-or-probe",
-      "origin": "committed-portable-script"
+      "origin": "committed-portable-script",
+      "sha256RefreshedInR6": true
     },
     "tools/run_mutations.py": {
       "sha256": "cc827f4bb617806a130efb84153546a7ed8a480069aa485f8f0648223f0e9e1c",
@@ -323,5 +324,7 @@
       "kind": "verification-script-or-probe",
       "origin": "committed-portable-script"
     }
-  }
+  },
+  "r6RefreshedHashesCount": 1,
+  "r6Note": "r5 productSHA labels historical evidence on cd0cf3b (unchanged). Only tools/AxProbe.swift hash refreshed in r6 for added read-only user-input-idle subcommand; r5 JSON snapshots left byte-unchanged."
 }

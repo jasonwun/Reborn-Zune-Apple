@@ -1,0 +1,12 @@
+Product SHA (runner commit): 69e2d3e9ec521143ba999452df213e67e994d018
+Baseline prototype commit: b5347e4893a48a484d44651a043344467bb9a813
+Command: node reports/screenshots/album-102/prototype/check_proto.mjs <b5347e4 Flow-Prototype.html> /tmp/r6-proto-out/before
+SUMMARY passed=37 failed=8
+FAIL: Shift+F10 on real focused .song row + Esc restores focus to the row element itself (not child div/options) {"preActive":true,"opened":true,"closed":true,"afterEsc":{"isSameRowEl":false,"activeIsRow":false,"row":null,"tid":2,"current":0,"plays":0,"routeP":"album"}}
+FAIL: After row-menu Esc, Return keyDown+keyUp plays the focused row (not stale selected=0) exactly once {"staleSelectedBefore":0,"rowIdx":2,"expectedTrackId":2,"afterEnter":{"current":0,"plays":1,"playing":true}}
+FAIL: Right-click row title menu + Esc restores title focus and subsequent Return plays that row once {"opened":true,"closed":true,"afterEsc":{"open":false,"items":[],"disabled":[],"activeDisabled":false,"activeText":"Kelp Forest Choir","activeIsRow":false,"activeTag":"title ell","activeRow":3,"routeP":"album"},"expectedTid":3,"afterEnter":{"current":0,"plays":0}}
+FAIL: Row options style (19/21pt, #BDB8B1, 84x56) is scoped to Album rows; non-Album rows keep 18pt/36px style {"onArtist":true,"nonAlbumOpt":{"fs":19,"h":99.5555419921875,"w":149.333251953125,"color":"rgb(189, 184, 177)","rowCount":18}}
+FAIL: Artist non-simple row Shift+F10 Esc restores row focus and Return plays exact row track {"opened":true,"closed":true,"afterEsc":{"isSameRowEl":false,"row":null,"tid":1,"visibleAtRow":1},"afterEnter":{"current":0,"plays":0}}
+FAIL: Missing track row shows MISSING and title click / Return never start playback {"rowMarked":false,"afterTitleClick":{"playing":false,"plays":0,"current":0},"afterEnter":{"playing":false,"plays":0,"current":0},"tid":2}
+FAIL: Missing track menu disables Play Now/Next/Add to Queue only and arrow navigation skips disabled items and focuses enabled first item {"menuOpened":true,"disabledExact":false,"beforeNav":{"disabled":[false,false,false,false,false],"activeText":"play now"},"afterUp":"go to artist","afterDown":"play now"}
+FAIL: Mouse-click on disabled Play Now menu item never plays missing track {"playing":true,"plays":1,"current":2,"open":false}

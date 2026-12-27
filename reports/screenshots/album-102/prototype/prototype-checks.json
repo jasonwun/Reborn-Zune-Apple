@@ -1,7 +1,7 @@
 {
-  "checksVersion": "album-102-r5",
+  "checksVersion": "album-102-r6",
   "inputKind": "CDP trusted keyboard/mouse input events plus DOM/CSS read-back and Accessibility.getFullAXTree; headless Chrome, no physical hardware input",
-  "passed": 35,
+  "passed": 45,
   "failed": 0,
   "focusReturnRecords": [
     {
@@ -14,6 +14,10 @@
       "focusAfterEsc": {
         "open": false,
         "items": [],
+        "disabled": [],
+        "activeDisabled": false,
+        "activeText": "Salt Lines",
+        "activeIsRow": false,
         "activeTag": "title ell",
         "activeRow": 1,
         "routeP": "album"
@@ -29,6 +33,10 @@
       "focusAfterEsc": {
         "open": false,
         "items": [],
+        "disabled": [],
+        "activeDisabled": false,
+        "activeText": "options",
+        "activeIsRow": false,
         "activeTag": "rowAction",
         "activeRow": 2,
         "routeP": "album"
@@ -43,6 +51,10 @@
       "focusAfterEsc": {
         "open": false,
         "items": [],
+        "disabled": [],
+        "activeDisabled": false,
+        "activeText": "Salt Lines",
+        "activeIsRow": false,
         "activeTag": "title ell",
         "activeRow": 1,
         "routeP": "album"
@@ -57,6 +69,10 @@
       "focusAfterEsc": {
         "open": false,
         "items": [],
+        "disabled": [],
+        "activeDisabled": false,
+        "activeText": "Salt Lines",
+        "activeIsRow": false,
         "activeTag": "title ell",
         "activeRow": 1,
         "routeP": "album"
@@ -71,9 +87,57 @@
       "focusAfterEsc": {
         "open": false,
         "items": [],
+        "disabled": [],
+        "activeDisabled": false,
+        "activeText": "options",
+        "activeIsRow": false,
         "activeTag": "rowAction",
         "activeRow": 1,
         "routeP": "album"
+      },
+      "ok": true
+    },
+    {
+      "entry": "shift+F10-real-song-row",
+      "menuOpened": true,
+      "fullKeyDownAndKeyUpSent": true,
+      "closedByEsc": true,
+      "closedByTimeoutOrFallback": false,
+      "focusAfterEsc": {
+        "isSameRowEl": true,
+        "activeIsRow": true,
+        "row": 2,
+        "tid": 2,
+        "current": 0,
+        "plays": 0,
+        "routeP": "album"
+      },
+      "afterReturn": {
+        "current": 2,
+        "plays": 1,
+        "playing": true
+      },
+      "ok": true
+    },
+    {
+      "entry": "right-click-title-return-after-esc",
+      "menuOpened": true,
+      "closedByEsc": true,
+      "closedByTimeoutOrFallback": false,
+      "focusAfterEsc": {
+        "open": false,
+        "items": [],
+        "disabled": [],
+        "activeDisabled": false,
+        "activeText": "Kelp Forest Choir",
+        "activeIsRow": false,
+        "activeTag": "title ell",
+        "activeRow": 3,
+        "routeP": "album"
+      },
+      "afterReturn": {
+        "current": 3,
+        "plays": 1
       },
       "ok": true
     }
@@ -121,6 +185,53 @@
       ],
       "allRange": true,
       "plays": 0
+    }
+  ],
+  "menuAndMissingRecords": [
+    {
+      "kind": "arrow-return-sequence",
+      "startIdx": 0,
+      "idxAfterDown1": 1,
+      "idxAfterDown2": 2,
+      "idxAfterUp": 1,
+      "expectedCode": "front",
+      "calls": [
+        "front"
+      ],
+      "closed": true,
+      "ok": true
+    },
+    {
+      "kind": "artist-non-album-options-and-return",
+      "nonAlbumOpt": {
+        "fs": 18,
+        "h": 36,
+        "w": 84,
+        "color": "rgb(226, 223, 220)",
+        "rowCount": 18
+      },
+      "styleScopedOK": true,
+      "afterEsc": {
+        "isSameRowEl": true,
+        "row": 1,
+        "tid": 1,
+        "visibleAtRow": 1
+      },
+      "afterEnter": {
+        "current": 1,
+        "plays": 1
+      },
+      "artistParityOK": true,
+      "ok": true
+    },
+    {
+      "kind": "missing-track-safety",
+      "tid": 2,
+      "neverPlaysMissing": true,
+      "disabledExact": true,
+      "navSkipsDisabled": true,
+      "disabledClickSafe": true,
+      "ok": true
     }
   ],
   "titleTypographyRecords": [
@@ -795,6 +906,16 @@
             "add to playlist",
             "go to artist"
           ],
+          "disabled": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "activeDisabled": false,
+          "activeText": "play now",
+          "activeIsRow": false,
           "activeTag": "option",
           "activeRow": null,
           "routeP": "album"
@@ -815,6 +936,10 @@
         "after": {
           "open": false,
           "items": [],
+          "disabled": [],
+          "activeDisabled": false,
+          "activeText": "Salt Lines",
+          "activeIsRow": false,
           "activeTag": "title ell",
           "activeRow": 1,
           "routeP": "album"
@@ -829,6 +954,10 @@
         "after": {
           "open": false,
           "items": [],
+          "disabled": [],
+          "activeDisabled": false,
+          "activeText": "options",
+          "activeIsRow": false,
           "activeTag": "rowAction",
           "activeRow": 2,
           "routeP": "album"
@@ -845,6 +974,10 @@
         "after": {
           "open": false,
           "items": [],
+          "disabled": [],
+          "activeDisabled": false,
+          "activeText": "Salt Lines",
+          "activeIsRow": false,
           "activeTag": "title ell",
           "activeRow": 1,
           "routeP": "album"
@@ -861,6 +994,10 @@
         "after": {
           "open": false,
           "items": [],
+          "disabled": [],
+          "activeDisabled": false,
+          "activeText": "Salt Lines",
+          "activeIsRow": false,
           "activeTag": "title ell",
           "activeRow": 1,
           "routeP": "album"
@@ -877,6 +1014,10 @@
         "after": {
           "open": false,
           "items": [],
+          "disabled": [],
+          "activeDisabled": false,
+          "activeText": "options",
+          "activeIsRow": false,
           "activeTag": "rowAction",
           "activeRow": 1,
           "routeP": "album"
@@ -892,6 +1033,163 @@
         "playsAfter": 1,
         "opened": true,
         "closed": true
+      }
+    },
+    {
+      "name": "Full ArrowDown/ArrowUp keyDown+keyUp moves highlight by exact steps",
+      "ok": true,
+      "detail": {
+        "startIdx": 0,
+        "idxAfterDown1": 1,
+        "idxAfterDown2": 2,
+        "idxAfterUp": 1
+      }
+    },
+    {
+      "name": "Menu Return keyDown+keyUp after arrows executes exact highlighted action once (no row side-effect)",
+      "ok": true,
+      "detail": {
+        "closed": true,
+        "calls": [
+          "front"
+        ],
+        "expectedCode": "front"
+      }
+    },
+    {
+      "name": "Shift+F10 on real focused .song row + Esc restores focus to the row element itself (not child div/options)",
+      "ok": true,
+      "detail": {
+        "preActive": true,
+        "opened": true,
+        "closed": true,
+        "afterEsc": {
+          "isSameRowEl": true,
+          "activeIsRow": true,
+          "row": 2,
+          "tid": 2,
+          "current": 0,
+          "plays": 0,
+          "routeP": "album"
+        }
+      }
+    },
+    {
+      "name": "After row-menu Esc, Return keyDown+keyUp plays the focused row (not stale selected=0) exactly once",
+      "ok": true,
+      "detail": {
+        "staleSelectedBefore": 0,
+        "rowIdx": 2,
+        "expectedTrackId": 2,
+        "afterEnter": {
+          "current": 2,
+          "plays": 1,
+          "playing": true
+        }
+      }
+    },
+    {
+      "name": "Right-click row title menu + Esc restores title focus and subsequent Return plays that row once",
+      "ok": true,
+      "detail": {
+        "opened": true,
+        "closed": true,
+        "afterEsc": {
+          "open": false,
+          "items": [],
+          "disabled": [],
+          "activeDisabled": false,
+          "activeText": "Kelp Forest Choir",
+          "activeIsRow": false,
+          "activeTag": "title ell",
+          "activeRow": 3,
+          "routeP": "album"
+        },
+        "expectedTid": 3,
+        "afterEnter": {
+          "current": 3,
+          "plays": 1
+        }
+      }
+    },
+    {
+      "name": "Row options style (19/21pt, #BDB8B1, 84x56) is scoped to Album rows; non-Album rows keep 18pt/36px style",
+      "ok": true,
+      "detail": {
+        "onArtist": true,
+        "nonAlbumOpt": {
+          "fs": 18,
+          "h": 36,
+          "w": 84,
+          "color": "rgb(226, 223, 220)",
+          "rowCount": 18
+        }
+      }
+    },
+    {
+      "name": "Artist non-simple row Shift+F10 Esc restores row focus and Return plays exact row track",
+      "ok": true,
+      "detail": {
+        "opened": true,
+        "closed": true,
+        "afterEsc": {
+          "isSameRowEl": true,
+          "row": 1,
+          "tid": 1,
+          "visibleAtRow": 1
+        },
+        "afterEnter": {
+          "current": 1,
+          "plays": 1
+        }
+      }
+    },
+    {
+      "name": "Missing track row shows MISSING and title click / Return never start playback",
+      "ok": true,
+      "detail": {
+        "rowMarked": true,
+        "afterTitleClick": {
+          "playing": false,
+          "plays": 0,
+          "current": 1
+        },
+        "afterEnter": {
+          "playing": false,
+          "plays": 0,
+          "current": 1
+        },
+        "tid": 2
+      }
+    },
+    {
+      "name": "Missing track menu disables Play Now/Next/Add to Queue only and arrow navigation skips disabled items and focuses enabled first item",
+      "ok": true,
+      "detail": {
+        "menuOpened": true,
+        "disabledExact": true,
+        "beforeNav": {
+          "disabled": [
+            true,
+            true,
+            true,
+            false,
+            false
+          ],
+          "activeText": "add to playlist"
+        },
+        "afterUp": "go to artist",
+        "afterDown": "add to playlist"
+      }
+    },
+    {
+      "name": "Mouse-click on disabled Play Now menu item never plays missing track",
+      "ok": true,
+      "detail": {
+        "playing": false,
+        "plays": 0,
+        "current": 1,
+        "open": true
       }
     },
     {

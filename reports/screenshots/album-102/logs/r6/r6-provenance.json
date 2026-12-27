@@ -1,0 +1,198 @@
+{
+  "productSHA": "50a28d0cd94c692e7025dccece6c0b4106373853",
+  "branch": "jasonwun/zune-album-102",
+  "productCommitNote": "Final code commit tested locally in windowless/build scope is 50a28d0cd94c692e7025dccece6c0b4106373853 (product work in 0ea9ac3 and 50a28d0); evidence commit on top touches only reports/screenshots/album-102/. Manifest excludes its own hash.",
+  "fileCount": 38,
+  "files": {
+    "logs/r6/app-build.log": {
+      "sha256": "4a9c28cb9442c5c58dc7f21577057aead700f927bb6600b863d9b2ddcd5d6a13",
+      "kind": "log",
+      "origin": "compile-only-build-or-xcodegen-log-on-product-commit"
+    },
+    "logs/r6/ci-52066892267-failure-excerpt.log": {
+      "sha256": "7f527d1e82955ca2f45338d3a2ff67acab1751927733bac669323b5c331a7f9f",
+      "kind": "log",
+      "origin": "pre-fix-baseline-or-tdd-red-evidence"
+    },
+    "logs/r6/mutations-windowless/mutation-availability-cancelled-task-applies-late-result.log": {
+      "sha256": "c261de866bef211d91d05d73ff27cb0ffca50686129b97b68855b2d7f5e56ff9",
+      "kind": "log",
+      "origin": "windowless-mutation-test-run-on-product-commit"
+    },
+    "logs/r6/mutations-windowless/mutation-menu-isOpen-deferred-clear-generation-removed.log": {
+      "sha256": "daa3847e005e3b5d572a4fd3fe537d82cd1c9b08d4478b1fe2bac702a68147fe",
+      "kind": "log",
+      "origin": "windowless-mutation-test-run-on-product-commit"
+    },
+    "logs/r6/mutations-windowless/mutation-menu-shift-f10-autorepeat-guard-removed.log": {
+      "sha256": "f246aa7c6024212b60e0320b8ab1eb61fa0e103445743364b46cd90b797f3258",
+      "kind": "log",
+      "origin": "windowless-mutation-test-run-on-product-commit"
+    },
+    "logs/r6/mutations-windowless/mutation-missing-tracks-included-in-play-queue.log": {
+      "sha256": "2bbf7c1626463a327c598608cedc3aed96c2d76204dfe1fb9d60bb974b785264",
+      "kind": "log",
+      "origin": "windowless-mutation-test-run-on-product-commit"
+    },
+    "logs/r6/mutations-windowless/mutation-pending-play-intent-not-recorded.log": {
+      "sha256": "6c182f269f8482e1aefff299542c71b5e07bd8fe3a0a51f960b7cd764cb28d22",
+      "kind": "log",
+      "origin": "windowless-mutation-test-run-on-product-commit"
+    },
+    "logs/r6/mutations-windowless/mutation-restore-green.log": {
+      "sha256": "3ba1ac1f505142b97f3f0fb3c820dcf921655de72d89cc557df0907bbc0f3b8b",
+      "kind": "log",
+      "origin": "windowless-mutation-summary-or-restore-verification"
+    },
+    "logs/r6/mutations-windowless/mutations-summary.json": {
+      "sha256": "ed016eade5eb028411271143a172289c0e125bf4f085ea8501bf50403fe952ec",
+      "kind": "json",
+      "origin": "windowless-mutation-summary-or-restore-verification"
+    },
+    "logs/r6/mutations-windowless-runner.log": {
+      "sha256": "b10f8f0c9c29f063ecc50f7c877e30a3d0efb8bb856581aafd6619e8b5443ae2",
+      "kind": "log",
+      "origin": "local-non-intrusive-windowless-verification-on-product-commit"
+    },
+    "logs/r6/png-audit.json": {
+      "sha256": "5ff5eabb4227c1867e095bfd10bf862e7da6f062ee562cd161cfc4e0da250901",
+      "kind": "json",
+      "origin": "compile-only-build-or-xcodegen-log-on-product-commit"
+    },
+    "logs/r6/prototype-after.log": {
+      "sha256": "e4dba5849b9881eed8bd442eb3945397195150724fa5432a9b29f7b29d152960",
+      "kind": "log",
+      "origin": "canonical-or-baseline-prototype-cdp-artifact"
+    },
+    "logs/r6/prototype-before-b5347e4.log": {
+      "sha256": "470c26cf8244ae13512358ec094f467f11cd2053cf086f00ef19fb66eed6abda",
+      "kind": "log",
+      "origin": "pre-fix-baseline-or-tdd-red-evidence"
+    },
+    "logs/r6/prototype-checks-before-b5347e4.json": {
+      "sha256": "1d84f73da659b52330b2769bf12f72769ec51bf10572a0ac8b1592ee89da362d",
+      "kind": "json",
+      "origin": "pre-fix-baseline-or-tdd-red-evidence"
+    },
+    "logs/r6/r6-local-windowless-summary.json": {
+      "sha256": "fa4ca6b1f13769c0345597e9232d25955e742b91349c8157cce3afd1e08dabaa",
+      "kind": "json",
+      "origin": "local-non-intrusive-windowless-verification-on-product-commit"
+    },
+    "logs/r6/swift-build.log": {
+      "sha256": "079ae69693346b73f7fd742421032e0bb2e1565629204899d677425df2cbb7f1",
+      "kind": "log",
+      "origin": "compile-only-build-or-xcodegen-log-on-product-commit"
+    },
+    "logs/r6/tdd-red/tdd-red-r6-invisible-window-bridge-stall.log": {
+      "sha256": "774e6761b7e0e35395e8a345bdc497be8d7ce20ce0ea8b0cf10b34a59a08f2f5",
+      "kind": "log",
+      "origin": "pre-fix-baseline-or-tdd-red-evidence"
+    },
+    "logs/r6/tdd-red/tdd-red-r6-menu-repeat-item-selection.log": {
+      "sha256": "02d39ce48219177ebda0a8f78abf3fe330a51c11034b1612ae4c6f3956a9970f",
+      "kind": "log",
+      "origin": "pre-fix-baseline-or-tdd-red-evidence"
+    },
+    "logs/r6/tdd-red/tdd-red-r6-restoration-availability-initial.log": {
+      "sha256": "fbefadcdb8cf4bc65cad18e068d750b97175ac0e2813beea50735a303588f2d0",
+      "kind": "log",
+      "origin": "pre-fix-baseline-or-tdd-red-evidence"
+    },
+    "logs/r6/windowless-local-tests.log": {
+      "sha256": "b89350f6c01be6bac9a5810cb32d7ba016b5607b1839032e3e4e7c4944df1e9c",
+      "kind": "log",
+      "origin": "local-non-intrusive-windowless-verification-on-product-commit"
+    },
+    "logs/r6/xcodegen.log": {
+      "sha256": "2033ae7ca8ef3436f8ce5a68988ff78164d4cee9c6d707288d2eb0083966820a",
+      "kind": "log",
+      "origin": "compile-only-build-or-xcodegen-log-on-product-commit"
+    },
+    "prototype/cdp.mjs": {
+      "sha256": "a52ace8b3af0ba6419622747cc773df7c6cb17a5c9d08b9b884dfb34f33995b5",
+      "kind": "mjs",
+      "origin": "canonical-or-baseline-prototype-cdp-artifact"
+    },
+    "prototype/check_proto.mjs": {
+      "sha256": "f20cf705599ca469a0e4a8a2e4fa680bb05a7344d0e450bacd8a6d059c5e1269",
+      "kind": "mjs",
+      "origin": "canonical-or-baseline-prototype-cdp-artifact"
+    },
+    "prototype/prototype-album-1280x799.png": {
+      "sha256": "d2cf20131015384e01b4a88adea0cc60a851ed3f5afa03f7a6d6a7ebaa4fb4b2",
+      "kind": "png",
+      "origin": "fresh-prototype-screenshot-on-current-html"
+    },
+    "prototype/prototype-album-1280x800.png": {
+      "sha256": "ba445b66d710fd49eafc48a51db9b9b3500390d2728e14b1e3e9ef9b2241e683",
+      "kind": "png",
+      "origin": "fresh-prototype-screenshot-on-current-html"
+    },
+    "prototype/prototype-album-1440x700.png": {
+      "sha256": "0c9a2c65093705439f2422b3854667102a02bd78701db829f389f19f2e82bbb6",
+      "kind": "png",
+      "origin": "fresh-prototype-screenshot-on-current-html"
+    },
+    "prototype/prototype-album-900x600.png": {
+      "sha256": "3564806bc2d7f313a8a5862235f86f2bc83bd28385ff288ce0738b8da1dd038f",
+      "kind": "png",
+      "origin": "fresh-prototype-screenshot-on-current-html"
+    },
+    "prototype/prototype-album-context-menu-open-900.png": {
+      "sha256": "8400797491db1b770f6b55726f09fe057bc0203fb2299c1f2d301e25e4e2fe27",
+      "kind": "png",
+      "origin": "fresh-prototype-screenshot-on-current-html"
+    },
+    "prototype/prototype-album-missing-menu.png": {
+      "sha256": "f05bc03a836ccaf0d215dc85e573e8d124b01fd03fd74cd33e0d2bda69a376bc",
+      "kind": "png",
+      "origin": "fresh-prototype-screenshot-on-current-html"
+    },
+    "prototype/prototype-album-modifier-title-select-only.png": {
+      "sha256": "80888e3f344f0f719c8312d112741ca8aff8e4022221b14663cc1b33611e3529",
+      "kind": "png",
+      "origin": "fresh-prototype-screenshot-on-current-html"
+    },
+    "prototype/prototype-album-multi-select-range-900.png": {
+      "sha256": "399fba99f83e530c44fa89c0a9032c0680fed5f95e38795030e83ecbf7ce5104",
+      "kind": "png",
+      "origin": "fresh-prototype-screenshot-on-current-html"
+    },
+    "prototype/prototype-checks-before.json": {
+      "sha256": "70c953cc25b019b2ec97d68d2501bad23ed8878d25b98565dad4bd07e80de36b",
+      "kind": "json",
+      "origin": "canonical-or-baseline-prototype-cdp-artifact"
+    },
+    "prototype/prototype-checks.json": {
+      "sha256": "36dbec77cf79d09931d861bf63cf9e18071919fa9892722160e2e8435782631b",
+      "kind": "json",
+      "origin": "canonical-or-baseline-prototype-cdp-artifact"
+    },
+    "tools/AxProbe.swift": {
+      "sha256": "359ea14d744052eff73619f688be1a4424eded5724882dc4c666f318baa8737a",
+      "kind": "swift",
+      "origin": "committed-portable-script-or-tool"
+    },
+    "tools/run_mutations.py": {
+      "sha256": "cc827f4bb617806a130efb84153546a7ed8a480069aa485f8f0648223f0e9e1c",
+      "kind": "py",
+      "origin": "committed-portable-script-or-tool"
+    },
+    "tools/run_mutations_r6.py": {
+      "sha256": "4eebe926d8e71211eaeefd7348ae214e2c22d7a0154c2c22c25079f15a6af564",
+      "kind": "py",
+      "origin": "committed-portable-script-or-tool"
+    },
+    "tools/verify_album_native.py": {
+      "sha256": "0479172e9c0b4f524347d3ab4ab1de3b3909b9a3a980ae442af377982a701af0",
+      "kind": "py",
+      "origin": "committed-portable-script-or-tool"
+    },
+    "tools/verify_album_r6_extra.py": {
+      "sha256": "9a904f4bd59b890438ab984e8cd16faa19edcc4c55f74b673cbf08265d64a95e",
+      "kind": "py",
+      "origin": "committed-portable-script-or-tool"
+    }
+  }
+}

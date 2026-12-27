@@ -1,0 +1,7 @@
+Source pre-fix test run log: /tmp/r6-stall-red.log (failure and summary lines verbatim on product commit before bridge stall fix)
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:739: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testRestorationBridgeSurvivesInvisibleMountThenNonKeyOrderFront] : XCTAssertTrue failed - bridge must complete restoration after invisible mount then non-key orderFront; clipY=0.0 routerY=300.0
+Test Case '-[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testRestorationBridgeSurvivesInvisibleMountThenNonKeyOrderFront]' failed (4.533 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testRestorationControllerStepRequestsFollowUpWhileTargetNotYetReached]' failed (0.073 seconds).
+	 Executed 2 tests, with 2 failures (0 unexpected) in 4.606 (4.607) seconds
+	 Executed 2 tests, with 2 failures (0 unexpected) in 4.606 (4.607) seconds
+	 Executed 2 tests, with 2 failures (0 unexpected) in 4.606 (4.608) seconds

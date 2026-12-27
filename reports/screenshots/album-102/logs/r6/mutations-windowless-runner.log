@@ -1,0 +1,6 @@
+MUTANT availability-cancelled-task-applies-late-result killed=True rc=1 fails=1 restored=True
+MUTANT pending-play-intent-not-recorded killed=True rc=1 fails=4 restored=True
+MUTANT missing-tracks-included-in-play-queue killed=True rc=1 fails=3 restored=True
+MUTANT menu-shift-f10-autorepeat-guard-removed killed=True rc=1 fails=1 restored=True
+MUTANT menu-isOpen-deferred-clear-generation-removed killed=True rc=1 fails=1 restored=True
+MUTATION SUMMARY killed=5/5 allRestored=True restoreGreenExit=0 surviving=[]
