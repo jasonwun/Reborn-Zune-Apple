@@ -256,6 +256,24 @@ def main():
             originals[m["file"]] = data
             sha_before[m["file"]] = sha256_bytes(data)
 
+    warm_log = log_dir / "warmup-build.log"
+    warm_start = time.time()
+    warm_timed_out = False
+    warm_rc = 0
+    with open(warm_log, "w") as wf:
+        wf.write(f"Command: swift build --build-tests\nProduct SHA: {sha}\nWarm-up build on pristine unmodified sources before mutant loop\n")
+        wf.flush()
+        try:
+            wp = subprocess.run(["swift", "build", "--build-tests"], cwd=root, stdout=wf, stderr=subprocess.STDOUT, timeout=900)
+            warm_rc = wp.returncode
+        except subprocess.TimeoutExpired:
+            warm_timed_out = True
+            warm_rc = None
+    warm_info = {"exitCode": warm_rc, "timedOut": warm_timed_out, "durationSec": round(time.time() - warm_start, 2), "log": warm_log.name}
+    print(f"WARMUP BUILD exit={warm_rc} timedOut={warm_timed_out} durationSec={warm_info['durationSec']}", flush=True)
+    if warm_rc != 0:
+        raise SystemExit(f"Warm-up build failed or timed out ({warm_rc}); no mutant files modified")
+
     results = []
     t0 = time.time()
     all_restored = True
@@ -322,6 +340,7 @@ def main():
         green = run_tests(union_filters, args.restore_timeout, green_log)
         summary = {
             "productSHA": sha,
+            "warmUpBuild": warm_info,
             "runner": "tools/run_mutations_r6.py",
             "scope": "windowless-only" if args.windowless_only else "all-windowed-and-pure-requires-isolated-or-CI-session",
             "mutantsDeferredToFullWindowedSession": deferred,
