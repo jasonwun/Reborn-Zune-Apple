@@ -198,8 +198,8 @@ public struct AlbumScreen: View {
                     focusedOptionsTrackID = row.track.id
                     focusedTrackID = nil
                     persistFocus(.options(row.track.id))
-                } else if focusedOptionsTrackID == row.track.id {
-                    focusedOptionsTrackID = nil
+                } else {
+                    if focusedOptionsTrackID == row.track.id { focusedOptionsTrackID = nil }
                     scheduleFocusSyncFromResponder()
                 }
             },
@@ -210,8 +210,8 @@ public struct AlbumScreen: View {
                     focusedOptionsTrackID = nil
                     focusedTrackID = row.track.id
                     persistFocus(.track(row.track.id))
-                } else if focusedTrackID == row.track.id {
-                    focusedTrackID = nil
+                } else {
+                    if focusedTrackID == row.track.id { focusedTrackID = nil }
                     scheduleFocusSyncFromResponder()
                 }
             },

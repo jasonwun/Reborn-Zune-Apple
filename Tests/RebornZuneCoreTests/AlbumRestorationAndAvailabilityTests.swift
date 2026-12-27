@@ -1169,8 +1169,14 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
         })
         let checksStarted = await awaitCond(3) { rec.started().contains(tA.id) && rec.started().contains(tB.id) }
         XCTAssertTrue(checksStarted)
-        guard let tARect = await awaitValue(3, { self.anchorFrame(.track(tA.id), in: win) }) else {
-            return XCTFail("no tA anchor rect")
+        let aVisible = await awaitCond(3) {
+            guard let ls = self.findScroll(win.contentView!), let cv = win.contentView,
+                  let r = self.anchorFrame(.track(tA.id), in: win) else { return false }
+            let clipRect = ls.contentView.convert(ls.contentView.bounds, to: cv)
+            return clipRect.contains(CGPoint(x: r.midX, y: r.midY))
+        }
+        guard aVisible, let tARect = anchorFrame(.track(tA.id), in: win) else {
+            return XCTFail("tA anchor rect not visible inside live clip rect before click")
         }
 
         // Real hit-tested pointer click on title A while pending:
@@ -1198,7 +1204,16 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
         let bPlayedImmediately = await awaitCond(0.15) { engine.currentItem?.id == tB.id || self.trackStartCount(players, track: tB) > 0 }
         XCTAssertFalse(bPlayedImmediately, "pending B Return does not play immediately")
 
-        guard let tCRect = await awaitValue(3, { self.anchorFrame(.track(tC.id), in: win) }) else { return XCTFail("no tC anchor") }
+        // tC is track index 6 (7th row) which sits below the fold at scroll 0; scroll real NSScrollView down and click inside visible clip.
+        setClipY(320, in: win)
+        let cVisible = await awaitCond(4) {
+            guard let ls = self.findScroll(win.contentView!), let cv = win.contentView,
+                  let r = self.anchorFrame(.track(tC.id), in: win) else { return false }
+            let clipRect = ls.contentView.convert(ls.contentView.bounds, to: cv)
+            let cPt = CGPoint(x: r.minX + min(16, r.width / 2), y: r.midY)
+            return clipRect.contains(cPt) && cv.bounds.contains(cPt)
+        }
+        guard cVisible, let tCRect = anchorFrame(.track(tC.id), in: win) else { return XCTFail("tC anchor rect not visible inside live clip rect before click") }
         let ptC = CGPoint(x: tCRect.minX + min(16, tCRect.width / 2), y: tCRect.midY)
         guard let hitC = sendWindowClick(contentPoint: ptC, in: win) else { return }
         XCTAssertTrue(hitC.typeName == "TrackRowPointerNSView" || AlbumFocusTargetLookup.rectsMatch(hitC.rect, tCRect, tolerance: 0.5),
