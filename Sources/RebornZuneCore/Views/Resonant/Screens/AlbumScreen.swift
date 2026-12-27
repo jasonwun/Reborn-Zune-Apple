@@ -34,7 +34,6 @@ public struct AlbumScreen: View {
     let playlistActions: PlaylistActions?
     let trackAvailability: ((Music) async -> TrackAvailability)?
 
-    @State private var headerBottom = CGFloat.greatestFiniteMagnitude
     @State private var headerHeight: CGFloat = 0
     @State private var trackInteraction = ResonantTrackInteractionState()
     @State private var availabilityByTrackID: [String: TrackAvailability] = [:]
@@ -72,6 +71,9 @@ public struct AlbumScreen: View {
 
     private var metrics: HomeHeroMetrics { HomeHeroMetrics(windowSize: windowSize) }
     private var gutter: CGFloat { metrics.gutter }
+    private var headerBottom: CGFloat {
+        headerHeight > 0 ? headerHeight - scrollOffset : .greatestFiniteMagnitude
+    }
 
     public var body: some View {
         GeometryReader { proxy in
@@ -98,7 +100,6 @@ public struct AlbumScreen: View {
                                 heroHeader
                                     .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) {
                                         headerHeight = $0
-                                        headerBottom = headerHeight - scrollOffset
                                     }
                                 ForEach(album.trackPresentation) { (row: AlbumTrackPresentation) in
                                     if let heading = row.discHeading,
@@ -118,8 +119,6 @@ public struct AlbumScreen: View {
                         .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y }) { _, offset in
                             scrollOffset = offset
                             router.updateAlbumDetailState(for: album.id) { $0.scrollOffset = offset }
-                            guard headerHeight > 0 else { return }
-                            headerBottom = headerHeight - offset
                         }
                     }
                     if ResonantDetailLayout.isHeaderCollapsed(headerBottom: headerBottom) {
@@ -138,7 +137,6 @@ public struct AlbumScreen: View {
         }
         .task(id: album.id) {
             let restored = router.albumDetailState(for: album.id)
-            headerBottom = .greatestFiniteMagnitude
             trackInteraction = restored.trackInteraction
             pendingRestoreScroll = restored.focusedTarget != nil ? restored.scrollOffset : nil
             applyRestoredScroll(restored.scrollOffset)
@@ -621,7 +619,7 @@ struct AlbumCompactHeader: View {
         }
         .padding(.horizontal, gutter)
         .frame(height: ResonantDetailLayout.compactHeaderHeight)
-        .background(ResonantColors.paper.opacity(0.9))
+        .background(ResonantColors.paper)
         .overlay(alignment: .bottom) {
             Rectangle().fill(ResonantColors.ink4).frame(height: 1)
         }
