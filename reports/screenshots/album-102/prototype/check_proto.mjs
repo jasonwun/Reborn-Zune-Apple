@@ -938,6 +938,80 @@ try {
     await pauseBaseline();
   }
 
+  // ---- Round 10 narrow check: append + shuffle toggle order and Shuffle late insertion parity ----
+  {
+    const ids10 = await c.evaluate('albums[0].ids.slice()');
+    const w = ids10.slice(0, 5);
+    const baseIds = await c.evaluate(`tracks.map(t=>t.i).filter(id=>!albums[0].ids.includes(id)).slice(0,3)`);
+    const b0Id = baseIds[0], p1 = baseIds[1], p2 = baseIds[2];
+    const hdrBtnPt = async (label) => c.evaluate(`(()=>{const b=[...document.querySelectorAll('.album-ops [data-a]')].find(x=>x.textContent.trim()===${JSON.stringify(label)});if(!b)return null;const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()`);
+    const transportBtnPt = (a) => c.evaluate(`(()=>{const el=[...document.querySelectorAll('.tp [data-a="${a}"]')].find(e=>e.getBoundingClientRect().width>0);if(!el)return null;const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()`);
+    const seedB0Queue = async () => {
+      await c.evaluate(`(()=>{dismiss();overlay=null;rail=false;albums[0].ids.forEach((id,j)=>{tracks[id].missing = j>=5; tracks[id].pending = j>=1&&j<=4;});past=[];current=${b0Id};q=[${p1},${p2}];playing=true;cycle=[${b0Id},${p1},${p2}];pendingPlayId=null;update();paintPage();})()`);
+      await waitDom(`current===${b0Id} && q.length===2 && !tracks[${w[1]}].missing`, 2000);
+    };
+    const expOrdered = [b0Id, p1, p2, w[0], w[1], w[2], w[3], w[4]];
+
+    // 1A) No shuffle during out-of-order resolution: appended block stays after existing p1,p2 in w0..w4 order:
+    await seedB0Queue();
+    const ptAddA = await hdrBtnPt('add to queue');
+    if (ptAddA) await clickAt(ptAddA.x, ptAddA.y);
+    await waitDom(`q.length===3 && q[2]===${w[0]}`, 2000);
+    for (const idx of [3, 1, 4, 2]) {
+      await c.evaluate(`__setAvail(${w[idx]}, 'available')`);
+    }
+    await waitDom(`!tracks[${w[2]}].pending`, 2000);
+    const plainSt = await c.evaluate('[current, ...q].slice()');
+    const appendNoShuffleOK = !!ptAddA && JSON.stringify(plainSt) === JSON.stringify(expOrdered);
+    record('Prototype append on existing b0/p1/p2 queue resolved 3,1,4,2 without shuffle keeps block position and original order',
+      appendNoShuffleOK, { plainSt, expOrdered });
+
+    // 1B) Same append -> shuffle ON via real transport button -> late resolves 3,1,4,2 -> shuffle OFF via real button:
+    await seedB0Queue();
+    const ptAddB = await hdrBtnPt('add to queue');
+    if (ptAddB) await clickAt(ptAddB.x, ptAddB.y);
+    await waitDom(`q.length===3 && q[2]===${w[0]}`, 2000);
+    const shOnPt = await transportBtnPt('shuffle');
+    if (shOnPt) await clickAt(shOnPt.x, shOnPt.y);
+    await waitDom(`shuffle===true`, 2000);
+    for (const idx of [3, 1, 4, 2]) {
+      await c.evaluate(`__setAvail(${w[idx]}, 'available')`);
+    }
+    await waitDom(`!tracks[${w[1]}].pending && !tracks[${w[4]}].pending`, 2000);
+    const shOnPt2 = await transportBtnPt('shuffle');
+    if (shOnPt2) await clickAt(shOnPt2.x, shOnPt2.y);
+    await waitDom(`shuffle===false`, 2000);
+    const afterToggleOrdered = await c.evaluate('[current, ...q].slice()');
+    const appendShuffleToggleOK = !!shOnPt && !!shOnPt2 && JSON.stringify(afterToggleOrdered) === JSON.stringify(expOrdered);
+    record('Prototype append then shuffle on/off restores exact unshuffled queue order (appended block stays after pre-existing p1,p2 and in w0..w4 order)',
+      appendShuffleToggleOK, { afterToggleOrdered, expOrdered });
+
+    // 2) Shuffle bulk with only w0 available and w1..4 pending: late resolves 3,1,4,2 -> native rank order w0..w4:
+    await c.evaluate(`(()=>{dismiss();overlay=null;rail=false;albums[0].ids.forEach((id,j)=>{tracks[id].missing = j>=5; tracks[id].pending = j>=1&&j<=4;});pendingPlayId=null;if(playing)toggle();update();paintPage();})()`);
+    await waitDom(`document.querySelectorAll('.album-ops [data-a]').length >= 3`, 2000);
+    const ptShAlbum = await hdrBtnPt('shuffle');
+    if (ptShAlbum) await clickAt(ptShAlbum.x, ptShAlbum.y);
+    await waitDom(`playing===true && current===${w[0]}`, 2000);
+    for (const idx of [3, 1, 4, 2]) {
+      await c.evaluate(`__setAvail(${w[idx]}, 'available')`);
+    }
+    await waitDom(`!tracks[${w[1]}].pending && !tracks[${w[4]}].pending`, 2000);
+    const shuffleLateOrdered = await c.evaluate('[current, ...q].slice()');
+    const shuffleLateExpected = [w[0], w[1], w[2], w[3], w[4]];
+    const shuffleLateOK = !!ptShAlbum && JSON.stringify(shuffleLateOrdered) === JSON.stringify(shuffleLateExpected);
+    record('Prototype Shuffle bulk late follow-ups after out-of-order resolves [3,1,4,2] match native original batch rank order w0..w4',
+      shuffleLateOK, { shuffleLateOrdered, shuffleLateExpected });
+
+    menuAndMissingRecords.push({ kind: 'r10-shuffle-order-parity-matrix', appendNoShuffleOK, appendShuffleToggleOK, shuffleLateOK,
+      ok: appendNoShuffleOK && appendShuffleToggleOK && shuffleLateOK });
+
+    // Restore clean baseline for canonical shots/checks:
+    await c.evaluate(`action('album:0')`);
+    await waitDom(`route.p==='album' && route.i===0`, 3000);
+    await c.evaluate(`(()=>{albums[0].ids.forEach(id=>{tracks[id].missing=false;tracks[id].pending=false;});cancelDeferredPlayback();rail=false;shuffle=false;playing=false;elapsed=0;past=[];current=albums[0].ids[0];q=playableQueue(albums[0].ids.slice(1));cycle=albums[0].ids.slice();layout(900,600);paintPage();update();})()`);
+    await pauseBaseline();
+  }
+
   if (doShots) {
     await openViaShiftF10(1, 'title');
     await shot('prototype-album-context-menu-open-900.png');
@@ -1074,7 +1148,7 @@ try {
   await c.close();
 }
 const summary = {
-  checksVersion: 'album-102-r9',
+  checksVersion: 'album-102-r10',
   inputKind: 'CDP trusted keyboard/mouse input events plus DOM/CSS read-back and Accessibility.getFullAXTree; headless Chrome, no physical hardware input',
   passed: results.filter(r => r.ok).length,
   failed: results.filter(r => !r.ok).length,

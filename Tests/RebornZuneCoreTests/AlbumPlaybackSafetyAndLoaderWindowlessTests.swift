@@ -919,4 +919,50 @@ final class AlbumPlaybackSafetyAndLoaderWindowlessTests: XCTestCase {
         XCTAssertEqual(engineM.queue.map(\.id), [base.id], "all-missing empty batch also preserves existing queue unchanged")
         XCTAssertEqual(modelM.playDecision(for: tracks[0].id, tracks: tracks), .doNotPlay, "confirmed missing track direct play stays blocked")
     }
+
+    // R10 narrow freeze check: on b0 append w0 available and w1..w4 pending, resolve in order 3,1,4,2 -> active, originalQueue and shuffle on/off all b0,w0,w1,w2,w3,w4 with entry IDs preserved.
+    func testAppendLateFollowUpPreservesOriginalQueueAndShuffleRoundTripWindowless() {
+        let b0 = otherMusic("r10-b0", "B0")
+        let ws = (0..<5).map { otherMusic("r10-w\($0)", "W\($0)") }
+        let tracks = ws
+        let (engine, _) = makeTrackingEngine()
+        engine.setQueue([b0], startingAt: 0); engine.play()
+        let model = AlbumTrackAvailabilityModel(hasProvider: true)
+        model.noteModelStartedCurrentItem(engine.currentItem?.id)
+        _ = model.applyResolved(trackID: ws[0].id, value: .available, tracks: tracks)
+        XCTAssertTrue(model.addWholeAlbumToQueue(engine: engine, tracks: tracks))
+
+        let b0Entry = engine.activeQueueEntryIDs[0]
+        let w0Entry = engine.activeQueueEntryIDs[1]
+        for idx in [3, 1, 4, 2] {
+            _ = model.applyResolved(trackID: ws[idx].id, value: .available, tracks: tracks, engine: engine)
+        }
+
+        let expected = [b0.id, ws[0].id, ws[1].id, ws[2].id, ws[3].id, ws[4].id]
+        XCTAssertEqual(engine.queue.map(\.id), expected, "active queue after out-of-order resolves [3,1,4,2] must be b0,w0,w1,w2,w3,w4")
+        XCTAssertEqual(engine.originalQueueSnapshot.map(\.id), expected,
+                       "originalQueueSnapshot must follow batch original order (b0,w0,w1,w2,w3,w4), not completion order atOriginalEnd tail push")
+        XCTAssertEqual(engine.activeQueueEntryIDs[0], b0Entry, "b0 queue entry ID preserved")
+        XCTAssertEqual(engine.activeQueueEntryIDs[1], w0Entry, "w0 queue entry ID preserved")
+
+        let entryIDsBeforeToggle = engine.activeQueueEntryIDs
+        engine.isShuffling = true
+        engine.isShuffling = false
+        XCTAssertEqual(engine.queue.map(\.id), expected, "after shuffle ON then OFF active queue must be exact b0,w0,w1,w2,w3,w4")
+        XCTAssertEqual(engine.originalQueueSnapshot.map(\.id), expected, "originalQueueSnapshot unchanged by shuffle round trip")
+        XCTAssertEqual(engine.activeQueueEntryIDs, entryIDsBeforeToggle, "every queue entry ID preserved 1:1 across shuffle on/off")
+        XCTAssertEqual(engine.currentItem?.id, b0.id, "current item b0 preserved")
+
+        // Reference check: native Shuffle whole album late resolves already insert in original batch rank order after current:
+        let (engineS, _) = makeTrackingEngine()
+        let modelS = AlbumTrackAvailabilityModel(hasProvider: true)
+        _ = modelS.applyResolved(trackID: ws[0].id, value: .available, tracks: tracks)
+        XCTAssertTrue(modelS.shuffleWholeAlbum(engine: engineS, tracks: tracks))
+        XCTAssertEqual(engineS.currentItem?.id, ws[0].id)
+        for idx in [3, 1, 4, 2] {
+            _ = modelS.applyResolved(trackID: ws[idx].id, value: .available, tracks: tracks, engine: engineS)
+        }
+        XCTAssertEqual(engineS.queue.map(\.id), [ws[0].id, ws[1].id, ws[2].id, ws[3].id, ws[4].id],
+                       "native Shuffle late follow-up reference order is original batch rank w0..w4")
+    }
 }

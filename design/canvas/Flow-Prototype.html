@@ -1245,7 +1245,7 @@ function sound(){
  last=performance.now();synth()
 }
 function shuffleIds(ids){let a=ids.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-let pendingPlayId=null,pendingPlayContext=null,pendingPlayRouteKey=null,pendingPlayBaselinePlaying=false,queueFollowBatches=[],queueEpoch=0;
+let pendingPlayId=null,pendingPlayContext=null,pendingPlayRouteKey=null,pendingPlayBaselinePlaying=false,queueFollowBatches=[],queueEpoch=0,unshuffledQ=[];
 const isPlayableNow=id=>{const t=tracks[id];return !!t&&!t.missing&&!t.pending};
 const playableQueue=ids=>ids.filter(isPlayableNow);
 const curRouteKey=()=>route.p+':'+(route.i??'')+':'+(route.term||'');
@@ -1268,13 +1268,13 @@ function registerFollowBatch(ids,mode){
   placed=pairPlaced(ids,added);
   hint=Math.max(0,q.length-added.length);
  }else{
-  placed=mode==='shuffleBlock'?q.map((id,i)=>({id,rank:i})):pairPlaced(ids,q);
+  placed=pairPlaced(ids,q);
   hint=0;
  }
  queueFollowBatches.push({queueEpoch,placement:mode,remaining,placed,hint,fallbackAtEnd:mode==='appendBlock',routeKey:curRouteKey()});
 }
 function locateBlockStart(placed,hint){
- if(!placed.length)return null;
+ if(!placed.length)return Math.min(q.length,Math.max(0,hint||0));
  const n=placed.length,m=q.length;let best=null,bestD=Infinity;
  for(let s=0;s<=m-n;s++){
   let ok=true;
@@ -1285,16 +1285,20 @@ function locateBlockStart(placed,hint){
 }
 function insertFollowOcc(batch,occ){
  let s=locateBlockStart(batch.placed,batch.hint);
- if(s===null){q.push(occ.id);batch.hint=Math.max(0,q.length-1);return}
+ if(s===null){q.push(occ.id);if(shuffle)unshuffledQ.push(occ.id);batch.hint=Math.max(0,q.length-1);return}
  let offset=batch.placed.length;
- if(batch.placement!=='shuffleBlock'){
-  for(let k=0;k<batch.placed.length;k++){
-   if(batch.placed[k].rank>occ.rank){offset=k;break}
-  }
+ for(let k=0;k<batch.placed.length;k++){
+  if(batch.placed[k].rank>occ.rank){offset=k;break}
  }
+ const prevId=offset>0?batch.placed[offset-1].id:undefined,nextId=offset<batch.placed.length?batch.placed[offset].id:undefined;
  q.splice(s+offset,0,occ.id);
  batch.placed.splice(offset,0,{id:occ.id,rank:occ.rank});
  batch.hint=s;
+ if(shuffle){
+  if(prevId!==undefined){const ui=unshuffledQ.lastIndexOf(prevId);unshuffledQ.splice(ui>=0?ui+1:unshuffledQ.length,0,occ.id)}
+  else if(nextId!==undefined){const ui=unshuffledQ.indexOf(nextId);unshuffledQ.splice(ui>=0?ui:0,0,occ.id)}
+  else unshuffledQ.push(occ.id);
+ }
 }
 function play(ids,idx=0,mix=false){
  const target=ids[idx];
@@ -1325,6 +1329,7 @@ function addBatchToQueue(ids){
  const playable=playableQueue(ids);
  if(!playable.length)return false;
  qchange(q.concat(playable));
+ if(shuffle)unshuffledQ.push(...playable);
  registerFollowBatch(ids,'appendBlock');
  toast('已加入队列');return true
 }
@@ -1783,7 +1788,7 @@ function action(code,srcEl=null){
  case 'prev':previous();break;
  case 'next':next();break;
  case 'repeat':repeat=(repeat+1)%3;toast(['关闭循环','列表循环','单曲循环'][repeat]);update();break;
- case 'shuffle':shuffle=!shuffle;q=shuffle?shuffleIds(q):q.slice().sort((a,b)=>cycle.indexOf(a)-cycle.indexOf(b));update();toast(shuffle?'随机播放':'顺序播放');break;
+ case 'shuffle':if(!shuffle){unshuffledQ=q.slice();shuffle=true;q=shuffleIds(unshuffledQ)}else{const pool=q.slice();unshuffledQ=unshuffledQ.filter(id=>{const i=pool.indexOf(id);if(i<0)return false;pool.splice(i,1);return true});shuffle=false;q=unshuffledQ.slice()}update();toast(shuffle?'随机播放':'顺序播放');break;
  case 'mute':muted=!muted;sound();update();break;
  case 'queue':rail=!rail;update();break;
  case 'qplay':if(q[i]!==undefined&&isPlayableNow(q[i])){queueEpoch++;cancelDeferredPlayback();past.push(current,...q.slice(0,i));current=q[i];q=playableQueue(q.slice(i+1));beginSong()}break;

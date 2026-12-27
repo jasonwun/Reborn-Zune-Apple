@@ -317,10 +317,10 @@ public final class PlaybackEngine {
         activeEntryIDs.insert(contentsOf: entryIDs, at: activeIndex)
 
         let originalIndex: Int
-        if atOriginalEnd {
-            originalIndex = originalQueue.count
-        } else if !isShuffling {
+        if !isShuffling {
             originalIndex = min(activeIndex, originalQueue.count)
+        } else if atOriginalEnd {
+            originalIndex = originalQueue.count
         } else if let prevPos = prevActiveID.flatMap({ originalEntryIDs.firstIndex(of: $0) }) {
             originalIndex = min(prevPos + 1, originalQueue.count)
         } else if let nextPos = nextActiveID.flatMap({ originalEntryIDs.firstIndex(of: $0) }) {
