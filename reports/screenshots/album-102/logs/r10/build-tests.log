@@ -1,0 +1,9 @@
+Product SHA: aa298f158ac178917d5b38ea093dd72112750bc5
+Environment: local non-intrusive (no window ordered on screen, no app activation, no NSEvent input injection, no pointer move)
+Command: swift build --build-tests (compile only, zero tests run)
+Note: Exit 0 (compile verified; runs no tests)
+
+Building for debugging...
+[Planning deferred tasks]
+[1 / 11]
+Build complete! (0.60 sec)

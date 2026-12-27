@@ -1,0 +1,32 @@
+{
+  "productSHA": "aa298f158ac178917d5b38ea093dd72112750bc5",
+  "preFixBaseSHA": "5c4eeb58b1729ed2939b0b9fe732e1cdbfd948f6",
+  "localWindowlessTests": {
+    "count": 64,
+    "failures": 0,
+    "exitCode": 0
+  },
+  "sharedEngineTests": {
+    "count": 64,
+    "failures": 0,
+    "exitCode": 0
+  },
+  "windowlessMutations": {
+    "killed": 15,
+    "total": 15,
+    "survivors": 0,
+    "allRestored": true,
+    "restoreGreenExit": 0
+  },
+  "prototypeCDP": {
+    "checksVersion": "album-102-r10",
+    "passed": 71,
+    "failed": 0,
+    "exitCode": 0
+  },
+  "prototypeCDPPreFix": {
+    "passed": 69,
+    "failed": 2,
+    "exitCode": 1
+  }
+}

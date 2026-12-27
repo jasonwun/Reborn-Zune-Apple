@@ -1,7 +1,7 @@
 {
-  "checksVersion": "album-102-r9",
+  "checksVersion": "album-102-r10",
   "inputKind": "CDP trusted keyboard/mouse input events plus DOM/CSS read-back and Accessibility.getFullAXTree; headless Chrome, no physical hardware input",
-  "passed": 68,
+  "passed": 71,
   "failed": 0,
   "focusReturnRecords": [
     {
@@ -268,6 +268,13 @@
       "dupCountOK": true,
       "qclearOK": true,
       "pauseAntiOK": true,
+      "ok": true
+    },
+    {
+      "kind": "r10-shuffle-order-parity-matrix",
+      "appendNoShuffleOK": true,
+      "appendShuffleToggleOK": true,
+      "shuffleLateOK": true,
       "ok": true
     }
   ],
@@ -1284,12 +1291,12 @@
           6
         ],
         "stShuffle": [
+          0,
           9,
-          7,
           8,
-          1,
           6,
-          3
+          7,
+          1
         ]
       }
     },
@@ -1460,7 +1467,7 @@
             ],
             "current": 12,
             "playing": true,
-            "elapsed": 23.307,
+            "elapsed": 23.300899999618533,
             "pendingPlayId": 3,
             "toastHidden": true
           },
@@ -1474,7 +1481,7 @@
             ],
             "current": 12,
             "playing": true,
-            "elapsed": 23.606800000190734,
+            "elapsed": 23.605299999237065,
             "pendingPlayId": 3,
             "toastHidden": true
           },
@@ -1488,7 +1495,7 @@
             ],
             "current": 12,
             "playing": true,
-            "elapsed": 23.904400000572206,
+            "elapsed": 23.906799999237062,
             "pendingPlayId": 3,
             "toastHidden": true
           }
@@ -1700,6 +1707,78 @@
             0
           ]
         }
+      }
+    },
+    {
+      "name": "Prototype append on existing b0/p1/p2 queue resolved 3,1,4,2 without shuffle keeps block position and original order",
+      "ok": true,
+      "detail": {
+        "plainSt": [
+          10,
+          11,
+          12,
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "expOrdered": [
+          10,
+          11,
+          12,
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "name": "Prototype append then shuffle on/off restores exact unshuffled queue order (appended block stays after pre-existing p1,p2 and in w0..w4 order)",
+      "ok": true,
+      "detail": {
+        "afterToggleOrdered": [
+          10,
+          11,
+          12,
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "expOrdered": [
+          10,
+          11,
+          12,
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "name": "Prototype Shuffle bulk late follow-ups after out-of-order resolves [3,1,4,2] match native original batch rank order w0..w4",
+      "ok": true,
+      "detail": {
+        "shuffleLateOrdered": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "shuffleLateExpected": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
       }
     },
     {

@@ -1,11 +1,58 @@
 # Album detail verification (PR #109 / issue #102)
 
-Current Round 9 code commit tested locally (63 pure windowless tests, 15 windowless mutations, compile-only builds, headless Chrome CDP 68/0) and pushed for remote CI: **`794151ddf2b351be7a85aa4851cec67f553ca843`** (prior green head `1d4c721b6097932c73904a23595b7e1dfb94f292` had CI `52107555718` / `52107549751` green on 690 tests and 16/16 mutations; Round 9 evidence commit on top touches only `reports/screenshots/album-102/`).
-**Round 9 immediately below is the current verified state.** Round 8 and older sections are historical records for their own commits. Local desktop protection unchanged: zero windows ordered on screen locally, zero activation, zero event/input injection, zero pointer movement (including child processes/mutations/repetitions).
+Current Round 10 (frozen narrow scope) code commit tested locally and pushed for same-head remote CI/mutations: **`aa298f158ac178917d5b38ea093dd72112750bc5`** (prior green head `5c4eeb58b1729ed2939b0b9fe732e1cdbfd948f6` had CI `52113312389` and `52113305255` green). Evidence commit on top touches only `reports/screenshots/album-102/`.
+**Round 10 immediately below is the current verified state** (only the two frozen acceptance items were fixed; all other findings are record-only). Round 9 and older sections remain historical for their commits. Local runs never opened a window on screen, activated apps, injected input or moved the pointer (including child processes).
 Spec authority: `design/DESIGN_SYSTEM.md` §3.3 (width-only navigation), §3.14 (Album header and action mapping) and §3.16 (text actions and title hit box), board `design/canvas/03-Home-Browse.dc.html` artboards `3.3` / `3.3b` / `3.3c` / `3.3d` / `3.7`, and interactive study `design/canvas/Flow-Prototype.html`. Issue #102 wording and §2.3 tokens were kept.
 
 
-## Round 9 current verification on `794151ddf2b351be7a85aa4851cec67f553ca843`
+## Round 10 narrow frozen-scope verification on `aa298f158ac178917d5b38ea093dd72112750bc5`
+
+### Scope and runtime confirmation
+
+- K3.2 Flash high Auto confirmed (session wire model `k3.2-flash`, alias `kimi-code/k3.2-flash`, `thinkingEffort: high`, Auto permission mode). Scope frozen per coordinator: `#102` already passed; dual reviews' sole disputed item was **shuffle-toggle original order and prototype shuffle parity**. Only those two were fixed; every other observation is listed record-only in §⑤ below. No ticket edits, no PR metadata/body edits, no merge, no sub-workers.
+
+### ① Reproduction on unmodified `5c4eeb5` (TDD RED before product changes)
+
+1. **Native `atOriginalEnd` completion-order tail push (`AlbumAvailability.swift:285–287` -> `PlaybackEngine.swift:320–321`)**:
+   - Pure windowless test `testAppendLateFollowUpPreservesOriginalQueueAndShuffleRoundTripWindowless` (no `NSWindow` allocated): seed engine queue `[b0]` playing (`currentIndex` 0); album `w0` resolved `.available` and `w1..w4` unresolved; call real model `addWholeAlbumToQueue(engine:tracks:)`; resolve in exact order **`3, 1, 4, 2`** via `applyResolved(..., engine:)`; check active `engine.queue`, `originalQueueSnapshot`, `b0`/`w0` entry IDs, then `isShuffling = true` -> `false` round trip.
+   - Pre-fix RED (`logs/r10/tdd-red-native-originalqueue.log`, exit 1, **4 assertion failures**, 1 test executed with failures and native Shuffle reference passing):
+     - Active queue **before** shuffle toggle already passed (`[b0,w0,w1,w2,w3,w4]` — active block insertion rule was fine), `b0`/`w0` entry IDs passed.
+     - `originalQueueSnapshot` failed: got **`[b0,w0,w3,w1,w4,w2]`** (completion order `w3,w1,w4,w2` appended at `originalQueue.count` because `atOriginalEnd` branch ran before `!isShuffling` and `model` passed `insertAtOriginalEnd: true`) vs expected `[b0,w0,w1,w2,w3,w4]`.
+     - After `isShuffling = true` then `false`, `rebuildQueueForShuffleChange` restored `queue = originalQueue`, so active queue also became **`[b0,w0,w3,w1,w4,w2]`** and `activeQueueEntryIDs` sequence changed away from pre-toggle `entryIDsBeforeToggle` (positions moved from rank order to completion order). `originalQueue` item-to-entryID pairing itself stayed matched to items, and `b0`/`w0` entry IDs stayed put.
+2. **Prototype two divergences** (headless Chrome CDP with updated `check_proto.mjs` against unmodified `5c4eeb5` `Flow-Prototype.html`; `logs/r10/prototype-cdp-before-r10.log` = **69 passed / 2 failed**, exit 1, 71 checks completed, **0 harness exceptions**; `appendNoShuffleOK` guard passed on pre-fix prototype):
+   - **Append then shuffle on/off (`Flow-Prototype.html` `case 'shuffle'` off branch sorted by `cycle.indexOf`)**: seeded `current = b0` and existing upcoming `q = [p1, p2]` (`cycle = [b0, p1, p2]`), real header `add to queue` click appending `[w0]` with `w1..4` pending, then real transport Shuffle ON button click, late resolves `3,1,4,2`, then real transport Shuffle OFF button click. Pre-fix result `ordered` = **`[10, 0, 1, 2, 3, 4, 11, 12]`** (`b0`, appended `w0..w4`, then `p1, p2` pushed to back!) vs expected **`[10, 11, 12, 0, 1, 2, 3, 4]`** (`b0, p1, p2, w0..w4`). Root cause: appended items not in `cycle` all have `cycle.indexOf == -1`, so off-shuffle sort placed the whole appended block ahead of pre-existing non-negative-`cycle` items. (Without shuffle toggle `appendNoShuffleOK` already passed on pre-fix prototype.)
+   - **Shuffle bulk late follow-up insertion (`shuffleBlock` special case at lines 1271, 1289–1295)**: real header `shuffle` (`mix` -> `playBulk(..., true)`) with only `w0` available and `w1..4` pending (`current = w0`), late resolves `3,1,4,2`: pre-fix `ordered` = **`[0, 3, 1, 4, 2]`** (completion order) vs native Shuffle reference **`[0, 1, 2, 3, 4]`** (original batch rank order — native reference asserted in same windowless test and passed on pre-fix product).
+
+### ② Minimal fixes (only the two frozen discrepancies)
+
+- **`PlaybackEngine.swift` `insertUpcomingBatch` (3-line branch-order swap only)**: moved `if !isShuffling { originalIndex = min(activeIndex, originalQueue.count) }` **before** `else if atOriginalEnd { originalIndex = originalQueue.count }`. Non-shuffle active and original queues now always receive the inserted items at the **same active index** (`originalQueue` stays parallel to `queue` in non-shuffle and receives items in block rank order rather than completion order); `originalEntryIDs` inserts the exact same `entryIDs` generated for active insertion so item-to-entryID mapping is identical in both arrays. `atOriginalEnd` tail behavior is retained when `isShuffling` is true (prior r9 shuffle-on tail test still passes). `AlbumAvailability.swift` unchanged.
+- **`Flow-Prototype.html` (only `shuffleBlock`/insertion rule and `case 'shuffle'` + minimal `unshuffledQ` tracking)**:
+  - `registerFollowBatch`: non-append blocks (including shuffle blocks) pair initial `placed` via `pairPlaced(ids, q)` so ranks are original `ids` indices rather than positional `0..<q.length`.
+  - `locateBlockStart`: empty `placed` returns clamped `hint` (`0` for post-current blocks) instead of `null` so blocks starting empty insert into block span rather than blind queue-tail push.
+  - `insertFollowOcc`: removed `batch.placement !== 'shuffleBlock'` exclusion so **all** block follow-ups use the same original-rank rule as native (insert before first block item with larger rank, else after last block entry). While `shuffle` is true, also mirrors each insertion into `unshuffledQ` relative to block neighbors (and `addBatchToQueue` during shuffle appends `playable` to `unshuffledQ`).
+  - `case 'shuffle'`: turning shuffle ON snapshots exact current unshuffled `q` into `unshuffledQ` and shuffles that snapshot; turning shuffle OFF restores `unshuffledQ` filtered to the current `q` multiset (so items removed while shuffled do not reappear, and appended blocks keep their original unshuffled position relative to pre-existing items) instead of sorting by incomplete `cycle.indexOf`.
+
+### ③ Green verification (local windowless/headless + remote same-head CI & mutations)
+
+- Local on exact code commit `aa298f158ac178917d5b38ea093dd72112750bc5` (pure windowless / compile-only / headless only):
+  - Focused new native regression passed (`Executed 1 test, 0 failures` — exact `[b0,w0,w1,w2,w3,w4]` on active, `originalQueueSnapshot` and after shuffle ON/OFF, `activeQueueEntryIDs` array exactly equal to pre-toggle `entryIDsBeforeToggle`, `b0` current preserved).
+  - Full pure windowless filter set: **64 tests, 0 failures** (`logs/r10/windowless-local-tests.log`); shared `PlaybackEngineTests` + `TrackAvailabilityTests`: **64 tests, 0 failures** (`logs/r10/shared-engine-windowless.log`).
+  - Builds: `xcodegen` exit 0 (`pbxproj` clean), `swift build` exit 0, `swift build --build-tests` exit 0 (compile-only), `xcodebuild build` exit 0 `BUILD SUCCEEDED` (`logs/r10/` build logs).
+  - Local 15 windowless mutants: **15/15 killed**, `allRestored=True`, `restoreGreenExit=0`, 0 timeouts (`logs/r10/mutations-windowless/mutations-summary.json`).
+  - Canonical headless Chrome CDP: **`checksVersion: album-102-r10`, 71 passed / 0 failed** (`prototype/prototype-checks.json`, `logs/r10/prototype-cdp-canonical.log`), 2 new/3 new independent checks (`appendNoShuffleOK`, `appendShuffleToggleOK`, `shuffleLateOK` all true). Two consecutive canonical `--shots` runs gave identical PNG hashes.
+  - **PNG audit**: all 8 `prototype/*.png` are **byte-identical to `5c4eeb5`** (hashes `3564806bc2d7`, `d2cf20131015`, `0c9a2c650937`, `ba445b66d710`, `d5f51577a9b3`, `f05bc03a836c`, `80888e3f344f`, `6cab35fc081e` — verified byte-for-byte against `git show 5c4eeb5:...`, so visually identical to already-inspected `5c4eeb5` renders with zero new pixel diff); folder-wide **60 PNGs = 60 unique SHA-256** and `png-sha256.txt` 22/22 OK (`logs/r10/png-audit.json`).
+- Remote on pushed head: PR `build-and-test` (full `swift test` incl. windowed tests and all pure tests + app build) and same-head `workflow_dispatch` `album-mutations` (all **20** mutants — list unchanged from r9 — plus byte restore and restore-green). Exact run IDs/URLs/conclusions are reported via `gh` to coordinator in handoff (README committed before remote completion so `headRefOid` stays bound to green runs).
+- Provenance: prior manifests `r4..r9` refreshed for changed current-path hashes with `sha256RefreshedInR10: true` flags and verified **0 mismatches**; `logs/r10/r10-provenance.json` indexes `logs/r10/` and current prototype/script/source files (self-hash and README self-reference excluded) with hashes verified.
+
+### ④ Other findings — recorded only, NOT fixed (per frozen scope)
+
+- **Shuffle already ON at Add to Queue click time**: if user turns shuffle ON **before** clicking Add to Queue (so `engine.isShuffling == true` during `applyResolved` follow-ups with `atOriginalEnd: true`), `insertUpcomingBatch` `atOriginalEnd` branch still appends late-resolved items to `originalQueue` tail in completion order for that shuffle-on session. Outside this task's exact reproduction (`b0` append with shuffle initially off -> resolve `3,1,4,2` -> shuffle toggle); recorded here only for a separate follow-up task.
+- **`unshuffledQ` external reorder while shuffled**: prototype tracks unshuffled insertion for follow-ups and tail for `addBatchToQueue` while shuffled; manual drag reorder (`moveUpNext` / drag drop in prototype `q` manipulation during shuffle) is filtered by multiset on shuffle OFF rather than re-derived from drag order (no drag-order tests touched). Recorded only.
+- Previously documented unverified items remain unchanged and unclaimed: physical hardware input, audible playback continuity/sound, installed-app final visual readback on new head under local desktop prohibition, native Playlist drag-to-reorder, and review residuals R5 (modal right-click switch / process-global `isOpen`), R6 (`KeyViewProxy` private class string matching and monitor reference not nil-ed on dismantle), R7 (slow-layout offscreen anchor materialization) and PR body still pointing to older evidence commit (not edited per rules).
+
+---
+
+## Round 9 verification on `794151ddf2b351be7a85aa4851cec67f553ca843` (historical)
 
 ### Round 9 runtime mode, scope and desktop protection
 

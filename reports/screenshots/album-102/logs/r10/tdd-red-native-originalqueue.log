@@ -1,0 +1,62 @@
+Product SHA (pre-fix product code): 5c4eeb58b1729ed2939b0b9fe732e1cdbfd948f6
+Command: swift test --filter AlbumPlaybackSafetyAndLoaderWindowlessTests/testAppendLateFollowUpPreservesOriginalQueueAndShuffleRoundTripWindowless
+Environment: pure windowless test (zero NSWindow); exit 1; 4 assertion failures on unmodified pre-fix product, native Shuffle reference check and active pre-toggle queue passed
+
+Building for debugging...
+[12 / 30]
+[19 / 33] RebornZuneCore
+[21 / 34] RebornZuneCore
+[34 / 40] RebornZuneCoreTests-product
+[37 / 43] RebornZuneCoreTests-product
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:397:27: warning: string interpolation produces a debug description for an optional value; did you mean to make this explicit?
+395 |         let albumTracks = makeTracks(6)
+396 |         let otherTracks = (6..<9).map { i in
+397 |             Music(id: "o\(i)", url: URL(fileURLWithPath: "/virtual/other-\(i).m4a"), title: "Other \(i)",
+    |                           |- warning: string interpolation produces a debug description for an optional value; did you mean to make this explicit?
+    |                           |- note: use a default value parameter to avoid this warning
+    |                           |- note: provide a default value to avoid this warning
+    |                           `- note: use 'String(describing:)' to silence this warning
+398 |                   artist: "Other", albumArtist: "Other", albumTitle: "OtherAlbum", year: nil,
+399 |                   trackNumber: i, discNumber: 1, duration: 90, artworkData: nil)
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:397:76: warning: string interpolation produces a debug description for an optional value; did you mean to make this explicit?
+395 |         let albumTracks = makeTracks(6)
+396 |         let otherTracks = (6..<9).map { i in
+397 |             Music(id: "o\(i)", url: URL(fileURLWithPath: "/virtual/other-\(i).m4a"), title: "Other \(i)",
+    |                                                                            |- warning: string interpolation produces a debug description for an optional value; did you mean to make this explicit?
+    |                                                                            |- note: use a default value parameter to avoid this warning
+    |                                                                            |- note: provide a default value to avoid this warning
+    |                                                                            `- note: use 'String(describing:)' to silence this warning
+398 |                   artist: "Other", albumArtist: "Other", albumTitle: "OtherAlbum", year: nil,
+399 |                   trackNumber: i, discNumber: 1, duration: 90, artworkData: nil)
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:397:102: warning: string interpolation produces a debug description for an optional value; did you mean to make this explicit?
+395 |         let albumTracks = makeTracks(6)
+396 |         let otherTracks = (6..<9).map { i in
+397 |             Music(id: "o\(i)", url: URL(fileURLWithPath: "/virtual/other-\(i).m4a"), title: "Other \(i)",
+    |                                                                                                      |- warning: string interpolation produces a debug description for an optional value; did you mean to make this explicit?
+    |                                                                                                      |- note: use a default value parameter to avoid this warning
+    |                                                                                                      |- note: provide a default value to avoid this warning
+    |                                                                                                      `- note: use 'String(describing:)' to silence this warning
+398 |                   artist: "Other", albumArtist: "Other", albumTitle: "OtherAlbum", year: nil,
+399 |                   trackNumber: i, discNumber: 1, duration: 90, artworkData: nil)
+[43 / 46] RebornZuneCoreTests-product
+[44 / 46] RebornZuneCoreTests-product
+Build complete! (4.03 sec)
+Test Suite 'Selected tests' started at 2026-12-27 05:25:58.271.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-27 05:25:58.272.
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' started at 2026-12-27 05:25:58.272.
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testAppendLateFollowUpPreservesOriginalQueueAndShuffleRoundTripWindowless]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:943: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testAppendLateFollowUpPreservesOriginalQueueAndShuffleRoundTripWindowless] : XCTAssertEqual failed: ("["r10-b0", "r10-w0", "r10-w3", "r10-w1", "r10-w4", "r10-w2"]") is not equal to ("["r10-b0", "r10-w0", "r10-w1", "r10-w2", "r10-w3", "r10-w4"]") - originalQueueSnapshot must follow batch original order (b0,w0,w1,w2,w3,w4), not completion order atOriginalEnd tail push
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:951: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testAppendLateFollowUpPreservesOriginalQueueAndShuffleRoundTripWindowless] : XCTAssertEqual failed: ("["r10-b0", "r10-w0", "r10-w3", "r10-w1", "r10-w4", "r10-w2"]") is not equal to ("["r10-b0", "r10-w0", "r10-w1", "r10-w2", "r10-w3", "r10-w4"]") - after shuffle ON then OFF active queue must be exact b0,w0,w1,w2,w3,w4
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:952: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testAppendLateFollowUpPreservesOriginalQueueAndShuffleRoundTripWindowless] : XCTAssertEqual failed: ("["r10-b0", "r10-w0", "r10-w3", "r10-w1", "r10-w4", "r10-w2"]") is not equal to ("["r10-b0", "r10-w0", "r10-w1", "r10-w2", "r10-w3", "r10-w4"]") - originalQueueSnapshot unchanged by shuffle round trip
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:953: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testAppendLateFollowUpPreservesOriginalQueueAndShuffleRoundTripWindowless] : XCTAssertEqual failed: ("[F3401063-8C11-4E5C-96B0-BC88E0E926C8, BF396C2C-4E4D-437B-93E8-0B2926D03819, 837BADFF-3EE6-4F3B-BB6A-C1A400FBCB2D, 6755928E-D18B-4832-A081-D51EE5714EB7, CA76E763-75BF-4474-B7E3-7610899A690C, 12C5CC79-DF70-40DF-AB16-12A1BC8E3157]") is not equal to ("[F3401063-8C11-4E5C-96B0-BC88E0E926C8, BF396C2C-4E4D-437B-93E8-0B2926D03819, 6755928E-D18B-4832-A081-D51EE5714EB7, 12C5CC79-DF70-40DF-AB16-12A1BC8E3157, 837BADFF-3EE6-4F3B-BB6A-C1A400FBCB2D, CA76E763-75BF-4474-B7E3-7610899A690C]") - every queue entry ID preserved 1:1 across shuffle on/off
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testAppendLateFollowUpPreservesOriginalQueueAndShuffleRoundTripWindowless]' failed (0.212 seconds).
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' failed at 2026-12-27 05:25:58.484.
+	 Executed 1 test, with 4 failures (0 unexpected) in 0.212 (0.212) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-27 05:25:58.484.
+	 Executed 1 test, with 4 failures (0 unexpected) in 0.212 (0.212) seconds
+Test Suite 'Selected tests' failed at 2026-12-27 05:25:58.484.
+	 Executed 1 test, with 4 failures (0 unexpected) in 0.212 (0.213) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)
