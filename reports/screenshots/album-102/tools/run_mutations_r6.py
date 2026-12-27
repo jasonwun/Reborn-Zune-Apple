@@ -19,6 +19,7 @@ REST = "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumRestoration.swift"
 AVAIL = "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumAvailability.swift"
 MENU = "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumActionMenu.swift"
 NP = "Sources/RebornZuneCore/Views/Resonant/Screens/NowPlayingScreen.swift"
+ROW = "Sources/RebornZuneCore/Views/Resonant/ResonantTrackRow.swift"
 
 R6_TEST = "RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests"
 
@@ -26,35 +27,21 @@ MUTANTS = [
     {
         "id": "availability-concurrent-loader-serialized",
         "file": AVAIL,
-        "old": """        for track in tracks {
-            let task = Task { @MainActor in
-                if Task.isCancelled { return }
-                let value = await provider(track)
-                if Task.isCancelled { return }
-                onResult(track, value)
-            }
-            tasks.append(task)
-        }""",
-        "new": """        let serialTask = Task { @MainActor in
-            for track in tracks {
-                if Task.isCancelled { return }
-                let value = await provider(track)
-                if Task.isCancelled { return }
-                onResult(track, value)
-            }
-        }
-        tasks.append(serialTask)""",
-        "filters": [f"{R6_TEST}/testAvailabilityChecksAreConcurrentSoSlowTrackDoesNotBlockLaterTracks"],
-        "behavior": "Availability checks run concurrently so slow track 0 never blocks later tracks.",
+        "old": "let workerCount = min(maxConcurrent, tracks.count)",
+        "new": "let workerCount = 1",
+        "filters": ["AlbumPlaybackSafetyAndLoaderWindowlessTests/testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded",
+                    f"{R6_TEST}/testAvailabilityChecksAreConcurrentSoSlowTrackDoesNotBlockLaterTracks"],
+        "windowlessFilters": ["AlbumPlaybackSafetyAndLoaderWindowlessTests/testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded"],
+        "behavior": "Availability worker pool runs multiple workers concurrently so a slow track never blocks later tracks.",
     },
     {
         "id": "availability-cancelled-task-applies-late-result",
         "file": AVAIL,
-        "old": "                let value = await provider(track)\n                if Task.isCancelled { return }",
-        "new": "                let value = await provider(track)",
-        "filters": [f"{R6_TEST}/testAvailabilityLoaderCancelDropsLateInFlightResults"],
-        "windowlessFilters": [f"{R6_TEST}/testAvailabilityLoaderCancelDropsLateInFlightResults"],
-        "behavior": "Cancelled availability loads discard late in-flight results.",
+        "old": "if Task.isCancelled || self.generation != runGeneration { return }",
+        "new": "// mutation: deliver even when cancelled",
+        "filters": ["AlbumPlaybackSafetyAndLoaderWindowlessTests/testLoaderCancelDropsResultsVsUncancelledControlWindowless"],
+        "windowlessFilters": ["AlbumPlaybackSafetyAndLoaderWindowlessTests/testLoaderCancelDropsResultsVsUncancelledControlWindowless"],
+        "behavior": "Cancelled availability worker tasks discard results when their provider resumes late.",
     },
     {
         "id": "pending-play-intent-not-recorded",
@@ -64,16 +51,53 @@ MUTANTS = [
         "filters": [f"{R6_TEST}/testPendingTrackReturnDefersUntilAvailableAndPlaysOnce",
                     f"{R6_TEST}/testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing"],
         "windowlessFilters": [f"{R6_TEST}/testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing"],
-        "behavior": "Pending play intent is recorded and executed once availability resolves .available.",
+        "behavior": "Pending play intent is recorded on unresolved track play.",
+    },
+    {
+        "id": "pending-intent-not-cleared-on-new-start",
+        "file": AVAIL,
+        "old": "        pendingPlayTrackID = nil\n        return .start(start)",
+        "new": "        return .start(start)",
+        "filters": ["AlbumPlaybackSafetyAndLoaderWindowlessTests/testPendingIntentCancelledByAvailableTrackStartOrReset"],
+        "windowlessFilters": ["AlbumPlaybackSafetyAndLoaderWindowlessTests/testPendingIntentCancelledByAvailableTrackStartOrReset"],
+        "behavior": "Starting newer playback clears pendingPlayTrackID so a late resolution cannot hijack playback.",
     },
     {
         "id": "missing-tracks-included-in-play-queue",
         "file": AVAIL,
-        "old": "        return tracks.filter { !isMissing($0.id) }",
-        "new": "        return tracks",
-        "filters": [f"{R6_TEST}/testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing"],
-        "windowlessFilters": [f"{R6_TEST}/testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing"],
-        "behavior": "Confirmed missing tracks are excluded from Album playback queues.",
+        "old": "return tracks.filter { availabilityByTrackID[$0.id].map { $0 != .missing } ?? false }",
+        "new": "return tracks",
+        "filters": ["AlbumPlaybackSafetyAndLoaderWindowlessTests/testBulkPlayableQueueOrderAndMissingPendingExclusion",
+                    f"{R6_TEST}/testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing"],
+        "windowlessFilters": ["AlbumPlaybackSafetyAndLoaderWindowlessTests/testBulkPlayableQueueOrderAndMissingPendingExclusion"],
+        "behavior": "Immediate playback queues exclude confirmed missing tracks and preserve available order.",
+    },
+    {
+        "id": "bulk-queue-includes-unresolved-pending",
+        "file": AVAIL,
+        "old": "return tracks.filter { availabilityByTrackID[$0.id].map { $0 != .missing } ?? false }",
+        "new": "return tracks.filter { !isMissing($0.id) }",
+        "filters": ["AlbumPlaybackSafetyAndLoaderWindowlessTests/testBulkPlayableQueueOrderAndMissingPendingExclusion"],
+        "windowlessFilters": ["AlbumPlaybackSafetyAndLoaderWindowlessTests/testBulkPlayableQueueOrderAndMissingPendingExclusion"],
+        "behavior": "Immediate bulk queues exclude unresolved pending tracks while preserving known-available relative order.",
+    },
+    {
+        "id": "loader-ignores-concurrency-cap",
+        "file": AVAIL,
+        "old": "let workerCount = min(maxConcurrent, tracks.count)",
+        "new": "let workerCount = tracks.count",
+        "filters": ["AlbumPlaybackSafetyAndLoaderWindowlessTests/testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded"],
+        "windowlessFilters": ["AlbumPlaybackSafetyAndLoaderWindowlessTests/testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded"],
+        "behavior": "Availability checks respect the maxConcurrent worker cap (default 8) on large Album/Artist/Playlist lists.",
+    },
+    {
+        "id": "title-pointer-blocks-pending-intent-like-menu",
+        "file": ROW,
+        "old": "        disabled || (playbackDisabled && !allowsPendingPlayIntent)",
+        "new": "        disabled || playbackDisabled",
+        "filters": ["AlbumPlaybackSafetyAndLoaderWindowlessTests/testTitleDirectPlayRuleSharedTruthTableWindowless"],
+        "windowlessFilters": ["AlbumPlaybackSafetyAndLoaderWindowlessTests/testTitleDirectPlayRuleSharedTruthTableWindowless"],
+        "behavior": "Title pointer, Return and double-click share blocksDirectPlay allowing deferred pending play intent.",
     },
     {
         "id": "restoration-clip-target-not-applied",
@@ -93,32 +117,22 @@ MUTANTS = [
         "behavior": "Once focus reached the restored target, moving focus elsewhere never triggers focus steal-back.",
     },
     {
-        "id": "restoration-stops-driving-before-readiness",
+        "id": "restoration-abort-commits-unverified-state",
         "file": REST,
-        "old": """        if remainingEventSteps <= 0 || Date() >= retryDeadline {
-            didHitAbortTimeout = true
-            finishWithCurrentState(clipY: clipY, focus: nil, onFinished: onFinished)
-            return false
-        }
-        return true""",
-        "new": """        if remainingEventSteps <= 0 || Date() >= retryDeadline {
-            didHitAbortTimeout = true
-            finishWithCurrentState(clipY: clipY, focus: nil, onFinished: onFinished)
-            return false
-        }
-        return false""",
-        "filters": [f"{R6_TEST}/testRestorationBridgeSurvivesInvisibleMountThenNonKeyOrderFront",
-                    f"{R6_TEST}/testRestorationControllerStepRequestsFollowUpWhileTargetNotYetReached"],
-        "behavior": "Bridge keeps driving event-loop turns until readiness is verified instead of stalling on quiet main loop.",
+        "old": "                return consumeBudget(clipY: lastClipY)",
+        "new": "                isRestoring = false; onFinished(clip.bounds.origin.y, nil); return false",
+        "filters": ["AlbumPlaybackSafetyAndLoaderWindowlessTests/testControllerBudgetExhaustionDoesNotCommitPartialStateWindowless"],
+        "windowlessFilters": ["AlbumPlaybackSafetyAndLoaderWindowlessTests/testControllerBudgetExhaustionDoesNotCommitPartialStateWindowless"],
+        "behavior": "Budget/timeout/incomplete passes never commit unverified partial scroll or nil focus to verified-commit callback.",
     },
     {
         "id": "menu-shift-f10-autorepeat-guard-removed",
         "file": MENU,
         "old": "        guard rowFocused, !event.isARepeat,",
         "new": "        guard rowFocused,",
-        "filters": [f"AlbumActionAndTitleHitTests/testShiftF10MonitorPredicateRejectsAutoRepeatAndForeignWindow",
+        "filters": ["AlbumActionAndTitleHitTests/testShiftF10MonitorPredicateRejectsAutoRepeatAndForeignWindow",
                     "AlbumActionAndTitleHitTests/testShiftF10AutoRepeatIgnoredAndMenuPresentGuardedWhileOpen"],
-        "windowlessFilters": [f"AlbumActionAndTitleHitTests/testShiftF10MonitorPredicateRejectsAutoRepeatAndForeignWindow"],
+        "windowlessFilters": ["AlbumActionAndTitleHitTests/testShiftF10MonitorPredicateRejectsAutoRepeatAndForeignWindow"],
         "behavior": "Shift+F10 key auto-repeat is rejected by the key monitor predicate.",
     },
     {
@@ -179,6 +193,17 @@ def main():
 
     selected_mutants = [m for m in MUTANTS if not args.windowless_only or m.get("windowlessFilters")]
     deferred = [m["id"] for m in MUTANTS if m not in selected_mutants]
+    pure_allowlist = {
+        f"{R6_TEST}/testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing",
+        f"{R6_TEST}/testMenuPresentationIsOpenSurvivesImmediateSecondPresentation",
+        "AlbumActionAndTitleHitTests/testShiftF10MonitorPredicateRejectsAutoRepeatAndForeignWindow",
+    }
+    if args.windowless_only:
+        for m in selected_mutants:
+            for f in m["windowlessFilters"]:
+                if not (f.startswith("AlbumPlaybackSafetyAndLoaderWindowlessTests/") or f in pure_allowlist):
+                    raise SystemExit(f"Refusing non-windowless filter in --windowless-only mode: {f}; nothing run")
+
     for m in selected_mutants:
         txt = (pathlib.Path(subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip()) / m["file"]).read_text()
         if m["old"] not in txt:

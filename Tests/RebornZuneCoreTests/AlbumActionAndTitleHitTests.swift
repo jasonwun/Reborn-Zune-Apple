@@ -1015,7 +1015,7 @@ final class AlbumActionAndTitleHitTests: XCTestCase {
 
     func testRealMenuArrowAndReturnSelectsItemOnce() throws {
         guard let (win, box, titles, _) = setupTwoRowWindow() else { return }
-        guard focusRowControl(row: 0, options: false, in: win, box: box, candidates: titles) != nil else {
+        guard let focusedTitle = focusRowControl(row: 0, options: false, in: win, box: box, candidates: titles) else {
             return XCTFail("could not focus title")
         }
         let result = performRealMenuTest(
@@ -1044,7 +1044,9 @@ final class AlbumActionAndTitleHitTests: XCTestCase {
         } else {
             XCTFail("selected menu index missing/out-of-range at Return post: selected=\(String(describing: result.selectedMenuIndex)) count=\(result.menuTitles.count) hi=\(result.highlightedIndices)")
         }
-        XCTAssertTrue(awaitCondition { box.titleFocus[0] || (win.firstResponder as? NSView).map { self.rectInContent($0, win).height <= 27 } == true } || win.firstResponder != nil)
+        XCTAssertTrue(awaitCondition(3) { box.titleFocus[0] && !box.optionsFocus.contains(true) },
+                      "after menu Return item selection, origin row title focus flag restored (not any arbitrary responder); titleFocus=\(box.titleFocus) optionsFocus=\(box.optionsFocus)")
+        assertFirstResponderFrame(win, equals: focusedTitle)
     }
 
     func testRealMenuItemSelectionSkipsDismissFocusRestoreCallback() throws {
@@ -1683,8 +1685,8 @@ extension AlbumActionAndTitleHitTests {
                 && abs(self.rectInContent(win.firstResponder as? NSView ?? t0Title, win).minX - self.rectInContent(t0Title, win).minX) < 0.5
         })
         NSApp.sendEvent(keyEvent(win, type: .keyDown, keyCode: 36, chars: "\r"))
-        pump(0.15)
-        XCTAssertEqual(player.playCalls, 0, "Return on pending track does not play before availability resolves")
+        NSApp.sendEvent(keyEvent(win, type: .keyUp, keyCode: 36, chars: "\r"))
+        XCTAssertFalse(awaitCondition(0.2) { player.playCalls > 0 }, "Return on pending track does not play before availability resolves")
 
         // Pending track Shift+F10 menu disables unsafe playback items, keeps metadata actions.
         func openMenuAndEscOnRow0() -> RealMenuEventDriver {
@@ -1823,16 +1825,20 @@ extension AlbumActionAndTitleHitTests {
                 router.back()
 
                 let restored = awaitCondition(4) {
-                    guard router.route == .album(album.id),
-                          abs(scroll.contentView.bounds.origin.y - scrollY) <= 0.5,
-                          abs(router.albumDetailState(for: album.id).scrollOffset - scrollY) <= 0.5,
-                          router.albumDetailState(for: album.id).focusedTarget == expectedFocus,
-                          let fr = win.firstResponder as? NSView else { return false }
-                    return AlbumFocusTargetLookup.rectsMatch(self.rectInContent(fr, win), beforeFrame)
+                    guard let liveScroll = self.findScrollViewInContent(win.contentView!) else { return false }
+                    let liveY = liveScroll.contentView.bounds.origin.y
+                    return router.route == .album(album.id)
+                          && abs(liveY - scrollY) <= 0.5
+                          && abs(router.albumDetailState(for: album.id).scrollOffset - scrollY) <= 0.5
+                          && router.albumDetailState(for: album.id).focusedTarget == expectedFocus
+                          && (win.firstResponder as? NSView).map {
+                              AlbumFocusTargetLookup.rectsMatch(self.rectInContent($0, win), beforeFrame)
+                          } == true
                 }
-                XCTAssertTrue(restored, "\(Int(size.width))x\(Int(size.height)) \(targetKind) exact round-trip failed: clipY=\(scroll.contentView.bounds.origin.y) routerY=\(router.albumDetailState(for: album.id).scrollOffset) fr=\(String(describing: (win.firstResponder as? NSView).map { self.rectInContent($0, win) })) before=\(beforeFrame)")
-                if targetKind != "artistCredit" {
-                    XCTAssertEqual(scroll.contentView.bounds.origin.y, scrollY, accuracy: 0.5)
+                let liveAfter = findScrollViewInContent(win.contentView!)?.contentView.bounds.origin.y ?? -1
+                XCTAssertTrue(restored, "\(Int(size.width))x\(Int(size.height)) \(targetKind) exact round-trip failed on live NSScrollView: clipY=\(liveAfter) routerY=\(router.albumDetailState(for: album.id).scrollOffset) fr=\(String(describing: (win.firstResponder as? NSView).map { self.rectInContent($0, win) })) before=\(beforeFrame)")
+                if targetKind != "artistCredit", let liveScrollAfter = findScrollViewInContent(win.contentView!) {
+                    XCTAssertEqual(liveScrollAfter.contentView.bounds.origin.y, scrollY, accuracy: 0.5)
                     XCTAssertEqual(router.albumDetailState(for: album.id).scrollOffset, scrollY, accuracy: 0.5)
                 }
             }
@@ -1895,16 +1901,17 @@ extension AlbumActionAndTitleHitTests {
                 router.back()
 
                 let settledAfter = awaitCondition(4) {
-                    guard let fr = win.firstResponder as? NSView else { return false }
+                    guard let liveScroll = self.findScrollViewInContent(win.contentView!), let fr = win.firstResponder as? NSView else { return false }
                     return router.route == .album(album.id)
                         && router.albumDetailState(for: album.id).focusedTarget == expectedFocus
                         && AlbumFocusTargetLookup.rectsMatch(self.rectInContent(fr, win), frameBefore)
-                        && abs(scroll.contentView.bounds.origin.y - scrollBefore) <= 0.5
+                        && abs(liveScroll.contentView.bounds.origin.y - scrollBefore) <= 0.5
                 }
-                XCTAssertTrue(settledAfter, "\(kind) scrollY \(scrollY): exact frame/scroll restored after Artist return")
-                guard let frA = win.firstResponder as? NSView else { continue }
+                XCTAssertTrue(settledAfter, "\(kind) scrollY \(scrollY): exact frame/scroll restored after Artist return on live NSScrollView")
+                guard let frA = win.firstResponder as? NSView,
+                      let liveScrollAfter = findScrollViewInContent(win.contentView!) else { XCTFail("missing responder/live scroll after return"); continue }
                 let frameAfter = rectInContent(frA, win)
-                let scrollAfter = scroll.contentView.bounds.origin.y
+                let scrollAfter = liveScrollAfter.contentView.bounds.origin.y
                 XCTAssertEqual(frameAfter.minX, frameBefore.minX, accuracy: 0.5)
                 XCTAssertEqual(frameAfter.midY, frameBefore.midY, accuracy: 0.5)
                 XCTAssertEqual(scrollAfter, scrollBefore, accuracy: 0.5)

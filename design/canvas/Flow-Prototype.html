@@ -1245,19 +1245,45 @@ function sound(){
  last=performance.now();synth()
 }
 function shuffleIds(ids){let a=ids.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let pendingPlayId=null;
+const isPlayableNow=id=>{const t=tracks[id];return !!t&&!t.missing&&!t.pending};
+const playableQueue=ids=>ids.filter(isPlayableNow);
 function play(ids,idx=0,mix=false){
- if(!ids.length||tracks[ids[idx]]?.missing)return;
- const playable=ids.filter(id=>!tracks[id]?.missing),start=playable.indexOf(ids[idx]);
+ const target=ids[idx];
+ if(target===undefined||tracks[target]?.missing)return;
+ if(tracks[target]?.pending){pendingPlayId=target;return}
+ pendingPlayId=null;
+ const playable=playableQueue(ids),start=playable.indexOf(target);
  if(start<0)return;
  shuffle=mix;cycle=playable.slice();const order=mix?shuffleIds(playable):playable.slice();
  past=order.slice(0,start);current=order[start];q=order.slice(start+1);beginSong()
 }
+function playBulk(ids,mix=false){
+ pendingPlayId=null;
+ const playable=playableQueue(ids);
+ if(!playable.length)return;
+ shuffle=mix;cycle=playable.slice();const order=mix?shuffleIds(playable):playable.slice();
+ past=[];current=order[0];q=order.slice(1);beginSong()
+}
+function resolveTrackAvailability(id,state){
+ const t=tracks[id];if(!t)return;
+ t.pending=state==='pending';t.missing=state==='missing';
+ if(t.missing){q=q.filter(x=>x!==id);if(pendingPlayId===id)pendingPlayId=null}
+ if(!t.pending&&!t.missing&&pendingPlayId===id){
+  const want=pendingPlayId;pendingPlayId=null;
+  const base=playableQueue(visibleIds),singleQ=base.includes(want)?base:[want];
+  play(singleQ,singleQ.indexOf(want));
+ }
+ paintPage();update();
+}
 function beginSong(){playedMs=0;demoMode=false;last=performance.now();teaseKey='';$('#toast').hidden=true;queueUndo=null;elapsed=0;playing=true;beat=-1;sound();update()}
 function next(auto=false){
- if(auto&&repeat===2){beginSong();return}
- if(!q.length&&repeat===1){q=shuffle?shuffleIds(cycle):cycle.slice();past=[]}
- if(!q.length){playing=false;elapsed=0;sound();update();return}
- past.push(current);current=q.shift();beginSong()
+ if(auto&&repeat===2&&!tracks[current]?.missing){beginSong();return}
+ const restQ=playableQueue(q);
+ if(!restQ.length&&repeat===1){cycle=playableQueue(cycle);q=shuffle?shuffleIds(cycle):cycle.slice();past=[]}
+ const q2=playableQueue(q);
+ if(!q2.length){q=[];playing=false;elapsed=0;sound();update();return}
+ past.push(current);current=q2[0];q=q2.slice(1);beginSong()
 }
 function previous(){if(past.length&&elapsed<4){q.unshift(current);current=past.pop()}beginSong()}
 function toggle(){teaseKey='';if(!source)return;playing=!playing;beat=-1;sound();update()}
@@ -1360,7 +1386,7 @@ function queue(){
  $('#drawer .listScroll').scrollTop=offset
 }
 function update(){bar();player();queue();clock();mark()}
-function qchange(nextQ){queueUndo=q.slice();q=nextQ;update()}
+function qchange(nextQ){queueUndo=q.slice();q=nextQ.filter(id=>!tracks[id]?.missing);update()}
 function toast(t,action=''){clearTimeout(nextTimer);const e=$('#toast');e.innerHTML=esc(t)+action;e.hidden=false;nextTimer=setTimeout(()=>e.hidden=true,2600)}
 
 
@@ -1423,7 +1449,7 @@ function clearContext(){
 function menu(i,j=-1,event=null,originEl=null){
  const t=tracks[i];selTrack=i;originIndex=j;
  const onAlbum=route.p==='album'&&j>=0;
- const dis=!!t.missing;
+ const dis=!!t.missing||!!t.pending;
  const o=[['immediate','play now',dis],['front','play next',dis],['last','add to queue',dis],['saveone','add to playlist',false]];
  if(!onAlbum)o.push(['album:'+t.a,'go to album',false]);
  o.push(['artist:'+t.r,'go to artist',false]);
@@ -1663,10 +1689,10 @@ function action(code,srcEl=null){
  case 'sortr':sortArtists=i;paintPage();break;
  case 'filter':route.filter=i;route.y=0;paintPage();break;
  case 'clear':route.term='';route.filter=0;paintPage();break;
- case 'playalbum':play(albums[i].ids);break;
- case 'playlist':play(lists[i].ids);break;
- case 'mix':play(visibleIds,0,true);break;
- case 'playgroup':play(visibleIds);break;
+ case 'playalbum':playBulk(albums[i].ids);break;
+ case 'playlist':playBulk(lists[i].ids);break;
+ case 'mix':playBulk(visibleIds,true);break;
+ case 'playgroup':playBulk(visibleIds);break;
  case 'row':play(visibleIds,i);break;
  case 'now':visit('now');break;
  case 'toggle':toggle();break;
@@ -1676,7 +1702,7 @@ function action(code,srcEl=null){
  case 'shuffle':shuffle=!shuffle;q=shuffle?shuffleIds(q):q.slice().sort((a,b)=>cycle.indexOf(a)-cycle.indexOf(b));update();toast(shuffle?'随机播放':'顺序播放');break;
  case 'mute':muted=!muted;sound();update();break;
  case 'queue':rail=!rail;update();break;
- case 'qplay':past.push(current,...q.slice(0,i));current=q[i];q=q.slice(i+1);beginSong();break;
+ case 'qplay':if(q[i]!==undefined&&isPlayableNow(q[i])){past.push(current,...q.slice(0,i));current=q[i];q=playableQueue(q.slice(i+1));beginSong()}break;
  case 'qclear':qchange([]);break;
  case 'qdel':qchange(q.filter((_,j)=>j!==i));break;
  case 'qtop':qchange([q[i],...q.filter((_,j)=>j!==i)]);break;
@@ -1684,16 +1710,16 @@ function action(code,srcEl=null){
  case 'saveq':nameList(q);break;
  case 'more':menu(visibleIds[i],i,null,srcEl);break;
  case 'songmenu':menu(current);break;
- case 'queuealbum':dismiss();qchange(q.concat(albums[route.i].ids));toast('已加入队列');break;
+ case 'queuealbum':dismiss();qchange(q.concat(playableQueue(albums[route.i].ids)));toast('已加入队列');break;
  case 'pickalbum':pickList(albums[route.i].ids);break;
  case 'immediate':dismiss();play([selTrack,...q]);break;
- case 'front':case 'last':dismiss();qchange(a==='front'?[selTrack,...q]:[...q,selTrack]);toast(a==='front'?'下一首播放':'已加入队列',cmd('queue','查看队列'));break;
+ case 'front':case 'last':dismiss();if(selTrack!==undefined&&isPlayableNow(selTrack)){qchange(a==='front'?[selTrack,...playableQueue(q)]:[...q,selTrack]);toast(a==='front'?'下一首播放':'已加入队列',cmd('queue','查看队列'))}break;
  case 'saveone':pickList([selTrack]);break;
  case 'droptrack':dismiss();remember();list.ids.splice(originIndex,1);paintPage();break;
  case 'new':nameList();break;
  case 'newfrom':nameList(picking);break;
  case 'manage':sheet('manage',list.name,opts([['rename','rename playlist'],['delete','delete playlist']]));break;
- case 'queuelist':dismiss();qchange(q.concat(list.ids));toast('已加入队列');break;
+ case 'queuelist':dismiss();qchange(q.concat(playableQueue(list.ids)));toast('已加入队列');break;
  case 'rename':nameList([],true);break;
  case 'delete':sheet('delete','delete playlist?',`<p class="soft">${esc(list.name)} · songs stay in your library.</p>`,confirmButtons('discard','delete'));break;
  case 'discard':dismiss();lists.splice(route.i,1);stack=stack.filter(r=>r.p!=='list');route={p:'playlists'};paintPage(-1);break;

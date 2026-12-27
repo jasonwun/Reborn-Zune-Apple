@@ -348,8 +348,9 @@ try {
     const artistIdx = await c.evaluate(`tracks[visibleIds[0]].r`);
     await c.evaluate(`stopFlight(); visit('artist', ${artistIdx})`);
     const onArtist = await waitDom(`route.p==='artist' && document.querySelectorAll('#screen .song:not(.simple)').length > 0`);
-    await sleep(350);
-    const nonAlbumOpt = await c.evaluate(`(()=>{const rows=[...document.querySelectorAll('#screen .song:not(.simple)')];const ro=rows[0]?.querySelector('.rowAction');if(!ro)return null;const cs=getComputedStyle(ro),r=ro.getBoundingClientRect();return { fs: parseFloat(cs.fontSize), h: r.height, w: r.width, color: cs.color, rowCount: rows.length };})()`);
+    await c.evaluate(`stopFlight()`);
+    await sleep(650);
+    const nonAlbumOpt = await c.evaluate(`(()=>{const winEl=document.getElementById('win'),wr=winEl.getBoundingClientRect(),sc=wr.width/winEl.offsetWidth||1;const rows=[...document.querySelectorAll('#screen .song:not(.simple)')];const ro=rows[0]?.querySelector('.rowAction');if(!ro)return null;const cs=getComputedStyle(ro),r=ro.getBoundingClientRect();return { fs: parseFloat(cs.fontSize), h: r.height/sc, w: r.width/sc, color: cs.color, sc, rowCount: rows.length };})()`);
     const styleScopedOK = onArtist && !!nonAlbumOpt && Math.abs(nonAlbumOpt.fs - 18) < 0.1 && Math.abs(nonAlbumOpt.h - 36) < 0.5 && nonAlbumOpt.color === 'rgb(226, 223, 220)';
     record('Row options style (19/21pt, #BDB8B1, 84x56) is scoped to Album rows; non-Album rows keep 18pt/36px style',
       styleScopedOK, { onArtist, nonAlbumOpt });
@@ -430,6 +431,176 @@ try {
     await waitDom(`!document.querySelector('.song.missing-track') && document.querySelectorAll('#screen .song.simple').length > 5`);
     await pauseBaseline();
     menuAndMissingRecords.push({ kind: 'missing-track-safety', tid, neverPlaysMissing, disabledExact, navSkipsDisabled, disabledClickSafe, ok: neverPlaysMissing && menuOpened && disabledExact && navSkipsDisabled && disabledClickSafe });
+  }
+
+  // ---- Queue filtering parity: first/middle/all missing, pending, Add to Queue non-interruption, Play Next, Play Now ----
+  {
+    await c.evaluate(`window.__setAvail = function(id, state) { const f = window['resolveTrackAvailability']; if (typeof f === 'function') { f(id, state); } else { tracks[id].missing = (state === 'missing'); tracks[id].pending = (state === 'pending'); paintPage(); } };`);
+    const albumIds = await c.evaluate('albums[0].ids.slice()');
+    const headerPt = async (label) => c.evaluate(`(()=>{const b=[...document.querySelectorAll('.album-ops [data-a]')].find(x=>x.textContent.trim()===${JSON.stringify(label)});if(!b)return null;const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()`);
+    const clickHeader = async (label) => { const pt = await headerPt(label); if (pt) await clickAt(pt.x, pt.y); return pt; };
+    const stateNow = () => c.evaluate('({ current, playing, q: q.slice(), ordered: [current, ...q], pendingPlayId: typeof pendingPlayId!=="undefined"?pendingPlayId:null })');
+    const readPlayableExpected = () => c.evaluate('albums[0].ids.filter(id=>{const t=tracks[id];return t&&!t.missing&&!t.pending})');
+
+    // 1) First track missing:
+    await pauseBaseline();
+    await c.evaluate(`layout(900,600); __setAvail(${albumIds[0]}, 'missing');`);
+    await sleep(80);
+    const expFirstMissing = await readPlayableExpected();
+    const ptPlay = await clickHeader('play album');
+    await sleep(120);
+    const stFirst = await stateNow();
+    const firstOK = !!ptPlay && stFirst.playing && stFirst.current === expFirstMissing[0] && JSON.stringify(stFirst.ordered) === JSON.stringify(expFirstMissing);
+    record('First track missing: Play Album starts first available track and preserves exact available queue order', firstOK, { expFirstMissing: expFirstMissing.slice(0, 5), stFirst: { ...stFirst, ordered: stFirst.ordered.slice(0, 5), q: stFirst.q.slice(0, 4) } });
+
+    // 2) Middle track missing + Shuffle filters missing:
+    await pauseBaseline();
+    await c.evaluate(`__setAvail(${albumIds[0]}, 'available'); __setAvail(${albumIds[2]}, 'missing');`);
+    await sleep(80);
+    const expMidMissing = await readPlayableExpected();
+    await clickHeader('play album');
+    await sleep(120);
+    const stMid = await stateNow();
+    const midOrderOK = stMid.playing && stMid.current === expMidMissing[0] && JSON.stringify(stMid.ordered) === JSON.stringify(expMidMissing);
+    await pauseBaseline();
+    await clickHeader('shuffle');
+    await sleep(120);
+    const stShuffle = await stateNow();
+    const sortedSetEq = (a, b) => a.length === b.length && JSON.stringify(a.slice().sort((x, y) => x - y)) === JSON.stringify(b.slice().sort((x, y) => x - y));
+    const midShuffleOK = stShuffle.playing && sortedSetEq(stShuffle.ordered, expMidMissing) && !stShuffle.ordered.includes(albumIds[2]);
+    record('Middle track missing: Play Album keeps exact available order and Shuffle excludes missing tracks', midOrderOK && midShuffleOK,
+      { midOrderOK, midShuffleOK, expMidMissing: expMidMissing.slice(0, 6), stMid: stMid.ordered.slice(0, 6), stShuffle: stShuffle.ordered.slice(0, 6) });
+
+    // 3) Add to Queue non-interruption, Play Next order and Play Now explicit track activation:
+    await c.evaluate(`__setAvail(${albumIds[2]}, 'available'); __setAvail(${albumIds[9]}, 'missing');`);
+    await pauseBaseline();
+    await c.evaluate(`layout(900,600)`);
+    await sleep(100);
+    const ri4 = await rowInfo(4);
+    await clickAt(ri4.title.x + 6, ri4.title.cy);
+    await sleep(120);
+    const beforeQueue = await stateNow();
+    const beforeAddPlaying = beforeQueue.playing;
+    const beforeQLen = beforeQueue.q.length;
+    await clickHeader('add to queue');
+    await sleep(120);
+    const afterAddQ = await stateNow();
+    const expectedAppended = await readPlayableExpected(); // excludes missing albumIds[9]
+    const addNonInterrupt = afterAddQ.current === beforeQueue.current && afterAddQ.playing === beforeAddPlaying && afterAddQ.q.length === beforeQLen + expectedAppended.length && JSON.stringify(afterAddQ.q.slice(beforeQLen)) === JSON.stringify(expectedAppended) && !afterAddQ.q.includes(albumIds[9]);
+    record('Header Add to Queue filters missing/pending, keeps appended order and never interrupts current playback', addNonInterrupt,
+      { beforeCurrent: beforeQueue.current, afterCurrent: afterAddQ.current, beforeAddPlaying, afterAddPlaying: afterAddQ.playing, beforeQLen, afterQLen: afterAddQ.q.length, actualAppended: afterAddQ.q.slice(beforeQLen), expectedAppended, beforeQ: beforeQueue.q, missing9: albumIds[9], hasMissing9InQ: afterAddQ.q.includes(albumIds[9]) });
+
+    await c.evaluate(`__setAvail(${albumIds[9]}, 'available');`);
+    // Play Next from real context menu item on row 5:
+    await c.evaluate('window.__playCalls=0;');
+    const openedShift = await openViaShiftF10(5, 'title');
+    await waitDom(`overlay==='song' && document.querySelectorAll('.contextMenu [role="menuitem"]').length===5`);
+    const itemNextPt = await c.evaluate(`(()=>{const b=[...document.querySelectorAll('.contextMenu [role="menuitem"]')].find(x=>x.textContent.trim()==='play next');if(!b)return null;const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()`);
+    if (itemNextPt) await clickAt(itemNextPt.x, itemNextPt.y);
+    await waitDom(`overlay===null && !document.querySelector('.contextMenu')`);
+    await sleep(100);
+    const afterPlayNext = await stateNow();
+    const playNextOK = afterPlayNext.current === beforeQueue.current && afterPlayNext.q[0] === albumIds[5];
+    record('Context-menu Play Next inserts track right after current without interrupting current playback', openedShift && playNextOK, { openedShift, current: afterPlayNext.current, q0: afterPlayNext.q[0], expectedQ0: albumIds[5] });
+
+    // Explicit Play Now via menu on a fresh paused baseline executes on-demand track once:
+    await pauseBaseline();
+    const openedPN = await openViaShiftF10(5, 'title');
+    const itemPlayPt = await c.evaluate(`(()=>{const b=[...document.querySelectorAll('.contextMenu [role="menuitem"]')].find(x=>x.textContent.trim()==='play now');if(!b)return null;const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()`);
+    if (itemPlayPt) await clickAt(itemPlayPt.x, itemPlayPt.y);
+    await waitDom(`overlay===null && !document.querySelector('.contextMenu')`);
+    await sleep(120);
+    const afterPlayNow = await stateNow();
+    const onDemandOK = openedPN && afterPlayNow.current === albumIds[5] && afterPlayNow.playing;
+    record('Context-menu Play Now plays explicit requested track once (on-demand parity)', onDemandOK, { openedPN, current: afterPlayNow.current, expected: albumIds[5], playing: afterPlayNow.playing });
+
+    // 4) All missing: bulk play, shuffle, add-to-queue never start playback or corrupt queue/current:
+    await pauseBaseline();
+    const stPreAll = await stateNow();
+    await c.evaluate(`albums[0].ids.forEach(id=>{tracks[id].missing=true}); paintPage();`);
+    await sleep(100);
+    await clickHeader('play album');
+    await sleep(60);
+    await clickHeader('shuffle');
+    await sleep(60);
+    await clickHeader('add to queue');
+    await sleep(100);
+    const stAllMissing = await stateNow();
+    // After qchange filtered missing items, q contains no album-missing tracks and current/playing unchanged:
+    const allMissingOK = !stAllMissing.playing && stAllMissing.current === stPreAll.current && stAllMissing.q.every(id => !albumIds.includes(id));
+    record('All tracks missing: Play Album / Shuffle / Add to Queue never start playback or change queue/order', allMissingOK,
+      { pre: { current: stPreAll.current, qlen: stPreAll.q.length }, post: { current: stAllMissing.current, playing: stAllMissing.playing, qlen: stAllMissing.q.length } });
+    await c.evaluate(`albums[0].ids.forEach(id=>{tracks[id].missing=false;tracks[id].pending=false}); paintPage();`);
+    await sleep(100);
+
+    // 5) Pending tracks in bulk queue, pending menu disabled, deferred single intent, supersede cancel, next() skip:
+    const t1 = albumIds[1], t2 = albumIds[2], t4 = albumIds[4], t7 = albumIds[7], t8 = albumIds[8];
+    await c.evaluate(`__setAvail(${t1}, 'pending')`);
+    await sleep(80);
+    await clickHeader('play album');
+    await sleep(120);
+    const stPendingBulk = await stateNow();
+    const expectedPendingBulk = albumIds.filter(id => id !== t1);
+    const pendingBulkOK = stPendingBulk.playing && JSON.stringify(stPendingBulk.ordered) === JSON.stringify(expectedPendingBulk);
+    record('Pending track excluded from immediate bulk Play Album queue while other available tracks keep order', pendingBulkOK,
+      { ordered: stPendingBulk.ordered.slice(0, 5), expected: expectedPendingBulk.slice(0, 5) });
+
+    const openedP = await openViaShiftF10(1, 'options');
+    await sleep(60);
+    const pm = await menuItemsAndFocus();
+    await pressKey('Escape', 'Escape', 27);
+    await waitDom(`overlay===null && !document.querySelector('.contextMenu')`);
+    const pendingMenuOK = openedP && JSON.stringify(pm.disabled) === JSON.stringify([true, true, true, false, false]);
+    record('Pending track menu disables unsafe playback items and keeps metadata items enabled (native parity)', pendingMenuOK, { disabled: pm.disabled });
+
+    // Pending single-track title click defers intent and plays once on resolution:
+    await pauseBaseline();
+    await c.evaluate(`__setAvail(${t1}, 'pending')`);
+    await sleep(60);
+    const riP1 = await rowInfo(1);
+    await clickAt(riP1.title.x + 6, riP1.title.cy);
+    await sleep(80);
+    const stPendIntent = await stateNow();
+    const curBeforeResolve = stPendIntent.current;
+    await c.evaluate(`__setAvail(${t1}, 'available')`);
+    await sleep(140);
+    const stPendResolved = await stateNow();
+    const pendingDeferredOK = stPendIntent.pendingPlayId === t1 && stPendIntent.current === curBeforeResolve && stPendResolved.current === t1 && stPendResolved.playing;
+    record('Pending title click records deferred intent without immediate play and plays exact track once resolved available', pendingDeferredOK,
+      { pendingPlayIdAtClick: stPendIntent.pendingPlayId, resolvedCurrent: stPendResolved.current, expected: t1 });
+
+    // Supersede pending intent by playing available track -> late resolve never hijacks:
+    await pauseBaseline();
+    await c.evaluate(`__setAvail(${t2}, 'pending')`);
+    await sleep(60);
+    const riP2 = await rowInfo(2);
+    await clickAt(riP2.title.x + 6, riP2.title.cy);
+    await sleep(80);
+    const riT4 = await rowInfo(4);
+    await clickAt(riT4.title.x + 6, riT4.title.cy);
+    await sleep(120);
+    const stBeforeLateResolve = await stateNow();
+    await c.evaluate(`__setAvail(${t2}, 'available')`);
+    await sleep(140);
+    const stAfterLateResolve = await stateNow();
+    const supersedeOK = stBeforeLateResolve.pendingPlayId === null && stBeforeLateResolve.current === t4 && stAfterLateResolve.current === t4 && stAfterLateResolve.playing;
+    record('Superseded pending intent cancelled by later playback and late resolution never hijacks current track (prototype)', supersedeOK,
+      { beforeLate: stBeforeLateResolve.current, afterLate: stAfterLateResolve.current, expected: t4 });
+
+    // next() skips missing track in queue:
+    await c.evaluate(`tracks[${t7}].missing=true; q=[${t7},${t8}]; update();`);
+    await sleep(40);
+    await c.evaluate(`next(false)`);
+    await sleep(80);
+    const stNext = await stateNow();
+    const nextSkipOK = stNext.current === t8;
+    record('next() never advances into a missing queue item and preserves next available track order', nextSkipOK, { current: stNext.current, expected: t8 });
+
+    // Clean restore all flags and baseline paused state:
+    await c.evaluate(`albums[0].ids.forEach(id=>{tracks[id].missing=false;tracks[id].pending=false}); pendingPlayId=null; layout(900,600); paintPage();`);
+    await pauseBaseline();
+    menuAndMissingRecords.push({ kind: 'queue-missing-pending-matrix', firstOK, midOrderOK, midShuffleOK, addNonInterrupt, playNextOK, onDemandOK, allMissingOK, pendingBulkOK, pendingMenuOK, pendingDeferredOK, supersedeOK, nextSkipOK,
+      ok: firstOK && midOrderOK && midShuffleOK && addNonInterrupt && playNextOK && onDemandOK && allMissingOK && pendingBulkOK && pendingMenuOK && pendingDeferredOK && supersedeOK && nextSkipOK });
   }
 
   if (doShots) {
@@ -568,7 +739,7 @@ try {
   await c.close();
 }
 const summary = {
-  checksVersion: 'album-102-r6',
+  checksVersion: 'album-102-r7',
   inputKind: 'CDP trusted keyboard/mouse input events plus DOM/CSS read-back and Accessibility.getFullAXTree; headless Chrome, no physical hardware input',
   passed: results.filter(r => r.ok).length,
   failed: results.filter(r => !r.ok).length,

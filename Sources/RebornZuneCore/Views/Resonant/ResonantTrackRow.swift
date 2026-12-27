@@ -306,7 +306,12 @@ public struct ResonantTrackRow: View {
 
     private var isCollection: Bool { variant == .album || variant == .artist || variant == .playlist }
     private var isPlaybackDisabled: Bool { disabled || playbackDisabled }
-    private var blocksDirectPlayback: Bool { disabled || (playbackDisabled && !allowsPendingPlayIntent) }
+    static func blocksDirectPlay(disabled: Bool, playbackDisabled: Bool, allowsPendingPlayIntent: Bool) -> Bool {
+        disabled || (playbackDisabled && !allowsPendingPlayIntent)
+    }
+    private var blocksDirectPlayback: Bool {
+        Self.blocksDirectPlay(disabled: disabled, playbackDisabled: playbackDisabled, allowsPendingPlayIntent: allowsPendingPlayIntent)
+    }
     private var rowInteractionID: String { interactionID ?? track.id }
     private var accessibilityPrefix: String {
         switch variant {
@@ -554,7 +559,7 @@ public struct ResonantTrackRow: View {
                 onSingleClick: { modifiers in
                     if modifiers.contains(.command) || modifiers.contains(.shift) {
                         onSelect?()
-                    } else if !isPlaybackDisabled {
+                    } else if !blocksDirectPlayback {
                         onPlay?()
                     } else {
                         onSelect?()

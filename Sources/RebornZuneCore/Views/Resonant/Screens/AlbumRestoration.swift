@@ -47,8 +47,26 @@ enum AlbumFocusTargetLookup {
         return out
     }
 
+    static func preferredAnchorIndex(frames: [CGRect], visibleClipRect: CGRect?) -> Int? {
+        guard !frames.isEmpty else { return nil }
+        guard let clip = visibleClipRect, !clip.isEmpty else { return 0 }
+        for (idx, f) in frames.enumerated() {
+            let center = CGPoint(x: f.midX, y: f.midY)
+            if clip.insetBy(dx: -1, dy: -1).contains(center) { return idx }
+        }
+        return 0
+    }
+
     static func anchor(for target: DetailFocusTarget, in root: NSView) -> AlbumFocusTargetNSView? {
-        allAnchors(in: root).first { $0.target == target }
+        let matches = allAnchors(in: root).filter { $0.target == target }
+        guard matches.count > 1 else { return matches.first }
+        let frames = matches.compactMap { $0.convert($0.bounds, to: root) }
+        guard frames.count == matches.count else { return matches.first }
+        let clipRect: CGRect? = matches.first?.enclosingScrollView.flatMap { sv in
+            sv.contentView.convert(sv.contentView.bounds, to: root)
+        } ?? root.bounds
+        let pick = preferredAnchorIndex(frames: frames, visibleClipRect: clipRect) ?? 0
+        return matches[pick]
     }
 
     static func rectInContent(_ view: NSView, _ window: NSWindow) -> CGRect? {
@@ -102,16 +120,20 @@ final class AlbumRestorationController {
     weak var hostWindow: NSWindow?
     private var targetScrollY: CGFloat?
     private var targetFocus: DetailFocusTarget?
-    private var remainingEventSteps = 4000
-    private var retryDeadline = Date(timeIntervalSinceNow: 3.5)
+    private var remainingEventSteps: Int
+    private let retryDeadline: Date
+    private var lastClipY: CGFloat = 0
+    var onUncommittedEnd: ((CGFloat) -> Void)?
     private var confirmTurnPending = false
     private var focusReachedTargetOnce = false
     private var stepping = false
     private var abortScheduled = false
 
-    init(restored: AlbumDetailState) {
+    init(restored: AlbumDetailState, maxEventSteps: Int = 4000, retrySeconds: TimeInterval = 3.5) {
         self.targetScrollY = restored.scrollOffset
         self.targetFocus = restored.focusedTarget
+        self.remainingEventSteps = maxEventSteps
+        self.retryDeadline = Date(timeIntervalSinceNow: retrySeconds)
         if restored.scrollOffset == 0, restored.focusedTarget == nil {
             self.isRestoring = false
         }
@@ -124,9 +146,7 @@ final class AlbumRestorationController {
             try? await Task.sleep(for: .seconds(5))
             guard let self, self.isRestoring else { return }
             self.didHitAbortTimeout = true
-            self.isRestoring = false
-            self.targetScrollY = nil
-            self.targetFocus = nil
+            self.terminateWithoutCommit()
         }
     }
 
@@ -143,11 +163,13 @@ final class AlbumRestorationController {
         defer { stepping = false }
 
         let clip = scrollView.contentView
+        lastClipY = clip.bounds.origin.y
 
         // Always enforce target scroll first so an offscreen LazyVStack row's anchor can materialize.
         if let targetY = targetScrollY, abs(clip.bounds.origin.y - targetY) > 0.5 {
             clip.scroll(to: NSPoint(x: 0, y: targetY))
             scrollView.reflectScrolledClipView(clip)
+            lastClipY = clip.bounds.origin.y
         }
 
         if let focus = targetFocus {
@@ -155,15 +177,16 @@ final class AlbumRestorationController {
                   let ar = AlbumFocusTargetLookup.rectInContent(anchor, window),
                   ar.width > 1, ar.height > 1 else {
                 confirmTurnPending = false
-                return consumeBudget(clipY: clip.bounds.origin.y, onFinished: onFinished)
+                return consumeBudget(clipY: lastClipY)
             }
             let matchesBefore = AlbumFocusTargetLookup.firstResponderMatches(anchorRect: ar, in: window)
             if focusReachedTargetOnce, !matchesBefore {
-                targetFocus = nil
-                confirmTurnPending = false
+                // Focus moved elsewhere after reaching target: stop without overwriting snapshot or stealing focus.
+                terminateWithoutCommit()
+                return false
             } else if !matchesBefore {
                 _ = restoreAppKitFocus(in: window, matching: ar)
-                }
+            }
         }
 
         let scrollOK = targetScrollY.map { abs(clip.bounds.origin.y - $0) <= 0.5 } ?? true
@@ -179,11 +202,16 @@ final class AlbumRestorationController {
 
         guard focusOK, scrollOK else {
             confirmTurnPending = false
-            return consumeBudget(clipY: clip.bounds.origin.y, onFinished: onFinished)
+            return consumeBudget(clipY: clip.bounds.origin.y)
         }
 
         if confirmTurnPending {
-            finish(scrollView: scrollView, window: window, onFinished: onFinished)
+            let verifiedTarget = targetFocus
+            let verifiedClipY = clip.bounds.origin.y
+            isRestoring = false
+            targetScrollY = nil
+            targetFocus = nil
+            onFinished(verifiedClipY, verifiedTarget)
             return false
         }
         confirmTurnPending = true
@@ -191,35 +219,28 @@ final class AlbumRestorationController {
         return true
     }
 
-    private func consumeBudget(clipY: CGFloat, onFinished: (CGFloat, DetailFocusTarget?) -> Void) -> Bool {
+    private func consumeBudget(clipY: CGFloat) -> Bool {
+        lastClipY = clipY
         remainingEventSteps -= 1
         if remainingEventSteps <= 0 || Date() >= retryDeadline {
             didHitAbortTimeout = true
-            finishWithCurrentState(clipY: clipY, focus: nil, onFinished: onFinished)
+            terminateWithoutCommit()
             return false
         }
         return true
     }
 
-    private func finish(scrollView: NSScrollView, window: NSWindow, onFinished: (CGFloat, DetailFocusTarget?) -> Void) {
+    func terminateWithoutCommit() {
         isRestoring = false
         targetScrollY = nil
         targetFocus = nil
-        let clipY = scrollView.contentView.bounds.origin.y
-        let resolvedFocus = AlbumFocusTargetLookup.targetFromFirstResponder(in: window)
-        onFinished(clipY, resolvedFocus)
+        onUncommittedEnd?(lastClipY)
     }
 
-    private func finishWithCurrentState(clipY: CGFloat, focus: DetailFocusTarget?, onFinished: (CGFloat, DetailFocusTarget?) -> Void) {
-        isRestoring = false
-        targetScrollY = nil
-        targetFocus = nil
-        onFinished(clipY, focus)
-    }
-
-    func cancelForUserInput(clipY: CGFloat, onFinished: (CGFloat, DetailFocusTarget?) -> Void) {
+    func cancelForUserInput(clipY: CGFloat) {
         guard isRestoring else { return }
-        finishWithCurrentState(clipY: clipY, focus: hostWindow.flatMap { AlbumFocusTargetLookup.targetFromFirstResponder(in: $0) }, onFinished: onFinished)
+        lastClipY = clipY
+        terminateWithoutCommit()
     }
 
     func abortForTeardown() {
@@ -235,6 +256,7 @@ final class AlbumRestorationBridgeNSView: NSView {
     var controller: AlbumRestorationController
     var onScrollOffsetChange: ((CGFloat) -> Void)?
     var onRestorationFinished: ((CGFloat, DetailFocusTarget?) -> Void)?
+    var onRestorationEndedWithoutCommit: ((CGFloat) -> Void)?
     var onUserFocusEvent: (() -> Void)?
     var isRouteActive: (() -> Bool)?
 
@@ -252,16 +274,21 @@ final class AlbumRestorationBridgeNSView: NSView {
         controller: AlbumRestorationController,
         onScrollOffsetChange: @escaping (CGFloat) -> Void,
         onRestorationFinished: @escaping (CGFloat, DetailFocusTarget?) -> Void,
+        onRestorationEndedWithoutCommit: @escaping (CGFloat) -> Void,
         onUserFocusEvent: @escaping () -> Void,
         isRouteActive: @escaping () -> Bool
     ) {
         self.controller = controller
         self.onScrollOffsetChange = onScrollOffsetChange
         self.onRestorationFinished = onRestorationFinished
+        self.onRestorationEndedWithoutCommit = onRestorationEndedWithoutCommit
         self.onUserFocusEvent = onUserFocusEvent
         self.isRouteActive = isRouteActive
         super.init(frame: .zero)
         setAccessibilityElement(false)
+        controller.onUncommittedEnd = { [weak self] clipY in
+            self?.emitEndedWithoutCommit(clipY)
+        }
     }
 
     required init?(coder: NSCoder) { nil }
@@ -291,6 +318,7 @@ final class AlbumRestorationBridgeNSView: NSView {
         controller: AlbumRestorationController,
         onScrollOffsetChange: @escaping (CGFloat) -> Void,
         onRestorationFinished: @escaping (CGFloat, DetailFocusTarget?) -> Void,
+        onRestorationEndedWithoutCommit: @escaping (CGFloat) -> Void,
         onUserFocusEvent: @escaping () -> Void,
         isRouteActive: @escaping () -> Bool
     ) {
@@ -301,8 +329,12 @@ final class AlbumRestorationBridgeNSView: NSView {
         }
         self.onScrollOffsetChange = onScrollOffsetChange
         self.onRestorationFinished = onRestorationFinished
+        self.onRestorationEndedWithoutCommit = onRestorationEndedWithoutCommit
         self.onUserFocusEvent = onUserFocusEvent
         self.isRouteActive = isRouteActive
+        controller.onUncommittedEnd = { [weak self] clipY in
+            self?.emitEndedWithoutCommit(clipY)
+        }
         self.aborted = false
         controller.hostWindow = window
         controller.scheduleAbortGuardIfNeeded()
@@ -382,9 +414,7 @@ final class AlbumRestorationBridgeNSView: NSView {
             MainActor.assumeIsolated {
                 if self.controller.isRestoring {
                     if let sv = self.currentScrollView() {
-                        self.controller.cancelForUserInput(clipY: sv.contentView.bounds.origin.y) { clipY, _ in
-                            self.emitFinished(clipY: clipY, focus: nil)
-                        }
+                        self.controller.cancelForUserInput(clipY: sv.contentView.bounds.origin.y)
                     }
                 }
                 if event.type == .leftMouseDown || event.type == .keyDown {
@@ -432,6 +462,11 @@ final class AlbumRestorationBridgeNSView: NSView {
         onRestorationFinished?(clipY, focus)
     }
 
+    private func emitEndedWithoutCommit(_ clipY: CGFloat) {
+        guard !aborted else { return }
+        onRestorationEndedWithoutCommit?(clipY)
+    }
+
     private func scheduleFocusSyncAfterEvent() {
         guard focusSyncTask == nil else { return }
         focusSyncTask = Task { @MainActor [weak self] in
@@ -461,6 +496,7 @@ struct AlbumRestorationBridgeView: NSViewRepresentable {
     let controller: AlbumRestorationController
     let onScrollOffsetChange: (CGFloat) -> Void
     let onRestorationFinished: (CGFloat, DetailFocusTarget?) -> Void
+    let onRestorationEndedWithoutCommit: (CGFloat) -> Void
     let onUserFocusEvent: () -> Void
     let isRouteActive: () -> Bool
 
@@ -469,6 +505,7 @@ struct AlbumRestorationBridgeView: NSViewRepresentable {
             controller: controller,
             onScrollOffsetChange: onScrollOffsetChange,
             onRestorationFinished: onRestorationFinished,
+            onRestorationEndedWithoutCommit: onRestorationEndedWithoutCommit,
             onUserFocusEvent: onUserFocusEvent,
             isRouteActive: isRouteActive)
     }
@@ -479,6 +516,7 @@ struct AlbumRestorationBridgeView: NSViewRepresentable {
             controller: controller,
             onScrollOffsetChange: onScrollOffsetChange,
             onRestorationFinished: onRestorationFinished,
+            onRestorationEndedWithoutCommit: onRestorationEndedWithoutCommit,
             onUserFocusEvent: onUserFocusEvent,
             isRouteActive: isRouteActive)
     }

@@ -129,6 +129,7 @@ public struct AlbumScreen: View {
                     controller: restorationController,
                     onScrollOffsetChange: { y in handleBridgeScrollOffset(y) },
                     onRestorationFinished: { clipY, focus in handleRestorationFinished(clipY, focus) },
+                    onRestorationEndedWithoutCommit: { clipY in handleRestorationEndedWithoutCommit(clipY) },
                     onUserFocusEvent: { syncPersistedFocusFromResponder() },
                     isRouteActive: { isCurrentAlbumRoute }))
             }
@@ -176,8 +177,8 @@ public struct AlbumScreen: View {
             playlistActions: playlistActions,
             onPlay: { play(row.track, at: row.queueIndex) },
             onSelect: { select(row.track.id) },
-            onPlayNext: { engine.playNext(row.track) },
-            onPlayLater: { engine.playLater(row.track) },
+            onPlayNext: { if availabilityModel.canImmediatelyQueueTrack(row.track.id) { engine.playNext(row.track) } },
+            onPlayLater: { if availabilityModel.canImmediatelyQueueTrack(row.track.id) { engine.playLater(row.track) } },
             onOpenArtist: AlbumArtistNavigation.trackArtist(for: row.track).map { artist in
                 { onArtist(artist) }
             },
@@ -247,6 +248,13 @@ public struct AlbumScreen: View {
         }
     }
 
+    private func handleRestorationEndedWithoutCommit(_ clipY: CGFloat) {
+        guard isCurrentAlbumRoute else { return }
+        // Update only local geometry for header collapse; keep saved router snapshot intact.
+        scrollOffset = clipY
+        revealedOptionsTrackID = nil
+    }
+
     private func handleRestorationFinished(_ clipY: CGFloat, _ focus: DetailFocusTarget?) {
         guard isCurrentAlbumRoute else { return }
         scrollOffset = clipY
@@ -304,10 +312,31 @@ public struct AlbumScreen: View {
     }
 
     private func playWholeAlbum() {
+        availabilityModel.cancelPendingPlay()
         let queue = availabilityModel.playableTracks(from: album.tracks)
         guard !queue.isEmpty else { return }
         engine.setQueue(queue)
         engine.play()
+    }
+
+    private func shuffleWholeAlbum() {
+        availabilityModel.cancelPendingPlay()
+        let queue = availabilityModel.playableTracks(from: album.tracks)
+        guard !queue.isEmpty else { return }
+        engine.shuffleArtist(queue)
+    }
+
+    private func addWholeAlbumToQueue() {
+        // Non-interrupting queue addition: never interrupts playback and keeps pending single-track intent.
+        let queue = availabilityModel.playableTracks(from: album.tracks)
+        guard !queue.isEmpty else { return }
+        engine.playLater(queue)
+    }
+
+    private func playNextWholeAlbum() {
+        let queue = availabilityModel.playableTracks(from: album.tracks)
+        guard !queue.isEmpty else { return }
+        engine.playNext(queue)
     }
 
     private func select(_ trackID: String) {
@@ -371,8 +400,8 @@ public struct AlbumScreen: View {
         }
         .contextMenu {
             QueueActionButtons(
-                onPlayNext: { engine.playNext(album.tracks) },
-                onPlayLater: { engine.playLater(album.tracks) })
+                onPlayNext: { playNextWholeAlbum() },
+                onPlayLater: { addWholeAlbumToQueue() })
             if playlistActions != nil { Divider() }
             if let playlistActions {
                 AddToPlaylistMenu(actions: playlistActions, tracks: album.tracks)
@@ -383,7 +412,14 @@ public struct AlbumScreen: View {
     private var compactHeader: some View {
         AlbumCompactHeader(
             album: album, gutter: gutter, onArtist: onArtist,
-            onPlay: { playWholeAlbum() })
+            onPlay: { playWholeAlbum() },
+            onArtistFocusChange: { focused in
+                if focused {
+                    persistFocus(.artistCredit)
+                } else {
+                    scheduleFocusSyncFromResponder()
+                }
+            })
     }
 
     private func compactHeaderInfo(_ plan: AlbumHeaderPlan) -> some View {
@@ -485,8 +521,7 @@ public struct AlbumScreen: View {
     @ViewBuilder
     private func playAlbumAction(_ plan: AlbumHeaderPlan) -> some View {
         ResonantHeroButton(title: "play album", primary: true, height: plan.actionHeight) {
-            engine.setQueue(album.tracks)
-            engine.play()
+            playWholeAlbum()
         }
         .background(AlbumFocusTargetView(target: .play))
         .accessibilityIdentifier("album-play-button")
@@ -495,7 +530,7 @@ public struct AlbumScreen: View {
     @ViewBuilder
     private func shuffleAction(_ plan: AlbumHeaderPlan) -> some View {
         CollectionActionWord("shuffle", height: plan.actionHeight, fontSize: plan.secondaryFontSize, accessibilityID: "album-shuffle-button") {
-            engine.shuffleArtist(album.tracks)
+            shuffleWholeAlbum()
         }
         .background(AlbumFocusTargetView(target: .shuffle))
     }
@@ -506,7 +541,7 @@ public struct AlbumScreen: View {
             "add to queue", height: plan.actionHeight, fontSize: plan.secondaryFontSize,
             accessibilityID: "album-add-queue-button"
         ) {
-            engine.playLater(album.tracks)
+            addWholeAlbumToQueue()
         }
         .background(AlbumFocusTargetView(target: .addToQueue))
     }
@@ -593,6 +628,7 @@ struct AlbumCompactHeader: View {
     let gutter: CGFloat
     let onArtist: (String) -> Void
     let onPlay: () -> Void
+    var onArtistFocusChange: (Bool) -> Void = { _ in }
 
     var body: some View {
         HStack(spacing: 12) {
@@ -606,10 +642,11 @@ struct AlbumCompactHeader: View {
                 name: album.albumArtist,
                 font: ResonantFont.display(19, weight: .regular),
                 tracking: 0,
-                expands: false
-            ) {
-                onArtist(album.albumArtist)
-            }
+                expands: false,
+                action: { onArtist(album.albumArtist) },
+                onFocusChange: onArtistFocusChange
+            )
+            .background(AlbumFocusTargetView(target: .artistCredit))
             .frame(maxWidth: 220, alignment: .leading)
             .layoutPriority(1)
             .accessibilityIdentifier("album-compact-artist-button")
