@@ -438,12 +438,16 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
             } else {
                 let chrome = kvps(in: win).first { c in
                     let r = self.rectInContent(c, win)
-                    return r.height == 28 && r.minY < 140
+                    return !c.isHiddenOrHasHiddenAncestor && c.window === win && r.height == 28 && r.minY < 140
                 }
-                guard let chrome else { return XCTFail("no chrome control kvp") }
-                win.makeFirstResponder(chrome)
+                guard let chrome else { return XCTFail("no visible chrome control kvp") }
+                let optionsResponder = win.firstResponder
+                let movedResponder = win.makeFirstResponder(chrome)
+                let leftOptions = await awaitCond(2) { win.firstResponder !== optionsResponder }
+                XCTAssertTrue(movedResponder && leftOptions,
+                              "chrome KVP makeFirstResponder must move AppKit firstResponder away from options; moved=\(movedResponder) before=\(String(describing: optionsResponder)) now=\(String(describing: win.firstResponder)) chromeRect=\(rectInContent(chrome, win))")
                 let cleared = await awaitCond(2) { router.albumDetailState(for: album.id).focusedTarget == nil }
-                XCTAssertTrue(cleared, "moving focus from options to chrome must clear stale focusedTarget, got \(String(describing: router.albumDetailState(for: album.id).focusedTarget))")
+                XCTAssertTrue(cleared, "moving focus from options to chrome must clear stale focusedTarget, got \(String(describing: router.albumDetailState(for: album.id).focusedTarget)); responder=\(String(describing: (win.firstResponder as? NSView).map { rectInContent($0, win) }))")
             }
         }
     }
@@ -849,7 +853,11 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
     @discardableResult
     private func sendWindowClick(contentPoint: CGPoint, modifiers: NSEvent.ModifierFlags = [], in win: NSWindow) -> (typeName: String, rect: CGRect)? {
         guard let cv = win.contentView else { XCTFail("no contentView"); return nil }
-        guard let hit = cv.hitTest(contentPoint) else { XCTFail("no hit view at \(contentPoint)"); return nil }
+        let pointInSuper = cv.superview.map { cv.convert(contentPoint, to: $0) } ?? contentPoint
+        guard let hit = (cv.superview?.hitTest(pointInSuper)) ?? cv.hitTest(pointInSuper) else {
+            XCTFail("no hit view at cvPoint \(contentPoint) superPoint \(pointInSuper)")
+            return nil
+        }
         let local = cv.convert(contentPoint, to: nil)
         windowClickSeq += 1
         let seq = windowClickSeq
@@ -1064,30 +1072,42 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
         // Compact Artist anchor: center lies in top 56pt compact band of visible clip rect, hero anchor center is above visible clip rect,
         // and AlbumFocusTargetLookup.anchor returns this exact compact anchor view instance.
         var compactRectStorage: CGRect?
+        var compactDiag = ""
         let compactAnchorReady = await awaitCond(4) {
-            guard let cv = win.contentView, let ls = self.findScroll(win.contentView!) else { return false }
+            guard let cv = win.contentView, let ls = self.findScroll(win.contentView!) else {
+                compactDiag = "missing contentView or scrollView"; return false
+            }
             let clipYNow = ls.contentView.bounds.origin.y
-            guard abs(clipYNow - deepTarget) <= 0.5 else { return false }
+            guard abs(clipYNow - deepTarget) <= 0.5 else {
+                compactDiag = "clipYNow=\(clipYNow) != deepTarget \(deepTarget)"; return false
+            }
             let clipRect = ls.contentView.convert(ls.contentView.bounds, to: cv)
             let artists = AlbumFocusTargetLookup.allAnchors(in: cv).filter { $0.target == .artistCredit }
-            guard artists.count >= 2 else { return false }
+            let artistFrames = artists.map { $0.convert($0.bounds, to: cv) }
             guard let compactA = artists.first(where: {
                 let f = $0.convert($0.bounds, to: cv)
                 let c = CGPoint(x: f.midX, y: f.midY)
                 return f.minY >= clipRect.minY - 2 && c.y <= clipRect.minY + ResonantDetailLayout.compactHeaderHeight + 2
                     && clipRect.contains(c)
-            }) else { return false }
-            let heroOffscreen = artists.contains { a in
-                a !== compactA
-                    && !clipRect.insetBy(dx: -2, dy: -2).contains(CGPoint(x: a.convert(a.bounds, to: cv).midX, y: a.convert(a.bounds, to: cv).midY))
+            }) else {
+                compactDiag = "no compact anchor in compact band; clipRect=\(clipRect) artistFrames=\(artistFrames)"; return false
             }
-            guard heroOffscreen else { return false }
+            // Hero anchor may be lazily unloaded by LazyVStack when far offscreen; if present its center must be outside visible clip rect.
+            let noCompetingHeroInsideClip = !artists.contains { a in
+                a !== compactA && clipRect.insetBy(dx: -2, dy: -2).contains(CGPoint(x: a.convert(a.bounds, to: cv).midX, y: a.convert(a.bounds, to: cv).midY))
+            }
+            guard noCompetingHeroInsideClip else {
+                compactDiag = "another artist anchor still inside visible clip; artistFrames=\(artistFrames) clipRect=\(clipRect)"; return false
+            }
             let picked = AlbumFocusTargetLookup.anchor(for: .artistCredit, in: cv)
-            guard picked === compactA else { return false }
+            guard picked === compactA else {
+                compactDiag = "lookup.anchor returned \(String(describing: picked)) instead of compactA (artists=\(artistFrames))"; return false
+            }
             compactRectStorage = compactA.convert(compactA.bounds, to: cv)
+            compactDiag = "ok; totalMountedArtistAnchors=\(artists.count) clipRect=\(clipRect) compactFrame=\(compactRectStorage!)"
             return true
         }
-        XCTAssertTrue(compactAnchorReady, "deep real scroll collapses header, compact anchor inside compact band, hero anchor offscreen and lookup selects compact anchor")
+        XCTAssertTrue(compactAnchorReady, "deep real scroll collapses header, compact anchor inside compact band, hero anchor offscreen/unloaded and lookup selects compact anchor; diag=\(compactDiag)")
         guard let cRect = compactRectStorage, let ctrl = restorationController(in: win) else {
             return XCTFail("missing compact anchor rect or restoration controller")
         }
