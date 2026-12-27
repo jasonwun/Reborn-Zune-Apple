@@ -1,8 +1,8 @@
-Product SHA (script commit; Sources identical to aa298f158ac178917d5b38ea093dd72112750bc5): 9e118da8b8a3d7cc6fc896195d97328a02c8bd5a
-Command: python3 reports/screenshots/album-102/tools/run_mutations_r6.py --windowless-only --log-dir reports/screenshots/album-102/logs/r10/mutations-windowless --product-sha 9e118da8b8a3d7cc6fc896195d97328a02c8bd5a
-Exit: 0; warm-up build exit 0 in 3.93s before mutant loop; 15/15 killed, 0 timeouts
+Product SHA: 10f800aec4a2daa57c38679d332d93099063d2ea
+Command: python3 reports/screenshots/album-102/tools/run_mutations_r6.py --windowless-only --log-dir reports/screenshots/album-102/logs/r10/mutations-windowless --product-sha 10f800aec4a2daa57c38679d332d93099063d2ea
+Exit: 0; max mutant durationSec 12.66, all timedOut=false, 15/15 killed, 0 survivors, allRestored=True, restoreGreenExit=0
 
-WARMUP BUILD exit=0 timedOut=False durationSec=3.93
+WARMUP BUILD exit=0 timedOut=False durationSec=5.28
 MUTANT availability-concurrent-loader-serialized killed=True rc=1 fails=8 restored=True
 MUTANT availability-cancelled-task-applies-late-result killed=True rc=1 fails=1 restored=True
 MUTANT pending-play-intent-not-recorded killed=True rc=1 fails=7 restored=True

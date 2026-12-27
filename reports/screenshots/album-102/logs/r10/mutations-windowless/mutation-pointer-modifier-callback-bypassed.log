@@ -1,5 +1,5 @@
 Command: swift test --filter AlbumPlaybackSafetyAndLoaderWindowlessTests/testPointerSelectModifiersClosureReceivesExactFlagsWindowless
-Product SHA: 9e118da8b8a3d7cc6fc896195d97328a02c8bd5a
+Product SHA: 10f800aec4a2daa57c38679d332d93099063d2ea
 Building for debugging...
 [1 / 3]
 [2 / 4] RebornZuneCore
@@ -13,18 +13,17 @@ Building for debugging...
  530 |         } else {
 
 [#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
-[10 / 11] RebornZuneCore
 [11 / 12] RebornZuneCoreTests-product
-Build complete! (3.27 sec)
+Build complete! (3.44 sec)
 error: Process '/Applications/Xcode.app/Contents/Developer/usr/bin/xctest -XCTest RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests/testPointerSelectModifiersClosureReceivesExactFlagsWindowless /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/.build/out/Products/Debug/RebornZuneCoreTests.xctest' exited with unexpected signal code 5
-Test Suite 'Selected tests' started at 2026-12-27 05:46:46.668.
-Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-27 05:46:46.668.
-Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' started at 2026-12-27 05:46:46.668.
+Test Suite 'Selected tests' started at 2026-12-27 06:00:29.521.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-27 06:00:29.522.
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' started at 2026-12-27 06:00:29.522.
 Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testPointerSelectModifiersClosureReceivesExactFlagsWindowless]' started.
-/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:560: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testPointerSelectModifiersClosureReceivesExactFlagsWindowless] : XCTAssertEqual failed: ("3") is not equal to ("0") - pointer select uses onSelectModifiers path rather than parameterless onSelect when provided
-/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:561: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testPointerSelectModifiersClosureReceivesExactFlagsWindowless] : XCTAssertEqual failed: ("0") is not equal to ("3")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:561: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testPointerSelectModifiersClosureReceivesExactFlagsWindowless] : XCTAssertEqual failed: ("3") is not equal to ("0") - pointer select uses onSelectModifiers path rather than parameterless onSelect when provided
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:562: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testPointerSelectModifiersClosureReceivesExactFlagsWindowless] : XCTAssertEqual failed: ("0") is not equal to ("3")
 Swift/ContiguousArrayBuffer.swift:695: Fatal error: Index out of range
 Note: Some test targets reported failures:
   - RebornZuneCoreTests (XCTest)
 
-Exit: 1 timedOut=False durationSec=4.5
+Exit: 1 timedOut=False durationSec=4.88

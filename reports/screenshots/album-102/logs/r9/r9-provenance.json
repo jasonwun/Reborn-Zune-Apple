@@ -259,7 +259,7 @@
       "origin": "product-or-test-source-at-code-commit"
     },
     "Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift": {
-      "sha256": "a62e41bd38a4cd825a8da4967d1d10dec0382acce29c93eefd187760fb6d5be3",
+      "sha256": "5e604c6922081dee9b65cd8c40bee18d408223eb63cf4861bdaf4a42979cda4a",
       "kind": "swift",
       "origin": "product-or-test-source-at-code-commit",
       "sha256RefreshedInR10": true
