@@ -1,5 +1,5 @@
 {
-  "productSHA": "3cbc7bcfbdee96112339892f40ee1dc4daf5bf34",
+  "productSHA": "75a17d15ca3099173efbeae677fd68eb3a62c029",
   "runner": "tools/run_mutations_r6.py",
   "scope": "windowless-only",
   "mutantsDeferredToFullWindowedSession": [
@@ -9,7 +9,7 @@
     "menu-item-selection-triggers-focus-restore",
     "escape-monitor-window-scoping-removed"
   ],
-  "durationSec": 71.82,
+  "durationSec": 71.43,
   "mutantCount": 11,
   "killedCount": 11,
   "survivingMutants": [],
@@ -17,13 +17,13 @@
   "restoreGreen": {
     "exitCode": 0,
     "timedOut": false,
-    "durationSec": 5.01,
+    "durationSec": 5.11,
     "xctAssertFailureCount": 0,
     "xctAssertFailures": [],
     "suiteSummaries": [
       "Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds",
-      "Executed 9 tests, with 0 failures (0 unexpected) in 0.086 (0.087) seconds",
-      "Executed 9 tests, with 0 failures (0 unexpected) in 0.086 (0.088) seconds"
+      "Executed 9 tests, with 0 failures (0 unexpected) in 0.087 (0.088) seconds",
+      "Executed 9 tests, with 0 failures (0 unexpected) in 0.087 (0.088) seconds"
     ]
   },
   "results": [
@@ -41,7 +41,7 @@
       "log": "mutation-availability-concurrent-loader-serialized.log",
       "exitCode": 1,
       "timedOut": false,
-      "durationSec": 14.92,
+      "durationSec": 14.8,
       "xctAssertFailureCount": 8,
       "xctAssertFailures": [
         "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:188: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded] : XCTAssertTrue failed - 8 initial workers started before any gate resolves",
@@ -67,10 +67,10 @@
       "log": "mutation-availability-cancelled-task-applies-late-result.log",
       "exitCode": 1,
       "timedOut": false,
-      "durationSec": 5.22,
+      "durationSec": 5.03,
       "xctAssertFailureCount": 1,
       "xctAssertFailures": [
-        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:307: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderCancelDropsResultsVsUncancelledControlWindowless] : XCTAssertTrue failed - cancelled loader tasks must not deliver results after gates resolve; got [\"w3\", \"w0\", \"w2\", \"w1\"]"
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:307: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderCancelDropsResultsVsUncancelledControlWindowless] : XCTAssertTrue failed - cancelled loader tasks must not deliver results after gates resolve; got [\"w3\", \"w2\", \"w1\", \"w0\"]"
       ],
       "suiteSummaries": []
     },
@@ -88,15 +88,15 @@
       "log": "mutation-pending-play-intent-not-recorded.log",
       "exitCode": 1,
       "timedOut": false,
-      "durationSec": 5.48,
+      "durationSec": 4.97,
       "xctAssertFailureCount": 7,
       "xctAssertFailures": [
-        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:552: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing] : XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(\"t5\")\")",
-        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:554: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing] : XCTAssertNotNil failed",
-        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:555: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing] : XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional([\"t5\"])\") - only resolved non-missing target enters immediate start queue while others still pending",
-        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:557: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing] : XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(0)\") - only resolved non-missing target enters immediate start queue so startIndex is 0",
-        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:558: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing] : XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(\"t5\")\")",
-        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:559: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing] : XCTAssertFalse failed - missing track 0 not in start queue"
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:556: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing] : XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(\"t5\")\")",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:558: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing] : XCTAssertNotNil failed",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:559: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing] : XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional([\"t5\"])\") - only resolved non-missing target enters immediate start queue while others still pending",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:561: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing] : XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(0)\") - only resolved non-missing target enters immediate start queue so startIndex is 0",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:562: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing] : XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(\"t5\")\")",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:563: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing] : XCTAssertFalse failed - missing track 0 not in start queue"
       ],
       "suiteSummaries": []
     },
@@ -114,7 +114,7 @@
       "log": "mutation-pending-intent-not-cleared-on-new-start.log",
       "exitCode": 1,
       "timedOut": false,
-      "durationSec": 5.19,
+      "durationSec": 5.14,
       "xctAssertFailureCount": 2,
       "xctAssertFailures": [
         "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:57: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testPendingIntentCancelledByAvailableTrackStartOrReset] : XCTAssertNil failed: \"w0\" - starting available track B must cancel pending intent A",
@@ -136,7 +136,7 @@
       "log": "mutation-missing-tracks-included-in-play-queue.log",
       "exitCode": 1,
       "timedOut": false,
-      "durationSec": 5.13,
+      "durationSec": 4.99,
       "xctAssertFailureCount": 5,
       "xctAssertFailures": [
         "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:76: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testBulkPlayableQueueOrderAndMissingPendingExclusion] : XCTAssertEqual failed: (\"[\"w0\", \"w1\", \"w2\", \"w3\", \"w4\", \"w5\"]\") is not equal to (\"[\"w1\", \"w2\", \"w3\", \"w4\", \"w5\"]\") - first missing track excluded; remaining available tracks keep original order",
@@ -161,7 +161,7 @@
       "log": "mutation-bulk-queue-includes-unresolved-pending.log",
       "exitCode": 1,
       "timedOut": false,
-      "durationSec": 5.18,
+      "durationSec": 5.16,
       "xctAssertFailureCount": 1,
       "xctAssertFailures": [
         "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:98: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testBulkPlayableQueueOrderAndMissingPendingExclusion] : XCTAssertEqual failed: (\"[\"w0\", \"w1\", \"w3\", \"w4\", \"w5\"]\") is not equal to (\"[\"w0\", \"w3\"]\") - immediate bulk queue excludes both confirmed missing and unresolved pending tracks, preserving available order"
@@ -182,7 +182,7 @@
       "log": "mutation-loader-ignores-concurrency-cap.log",
       "exitCode": 1,
       "timedOut": false,
-      "durationSec": 5.06,
+      "durationSec": 5.09,
       "xctAssertFailureCount": 3,
       "xctAssertFailures": [
         "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:190: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded] : XCTAssertEqual failed: (\"24\") is not equal to (\"8\") - at most 8 concurrent provider checks in flight; peak=24",
@@ -205,7 +205,7 @@
       "log": "mutation-title-pointer-blocks-pending-intent-like-menu.log",
       "exitCode": 1,
       "timedOut": false,
-      "durationSec": 5.15,
+      "durationSec": 5.2,
       "xctAssertFailureCount": 1,
       "xctAssertFailures": [
         "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:273: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testTitleDirectPlayRuleSharedTruthTableWindowless] : XCTAssertFalse failed - pending track with pending intent allowed must route plain title pointer/Return/double to onPlay deferral"
@@ -226,7 +226,7 @@
       "log": "mutation-restoration-abort-commits-unverified-state.log",
       "exitCode": 1,
       "timedOut": false,
-      "durationSec": 5.28,
+      "durationSec": 5.38,
       "xctAssertFailureCount": 2,
       "xctAssertFailures": [
         "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:268: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testControllerBudgetExhaustionDoesNotCommitPartialStateWindowless] : XCTAssertTrue failed - termination was via abort/timeout budget",
@@ -248,7 +248,7 @@
       "log": "mutation-menu-shift-f10-autorepeat-guard-removed.log",
       "exitCode": 1,
       "timedOut": false,
-      "durationSec": 5.0,
+      "durationSec": 5.31,
       "xctAssertFailureCount": 1,
       "xctAssertFailures": [
         "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1121: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testShiftF10MonitorPredicateRejectsAutoRepeatAndForeignWindow] : XCTAssertFalse failed - isARepeat Shift+F10 must be ignored"
@@ -269,10 +269,10 @@
       "log": "mutation-menu-isOpen-deferred-clear-generation-removed.log",
       "exitCode": 1,
       "timedOut": false,
-      "durationSec": 5.19,
+      "durationSec": 5.25,
       "xctAssertFailureCount": 1,
       "xctAssertFailures": [
-        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:588: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testMenuPresentationIsOpenSurvivesImmediateSecondPresentation] : XCTAssertTrue failed - an earlier menu's deferred isOpen=false clear must not clear a newly presented menu's isOpen"
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:592: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testMenuPresentationIsOpenSurvivesImmediateSecondPresentation] : XCTAssertTrue failed - an earlier menu's deferred isOpen=false clear must not clear a newly presented menu's isOpen"
       ],
       "suiteSummaries": []
     }

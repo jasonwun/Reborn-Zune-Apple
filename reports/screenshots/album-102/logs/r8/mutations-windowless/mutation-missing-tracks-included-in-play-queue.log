@@ -1,29 +1,29 @@
 Command: swift test --filter AlbumPlaybackSafetyAndLoaderWindowlessTests/testBulkPlayableQueueOrderAndMissingPendingExclusion
-Product SHA: 3cbc7bcfbdee96112339892f40ee1dc4daf5bf34
+Product SHA: 75a17d15ca3099173efbeae677fd68eb3a62c029
 Building for debugging...
 [1 / 3]
 [2 / 4] RebornZuneCore
 [4 / 6] RebornZuneCore
 [9 / 10] RebornZuneCore
 [10 / 11] RebornZuneCoreTests-product
-Build complete! (3.59 sec)
-Test Suite 'Selected tests' started at 2026-12-27 03:37:49.508.
-Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-27 03:37:49.508.
-Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' started at 2026-12-27 03:37:49.508.
+Build complete! (3.46 sec)
+Test Suite 'Selected tests' started at 2026-12-27 04:01:14.688.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-27 04:01:14.689.
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' started at 2026-12-27 04:01:14.689.
 Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testBulkPlayableQueueOrderAndMissingPendingExclusion]' started.
 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:76: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testBulkPlayableQueueOrderAndMissingPendingExclusion] : XCTAssertEqual failed: ("["w0", "w1", "w2", "w3", "w4", "w5"]") is not equal to ("["w1", "w2", "w3", "w4", "w5"]") - first missing track excluded; remaining available tracks keep original order
 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:80: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testBulkPlayableQueueOrderAndMissingPendingExclusion] : XCTAssertEqual failed: ("["w0", "w1", "w2", "w3", "w4", "w5"]") is not equal to ("["w1", "w2", "w3", "w4", "w5"]")
 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:89: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testBulkPlayableQueueOrderAndMissingPendingExclusion] : XCTAssertEqual failed: ("["w0", "w1", "w2", "w3", "w4", "w5"]") is not equal to ("["w0", "w1", "w2", "w4", "w5"]") - middle missing track excluded with relative available order preserved
 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:98: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testBulkPlayableQueueOrderAndMissingPendingExclusion] : XCTAssertEqual failed: ("["w0", "w1", "w2", "w3", "w4", "w5"]") is not equal to ("["w0", "w3"]") - immediate bulk queue excludes both confirmed missing and unresolved pending tracks, preserving available order
 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:104: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testBulkPlayableQueueOrderAndMissingPendingExclusion] : XCTAssertTrue failed - all-missing playable queue must be empty
-Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testBulkPlayableQueueOrderAndMissingPendingExclusion]' failed (0.233 seconds).
-Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' failed at 2026-12-27 03:37:49.741.
-	 Executed 1 test, with 5 failures (0 unexpected) in 0.233 (0.233) seconds
-Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-27 03:37:49.741.
-	 Executed 1 test, with 5 failures (0 unexpected) in 0.233 (0.233) seconds
-Test Suite 'Selected tests' failed at 2026-12-27 03:37:49.741.
-	 Executed 1 test, with 5 failures (0 unexpected) in 0.233 (0.234) seconds
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testBulkPlayableQueueOrderAndMissingPendingExclusion]' failed (0.232 seconds).
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' failed at 2026-12-27 04:01:14.921.
+	 Executed 1 test, with 5 failures (0 unexpected) in 0.232 (0.232) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-27 04:01:14.921.
+	 Executed 1 test, with 5 failures (0 unexpected) in 0.232 (0.232) seconds
+Test Suite 'Selected tests' failed at 2026-12-27 04:01:14.921.
+	 Executed 1 test, with 5 failures (0 unexpected) in 0.232 (0.233) seconds
 Note: Some test targets reported failures:
   - RebornZuneCoreTests (XCTest)
 
-Exit: 1 timedOut=False durationSec=5.13
+Exit: 1 timedOut=False durationSec=4.99

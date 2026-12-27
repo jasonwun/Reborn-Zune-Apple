@@ -1,14 +1,16 @@
-Product SHA: 3cbc7bcfbdee96112339892f40ee1dc4daf5bf34
+Product SHA: 75a17d15ca3099173efbeae677fd68eb3a62c029
 Command: xcodebuild -project RebornZune.xcodeproj -scheme RebornZune-macOS -destination 'platform=macOS' build
 Environment: local non-intrusive (no window ordered on screen, no NSEvent injection, no app activation, no pointer move)
-Exit: 0
-Incremental compile-only build summary (key lines extracted verbatim from xcodebuild output; full log not duplicated)
-2026-12-27 03:38:47.635 xcodebuild[22053:304698645]  iOSSimulator: [SimServiceContext sharedServiceContextForDeveloperDir:error:] returned nil (Error Domain=DVTCoreSimulatorAdditionsErrorDomain Code=3 "CoreSimulator is out of date. Current version (1174.21.0) is older than build version (1215.3.0)." UserInfo={NSLocalizedDescription=CoreSimulator is out of date. Current version (1174.21.0) is older than build version (1215.3.0).}). Simulator device support disabled.
+Exit: 0; result verified via grep of full xcodebuild output
+Incremental compile-only build (Swift compile lines and result below)
+[debug]: Compiling plugin to executable at /Users/yjd/Library/Developer/Xcode/DerivedData/RebornZune-gkhubhefybrupabflqtficnvrepu/Build/Products/PluginExecutables/MetalCompilerPlugin
+SwiftCompile normal arm64 Compiling\ ResonantTrackRow.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/ResonantTrackRow.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
 SwiftCompile normal arm64 Compiling\ AlbumRestoration.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/Screens/AlbumRestoration.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
 SwiftCompile normal arm64 Compiling\ AlbumActionMenu.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/Screens/AlbumActionMenu.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
 SwiftCompile normal arm64 Compiling\ AlbumAvailability.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/Screens/AlbumAvailability.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
 SwiftDriverJobDiscovery normal arm64 Compiling AlbumAvailability.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
 SwiftDriverJobDiscovery normal arm64 Compiling AlbumRestoration.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
 SwiftDriverJobDiscovery normal arm64 Compiling AlbumActionMenu.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+SwiftDriverJobDiscovery normal arm64 Compiling ResonantTrackRow.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
 ** BUILD SUCCEEDED **
 

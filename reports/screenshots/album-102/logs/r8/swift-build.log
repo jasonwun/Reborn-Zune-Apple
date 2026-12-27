@@ -1,4 +1,4 @@
-Product SHA: 3cbc7bcfbdee96112339892f40ee1dc4daf5bf34
+Product SHA: 75a17d15ca3099173efbeae677fd68eb3a62c029
 Command: swift build
 Environment: local non-intrusive (no window ordered on screen, no NSEvent injection, no app activation, no pointer move)
 Exit: 0
@@ -6,6 +6,6 @@ Building for debugging...
 [14 / 27] RebornZuneCore_RebornZuneCore
 [20 / 29] RebornZuneCore
 [25 / 34] RebornZuneCore
-[32 / 33] RebornZuneCore
-Build complete! (3.11 sec)
+[33 / 33] RebornZuneCore-product
+Build complete! (3.09 sec)
 

@@ -1,25 +1,25 @@
 Command: swift test --filter AlbumPlaybackSafetyAndLoaderWindowlessTests/testTitleDirectPlayRuleSharedTruthTableWindowless
-Product SHA: 3cbc7bcfbdee96112339892f40ee1dc4daf5bf34
+Product SHA: 75a17d15ca3099173efbeae677fd68eb3a62c029
 Building for debugging...
 [1 / 3]
 [2 / 4] RebornZuneCore
 [5 / 7] RebornZuneCore
 [10 / 11] RebornZuneCore
 [11 / 12] RebornZuneCoreTests-product
-Build complete! (3.58 sec)
-Test Suite 'Selected tests' started at 2026-12-27 03:38:04.900.
-Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-27 03:38:04.901.
-Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' started at 2026-12-27 03:38:04.901.
+Build complete! (3.66 sec)
+Test Suite 'Selected tests' started at 2026-12-27 04:01:30.148.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-27 04:01:30.149.
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' started at 2026-12-27 04:01:30.149.
 Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testTitleDirectPlayRuleSharedTruthTableWindowless]' started.
 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:273: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testTitleDirectPlayRuleSharedTruthTableWindowless] : XCTAssertFalse failed - pending track with pending intent allowed must route plain title pointer/Return/double to onPlay deferral
-Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testTitleDirectPlayRuleSharedTruthTableWindowless]' failed (0.232 seconds).
-Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' failed at 2026-12-27 03:38:05.132.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.232 (0.232) seconds
-Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-27 03:38:05.132.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.232 (0.232) seconds
-Test Suite 'Selected tests' failed at 2026-12-27 03:38:05.132.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.232 (0.233) seconds
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testTitleDirectPlayRuleSharedTruthTableWindowless]' failed (0.236 seconds).
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' failed at 2026-12-27 04:01:30.385.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.236 (0.236) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-27 04:01:30.385.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.236 (0.236) seconds
+Test Suite 'Selected tests' failed at 2026-12-27 04:01:30.385.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.236 (0.237) seconds
 Note: Some test targets reported failures:
   - RebornZuneCoreTests (XCTest)
 
-Exit: 1 timedOut=False durationSec=5.15
+Exit: 1 timedOut=False durationSec=5.2
