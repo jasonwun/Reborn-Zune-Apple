@@ -189,10 +189,11 @@
       "origin": "committed-portable-script-or-tool"
     },
     "tools/run_mutations_r6.py": {
-      "sha256": "75851e60a9ad67c5344ac15b552b326e7f089537c8983257dc865939016aeb22",
+      "sha256": "436b46d443e93c2729cd95af3977bea556d0d3e5d401d60a9a5df6760a76ccd5",
       "kind": "py",
       "origin": "committed-portable-script-or-tool",
-      "sha256RefreshedInR7": true
+      "sha256RefreshedInR7": true,
+      "sha256RefreshedInR8": true
     },
     "tools/verify_album_native.py": {
       "sha256": "0479172e9c0b4f524347d3ab4ab1de3b3909b9a3a980ae442af377982a701af0",
