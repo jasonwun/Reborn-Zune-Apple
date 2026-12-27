@@ -53,6 +53,7 @@ MUTANTS = [
         "old": "                let value = await provider(track)\n                if Task.isCancelled { return }",
         "new": "                let value = await provider(track)",
         "filters": [f"{R6_TEST}/testAvailabilityLoaderCancelDropsLateInFlightResults"],
+        "windowlessFilters": [f"{R6_TEST}/testAvailabilityLoaderCancelDropsLateInFlightResults"],
         "behavior": "Cancelled availability loads discard late in-flight results.",
     },
     {
@@ -62,6 +63,7 @@ MUTANTS = [
         "new": "            return .deferUntilAvailable",
         "filters": [f"{R6_TEST}/testPendingTrackReturnDefersUntilAvailableAndPlaysOnce",
                     f"{R6_TEST}/testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing"],
+        "windowlessFilters": [f"{R6_TEST}/testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing"],
         "behavior": "Pending play intent is recorded and executed once availability resolves .available.",
     },
     {
@@ -70,6 +72,7 @@ MUTANTS = [
         "old": "        return tracks.filter { !isMissing($0.id) }",
         "new": "        return tracks",
         "filters": [f"{R6_TEST}/testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing"],
+        "windowlessFilters": [f"{R6_TEST}/testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing"],
         "behavior": "Confirmed missing tracks are excluded from Album playback queues.",
     },
     {
@@ -115,6 +118,7 @@ MUTANTS = [
         "new": "        guard rowFocused,",
         "filters": [f"AlbumActionAndTitleHitTests/testShiftF10MonitorPredicateRejectsAutoRepeatAndForeignWindow",
                     "AlbumActionAndTitleHitTests/testShiftF10AutoRepeatIgnoredAndMenuPresentGuardedWhileOpen"],
+        "windowlessFilters": [f"AlbumActionAndTitleHitTests/testShiftF10MonitorPredicateRejectsAutoRepeatAndForeignWindow"],
         "behavior": "Shift+F10 key auto-repeat is rejected by the key monitor predicate.",
     },
     {
@@ -139,6 +143,7 @@ MUTANTS = [
         "old": "            guard self.generation == closingGeneration else { return }\n",
         "new": "",
         "filters": [f"{R6_TEST}/testMenuPresentationIsOpenSurvivesImmediateSecondPresentation"],
+        "windowlessFilters": [f"{R6_TEST}/testMenuPresentationIsOpenSurvivesImmediateSecondPresentation"],
         "behavior": "An earlier menu's deferred isOpen=false clear is generation-guarded and cannot clear a newer menu's isOpen.",
     },
     {
@@ -162,6 +167,7 @@ def main():
     ap.add_argument("--timeout-per-mutant", type=int, default=240)
     ap.add_argument("--restore-timeout", type=int, default=600)
     ap.add_argument("--product-sha", default=None)
+    ap.add_argument("--windowless-only", action="store_true", help="Run only mutants with pure windowless test filters (no NSWindow shown, no event injection)")
     args = ap.parse_args()
 
     root = pathlib.Path(subprocess.check_output(
@@ -171,14 +177,16 @@ def main():
     sha = args.product_sha or subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=root, text=True, timeout=10).strip()
 
-    for m in MUTANTS:
+    selected_mutants = [m for m in MUTANTS if not args.windowless_only or m.get("windowlessFilters")]
+    deferred = [m["id"] for m in MUTANTS if m not in selected_mutants]
+    for m in selected_mutants:
         txt = (pathlib.Path(subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip()) / m["file"]).read_text()
         if m["old"] not in txt:
             raise SystemExit(f"Preflight pattern missing for mutant {m['id']}; nothing modified")
 
     originals = {}
     sha_before = {}
-    for m in MUTANTS:
+    for m in selected_mutants:
         f = root / m["file"]
         data = f.read_bytes()
         if m["file"] not in originals:
@@ -215,7 +223,7 @@ def main():
         }
 
     try:
-        for m in MUTANTS:
+        for m in selected_mutants:
             target = root / m["file"]
             orig = target.read_text()
             cnt = m.get("count", 1)
@@ -223,9 +231,10 @@ def main():
             modified = orig.replace(m["old"], m["new"], cnt)
             assert modified != orig, f"No change for {m['id']}"
             log_path = log_dir / f"mutation-{m['id']}.log"
+            filters = m["windowlessFilters"] if args.windowless_only else m["filters"]
             target.write_text(modified)
             try:
-                info = run_tests(m["filters"], args.timeout_per_mutant, log_path)
+                info = run_tests(filters, args.timeout_per_mutant, log_path)
             finally:
                 target.write_bytes(originals[m["file"]])
             restored_bytes = target.read_bytes()
@@ -235,7 +244,7 @@ def main():
                       and info["xctAssertFailureCount"] > 0)
             entry = {
                 "id": m["id"], "file": m["file"], "behavior": m["behavior"],
-                "filters": m["filters"], "killed": killed,
+                "filters": filters, "killed": killed,
                 "restoredByteIdentical": restored,
                 "sha256Before": sha_before[m["file"]],
                 "sha256AfterRestore": sha256_bytes(restored_bytes),
@@ -245,12 +254,14 @@ def main():
             results.append(entry)
             print(f"MUTANT {m['id']} killed={killed} rc={info['exitCode']} fails={info['xctAssertFailureCount']} restored={restored}", flush=True)
 
-        union_filters = sorted({f for m in MUTANTS for f in m["filters"]})
+        union_filters = sorted({f for m in selected_mutants for f in (m["windowlessFilters"] if args.windowless_only else m["filters"])})
         green_log = log_dir / "mutation-restore-green.log"
         green = run_tests(union_filters, args.restore_timeout, green_log)
         summary = {
             "productSHA": sha,
             "runner": "tools/run_mutations_r6.py",
+            "scope": "windowless-only" if args.windowless_only else "all-windowed-and-pure-requires-isolated-or-CI-session",
+            "mutantsDeferredToFullWindowedSession": deferred,
             "durationSec": round(time.time() - t0, 2),
             "mutantCount": len(results),
             "killedCount": sum(1 for r in results if r["killed"]),

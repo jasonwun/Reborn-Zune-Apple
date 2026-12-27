@@ -810,6 +810,10 @@ final class AlbumActionAndTitleHitTests: XCTestCase {
             charactersIgnoringModifiers: chars, isARepeat: isARepeat, keyCode: keyCode)!
     }
 
+    private func screenFrameFallback(_ w: NSWindow) -> NSRect {
+        w.screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+    }
+
     private func performRealMenuTest(
         _ name: String,
         mode: RealMenuEventDriver.Mode,
@@ -821,16 +825,14 @@ final class AlbumActionAndTitleHitTests: XCTestCase {
             XCTFail("\(name): host window missing", file: file, line: line)
             return RealMenuEventDriver(window: NSWindow(), mode: mode)
         }
-        let screenFrame = activeWindow.screen?.frame ?? NSScreen.main?.frame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
-        let primaryHeight = NSScreen.screens.first?.frame.height ?? screenFrame.height
-        let parkCocoa = CGPoint(x: screenFrame.maxX - 6, y: screenFrame.minY + 6)
-        let parkQuartz = CGPoint(x: parkCocoa.x, y: primaryHeight - parkCocoa.y)
-        let origCursor = CGEvent(source: nil)?.location ?? parkQuartz
-        _ = CGWarpMouseCursorPosition(parkQuartz)
-        if let moveEv = CGEvent(mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: parkQuartz, mouseButton: .left) {
-            moveEv.post(tap: .cghidEventTap)
+        // Keep the test window/menu clear of the current pointer without warping or moving it.
+        let mouseLoc = NSEvent.mouseLocation
+        let sf = activeWindow.frame
+        if abs(mouseLoc.x - (sf.minX + 450)) < 650 && abs(mouseLoc.y - (sf.minY + 80)) < 400 {
+            let vis = activeWindow.screen?.visibleFrame ?? screenFrameFallback(activeWindow)
+            let rightOriginX = max(sf.minX, vis.maxX - sf.width - 24)
+            activeWindow.setFrameOrigin(NSPoint(x: rightOriginX, y: min(max(vis.minY + 80, sf.minY), vis.maxY - sf.height - 24)))
         }
-        defer { _ = CGWarpMouseCursorPosition(origCursor) }
 
         let driver = RealMenuEventDriver(window: activeWindow, mode: mode)
         guard installRealMenuSpy(driver: driver) else {
@@ -1105,32 +1107,26 @@ final class AlbumActionAndTitleHitTests: XCTestCase {
 
 
     func testShiftF10MonitorPredicateRejectsAutoRepeatAndForeignWindow() throws {
-        let win = NSWindow(
-            contentRect: NSRect(x: 300, y: 300, width: 500, height: 200),
-            styleMask: [.titled], backing: .buffered, defer: false)
-        win.makeKeyAndOrderFront(nil)
-        defer { win.orderOut(nil) }
-        let otherWin = NSWindow(
-            contentRect: NSRect(x: 900, y: 300, width: 400, height: 200),
-            styleMask: [.titled], backing: .buffered, defer: false)
-        defer { otherWin.orderOut(nil) }
-        func ev(_ repeatFlag: Bool, shift: Bool = true, code: UInt16 = 109, w: NSWindow) -> NSEvent {
+        func ev(_ repeatFlag: Bool, shift: Bool = true, code: UInt16 = 109, winNum: Int) -> NSEvent {
             NSEvent.keyEvent(
                 with: .keyDown, location: .zero, modifierFlags: shift ? [.shift] : [],
-                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: w.windowNumber,
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: winNum,
                 context: nil, characters: "\u{F710}", charactersIgnoringModifiers: "\u{F710}",
                 isARepeat: repeatFlag, keyCode: code)!
         }
         XCTAssertTrue(AlbumTextMenuKeyMonitor.shouldInterceptShiftF10(
-            event: ev(false, w: win), monitorWindow: win, rowFocused: true))
+            event: ev(false, winNum: 4101), monitorWindowNumber: 4101, rowFocused: true))
         XCTAssertFalse(AlbumTextMenuKeyMonitor.shouldInterceptShiftF10(
-            event: ev(true, w: win), monitorWindow: win, rowFocused: true),
+            event: ev(true, winNum: 4101), monitorWindowNumber: 4101, rowFocused: true),
             "isARepeat Shift+F10 must be ignored")
         XCTAssertFalse(AlbumTextMenuKeyMonitor.shouldInterceptShiftF10(
-            event: ev(false, w: otherWin), monitorWindow: win, rowFocused: true),
-            "Shift+F10 from another window must not trigger this monitor")
+            event: ev(false, winNum: 4202), monitorWindowNumber: 4101, rowFocused: true),
+            "Shift+F10 from another window number must not trigger this monitor")
         XCTAssertFalse(AlbumTextMenuKeyMonitor.shouldInterceptShiftF10(
-            event: ev(false, shift: false, w: win), monitorWindow: win, rowFocused: true))
+            event: ev(false, shift: false, winNum: 4101), monitorWindowNumber: 4101, rowFocused: true))
+        XCTAssertFalse(AlbumTextMenuKeyMonitor.shouldInterceptShiftF10(
+            event: ev(false, winNum: 4101), monitorWindowNumber: 0, rowFocused: true),
+            "zero/unattached monitor window number never matches")
     }
 
     func testMenuTargetInvokeMarksItemSelectionForCloseDelegate() {

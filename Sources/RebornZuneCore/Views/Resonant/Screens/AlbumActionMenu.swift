@@ -334,13 +334,13 @@ struct AlbumTextMenu: View {
 
 struct AlbumTextMenuKeyMonitor: NSViewRepresentable {
     static func shouldInterceptShiftF10(
-        event: NSEvent, monitorWindow: NSWindow?, rowFocused: Bool
+        event: NSEvent, monitorWindowNumber: Int, rowFocused: Bool
     ) -> Bool {
         guard rowFocused, !event.isARepeat,
               event.type == .keyDown,
               event.keyCode == 109,
               event.modifierFlags.contains(.shift),
-              let monitorWindow, event.window === monitorWindow else { return false }
+              monitorWindowNumber > 0, event.windowNumber == monitorWindowNumber else { return false }
         return true
     }
     let rowFocused: Bool
@@ -373,7 +373,7 @@ struct AlbumTextMenuKeyMonitor: NSViewRepresentable {
     private func install(_ coordinator: Coordinator) {
         coordinator.monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
             guard AlbumTextMenuKeyMonitor.shouldInterceptShiftF10(
-                event: event, monitorWindow: coordinator.view?.window, rowFocused: coordinator.rowFocused)
+                event: event, monitorWindowNumber: coordinator.view?.window?.windowNumber ?? 0, rowFocused: coordinator.rowFocused)
             else { return event }
             MainActor.assumeIsolated { coordinator.action?() }
             return nil
