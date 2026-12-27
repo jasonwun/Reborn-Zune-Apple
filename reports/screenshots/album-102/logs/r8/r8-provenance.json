@@ -230,7 +230,7 @@
       "origin": "product-or-test-source-at-code-commit"
     },
     "Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift": {
-      "sha256": "6654a70fc80d044a686518fc96751475214672c21f51da3b826d8c27ab0b16dc",
+      "sha256": "ce61e2d97ef417bd7d9ec941caa4691d9684aedeefd3c1244a6d96c4c9cebd2f",
       "kind": "swift",
       "origin": "test-source-at-tab-event-fix-commit"
     },
@@ -240,5 +240,5 @@
       "origin": "product-or-test-source-at-code-commit"
     }
   },
-  "testOnlyHeadBeforeEvidence": "cf755d337c179212ff4f634a99a1fc2bbe457204"
+  "testOnlyHeadBeforeEvidence": "f08ba2cb3d6fb84dfa4f910b378d4d0e6c590280"
 }
