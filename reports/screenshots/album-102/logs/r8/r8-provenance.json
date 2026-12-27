@@ -1,8 +1,8 @@
 {
   "productSHA": "3cbc7bcfbdee96112339892f40ee1dc4daf5bf34",
   "branch": "jasonwun/zune-album-102",
-  "note": "Code commit 3cbc7bcfbdee96112339892f40ee1dc4daf5bf34 contains Sources/Tests/Flow-Prototype.html/check_proto.mjs; evidence commit on top touches only reports/screenshots/album-102/ evidence files. Self-hash excluded. Product source entries verified byte-identical to code commit tree.",
-  "fileCount": 45,
+  "note": "Code commit 3cbc7bcfbdee96112339892f40ee1dc4daf5bf34 Sources/Flow-Prototype.html/check_proto.mjs byte-identical to final test-fix head caccfb0cb5168969dcde62b6fac309ba9dfd6392 (verified); testFixCommit changed only AlbumRestorationAndAvailabilityTests.swift. Self-hash excluded.",
+  "fileCount": 47,
   "files": {
     ".github/workflows/ci.yml": {
       "sha256": "64e72a1108c4e3d95e5facba7e6baa8e94fd5df949c10c70e381863acc90f01a",
@@ -228,6 +228,17 @@
       "sha256": "75851e60a9ad67c5344ac15b552b326e7f089537c8983257dc865939016aeb22",
       "kind": "py",
       "origin": "windowless-mutation-summary-or-restore-run"
+    },
+    "Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift": {
+      "sha256": "49e8dfaabf887993248aa6f061e3747c1fe00f77cf13854b12b41f552358c5b9",
+      "kind": "swift",
+      "origin": "test-or-readme-at-final-head"
+    },
+    "Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift": {
+      "sha256": "27c1fa621c59e58196aeafd2916218b1efefe6085f4b2b3d029e484745cf152a",
+      "kind": "swift",
+      "origin": "test-or-readme-at-final-head"
     }
-  }
+  },
+  "testFixCommit": "caccfb0cb5168969dcde62b6fac309ba9dfd6392"
 }
