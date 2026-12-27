@@ -1,0 +1,536 @@
+{
+  "checksVersion": "album-102-r5",
+  "inputKind": "CDP trusted keyboard/mouse input events plus DOM/CSS read-back and Accessibility.getFullAXTree; headless Chrome, no physical hardware input",
+  "passed": 14,
+  "failed": 21,
+  "focusReturnRecords": [
+    {
+      "entry": "shift+F10-title",
+      "menuOpened": true,
+      "fullKeyDownAndKeyUpSent": true,
+      "arrowMovedToIndex": 1,
+      "closedByEsc": true,
+      "closedByTimeoutOrFallback": false,
+      "focusAfterEsc": {
+        "open": false,
+        "items": [],
+        "activeTag": "rowAction",
+        "activeRow": 1,
+        "routeP": "album"
+      },
+      "ok": false
+    },
+    {
+      "entry": "shift+F10-options",
+      "menuOpened": true,
+      "fullKeyDownAndKeyUpSent": true,
+      "closedByEsc": true,
+      "closedByTimeoutOrFallback": false,
+      "focusAfterEsc": {
+        "open": false,
+        "items": [],
+        "activeTag": "rowAction",
+        "activeRow": 2,
+        "routeP": "album"
+      },
+      "ok": true
+    },
+    {
+      "entry": "right-click-title",
+      "menuOpened": true,
+      "closedByEsc": true,
+      "closedByTimeoutOrFallback": false,
+      "focusAfterEsc": {
+        "open": false,
+        "items": [],
+        "activeTag": "rowAction",
+        "activeRow": 1,
+        "routeP": "album"
+      },
+      "ok": false
+    },
+    {
+      "entry": "right-click-blank",
+      "menuOpened": true,
+      "closedByEsc": true,
+      "closedByTimeoutOrFallback": false,
+      "focusAfterEsc": {
+        "open": false,
+        "items": [],
+        "activeTag": "rowAction",
+        "activeRow": 1,
+        "routeP": "album"
+      },
+      "ok": false
+    },
+    {
+      "entry": "right-click-options",
+      "menuOpened": true,
+      "closedByEsc": true,
+      "closedByTimeoutOrFallback": false,
+      "focusAfterEsc": {
+        "open": false,
+        "items": [],
+        "activeTag": "rowAction",
+        "activeRow": 1,
+        "routeP": "album"
+      },
+      "ok": true
+    }
+  ],
+  "multiSelectRecords": [
+    {
+      "modifiers": "Command (metaKey)",
+      "sequence": [
+        "Command-click title row 0",
+        "Command-click title row 2"
+      ],
+      "size": -1,
+      "selectedRows": [],
+      "selAnchor": null,
+      "has0": false,
+      "has2": false,
+      "marks": [
+        2
+      ],
+      "plays": 0
+    },
+    {
+      "modifiers": "Shift (shiftKey) after body click anchor row 1",
+      "sequence": [
+        "body click row 1 (anchor)",
+        "Shift-click title row 4"
+      ],
+      "size": -1,
+      "selectedRows": [],
+      "selAnchor": null,
+      "marks": [
+        4
+      ],
+      "allRange": false,
+      "plays": 0
+    }
+  ],
+  "titleTypographyRecords": [
+    {
+      "name": "CJK title break chooses balanced optimal cut and never leaves single-character tail",
+      "ok": false,
+      "detail": {}
+    },
+    {
+      "name": "Korean is treated as CJK with weight-300 break rule and Hangul in isCJKText",
+      "ok": false,
+      "detail": {}
+    },
+    {
+      "name": "Latin title breaks only at spaces without mid-word split",
+      "ok": false,
+      "detail": {}
+    },
+    {
+      "name": "Multi-bracket edition split keeps original casing joined by separator",
+      "ok": false,
+      "detail": {}
+    },
+    {
+      "name": "Rendered album title uses rule font weight (300 <=64/104, 200 above, CJK 300)",
+      "ok": true,
+      "detail": [
+        {},
+        {},
+        {}
+      ]
+    },
+    {
+      "name": "Rendered second title line uses onArt.55 secondary color while first line stays ink",
+      "ok": false,
+      "detail": [
+        {},
+        {},
+        {}
+      ]
+    },
+    {
+      "name": "Standalone/inline edition elements carry original-case full edition title/aria-label while display stays lowercase",
+      "ok": false,
+      "detail": [
+        {},
+        {},
+        {}
+      ]
+    },
+    {
+      "name": "Accessibility tree exposes full title label and separate edition element/label",
+      "ok": true,
+      "detail": {
+        "hasTitleLabel": true,
+        "hasEditionLabel": true,
+        "sampleMatches": [
+          "Low Tide Atlas (Deluxe Edition) [2024 Remaster]",
+          "low tide atlas (deluxe",
+          "low tide atlas (deluxe"
+        ]
+      }
+    }
+  ],
+  "results": [
+    {
+      "name": "layout 900x600",
+      "ok": false,
+      "detail": [
+        "row options font 18 != 19",
+        "row options box 83.99995422363281x36 != 84x56",
+        "row options color rgb(226, 223, 220) != #BDB8B1"
+      ]
+    },
+    {
+      "name": "layout 1000x800",
+      "ok": false,
+      "detail": [
+        "row options font 18 != 19",
+        "row options box 84.00001525878906x35.99998474121094 != 84x56",
+        "row options color rgb(226, 223, 220) != #BDB8B1"
+      ]
+    },
+    {
+      "name": "layout 1279x799",
+      "ok": false,
+      "detail": [
+        "row options font 18 != 19",
+        "row options box 84.00005271912023x36.00002956390606 != 84x56",
+        "row options color rgb(226, 223, 220) != #BDB8B1"
+      ]
+    },
+    {
+      "name": "layout 1279x800",
+      "ok": false,
+      "detail": [
+        "row options font 18 != 19",
+        "row options box 84.00005271912023x35.999980773924314 != 84x56",
+        "row options color rgb(226, 223, 220) != #BDB8B1"
+      ]
+    },
+    {
+      "name": "layout 1280x799",
+      "ok": false,
+      "detail": [
+        "row options font 18 != 21",
+        "row options box 84x36 != 84x56",
+        "row options color rgb(226, 223, 220) != #BDB8B1"
+      ]
+    },
+    {
+      "name": "layout 1440x700",
+      "ok": false,
+      "detail": [
+        "row options font 18 != 21",
+        "row options box 84.00003021240003x35.99999725341817 != 84x56",
+        "row options color rgb(226, 223, 220) != #BDB8B1"
+      ]
+    },
+    {
+      "name": "layout 1280x800",
+      "ok": false,
+      "detail": [
+        "row options font 18 != 21",
+        "row options box 84x36 != 84x56",
+        "row options color rgb(226, 223, 220) != #BDB8B1"
+      ]
+    },
+    {
+      "name": "layout 1440x800",
+      "ok": false,
+      "detail": [
+        "row options font 18 != 21",
+        "row options box 84.00003021240003x35.99999725341817 != 84x56",
+        "row options color rgb(226, 223, 220) != #BDB8B1"
+      ]
+    },
+    {
+      "name": "snum single click selects only (0 play)",
+      "ok": true,
+      "detail": {
+        "sel": 1,
+        "plays": 0,
+        "playing": false,
+        "mark": true
+      }
+    },
+    {
+      "name": "snum double click plays exactly once",
+      "ok": true,
+      "detail": {
+        "sel": 1,
+        "plays": 1,
+        "playing": true
+      }
+    },
+    {
+      "name": "title single click inside text plays once",
+      "ok": true,
+      "detail": {
+        "sel": 1,
+        "plays": 1,
+        "playing": true
+      }
+    },
+    {
+      "name": "row right blank click selects only, 0 play",
+      "ok": true,
+      "detail": {
+        "sel": 2,
+        "plays": 0,
+        "playing": false
+      }
+    },
+    {
+      "name": "title double click plays exactly once",
+      "ok": true,
+      "detail": {
+        "sel": 1,
+        "plays": 1,
+        "playing": true
+      }
+    },
+    {
+      "name": "row body double click plays exactly once",
+      "ok": true,
+      "detail": {
+        "sel": 2,
+        "plays": 1,
+        "playing": true
+      }
+    },
+    {
+      "name": "modifier (meta) click on title selects only, 0 play",
+      "ok": true,
+      "detail": {
+        "sel": 1,
+        "plays": 0,
+        "playing": false,
+        "mark": true
+      }
+    },
+    {
+      "name": "modifier (shift) click on title selects only, 0 play",
+      "ok": true,
+      "detail": {
+        "sel": 1,
+        "plays": 0,
+        "playing": false,
+        "mark": true
+      }
+    },
+    {
+      "name": "Album context menu has exact 5 items without playlist removal or go to album",
+      "ok": false,
+      "detail": {
+        "opened": true,
+        "before": {
+          "open": true,
+          "items": [
+            "play now",
+            "play next",
+            "add to queue",
+            "add to playlist",
+            "go to album",
+            "go to artist"
+          ],
+          "activeTag": "option",
+          "activeRow": null,
+          "routeP": "album"
+        }
+      }
+    },
+    {
+      "name": "Menu ArrowDown moves focus among menuitems",
+      "ok": true,
+      "detail": {
+        "afterArrow": 1
+      }
+    },
+    {
+      "name": "Shift+F10 on title + ArrowDown + Esc closes menu and restores exact title focus without leaving Album",
+      "ok": false,
+      "detail": {
+        "after": {
+          "open": false,
+          "items": [],
+          "activeTag": "rowAction",
+          "activeRow": 1,
+          "routeP": "album"
+        },
+        "dismissalMode": "Escape key via CDP; no programmatic dismiss/cancelTracking fallback"
+      }
+    },
+    {
+      "name": "Shift+F10 on options + Esc restores options button focus",
+      "ok": true,
+      "detail": {
+        "after": {
+          "open": false,
+          "items": [],
+          "activeTag": "rowAction",
+          "activeRow": 2,
+          "routeP": "album"
+        },
+        "dismissalMode": "Escape key via CDP; no programmatic dismiss/cancelTracking fallback"
+      }
+    },
+    {
+      "name": "Right-click on title opens menu and Esc restores expected focus origin",
+      "ok": false,
+      "detail": {
+        "opened": true,
+        "closed": true,
+        "after": {
+          "open": false,
+          "items": [],
+          "activeTag": "rowAction",
+          "activeRow": 1,
+          "routeP": "album"
+        },
+        "dismissalMode": "Escape key via CDP; no programmatic dismiss/cancelTracking fallback"
+      }
+    },
+    {
+      "name": "Right-click on blank opens menu and Esc restores expected focus origin",
+      "ok": false,
+      "detail": {
+        "opened": true,
+        "closed": true,
+        "after": {
+          "open": false,
+          "items": [],
+          "activeTag": "rowAction",
+          "activeRow": 1,
+          "routeP": "album"
+        },
+        "dismissalMode": "Escape key via CDP; no programmatic dismiss/cancelTracking fallback"
+      }
+    },
+    {
+      "name": "Right-click on options opens menu and Esc restores expected focus origin",
+      "ok": true,
+      "detail": {
+        "opened": true,
+        "closed": true,
+        "after": {
+          "open": false,
+          "items": [],
+          "activeTag": "rowAction",
+          "activeRow": 1,
+          "routeP": "album"
+        },
+        "dismissalMode": "Escape key via CDP; no programmatic dismiss/cancelTracking fallback"
+      }
+    },
+    {
+      "name": "Return on focused menu item (play now) executes action once and closes menu",
+      "ok": true,
+      "detail": {
+        "playsBefore": 0,
+        "playsAfter": 1,
+        "opened": true,
+        "closed": true
+      }
+    },
+    {
+      "name": "Command-click on two titles accumulates 2 selected rows with 0 playback",
+      "ok": false,
+      "detail": {
+        "size": -1,
+        "selectedRows": [],
+        "selAnchor": null,
+        "has0": false,
+        "has2": false,
+        "marks": [
+          2
+        ],
+        "plays": 0
+      }
+    },
+    {
+      "name": "Shift-click on title selects range from anchor with 0 playback",
+      "ok": false,
+      "detail": {
+        "size": -1,
+        "selectedRows": [],
+        "selAnchor": null,
+        "marks": [
+          4
+        ],
+        "allRange": false,
+        "plays": 0
+      }
+    },
+    {
+      "name": "Option-click on title is not select-only (native Command/Shift rule)",
+      "ok": false,
+      "detail": {
+        "plays": 0,
+        "size": -1
+      }
+    },
+    {
+      "name": "CJK title break chooses balanced optimal cut and never leaves single-character tail",
+      "ok": false,
+      "detail": {}
+    },
+    {
+      "name": "Korean is treated as CJK with weight-300 break rule and Hangul in isCJKText",
+      "ok": false,
+      "detail": {}
+    },
+    {
+      "name": "Latin title breaks only at spaces without mid-word split",
+      "ok": false,
+      "detail": {}
+    },
+    {
+      "name": "Multi-bracket edition split keeps original casing joined by separator",
+      "ok": false,
+      "detail": {}
+    },
+    {
+      "name": "Rendered album title uses rule font weight (300 <=64/104, 200 above, CJK 300)",
+      "ok": true,
+      "detail": [
+        {},
+        {},
+        {}
+      ]
+    },
+    {
+      "name": "Rendered second title line uses onArt.55 secondary color while first line stays ink",
+      "ok": false,
+      "detail": [
+        {},
+        {},
+        {}
+      ]
+    },
+    {
+      "name": "Standalone/inline edition elements carry original-case full edition title/aria-label while display stays lowercase",
+      "ok": false,
+      "detail": [
+        {},
+        {},
+        {}
+      ]
+    },
+    {
+      "name": "Accessibility tree exposes full title label and separate edition element/label",
+      "ok": true,
+      "detail": {
+        "hasTitleLabel": true,
+        "hasEditionLabel": true,
+        "sampleMatches": [
+          "Low Tide Atlas (Deluxe Edition) [2024 Remaster]",
+          "low tide atlas (deluxe",
+          "low tide atlas (deluxe"
+        ]
+      }
+    }
+  ]
+}

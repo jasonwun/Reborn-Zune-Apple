@@ -1,0 +1,43 @@
+Product base SHA: cd0cf3bd119fa05a33ffd885eb7fbce1e2d73c6b
+Mutation: compact-header-omits-artist-link — remove Artist link from collapsed sticky header
+Exit: 1 timedOut=False
+
+Test Suite 'Selected tests' started at 2026-12-26 21:40:07.907.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-26 21:40:07.907.
+Test Suite 'AlbumActionAndTitleHitTests' started at 2026-12-26 21:40:07.907.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumCompactHeaderContainsWorkingArtistLink]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1672: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumCompactHeaderContainsWorkingArtistLink] : XCTAssertTrue failed - collapsed compact header body contains Artist link button for Wayne Holloway
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1677: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumCompactHeaderContainsWorkingArtistLink] : XCTAssertEqual failed: ("[]") is not equal to ("["Wayne Holloway"]") - compact Artist link invokes album Artist navigation
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumCompactHeaderContainsWorkingArtistLink]' failed (0.220 seconds).
+Test Suite 'AlbumActionAndTitleHitTests' failed at 2026-12-26 21:40:08.127.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.220 (0.220) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-26 21:40:08.127.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.220 (0.220) seconds
+Test Suite 'Selected tests' failed at 2026-12-26 21:40:08.127.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.220 (0.221) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)
+Building for debugging...
+[1 / 3]
+[2 / 4] RebornZuneCore
+[5 / 7] RebornZuneCore
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/ResonantTrackRow.swift:433:13: warning: no calls to throwing functions occur within 'try' expression [#UnnecessaryEffectMarker]
+ 431 |         guard request > 0 else { return }
+ 432 |         if variant != .album {
+ 433 |             try? await Task.yield()
+     |             `- warning: no calls to throwing functions occur within 'try' expression [#UnnecessaryEffectMarker]
+ 434 |             guard !Task.isCancelled else { return }
+ 435 |             focused = true
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/ResonantTrackRow.swift:634:51: warning: converting non-Sendable function value to '@MainActor @Sendable @convention(block) () -> Void' may introduce data races
+ 632 |                 }
+ 633 |                 applyPrior()
+ 634 |                 DispatchQueue.main.async(execute: applyPrior)
+     |                                                   `- warning: converting non-Sendable function value to '@MainActor @Sendable @convention(block) () -> Void' may introduce data races
+ 635 |                 return
+ 636 |             }
+
+[#UnnecessaryEffectMarker]: <https://docs.swift.org/compiler/documentation/diagnostics/unnecessary-effect-marker>
+[10 / 11] RebornZuneCore
+[11 / 12] RebornZuneCoreTests-product
+Build complete! (3.65 sec)

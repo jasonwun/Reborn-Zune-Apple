@@ -1,0 +1,1071 @@
+{
+  "checksVersion": "album-102-r5",
+  "inputKind": "CDP trusted keyboard/mouse input events plus DOM/CSS read-back and Accessibility.getFullAXTree; headless Chrome, no physical hardware input",
+  "passed": 35,
+  "failed": 0,
+  "focusReturnRecords": [
+    {
+      "entry": "shift+F10-title",
+      "menuOpened": true,
+      "fullKeyDownAndKeyUpSent": true,
+      "arrowMovedToIndex": 1,
+      "closedByEsc": true,
+      "closedByTimeoutOrFallback": false,
+      "focusAfterEsc": {
+        "open": false,
+        "items": [],
+        "activeTag": "title ell",
+        "activeRow": 1,
+        "routeP": "album"
+      },
+      "ok": true
+    },
+    {
+      "entry": "shift+F10-options",
+      "menuOpened": true,
+      "fullKeyDownAndKeyUpSent": true,
+      "closedByEsc": true,
+      "closedByTimeoutOrFallback": false,
+      "focusAfterEsc": {
+        "open": false,
+        "items": [],
+        "activeTag": "rowAction",
+        "activeRow": 2,
+        "routeP": "album"
+      },
+      "ok": true
+    },
+    {
+      "entry": "right-click-title",
+      "menuOpened": true,
+      "closedByEsc": true,
+      "closedByTimeoutOrFallback": false,
+      "focusAfterEsc": {
+        "open": false,
+        "items": [],
+        "activeTag": "title ell",
+        "activeRow": 1,
+        "routeP": "album"
+      },
+      "ok": true
+    },
+    {
+      "entry": "right-click-blank",
+      "menuOpened": true,
+      "closedByEsc": true,
+      "closedByTimeoutOrFallback": false,
+      "focusAfterEsc": {
+        "open": false,
+        "items": [],
+        "activeTag": "title ell",
+        "activeRow": 1,
+        "routeP": "album"
+      },
+      "ok": true
+    },
+    {
+      "entry": "right-click-options",
+      "menuOpened": true,
+      "closedByEsc": true,
+      "closedByTimeoutOrFallback": false,
+      "focusAfterEsc": {
+        "open": false,
+        "items": [],
+        "activeTag": "rowAction",
+        "activeRow": 1,
+        "routeP": "album"
+      },
+      "ok": true
+    }
+  ],
+  "multiSelectRecords": [
+    {
+      "modifiers": "Command (metaKey)",
+      "sequence": [
+        "Command-click title row 0",
+        "Command-click title row 2"
+      ],
+      "size": 2,
+      "selectedRows": [
+        0,
+        2
+      ],
+      "selAnchor": null,
+      "has0": true,
+      "has2": true,
+      "marks": [
+        0,
+        2
+      ],
+      "plays": 0
+    },
+    {
+      "modifiers": "Shift (shiftKey) after body click anchor row 1",
+      "sequence": [
+        "body click row 1 (anchor)",
+        "Shift-click title row 4"
+      ],
+      "size": 4,
+      "selectedRows": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "selAnchor": 1,
+      "marks": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "allRange": true,
+      "plays": 0
+    }
+  ],
+  "titleTypographyRecords": [
+    {
+      "name": "CJK title break chooses balanced optimal cut and never leaves single-character tail",
+      "ok": true,
+      "detail": {
+        "lines": [
+          "潮汐与灯塔之间的漫长夏天和",
+          "海边来信在港口尽头缓缓落下"
+        ]
+      }
+    },
+    {
+      "name": "Korean is treated as CJK with weight-300 break rule and Hangul in isCJKText",
+      "ok": true,
+      "detail": {
+        "koreanIsCJK": true,
+        "koreanLines": [
+          "한국어 앨범 제목",
+          "긴 이름 테스트"
+        ]
+      }
+    },
+    {
+      "name": "Latin title breaks only at spaces without mid-word split",
+      "ok": true,
+      "detail": {
+        "latinLines": [
+          "the unbearable lightness",
+          "of being awake at dawn"
+        ]
+      }
+    },
+    {
+      "name": "Multi-bracket edition split keeps original casing joined by separator",
+      "ok": true,
+      "detail": {
+        "split": {
+          "main": "Low Tide Atlas",
+          "edition": "Deluxe Edition · 2024 Remaster"
+        }
+      }
+    },
+    {
+      "name": "Rendered album title uses rule font weight (300 <=64/104, 200 above, CJK 300)",
+      "ok": true,
+      "detail": [
+        {
+          "size": 44,
+          "fw": 300,
+          "expected": 300
+        },
+        {
+          "size": 80,
+          "fw": 300,
+          "expected": 300
+        },
+        {
+          "size": 80,
+          "fw": 300,
+          "expected": 300
+        }
+      ]
+    },
+    {
+      "name": "Rendered second title line uses onArt.55 secondary color while first line stays ink",
+      "ok": true,
+      "detail": [
+        {
+          "lines": 2,
+          "c0": "rgb(244, 241, 236)",
+          "c1": "rgba(244, 241, 236, 0.55)"
+        },
+        {
+          "lines": 2,
+          "c0": "rgb(244, 241, 236)",
+          "c1": "rgba(244, 241, 236, 0.55)"
+        },
+        {
+          "lines": 2,
+          "c0": "rgb(244, 241, 236)",
+          "c1": "rgba(244, 241, 236, 0.55)"
+        }
+      ]
+    },
+    {
+      "name": "Standalone/inline edition elements carry original-case full edition title/aria-label while display stays lowercase",
+      "ok": true,
+      "detail": [
+        {
+          "edTitle": null,
+          "edAria": null,
+          "edText": null,
+          "iedTitle": null,
+          "iedAria": null
+        },
+        {
+          "edTitle": "Deluxe Edition · 2024 Remaster",
+          "edAria": "Deluxe Edition · 2024 Remaster",
+          "edText": "deluxe edition · 2024 remaster",
+          "iedTitle": null,
+          "iedAria": null
+        },
+        {
+          "edTitle": "Deluxe Edition · 2024 Remaster",
+          "edAria": "Deluxe Edition · 2024 Remaster",
+          "edText": "deluxe edition · 2024 remaster",
+          "iedTitle": null,
+          "iedAria": null
+        }
+      ]
+    },
+    {
+      "name": "Accessibility tree exposes full title label and separate edition element/label",
+      "ok": true,
+      "detail": {
+        "hasTitleLabel": true,
+        "hasEditionLabel": true,
+        "sampleMatches": [
+          "Low Tide Atlas (Deluxe Edition) [2024 Remaster]",
+          "Deluxe Edition · 2024 Remaster",
+          "deluxe edition · 2024 remaster",
+          "deluxe edition · 2024 remaster"
+        ]
+      }
+    }
+  ],
+  "results": [
+    {
+      "name": "layout 900x600",
+      "ok": true,
+      "detail": {
+        "rowHeights": [
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56
+        ],
+        "titleFs": 24,
+        "titleLh": "26px",
+        "titleW": 77.859375,
+        "rowOpt": {
+          "fs": 19,
+          "w": 84,
+          "h": 56,
+          "color": "rgb(189, 184, 177)",
+          "sw": 84,
+          "cw": 84
+        },
+        "ops": [
+          [
+            "play album",
+            17,
+            36,
+            99.7
+          ],
+          [
+            "shuffle",
+            19,
+            36,
+            44.7
+          ],
+          [
+            "add to queue",
+            19,
+            36,
+            84.2
+          ],
+          [
+            "add to playlist",
+            19,
+            36,
+            100
+          ]
+        ],
+        "fifthBottom": 528,
+        "mpTop": 528
+      }
+    },
+    {
+      "name": "layout 1000x800",
+      "ok": true,
+      "detail": {
+        "rowHeights": [
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56
+        ],
+        "titleFs": 24,
+        "titleLh": "26px",
+        "titleW": 77.859375,
+        "rowOpt": {
+          "fs": 19,
+          "w": 84,
+          "h": 56,
+          "color": "rgb(189, 184, 177)",
+          "sw": 84,
+          "cw": 84
+        },
+        "ops": [
+          [
+            "play album",
+            17,
+            36,
+            99.7
+          ],
+          [
+            "shuffle",
+            19,
+            36,
+            44.7
+          ],
+          [
+            "add to queue",
+            19,
+            36,
+            84.2
+          ],
+          [
+            "add to playlist",
+            19,
+            36,
+            100
+          ]
+        ],
+        "fifthBottom": 764,
+        "mpTop": 728
+      }
+    },
+    {
+      "name": "layout 1279x799",
+      "ok": true,
+      "detail": {
+        "rowHeights": [
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56
+        ],
+        "titleFs": 24,
+        "titleLh": "26px",
+        "titleW": 77.859375,
+        "rowOpt": {
+          "fs": 19,
+          "w": 84,
+          "h": 56,
+          "color": "rgb(189, 184, 177)",
+          "sw": 84,
+          "cw": 84
+        },
+        "ops": [
+          [
+            "play album",
+            17,
+            36,
+            99.7
+          ],
+          [
+            "shuffle",
+            19,
+            36,
+            44.7
+          ],
+          [
+            "add to queue",
+            19,
+            36,
+            84.2
+          ],
+          [
+            "add to playlist",
+            19,
+            36,
+            100
+          ]
+        ],
+        "fifthBottom": 727,
+        "mpTop": 727
+      }
+    },
+    {
+      "name": "layout 1279x800",
+      "ok": true,
+      "detail": {
+        "rowHeights": [
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56
+        ],
+        "titleFs": 24,
+        "titleLh": "26px",
+        "titleW": 77.859375,
+        "rowOpt": {
+          "fs": 19,
+          "w": 84,
+          "h": 56,
+          "color": "rgb(189, 184, 177)",
+          "sw": 84,
+          "cw": 84
+        },
+        "ops": [
+          [
+            "play album",
+            17,
+            36,
+            99.7
+          ],
+          [
+            "shuffle",
+            19,
+            36,
+            44.7
+          ],
+          [
+            "add to queue",
+            19,
+            36,
+            84.2
+          ],
+          [
+            "add to playlist",
+            19,
+            36,
+            100
+          ]
+        ],
+        "fifthBottom": 764,
+        "mpTop": 728
+      }
+    },
+    {
+      "name": "layout 1280x799",
+      "ok": true,
+      "detail": {
+        "rowHeights": [
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56
+        ],
+        "titleFs": 24,
+        "titleLh": "26px",
+        "titleW": 77.859375,
+        "rowOpt": {
+          "fs": 21,
+          "w": 84,
+          "h": 56,
+          "color": "rgb(189, 184, 177)",
+          "sw": 84,
+          "cw": 84
+        },
+        "ops": [
+          [
+            "play album",
+            17,
+            36,
+            99.7
+          ],
+          [
+            "shuffle",
+            21,
+            36,
+            49.4
+          ],
+          [
+            "add to queue",
+            21,
+            36,
+            93.1
+          ],
+          [
+            "add to playlist",
+            21,
+            36,
+            100
+          ]
+        ],
+        "fifthBottom": 727,
+        "mpTop": 727
+      }
+    },
+    {
+      "name": "layout 1440x700",
+      "ok": true,
+      "detail": {
+        "rowHeights": [
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56
+        ],
+        "titleFs": 24,
+        "titleLh": "26px",
+        "titleW": 77.859375,
+        "rowOpt": {
+          "fs": 21,
+          "w": 84,
+          "h": 56,
+          "color": "rgb(189, 184, 177)",
+          "sw": 84,
+          "cw": 84
+        },
+        "ops": [
+          [
+            "play album",
+            17,
+            36,
+            99.7
+          ],
+          [
+            "shuffle",
+            21,
+            36,
+            49.4
+          ],
+          [
+            "add to queue",
+            21,
+            36,
+            93.1
+          ],
+          [
+            "add to playlist",
+            21,
+            36,
+            100
+          ]
+        ],
+        "fifthBottom": 628,
+        "mpTop": 628
+      }
+    },
+    {
+      "name": "layout 1280x800",
+      "ok": true,
+      "detail": {
+        "rowHeights": [
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56
+        ],
+        "titleFs": 24,
+        "titleLh": "26px",
+        "titleW": 77.859375,
+        "rowOpt": {
+          "fs": 21,
+          "w": 84,
+          "h": 56,
+          "color": "rgb(189, 184, 177)",
+          "sw": 84,
+          "cw": 84
+        },
+        "ops": [
+          [
+            "play album",
+            18,
+            44,
+            111.6
+          ],
+          [
+            "shuffle",
+            21,
+            44,
+            49.4
+          ],
+          [
+            "add to queue",
+            21,
+            44,
+            93.1
+          ],
+          [
+            "add to playlist",
+            21,
+            44,
+            110
+          ]
+        ],
+        "fifthBottom": 764,
+        "mpTop": 728
+      }
+    },
+    {
+      "name": "layout 1440x800",
+      "ok": true,
+      "detail": {
+        "rowHeights": [
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56
+        ],
+        "titleFs": 24,
+        "titleLh": "26px",
+        "titleW": 77.859375,
+        "rowOpt": {
+          "fs": 21,
+          "w": 84,
+          "h": 56,
+          "color": "rgb(189, 184, 177)",
+          "sw": 84,
+          "cw": 84
+        },
+        "ops": [
+          [
+            "play album",
+            18,
+            44,
+            111.6
+          ],
+          [
+            "shuffle",
+            21,
+            44,
+            49.4
+          ],
+          [
+            "add to queue",
+            21,
+            44,
+            93.1
+          ],
+          [
+            "add to playlist",
+            21,
+            44,
+            110
+          ]
+        ],
+        "fifthBottom": 764,
+        "mpTop": 728
+      }
+    },
+    {
+      "name": "snum single click selects only (0 play)",
+      "ok": true,
+      "detail": {
+        "sel": 1,
+        "plays": 0,
+        "playing": false,
+        "mark": true
+      }
+    },
+    {
+      "name": "snum double click plays exactly once",
+      "ok": true,
+      "detail": {
+        "sel": 1,
+        "plays": 1,
+        "playing": true
+      }
+    },
+    {
+      "name": "title single click inside text plays once",
+      "ok": true,
+      "detail": {
+        "sel": 1,
+        "plays": 1,
+        "playing": true
+      }
+    },
+    {
+      "name": "row right blank click selects only, 0 play",
+      "ok": true,
+      "detail": {
+        "sel": 2,
+        "plays": 0,
+        "playing": false
+      }
+    },
+    {
+      "name": "title double click plays exactly once",
+      "ok": true,
+      "detail": {
+        "sel": 1,
+        "plays": 1,
+        "playing": true
+      }
+    },
+    {
+      "name": "row body double click plays exactly once",
+      "ok": true,
+      "detail": {
+        "sel": 2,
+        "plays": 1,
+        "playing": true
+      }
+    },
+    {
+      "name": "modifier (meta) click on title selects only, 0 play",
+      "ok": true,
+      "detail": {
+        "sel": 1,
+        "plays": 0,
+        "playing": false,
+        "mark": true
+      }
+    },
+    {
+      "name": "modifier (shift) click on title selects only, 0 play",
+      "ok": true,
+      "detail": {
+        "sel": 1,
+        "plays": 0,
+        "playing": false,
+        "mark": true
+      }
+    },
+    {
+      "name": "Album context menu has exact 5 items without playlist removal or go to album",
+      "ok": true,
+      "detail": {
+        "opened": true,
+        "before": {
+          "open": true,
+          "items": [
+            "play now",
+            "play next",
+            "add to queue",
+            "add to playlist",
+            "go to artist"
+          ],
+          "activeTag": "option",
+          "activeRow": null,
+          "routeP": "album"
+        }
+      }
+    },
+    {
+      "name": "Menu ArrowDown moves focus among menuitems",
+      "ok": true,
+      "detail": {
+        "afterArrow": 1
+      }
+    },
+    {
+      "name": "Shift+F10 on title + ArrowDown + Esc closes menu and restores exact title focus without leaving Album",
+      "ok": true,
+      "detail": {
+        "after": {
+          "open": false,
+          "items": [],
+          "activeTag": "title ell",
+          "activeRow": 1,
+          "routeP": "album"
+        },
+        "dismissalMode": "Escape key via CDP; no programmatic dismiss/cancelTracking fallback"
+      }
+    },
+    {
+      "name": "Shift+F10 on options + Esc restores options button focus",
+      "ok": true,
+      "detail": {
+        "after": {
+          "open": false,
+          "items": [],
+          "activeTag": "rowAction",
+          "activeRow": 2,
+          "routeP": "album"
+        },
+        "dismissalMode": "Escape key via CDP; no programmatic dismiss/cancelTracking fallback"
+      }
+    },
+    {
+      "name": "Right-click on title opens menu and Esc restores expected focus origin",
+      "ok": true,
+      "detail": {
+        "opened": true,
+        "closed": true,
+        "after": {
+          "open": false,
+          "items": [],
+          "activeTag": "title ell",
+          "activeRow": 1,
+          "routeP": "album"
+        },
+        "dismissalMode": "Escape key via CDP; no programmatic dismiss/cancelTracking fallback"
+      }
+    },
+    {
+      "name": "Right-click on blank opens menu and Esc restores expected focus origin",
+      "ok": true,
+      "detail": {
+        "opened": true,
+        "closed": true,
+        "after": {
+          "open": false,
+          "items": [],
+          "activeTag": "title ell",
+          "activeRow": 1,
+          "routeP": "album"
+        },
+        "dismissalMode": "Escape key via CDP; no programmatic dismiss/cancelTracking fallback"
+      }
+    },
+    {
+      "name": "Right-click on options opens menu and Esc restores expected focus origin",
+      "ok": true,
+      "detail": {
+        "opened": true,
+        "closed": true,
+        "after": {
+          "open": false,
+          "items": [],
+          "activeTag": "rowAction",
+          "activeRow": 1,
+          "routeP": "album"
+        },
+        "dismissalMode": "Escape key via CDP; no programmatic dismiss/cancelTracking fallback"
+      }
+    },
+    {
+      "name": "Return on focused menu item (play now) executes action once and closes menu",
+      "ok": true,
+      "detail": {
+        "playsBefore": 0,
+        "playsAfter": 1,
+        "opened": true,
+        "closed": true
+      }
+    },
+    {
+      "name": "Command-click on two titles accumulates 2 selected rows with 0 playback",
+      "ok": true,
+      "detail": {
+        "size": 2,
+        "selectedRows": [
+          0,
+          2
+        ],
+        "selAnchor": null,
+        "has0": true,
+        "has2": true,
+        "marks": [
+          0,
+          2
+        ],
+        "plays": 0
+      }
+    },
+    {
+      "name": "Shift-click on title selects range from anchor with 0 playback",
+      "ok": true,
+      "detail": {
+        "size": 4,
+        "selectedRows": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "selAnchor": 1,
+        "marks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "allRange": true,
+        "plays": 0
+      }
+    },
+    {
+      "name": "Option-click on title is not select-only (native Command/Shift rule)",
+      "ok": true,
+      "detail": {
+        "plays": 1,
+        "size": 1
+      }
+    },
+    {
+      "name": "CJK title break chooses balanced optimal cut and never leaves single-character tail",
+      "ok": true,
+      "detail": {
+        "lines": [
+          "潮汐与灯塔之间的漫长夏天和",
+          "海边来信在港口尽头缓缓落下"
+        ]
+      }
+    },
+    {
+      "name": "Korean is treated as CJK with weight-300 break rule and Hangul in isCJKText",
+      "ok": true,
+      "detail": {
+        "koreanIsCJK": true,
+        "koreanLines": [
+          "한국어 앨범 제목",
+          "긴 이름 테스트"
+        ]
+      }
+    },
+    {
+      "name": "Latin title breaks only at spaces without mid-word split",
+      "ok": true,
+      "detail": {
+        "latinLines": [
+          "the unbearable lightness",
+          "of being awake at dawn"
+        ]
+      }
+    },
+    {
+      "name": "Multi-bracket edition split keeps original casing joined by separator",
+      "ok": true,
+      "detail": {
+        "split": {
+          "main": "Low Tide Atlas",
+          "edition": "Deluxe Edition · 2024 Remaster"
+        }
+      }
+    },
+    {
+      "name": "Rendered album title uses rule font weight (300 <=64/104, 200 above, CJK 300)",
+      "ok": true,
+      "detail": [
+        {
+          "size": 44,
+          "fw": 300,
+          "expected": 300
+        },
+        {
+          "size": 80,
+          "fw": 300,
+          "expected": 300
+        },
+        {
+          "size": 80,
+          "fw": 300,
+          "expected": 300
+        }
+      ]
+    },
+    {
+      "name": "Rendered second title line uses onArt.55 secondary color while first line stays ink",
+      "ok": true,
+      "detail": [
+        {
+          "lines": 2,
+          "c0": "rgb(244, 241, 236)",
+          "c1": "rgba(244, 241, 236, 0.55)"
+        },
+        {
+          "lines": 2,
+          "c0": "rgb(244, 241, 236)",
+          "c1": "rgba(244, 241, 236, 0.55)"
+        },
+        {
+          "lines": 2,
+          "c0": "rgb(244, 241, 236)",
+          "c1": "rgba(244, 241, 236, 0.55)"
+        }
+      ]
+    },
+    {
+      "name": "Standalone/inline edition elements carry original-case full edition title/aria-label while display stays lowercase",
+      "ok": true,
+      "detail": [
+        {
+          "edTitle": null,
+          "edAria": null,
+          "edText": null,
+          "iedTitle": null,
+          "iedAria": null
+        },
+        {
+          "edTitle": "Deluxe Edition · 2024 Remaster",
+          "edAria": "Deluxe Edition · 2024 Remaster",
+          "edText": "deluxe edition · 2024 remaster",
+          "iedTitle": null,
+          "iedAria": null
+        },
+        {
+          "edTitle": "Deluxe Edition · 2024 Remaster",
+          "edAria": "Deluxe Edition · 2024 Remaster",
+          "edText": "deluxe edition · 2024 remaster",
+          "iedTitle": null,
+          "iedAria": null
+        }
+      ]
+    },
+    {
+      "name": "Accessibility tree exposes full title label and separate edition element/label",
+      "ok": true,
+      "detail": {
+        "hasTitleLabel": true,
+        "hasEditionLabel": true,
+        "sampleMatches": [
+          "Low Tide Atlas (Deluxe Edition) [2024 Remaster]",
+          "Deluxe Edition · 2024 Remaster",
+          "deluxe edition · 2024 remaster",
+          "deluxe edition · 2024 remaster"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,1001 @@
+{
+  "productSHA": "cd0cf3bd119fa05a33ffd885eb7fbce1e2d73c6b",
+  "phase": "A",
+  "physicalHardwareInput": false,
+  "audibleOutput": "silent WAV fixtures; no audible sound claimed",
+  "checks": [
+    {
+      "name": "precondition title focused for Shift+F10",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "method": "real body/blank click + 0 Tab",
+        "readback": {
+          "ok": true,
+          "targetId": "album-track-title-a01-02",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-track-title-a01-02",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              129,
+              396
+            ],
+            "size": [
+              74,
+              32
+            ]
+          },
+          "targetFrame": [
+            129,
+            396,
+            74,
+            32
+          ]
+        },
+        "stableConfirmations": 3
+      }
+    },
+    {
+      "name": "title Shift+F10 survives full keyUp, arrow moves highlight, Esc restores title focus without leaving Album or playing",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "entry": "title-shift+F10",
+        "keyUp": {
+          "openOnKeyDown": true,
+          "openAfterKeyUp1": true,
+          "openAfterKeyUp2": true,
+          "titles": [
+            "Play Now",
+            "Play Next",
+            "Add to Queue",
+            "Add to Playlist",
+            "Go to Artist"
+          ],
+          "enabled": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "highlightedBeforeArrow": [
+            "Play Now"
+          ]
+        },
+        "focusDuringMenuAfterKeyUpRelease": {
+          "id": "album-track-title-a01-02",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            129,
+            396
+          ],
+          "size": [
+            74,
+            32
+          ]
+        },
+        "arrowAfterKeyUp": {
+          "openAfterArrow": true,
+          "highlightedAfterDown": [
+            "Play Next"
+          ]
+        },
+        "arrowHighlightMoved": true,
+        "transportBefore": {
+          "transportLabels": [
+            "Play"
+          ],
+          "stableTexts": [
+            "06",
+            "07",
+            "08",
+            "09",
+            "10",
+            "11",
+            "MISSING"
+          ]
+        },
+        "transportAfter": {
+          "transportLabels": [
+            "Play"
+          ],
+          "stableTexts": [
+            "06",
+            "07",
+            "08",
+            "09",
+            "10",
+            "11",
+            "MISSING"
+          ]
+        },
+        "focusAfterEsc": {
+          "ok": true,
+          "targetId": "album-track-title-a01-02",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-track-title-a01-02",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              129,
+              396
+            ],
+            "size": [
+              74,
+              32
+            ]
+          },
+          "targetFrame": [
+            129,
+            396,
+            74,
+            32
+          ]
+        },
+        "menuClosedAfterEsc": true,
+        "onAlbum": true,
+        "dismissal": {
+          "menuOpenBeforeEsc": true,
+          "closedByEscWithoutFallback": true,
+          "menuClosedAfterEsc": true,
+          "scriptCancelTrackingFallbackUsed": false,
+          "timeoutFallbackPassedOffAsEsc": false,
+          "note": "Native checks never call cancelTracking as a fallback; if Esc fails to close, the check fails rather than force-cancelling."
+        },
+        "screenshot": "phase-A-menus/native-title-shiftf10-menu-900.png"
+      }
+    },
+    {
+      "name": "Shift+F10 on two additional titles each restores its own title after Esc",
+      "status": "passed",
+      "ok": true,
+      "detail": [
+        {
+          "track": "a01-01",
+          "keyUp": {
+            "openOnKeyDown": true,
+            "openAfterKeyUp1": true,
+            "openAfterKeyUp2": true,
+            "titles": [
+              "Play Now",
+              "Play Next",
+              "Add to Queue",
+              "Add to Playlist",
+              "Go to Artist"
+            ],
+            "enabled": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "highlightedBeforeArrow": [
+              "Play Now"
+            ]
+          },
+          "focusAfter": {
+            "ok": true,
+            "targetId": "album-track-title-a01-01",
+            "targetPresent": true,
+            "signals": [
+              "appFocusedId",
+              "axFocusedAttr",
+              "appFocusedFrame"
+            ],
+            "appFocused": {
+              "id": "album-track-title-a01-01",
+              "role": "AXButton",
+              "title": "",
+              "pos": [
+                129,
+                452
+              ],
+              "size": [
+                104,
+                32
+              ]
+            },
+            "targetFrame": [
+              129,
+              452,
+              104,
+              32
+            ]
+          },
+          "onAlbum": true
+        },
+        {
+          "track": "a01-04",
+          "keyUp": {
+            "openOnKeyDown": true,
+            "openAfterKeyUp1": true,
+            "openAfterKeyUp2": true,
+            "titles": [
+              "Play Now",
+              "Play Next",
+              "Add to Queue",
+              "Add to Playlist",
+              "Go to Artist"
+            ],
+            "enabled": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "highlightedBeforeArrow": [
+              "Play Now"
+            ]
+          },
+          "focusAfter": {
+            "ok": true,
+            "targetId": "album-track-title-a01-04",
+            "targetPresent": true,
+            "signals": [
+              "appFocusedId",
+              "axFocusedAttr",
+              "appFocusedFrame"
+            ],
+            "appFocused": {
+              "id": "album-track-title-a01-04",
+              "role": "AXButton",
+              "title": "",
+              "pos": [
+                129,
+                552
+              ],
+              "size": [
+                85,
+                32
+              ]
+            },
+            "targetFrame": [
+              129,
+              552,
+              85,
+              32
+            ]
+          },
+          "onAlbum": true
+        }
+      ]
+    },
+    {
+      "name": "precondition options focused via real click+Tab",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "method": "body click + 1 Tab",
+        "readback": {
+          "ok": true,
+          "targetId": "album-song-options-a01-05",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-song-options-a01-05",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              792,
+              544
+            ],
+            "size": [
+              84,
+              56
+            ]
+          },
+          "targetFrame": [
+            792,
+            544,
+            84,
+            56
+          ]
+        },
+        "optionsPresent": true
+      }
+    },
+    {
+      "name": "options Return survives keyUp and Esc restores options focus without playback",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "entry": "options-Return",
+        "openAfterKeyUp": true,
+        "escClosed": true,
+        "focusAfterEsc": {
+          "ok": true,
+          "targetId": "album-song-options-a01-05",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-song-options-a01-05",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              792,
+              544
+            ],
+            "size": [
+              84,
+              56
+            ]
+          },
+          "targetFrame": [
+            792,
+            544,
+            84,
+            56
+          ]
+        },
+        "dismissal": {
+          "menuOpenBeforeEsc": true,
+          "closedByEscWithoutFallback": true,
+          "menuClosedAfterEsc": true,
+          "scriptCancelTrackingFallbackUsed": false,
+          "timeoutFallbackPassedOffAsEsc": false,
+          "note": "Native checks never call cancelTracking as a fallback; if Esc fails to close, the check fails rather than force-cancelling."
+        },
+        "transportBefore": {
+          "transportLabels": [
+            "Play"
+          ],
+          "stableTexts": [
+            "11",
+            "MISSING"
+          ]
+        },
+        "transportAfter": {
+          "transportLabels": [
+            "Play"
+          ],
+          "stableTexts": [
+            "11",
+            "MISSING"
+          ]
+        }
+      }
+    },
+    {
+      "name": "options Shift+F10 survives keyUp and Esc restores options focus",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "entry": "options-shift+F10",
+        "keyUp": {
+          "openOnKeyDown": true,
+          "openAfterKeyUp1": true,
+          "openAfterKeyUp2": true,
+          "titles": [
+            "Play Now",
+            "Play Next",
+            "Add to Queue",
+            "Add to Playlist",
+            "Go to Artist"
+          ],
+          "enabled": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "highlightedBeforeArrow": [
+            "Play Now"
+          ]
+        },
+        "focusAfterEsc": {
+          "ok": true,
+          "targetId": "album-song-options-a01-05",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-song-options-a01-05",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              792,
+              544
+            ],
+            "size": [
+              84,
+              56
+            ]
+          },
+          "targetFrame": [
+            792,
+            544,
+            84,
+            56
+          ]
+        },
+        "dismissal": {
+          "menuOpenBeforeEsc": true,
+          "closedByEscWithoutFallback": true,
+          "menuClosedAfterEsc": true,
+          "scriptCancelTrackingFallbackUsed": false,
+          "timeoutFallbackPassedOffAsEsc": false,
+          "note": "Native checks never call cancelTracking as a fallback; if Esc fails to close, the check fails rather than force-cancelling."
+        }
+      }
+    },
+    {
+      "name": "moving focus from options to same-row title after key release leaves old options button unfocused",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "method": "Shift+Tab from options",
+        "titleFocusAfterMove": {
+          "ok": true,
+          "targetId": "album-track-title-a01-05",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-track-title-a01-05",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              129,
+              556
+            ],
+            "size": [
+              87,
+              32
+            ]
+          },
+          "targetFrame": [
+            129,
+            556,
+            87,
+            32
+          ]
+        },
+        "oldOptionsFocusedResidual": false,
+        "oldOptionsAXFocusedAttr": false
+      }
+    },
+    {
+      "name": "menu opened after options->title move restores title (not stale options) on Esc",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "keyUp": {
+          "openOnKeyDown": true,
+          "openAfterKeyUp1": true,
+          "openAfterKeyUp2": true,
+          "titles": [
+            "Play Now",
+            "Play Next",
+            "Add to Queue",
+            "Add to Playlist",
+            "Go to Artist"
+          ],
+          "enabled": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "highlightedBeforeArrow": [
+            "Play Now"
+          ]
+        },
+        "focusAfterEsc": {
+          "ok": true,
+          "targetId": "album-track-title-a01-05",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-track-title-a01-05",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              129,
+              556
+            ],
+            "size": [
+              87,
+              32
+            ]
+          },
+          "targetFrame": [
+            129,
+            556,
+            87,
+            32
+          ]
+        },
+        "staleOptionsIdNotFocused": true,
+        "dismissal": {
+          "menuOpenBeforeEsc": true,
+          "closedByEscWithoutFallback": true,
+          "menuClosedAfterEsc": true,
+          "scriptCancelTrackingFallbackUsed": false,
+          "timeoutFallbackPassedOffAsEsc": false,
+          "note": "Native checks never call cancelTracking as a fallback; if Esc fails to close, the check fails rather than force-cancelling."
+        }
+      }
+    },
+    {
+      "name": "right-click entry 曲名 title opens 5-item menu and Esc (not fallback) restores entry focus",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "entry": "title",
+        "menu": {
+          "open": true,
+          "titles": [
+            "Play Now",
+            "Play Next",
+            "Add to Queue",
+            "Add to Playlist",
+            "Go to Artist"
+          ],
+          "enabled": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "highlighted": [
+            "Play Now"
+          ]
+        },
+        "focusAfterEsc": {
+          "ok": true,
+          "targetId": "album-track-title-a01-01",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-track-title-a01-01",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              129,
+              284
+            ],
+            "size": [
+              104,
+              32
+            ]
+          },
+          "targetFrame": [
+            129,
+            284,
+            104,
+            32
+          ]
+        },
+        "parityWithFirstEntry": true,
+        "dismissal": {
+          "menuOpenBeforeEsc": true,
+          "closedByEscWithoutFallback": true,
+          "menuClosedAfterEsc": true,
+          "scriptCancelTrackingFallbackUsed": false,
+          "timeoutFallbackPassedOffAsEsc": false,
+          "note": "Native checks never call cancelTracking as a fallback; if Esc fails to close, the check fails rather than force-cancelling."
+        },
+        "screenshot": "phase-A-menus/native-rightclick-title-menu-900.png"
+      }
+    },
+    {
+      "name": "right-click entry 行留白 rowBlank opens 5-item menu and Esc (not fallback) restores entry focus",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "entry": "blank",
+        "menu": {
+          "open": true,
+          "titles": [
+            "Play Now",
+            "Play Next",
+            "Add to Queue",
+            "Add to Playlist",
+            "Go to Artist"
+          ],
+          "enabled": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "highlighted": [
+            "Play Now"
+          ]
+        },
+        "focusAfterEsc": {
+          "ok": true,
+          "targetId": "album-track-title-a01-01",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-track-title-a01-01",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              129,
+              284
+            ],
+            "size": [
+              104,
+              32
+            ]
+          },
+          "targetFrame": [
+            129,
+            284,
+            104,
+            32
+          ]
+        },
+        "parityWithFirstEntry": true,
+        "dismissal": {
+          "menuOpenBeforeEsc": true,
+          "closedByEscWithoutFallback": true,
+          "menuClosedAfterEsc": true,
+          "scriptCancelTrackingFallbackUsed": false,
+          "timeoutFallbackPassedOffAsEsc": false,
+          "note": "Native checks never call cancelTracking as a fallback; if Esc fails to close, the check fails rather than force-cancelling."
+        },
+        "screenshot": "phase-A-menus/native-rightclick-blank-menu-900.png"
+      }
+    },
+    {
+      "name": "right-click entry 操作按钮 optionsButton opens 5-item menu and Esc (not fallback) restores entry focus",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "entry": "options",
+        "menu": {
+          "open": true,
+          "titles": [
+            "Play Now",
+            "Play Next",
+            "Add to Queue",
+            "Add to Playlist",
+            "Go to Artist"
+          ],
+          "enabled": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "highlighted": [
+            "Play Now"
+          ]
+        },
+        "focusAfterEsc": {
+          "ok": true,
+          "targetId": "album-song-options-a01-01",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-song-options-a01-01",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              792,
+              272
+            ],
+            "size": [
+              84,
+              56
+            ]
+          },
+          "targetFrame": [
+            792,
+            272,
+            84,
+            56
+          ]
+        },
+        "parityWithFirstEntry": true,
+        "dismissal": {
+          "menuOpenBeforeEsc": true,
+          "closedByEscWithoutFallback": true,
+          "menuClosedAfterEsc": true,
+          "scriptCancelTrackingFallbackUsed": false,
+          "timeoutFallbackPassedOffAsEsc": false,
+          "note": "Native checks never call cancelTracking as a fallback; if Esc fails to close, the check fails rather than force-cancelling."
+        },
+        "screenshot": "phase-A-menus/native-rightclick-options-menu-900.png"
+      }
+    },
+    {
+      "name": "missing track menu disables unsafe playback and keeps safe actions, title click never plays, Esc closes",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "keyUp": {
+          "openOnKeyDown": true,
+          "openAfterKeyUp1": true,
+          "openAfterKeyUp2": true,
+          "titles": [
+            "Play Now",
+            "Play Next",
+            "Add to Queue",
+            "Add to Playlist",
+            "Go to Artist"
+          ],
+          "enabled": [
+            false,
+            false,
+            false,
+            true,
+            true
+          ],
+          "highlightedBeforeArrow": []
+        },
+        "enabled": [
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "transportBefore": {
+          "transportLabels": [
+            "Play"
+          ],
+          "stableTexts": [
+            "06",
+            "07",
+            "08",
+            "09",
+            "10",
+            "11"
+          ]
+        },
+        "transportAfterTitleClick": {
+          "transportLabels": [
+            "Play"
+          ],
+          "stableTexts": [
+            "06",
+            "07",
+            "08",
+            "09",
+            "10",
+            "11"
+          ]
+        },
+        "transportUnchanged": true,
+        "dismissal": {
+          "menuOpenBeforeEsc": true,
+          "closedByEscWithoutFallback": true,
+          "menuClosedAfterEsc": true,
+          "scriptCancelTrackingFallbackUsed": false,
+          "timeoutFallbackPassedOffAsEsc": false,
+          "note": "Native checks never call cancelTracking as a fallback; if Esc fails to close, the check fails rather than force-cancelling."
+        },
+        "screenshot": "phase-A-missing-compact/native-missing-track-menu-900.png",
+        "focusPre": true,
+        "preDetail": {
+          "method": "real body/blank click + 0 Tab",
+          "readback": {
+            "ok": true,
+            "targetId": "album-track-title-a01-03",
+            "targetPresent": true,
+            "signals": [
+              "appFocusedId",
+              "axFocusedAttr",
+              "appFocusedFrame"
+            ],
+            "appFocused": {
+              "id": "album-track-title-a01-03",
+              "role": "AXButton",
+              "title": "",
+              "pos": [
+                129,
+                452
+              ],
+              "size": [
+                111,
+                32
+              ]
+            },
+            "targetFrame": [
+              129,
+              452,
+              111,
+              32
+            ]
+          },
+          "stableConfirmations": 3
+        }
+      }
+    },
+    {
+      "name": "deep scroll keeps compact Artist link visible inside bar and clicking it opens Artist; Back returns",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "compactArtistFrame": [
+          624.5,
+          213.5,
+          108.5,
+          29
+        ],
+        "adjacentPlayFrame": [
+          863.5,
+          214,
+          60.5,
+          28
+        ],
+        "windowBounds": [
+          60,
+          80,
+          960,
+          680
+        ],
+        "geomOK": true,
+        "openedArtistByRealClick": true,
+        "returnedToAlbum": true,
+        "screenshot": "phase-A-missing-compact/native-compact-artist-link-visible-900.png"
+      }
+    },
+    {
+      "name": "consecutive Esc closes menu first then immediately navigates back without being swallowed (<450ms gap)",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "keyUp": {
+          "openOnKeyDown": true,
+          "openAfterKeyUp1": true,
+          "openAfterKeyUp2": true,
+          "titles": [
+            "Play Now",
+            "Play Next",
+            "Add to Queue",
+            "Add to Playlist",
+            "Go to Artist"
+          ],
+          "enabled": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "highlightedBeforeArrow": [
+            "Play Now"
+          ]
+        },
+        "firstEscClosedMenu": true,
+        "stayedOnAlbumAfterFirstEsc": true,
+        "closeToSecondEscMs": 327.0,
+        "esc1ToEsc2Ms": 848.4,
+        "leftAlbumAfterSecondEsc": true
+      }
+    }
+  ],
+  "passedCount": 14,
+  "failedCount": 0,
+  "unverifiedCount": 0,
+  "sessionSummaries": [
+    {
+      "name": "phase-A-menus",
+      "passed": 11,
+      "failed": 0,
+      "abortedOnFocusLoss": false,
+      "abortedError": null,
+      "focusRestoredToOriginal": true,
+      "remainingAppProcesses": [],
+      "focusPauseCount": 0
+    },
+    {
+      "name": "phase-A-missing-compact",
+      "passed": 2,
+      "failed": 0,
+      "abortedOnFocusLoss": false,
+      "abortedError": null,
+      "focusRestoredToOriginal": true,
+      "remainingAppProcesses": [],
+      "focusPauseCount": 0
+    },
+    {
+      "name": "phase-A-consecutive",
+      "passed": 1,
+      "failed": 0,
+      "abortedOnFocusLoss": false,
+      "abortedError": null,
+      "focusRestoredToOriginal": true,
+      "remainingAppProcesses": [],
+      "focusPauseCount": 0
+    }
+  ],
+  "abortedOnFocusLoss": false,
+  "focusRestoredToOriginal": true,
+  "remainingAppProcesses": [],
+  "screenshots": [
+    {
+      "path": "phase-A-menus/native-title-shiftf10-menu-900.png",
+      "sha256": "01eb1826bf43f5ba2510617eb26d20d5482e687cdae36fbfef587d2ab321051a",
+      "windowNumber": 88257,
+      "existsAfterRun": true
+    },
+    {
+      "path": "phase-A-menus/native-rightclick-title-menu-900.png",
+      "sha256": "79d7a3c073899ea7b3995784c99b58e12e51611c0efd0943d294aa857b8d4d23",
+      "windowNumber": 88257,
+      "existsAfterRun": true
+    },
+    {
+      "path": "phase-A-menus/native-rightclick-blank-menu-900.png",
+      "sha256": "c9dffe1bc285f7a861e067708018abd6aa576eeaaec41067501c6e480897f4af",
+      "windowNumber": 88257,
+      "existsAfterRun": true
+    },
+    {
+      "path": "phase-A-menus/native-rightclick-options-menu-900.png",
+      "sha256": "6e261c6d8bdab4a06992e0352cdb62365f9d3b76880ecd08d08da94be122daed",
+      "windowNumber": 88257,
+      "existsAfterRun": true
+    },
+    {
+      "path": "phase-A-missing-compact/native-missing-track-menu-900.png",
+      "sha256": "bdf28ecb45c7b703546ea11e001b598792966792be287d7ce86696cbda896f31",
+      "windowNumber": 88282,
+      "existsAfterRun": true
+    },
+    {
+      "path": "phase-A-missing-compact/native-compact-artist-link-visible-900.png",
+      "sha256": "693fb3fc1e6ee05d4ca5d2731b3fb9f57c7ad363333c0009ca1b7eebcc629934",
+      "windowNumber": 88282,
+      "existsAfterRun": true
+    }
+  ]
+}

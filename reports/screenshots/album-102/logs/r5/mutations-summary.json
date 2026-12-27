@@ -1,0 +1,199 @@
+{
+  "productBaseSHA": "cd0cf3bd119fa05a33ffd885eb7fbce1e2d73c6b",
+  "allRestoredByteIdentical": true,
+  "survivingMutantNotes": [
+    "Two F9 stale-options mutants survived (exit 0) and are listed in survivingMutants with full logs and byte-identical restore checks. F9 is instead pinned by baseline TDD RED on b2984bd (tdd-red-pre-fix-product.log) and native options->title entry tests."
+  ],
+  "mutations": [
+    {
+      "id": "escape-suppression-timestamp-direction",
+      "description": "revert shouldSuppressEscape to post-dismissal window (swallows second Esc / misses stale Esc)",
+      "file": "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumActionMenu.swift",
+      "filter": "testDismissedAlbumMenuSuppressesOnlyStaleEscapeNotLaterSecondEscape",
+      "exitCode": 1,
+      "durationSec": 6.47,
+      "timedOut": false,
+      "redVerified": true,
+      "failedAssertionCount": 2,
+      "sampleFailures": [
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/Wave2ShortcutTests.swift:134: error: -[RebornZuneCoreTests.Wave2ShortcutTests testDismissedAlbumMenuSuppressesOnlyStaleEscapeNotLaterSecondEscape] : XCTAssertTrue failed - an Esc event generated before menu dismissal is stale and suppressed",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/Wave2ShortcutTests.swift:142: error: -[RebornZuneCoreTests.Wave2ShortcutTests testDismissedAlbumMenuSuppressesOnlyStaleEscapeNotLaterSecondEscape] : XCTAssertFalse failed - a fresh second Esc pressed 50ms after menu closed is not swallowed"
+      ],
+      "log": "logs/r5/mutation-escape-suppression-timestamp-direction-red.log",
+      "shaBefore": "c735a71969b9e1986c554fddfc4a5b388bebbf0e8dceaaf79bbb637da8377719",
+      "shaAfterRestore": "c735a71969b9e1986c554fddfc4a5b388bebbf0e8dceaaf79bbb637da8377719",
+      "restoredByteIdentical": true
+    },
+    {
+      "id": "escape-monitor-drops-event-timestamp",
+      "description": "pass constant 0 instead of actual Esc event timestamp to suppression closure",
+      "file": "Sources/RebornZuneCore/Views/Resonant/Screens/NowPlayingScreen.swift",
+      "filter": "testAlbumScreenRealShiftF10ThroughAlbumScreenAndConsecutiveEscape",
+      "exitCode": 1,
+      "durationSec": 11.84,
+      "timedOut": false,
+      "redVerified": true,
+      "failedAssertionCount": 1,
+      "sampleFailures": [
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1408: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenRealShiftF10ThroughAlbumScreenAndConsecutiveEscape] : XCTAssertTrue failed - second consecutive Esc goes Back instead of being swallowed by stale suppression"
+      ],
+      "log": "logs/r5/mutation-escape-monitor-drops-event-timestamp-red.log",
+      "shaBefore": "2b631c813f7b6ae615a0c4cbd1febea94fd50d62c37f027e79e8d784b365e044",
+      "shaAfterRestore": "2b631c813f7b6ae615a0c4cbd1febea94fd50d62c37f027e79e8d784b365e044",
+      "restoredByteIdentical": true
+    },
+    {
+      "id": "pending-availability-enables-playback",
+      "description": "enable unsafe playback while availability unresolved",
+      "file": "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumScreen.swift",
+      "filter": "testAlbumScreenPendingMissingTrackDisablesUnsafeActionsUntilResolved",
+      "exitCode": 1,
+      "durationSec": 9.34,
+      "timedOut": false,
+      "redVerified": true,
+      "failedAssertionCount": 4,
+      "sampleFailures": [
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1476: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenPendingMissingTrackDisablesUnsafeActionsUntilResolved] : XCTAssertEqual failed: (\"1\") is not equal to (\"0\") - Return on pending track does not play before availability resolves",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1495: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenPendingMissingTrackDisablesUnsafeActionsUntilResolved] : XCTAssertEqual failed: (\"[true, true, true, true, true]\") is not equal to (\"[false, false, false, true, true]\") - pending track disables Play Now/Next/Add to Queue, keeps Add to Playlist and Go to Artist enabled",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1501: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenPendingMissingTrackDisablesUnsafeActionsUntilResolved] : XCTAssertEqual failed: (\"[true, true, true, true, true]\") is not equal to (\"[false, false, false, true, true]\")",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1502: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenPendingMissingTrackDisablesUnsafeActionsUntilResolved] : XCTAssertEqual failed: (\"1\") is not equal to (\"0\")"
+      ],
+      "log": "logs/r5/mutation-pending-availability-enables-playback-red.log",
+      "shaBefore": "16d49556a299f11f936539d172ac1c90ca58665684b9b92d8e61565b3f9c59b2",
+      "shaAfterRestore": "16d49556a299f11f936539d172ac1c90ca58665684b9b92d8e61565b3f9c59b2",
+      "restoredByteIdentical": true
+    },
+    {
+      "id": "track-focus-single-shot-no-readiness-retry",
+      "description": "single-shot FocusState assignment without AppKit readiness retry for track focus restore",
+      "file": "Sources/RebornZuneCore/Views/Resonant/ResonantTrackRow.swift",
+      "filter": "testAlbumScreenArtistRoundTripRestoresTrackOptionsAndArtistCreditAcrossSpecSizes",
+      "exitCode": 1,
+      "durationSec": 31.69,
+      "timedOut": false,
+      "redVerified": true,
+      "failedAssertionCount": 3,
+      "sampleFailures": [
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1558: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenArtistRoundTripRestoresTrackOptionsAndArtistCreditAcrossSpecSizes] : XCTAssertTrue failed - 900x600 track round-trip restored real firstResponder & router target; got route=album(\"a01\") focusTarget=Optional(RebornZuneCore.DetailFocusTarget.track(\"t4\")) frFrame=Optional((0.0, 0.0, 900.0, 600.0))",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1558: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenArtistRoundTripRestoresTrackOptionsAndArtistCreditAcrossSpecSizes] : XCTAssertTrue failed - 1100x700 track round-trip restored real firstResponder & router target; got route=album(\"a01\") focusTarget=Optional(RebornZuneCore.DetailFocusTarget.track(\"t4\")) frFrame=Optional((0.0, 0.0, 1100.0, 700.0))",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1558: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenArtistRoundTripRestoresTrackOptionsAndArtistCreditAcrossSpecSizes] : XCTAssertTrue failed - 1440x900 track round-trip restored real firstResponder & router target; got route=album(\"a01\") focusTarget=Optional(RebornZuneCore.DetailFocusTarget.track(\"t4\")) frFrame=Optional((0.0, 0.0, 1440.0, 900.0))"
+      ],
+      "log": "logs/r5/mutation-track-focus-single-shot-no-readiness-retry-red.log",
+      "shaBefore": "2da445ceb9f5f170f4b1e4d2de50b986dd346ddd43354d1fc2f1e60605a23c5a",
+      "shaAfterRestore": "2da445ceb9f5f170f4b1e4d2de50b986dd346ddd43354d1fc2f1e60605a23c5a",
+      "restoredByteIdentical": true
+    },
+    {
+      "id": "compact-header-omits-artist-link",
+      "description": "remove Artist link from collapsed sticky header",
+      "file": "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumScreen.swift",
+      "filter": "testAlbumCompactHeaderContainsWorkingArtistLink",
+      "exitCode": 1,
+      "durationSec": 5.13,
+      "timedOut": false,
+      "redVerified": true,
+      "failedAssertionCount": 2,
+      "sampleFailures": [
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1672: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumCompactHeaderContainsWorkingArtistLink] : XCTAssertTrue failed - collapsed compact header body contains Artist link button for Wayne Holloway",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1677: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumCompactHeaderContainsWorkingArtistLink] : XCTAssertEqual failed: (\"[]\") is not equal to (\"[\"Wayne Holloway\"]\") - compact Artist link invokes album Artist navigation"
+      ],
+      "log": "logs/r5/mutation-compact-header-omits-artist-link-red.log",
+      "shaBefore": "16d49556a299f11f936539d172ac1c90ca58665684b9b92d8e61565b3f9c59b2",
+      "shaAfterRestore": "16d49556a299f11f936539d172ac1c90ca58665684b9b92d8e61565b3f9c59b2",
+      "restoredByteIdentical": true
+    },
+    {
+      "id": "title-light-weight-pinned-true",
+      "description": "pin title light weight rule true so measureTitle and layout mismatch rendered ExtraLight weight",
+      "file": "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumDetailLayout.swift",
+      "filter": "testTitleLightWeightRuleMatchesRenderedFontWeight",
+      "exitCode": 1,
+      "durationSec": 5.17,
+      "timedOut": false,
+      "redVerified": true,
+      "failedAssertionCount": 2,
+      "sampleFailures": [
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1628: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testTitleLightWeightRuleMatchesRenderedFontWeight] : XCTAssertFalse failed",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1630: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testTitleLightWeightRuleMatchesRenderedFontWeight] : XCTAssertFalse failed"
+      ],
+      "log": "logs/r5/mutation-title-light-weight-pinned-true-red.log",
+      "shaBefore": "426ad07a948fb6ae054803e2784c78eb4b7233c431d4240df48a666e2ff65c72",
+      "shaAfterRestore": "426ad07a948fb6ae054803e2784c78eb4b7233c431d4240df48a666e2ff65c72",
+      "restoredByteIdentical": true
+    },
+    {
+      "id": "right-click-options-origin-downgraded-to-title",
+      "description": "classify right-click on options button as title origin",
+      "file": "Sources/RebornZuneCore/Views/Resonant/ResonantTrackRow.swift",
+      "filter": "testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus",
+      "exitCode": 1,
+      "durationSec": 9.24,
+      "timedOut": false,
+      "redVerified": true,
+      "failedAssertionCount": 5,
+      "sampleFailures": [
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:967: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus] : XCTAssertTrue failed",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:968: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus] : XCTAssertEqualWithAccuracy failed: (\"40.0\") is not equal to (\"764.0\") +/- (\"0.5\") - firstResponder minX",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:968: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus] : XCTAssertEqualWithAccuracy failed: (\"71.0\") is not equal to (\"56.0\") +/- (\"0.5\") - firstResponder minY",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:968: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus] : XCTAssertEqualWithAccuracy failed: (\"105.0\") is not equal to (\"84.0\") +/- (\"0.5\") - firstResponder width"
+      ],
+      "log": "logs/r5/mutation-right-click-options-origin-downgraded-to-title-red.log",
+      "shaBefore": "2da445ceb9f5f170f4b1e4d2de50b986dd346ddd43354d1fc2f1e60605a23c5a",
+      "shaAfterRestore": "2da445ceb9f5f170f4b1e4d2de50b986dd346ddd43354d1fc2f1e60605a23c5a",
+      "restoredByteIdentical": true
+    },
+    {
+      "id": "compact-header-sibling-shifts-scrollview-frame",
+      "description": "revert compact header from ZStack top overlay back to VStack sibling that pushes ScrollView frame by 56 pt",
+      "file": "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumScreen.swift",
+      "filter": "testAlbumScreenCollapsedHeaderAppearsOnDeepScroll",
+      "exitCode": 1,
+      "durationSec": 8.65,
+      "timedOut": false,
+      "redVerified": true,
+      "failedAssertionCount": 1,
+      "sampleFailures": [
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1452: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenCollapsedHeaderAppearsOnDeepScroll] : XCTAssertEqualWithAccuracy failed: (\"176.0\") is not equal to (\"120.0\") +/- (\"0.5\") - sticky compact header overlays ScrollView without pushing its frame origin by 56.0 pt"
+      ],
+      "log": "logs/r5/mutation-compact-header-sibling-shifts-scrollview-frame-red.log",
+      "shaBefore": "16d49556a299f11f936539d172ac1c90ca58665684b9b92d8e61565b3f9c59b2",
+      "shaAfterRestore": "16d49556a299f11f936539d172ac1c90ca58665684b9b92d8e61565b3f9c59b2",
+      "restoredByteIdentical": true
+    }
+  ],
+  "survivingMutants": [
+    {
+      "id": "row-focus-keeps-stale-options-both-layers",
+      "description": "remove options-ID clearing in both onRowFocusChange and onChange(focusedTrackID) (single-layer removal alone is redundantly covered)",
+      "file": "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumScreen.swift",
+      "filter": "testAlbumScreenOptionsToSameRowTitleLeavesNoStaleOptionsAndPersistsTrack",
+      "exitCode": 0,
+      "durationSec": 5.38,
+      "timedOut": false,
+      "survived": true,
+      "log": "logs/r5/mutation-surviving-row-focus-keeps-stale-options-both-layers.log",
+      "shaBefore": "16d49556a299f11f936539d172ac1c90ca58665684b9b92d8e61565b3f9c59b2",
+      "shaAfterRestore": "16d49556a299f11f936539d172ac1c90ca58665684b9b92d8e61565b3f9c59b2",
+      "restoredByteIdentical": true,
+      "reason": "Redundant focus clearing layers remain: onOptionsFocusChange(false) blur clears focusedOptionsTrackID and persistFocus(.track) writes router immediately."
+    },
+    {
+      "id": "row-focus-keeps-stale-options-single-layer",
+      "description": "remove focusedOptionsTrackID clear only in onRowFocusChange (covered by redundant onChange(focusedTrackID) and blur handlers)",
+      "file": "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumScreen.swift",
+      "filter": "testAlbumScreenOptionsToSameRowTitleLeavesNoStaleOptionsAndPersistsTrack",
+      "exitCode": 0,
+      "durationSec": 5.16,
+      "timedOut": false,
+      "survived": true,
+      "log": "logs/r5/mutation-surviving-row-focus-keeps-stale-options-single-layer.log",
+      "shaBefore": "16d49556a299f11f936539d172ac1c90ca58665684b9b92d8e61565b3f9c59b2",
+      "shaAfterRestore": "16d49556a299f11f936539d172ac1c90ca58665684b9b92d8e61565b3f9c59b2",
+      "restoredByteIdentical": true,
+      "reason": "Redundant focus clearing layers remain: onOptionsFocusChange(false) blur clears focusedOptionsTrackID and persistFocus(.track) writes router immediately."
+    }
+  ],
+  "restoreGreenExitCode": 0,
+  "redVerifiedCount": 8,
+  "mutationCount": 8
+}

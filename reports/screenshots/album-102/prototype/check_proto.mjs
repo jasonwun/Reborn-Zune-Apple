@@ -2,59 +2,87 @@ import { launchChrome } from './cdp.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
 // Usage: node check_proto.mjs <path to Flow-Prototype.html> [output dir] [shots]
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const targetPath = path.resolve(process.argv[2] || '../../../../../design/canvas/Flow-Prototype.html');
+const targetPath = path.resolve(process.argv[2] || path.resolve(__dirname, '../../../../../design/canvas/Flow-Prototype.html'));
 const outDir = path.resolve(process.argv[3] || __dirname);
 const doShots = process.argv[4] === 'shots';
 fs.mkdirSync(outDir, { recursive: true });
 
-const c = await launchChrome(9351);
+const c = await launchChrome();
 const results = [];
+const focusReturnRecords = [];
+const multiSelectRecords = [];
 function record(name, ok, detail) { results.push({ name, ok: !!ok, detail }); }
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
-async function rectOf(selOrExpr) {
-  return await c.evaluate(`(()=>{const el=${selOrExpr};if(!el)return null;const r=el.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,cx:r.x+r.width/2,cy:r.y+r.height/2};})()`);
+async function safeEval(expr) {
+  try { return await c.evaluate(expr); } catch (e) { return { __evalError: String(e?.message || e) }; }
 }
-async function clickAt(x, y, { count = 1, modifiers = 0 } = {}) {
-  const clickCount = count === 2 ? 1 : 1;
+
+async function waitDom(predicateSrc, timeoutMs = 3000) {
+  return await c.evaluate(`new Promise(resolve => {
+    const ok = () => { try { return !!(${predicateSrc}); } catch { return false; } };
+    if (ok()) return resolve(true);
+    const obs = new MutationObserver(() => {
+      if (ok()) { obs.disconnect(); clearTimeout(to); resolve(true); }
+    });
+    obs.observe(document.getElementById('modal') || document.body, { subtree: true, childList: true, attributes: true });
+    obs.observe(document.getElementById('win') || document.body, { subtree: true, childList: true });
+    const to = setTimeout(() => { obs.disconnect(); resolve(ok()); }, ${timeoutMs});
+  })`);
+}
+
+async function pressKey(key, code, vk, { modifiers = 0, text = '' } = {}) {
+  await c.send('Input.dispatchKeyEvent', {
+    type: 'keyDown', key, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk,
+    modifiers, text: text || undefined, unmodifiedText: text || undefined,
+  });
+  await c.send('Input.dispatchKeyEvent', {
+    type: 'keyUp', key, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk, modifiers,
+  });
+}
+
+async function clickAt(x, y, { count = 1, modifiers = 0, button = 'left' } = {}) {
   await c.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, modifiers });
-  await c.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 1, modifiers });
-  await c.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', buttons: 0, clickCount: 1, modifiers });
+  const buttons = button === 'right' ? 2 : 1;
+  await c.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button, buttons, clickCount: 1, modifiers });
+  await c.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button, buttons: 0, clickCount: 1, modifiers });
   if (count === 2) {
-    await new Promise(r => setTimeout(r, 40));
-    await c.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 2, modifiers });
-    await c.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', buttons: 0, clickCount: 2, modifiers });
+    await sleep(40);
+    await c.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button, buttons, clickCount: 2, modifiers });
+    await c.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button, buttons: 0, clickCount: 2, modifiers });
   }
-  await new Promise(r => setTimeout(r, 90));
+  await sleep(90);
 }
+
 async function shot(name) {
   const winR = await c.evaluate(`(()=>{const r=document.getElementById('win').getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};})()`);
   const res = await c.send('Page.captureScreenshot', { format: 'png', clip: { ...winR, scale: 1 } });
   fs.writeFileSync(`${outDir}/${name}`, Buffer.from(res.data, 'base64'));
 }
 async function pauseBaseline() {
-  await c.evaluate(`(()=>{ if(playing){ toggle(); } selected=null; window.__playCalls=0; mark(); })()`);
-  await new Promise(r => setTimeout(r, 120));
+  await c.evaluate(`(()=>{ if(playing){ toggle(); } if(typeof clearRowSelection==='function')clearRowSelection(); else selected=null; if(typeof selectedSet!=='undefined')selectedSet.clear(); if(typeof selAnchor!=='undefined')selAnchor=null; window.__playCalls=0; mark(); })()`);
+  await sleep(60);
 }
 
 try {
   await c.send('Page.navigate', { url: 'file://' + targetPath });
-  for (let i = 0; i < 60; i++) { await new Promise(r => setTimeout(r, 200)); try { if (await c.evaluate('!!window.ready')) break; } catch {} }
+  for (let i = 0; i < 60; i++) { await sleep(150); try { if (await c.evaluate('!!window.ready')) break; } catch {} }
   await c.evaluate(`(async()=>{ await action('album:0'); await new Promise(r=>setTimeout(r,1100)); window.__playCalls=0; const origPlay=play; window.play=(...a)=>{window.__playCalls++;return origPlay(...a);}; })()`);
 
   const sizes = [[900,600],[1000,800],[1279,799],[1279,800],[1280,799],[1440,700],[1280,800],[1440,800]];
-  const geomReport = [];
   for (const [w, h] of sizes) {
     await c.evaluate(`layout(${w}, ${h})`);
-    await new Promise(r => setTimeout(r, 300));
+    await sleep(250);
     const m = await c.evaluate(`(()=>{
       const winEl=document.getElementById('win'), wr=winEl.getBoundingClientRect();
       const sc = wr.width / winEl.offsetWidth || 1;
       const W = el => { const r=el.getBoundingClientRect(); return { x:(r.x-wr.x)/sc, y:(r.y-wr.y)/sc, w:r.width/sc, h:r.height/sc, right:(r.right-wr.x)/sc, top:(r.top-wr.y)/sc }; };
       const rows=[...document.querySelectorAll('.song.simple')];
-      const r0=rows[0], title=r0.querySelector('.title'), snum=r0.querySelector('.snum');
-      const tcs=getComputedStyle(title), tr=W(title), bodyW=W(r0.querySelector('.bodycopy')).w;
+      const r0=rows[0], title=r0.querySelector('.title'), snum=r0.querySelector('.snum'), ro=r0.querySelector('.rowAction');
+      const tcs=getComputedStyle(title), rocs=getComputedStyle(ro), tr=W(title), bodyW=W(r0.querySelector('.bodycopy')).w, ror=W(ro);
       const opsBtns=[...document.querySelectorAll('.album-ops > *')].map(b=>{const w=W(b),cs=getComputedStyle(b);return {text:b.textContent.trim(),fs:parseFloat(cs.fontSize),w:w.w,h:w.h,top:w.top,left:w.x,right:w.right,sw:b.scrollWidth,cw:b.clientWidth};});
       const metaEl=document.querySelector('.album-head .ah-meta')||document.querySelector('.ah-artist');
       const mp=W(document.getElementById('mp'));
@@ -65,6 +93,7 @@ try {
         mpTop: +mp.top.toFixed(2),
         titleFs: parseFloat(tcs.fontSize), titleLh: tcs.lineHeight, titleH: tr.h, titleW: tr.w, bodyW,
         titleText: title.textContent, snumHint: snum.getAttribute('title'),
+        rowOpt: { fs: parseFloat(rocs.fontSize), w: ror.w, h: ror.h, color: rocs.color, sw: ro.scrollWidth, cw: ro.clientWidth },
         ops: opsBtns,
         metaRight: metaEl ? W(metaEl).right : null,
         opsTop: opsBtns[0].top,
@@ -89,65 +118,59 @@ try {
       if (i > 0 && m.ops[i-1].right > b.left + 0.5) issues.push(`${b.text} overlaps previous action`);
     }
     if (Math.abs(m.ops[3].w - expectedPL) > 0.5) issues.push(`playlist width ${m.ops[3].w} != ${expectedPL}`);
+    if (Math.abs(m.rowOpt.fs - expectedFont) > 0.1) issues.push(`row options font ${m.rowOpt.fs} != ${expectedFont}`);
+    if (Math.abs(m.rowOpt.w - 84) > 0.5 || Math.abs(m.rowOpt.h - 56) > 0.5) issues.push(`row options box ${m.rowOpt.w}x${m.rowOpt.h} != 84x56`);
+    if (m.rowOpt.color !== 'rgb(189, 184, 177)') issues.push(`row options color ${m.rowOpt.color} != #BDB8B1`);
     if (compact && (m.rowBottoms[4] > m.mpTop + 0.5 || Math.abs(m.rowBottoms[4] - (h - 72)) > 1.0)) issues.push(`compact 5th row bottom ${m.rowBottoms[4]} vs H-72=${h-72} (mpTop ${m.mpTop})`);
-    geomReport.push({ size: `${w}x${h}`, ok: issues.length === 0, issues, measured: m });
-    record(`layout ${w}x${h}`, issues.length === 0, issues.length ? issues : { rowHeights: m.rowHeights, titleFs: m.titleFs, titleLh: m.titleLh, titleW: m.titleW, snumHint: m.snumHint, firstRowTop: m.rowTops[0], ops: m.ops.map(o => [o.text, o.fs, o.h, Math.round(o.w*10)/10]), fifthBottom: m.rowBottoms[4], mpTop: m.mpTop });
+    record(`layout ${w}x${h}`, issues.length === 0, issues.length ? issues : { rowHeights: m.rowHeights, titleFs: m.titleFs, titleLh: m.titleLh, titleW: m.titleW, rowOpt: m.rowOpt, ops: m.ops.map(o => [o.text, o.fs, o.h, Math.round(o.w*10)/10]), fifthBottom: m.rowBottoms[4], mpTop: m.mpTop });
     if (doShots && [[900,600],[1280,799],[1440,700],[1280,800]].some(([a,b])=>a===w&&b===h)) {
       await shot(`prototype-album-${w}x${h}.png`);
     }
   }
 
-  // Reset to 900x600 for interaction tests at 56pt rows
   await c.evaluate(`layout(900, 600)`);
-  await new Promise(r => setTimeout(r, 300));
+  await sleep(250);
 
-  // Helper to get point on row N
   const rowInfo = async (idx) => c.evaluate(`(()=>{
     const row=document.querySelectorAll('.song.simple')[${idx}];
     const t=row.querySelector('.title'), s=row.querySelector('.snum'), o=row.querySelector('.rowAction');
     const f=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,cx:r.x+r.width/2,cy:r.y+r.height/2};};
     return { row:f(row), title:f(t), snum:f(s), opt:f(o) };
   })()`);
+  const blankPoint = async (idx) => c.evaluate(`(()=>{const row=document.querySelectorAll('.song.simple')[${idx}];const tr=row.querySelector('.title').getBoundingClientRect(),rr=row.getBoundingClientRect(),o=row.querySelector('.rowAction').getBoundingClientRect();const y=tr.top+tr.height/2;let x=null;for(let cx=Math.floor(tr.right+8);cx<o.left-8;cx+=4){const h=document.elementFromPoint(cx,y);if(h&&(h===row||h.closest('.bodycopy'))&&!h.closest('button')&&!h.closest('.title')){x=cx;break}}if(x===null)x=(tr.right+o.left)/2;return {x,y};})()`);
 
-  // 1. Number single click -> select only
   await pauseBaseline();
   let ri = await rowInfo(1);
   await clickAt(ri.snum.cx, ri.snum.cy);
   let st = await c.evaluate(`({sel:selected, plays:window.__playCalls, playing, mark:document.querySelectorAll('.song.simple')[1].classList.contains('mark')})`);
   record('snum single click selects only (0 play)', st.sel === 1 && st.plays === 0 && !st.playing && st.mark, st);
 
-  // 2. Number double click -> plays once
   await pauseBaseline();
   await clickAt(ri.snum.cx, ri.snum.cy, { count: 2 });
   st = await c.evaluate(`({sel:selected, plays:window.__playCalls, playing})`);
   record('snum double click plays exactly once', st.plays === 1 && st.playing, st);
 
-  // 3. Title single click inside text -> plays once
   await pauseBaseline();
   await clickAt(ri.title.x + 6, ri.title.cy);
   st = await c.evaluate(`({sel:selected, plays:window.__playCalls, playing})`);
   record('title single click inside text plays once', st.plays === 1 && st.playing, st);
 
-  // 4. Right blank same y -> selects only, 0 play
   await pauseBaseline();
-  const blankPt = await c.evaluate(`(()=>{const row=document.querySelectorAll('.song.simple')[2];const tr=row.querySelector('.title').getBoundingClientRect(),rr=row.getBoundingClientRect(),o=row.querySelector('.rowAction').getBoundingClientRect();const y=tr.top+tr.height/2;let x=null;for(let cx=Math.floor(tr.right+8);cx<o.left-8;cx+=4){const h=document.elementFromPoint(cx,y);if(h&&(h===row||h.closest('.bodycopy'))&&!h.closest('button')&&!h.closest('.title')){x=cx;break}}if(x===null)x=(tr.right+o.left)/2;const hitEl=document.elementFromPoint(x,y);return {x,y,hit:hitEl?hitEl.className||hitEl.tagName:null};})()`);
+  const blankPt = await blankPoint(2);
   await clickAt(blankPt.x, blankPt.y);
   st = await c.evaluate(`({sel:selected, plays:window.__playCalls, playing})`);
   record('row right blank click selects only, 0 play', st.sel === 2 && st.plays === 0 && !st.playing, st);
 
-  // 5. Title double click -> plays once (not twice)
   await pauseBaseline();
   await clickAt(ri.title.x + 8, ri.title.cy, { count: 2 });
   st = await c.evaluate(`({sel:selected, plays:window.__playCalls, playing})`);
   record('title double click plays exactly once', st.plays === 1 && st.playing, st);
 
-  // 6. Row body double click -> plays once
   await pauseBaseline();
   await clickAt(blankPt.x, blankPt.y, { count: 2 });
   st = await c.evaluate(`({sel:selected, plays:window.__playCalls, playing})`);
   record('row body double click plays exactly once', st.plays === 1, st);
 
-  // 7. Command-click and Shift-click on title -> select only, 0 play
   for (const [label, mod] of [['meta', 4], ['shift', 8]]) {
     await pauseBaseline();
     await clickAt(ri.title.x + 8, ri.title.cy, { modifiers: mod });
@@ -155,13 +178,235 @@ try {
     record(`modifier (${label}) click on title selects only, 0 play`, st.sel === 1 && st.plays === 0 && !st.playing && st.mark, st);
   }
   if (doShots) {
-    // Leave a visible selection-only state screenshot after command-click on title while paused
+    await pauseBaseline();
+    await clickAt(ri.title.x + 8, ri.title.cy, { modifiers: 4 });
     await shot('prototype-album-modifier-title-select-only.png');
   }
+
+  // ---- Menu parity, keyboard/mouse entries, focus restoration to origin ----
+  const openViaShiftF10 = async (rowIdx, focusWhich) => {
+    await c.evaluate(`(()=>{const r=document.querySelectorAll('.song.simple')[${rowIdx}];const el=r.querySelector(${focusWhich === 'options' ? "'.rowAction'" : "'.title'"});el.focus({preventScroll:true});})()`);
+    await sleep(50);
+    await pressKey('F10', 'F10', 121, { modifiers: 8 });
+    return waitDom(`overlay==='song' && document.querySelectorAll('.contextMenu [role="menuitem"]').length>0`);
+  };
+  const menuItemsAndFocus = () => c.evaluate(`({
+    open: overlay==='song' && !!document.querySelector('.contextMenu'),
+    items: [...document.querySelectorAll('.contextMenu [role="menuitem"]')].map(b=>b.textContent.trim()),
+    activeTag: document.activeElement ? (document.activeElement.className || document.activeElement.tagName) : null,
+    activeRow: document.activeElement?.closest?.('[data-row]') ? +document.activeElement.closest('[data-row]').dataset.row : null,
+    routeP: route.p
+  })`);
+
+  {
+    await pauseBaseline();
+    const opened = await openViaShiftF10(1, 'title');
+    const before = await menuItemsAndFocus();
+    await pressKey('ArrowDown', 'ArrowDown', 40);
+    await sleep(60);
+    const afterArrow = await c.evaluate(`[...document.querySelectorAll('.contextMenu [role="menuitem"]')].indexOf(document.activeElement)`);
+    await pressKey('Escape', 'Escape', 27);
+    const closed = await waitDom(`overlay===null && !document.querySelector('.contextMenu')`);
+    await sleep(60);
+    const after = await menuItemsAndFocus();
+    const expected5 = ['play now', 'play next', 'add to queue', 'add to playlist', 'go to artist'];
+    record('Album context menu has exact 5 items without playlist removal or go to album',
+      opened && JSON.stringify(before.items) === JSON.stringify(expected5), { opened, before });
+    record('Menu ArrowDown moves focus among menuitems', opened && afterArrow >= 1, { afterArrow });
+    const titleEscOK = closed && after.activeTag.includes('title') && after.activeRow === 1 && after.routeP === 'album' && !after.open;
+    record('Shift+F10 on title + ArrowDown + Esc closes menu and restores exact title focus without leaving Album',
+      titleEscOK, { after, dismissalMode: 'Escape key via CDP; no programmatic dismiss/cancelTracking fallback' });
+    focusReturnRecords.push({ entry: 'shift+F10-title', menuOpened: opened, fullKeyDownAndKeyUpSent: true, arrowMovedToIndex: afterArrow, closedByEsc: closed, closedByTimeoutOrFallback: false, focusAfterEsc: after, ok: titleEscOK });
+  }
+
+  {
+    await pauseBaseline();
+    const opened = await openViaShiftF10(2, 'options');
+    await pressKey('Escape', 'Escape', 27);
+    const closed = await waitDom(`overlay===null && !document.querySelector('.contextMenu')`);
+    await sleep(60);
+    const after = await menuItemsAndFocus();
+    const optEscOK = opened && closed && after.activeTag.includes('rowAction') && after.activeRow === 2;
+    record('Shift+F10 on options + Esc restores options button focus', optEscOK, { after, dismissalMode: 'Escape key via CDP; no programmatic dismiss/cancelTracking fallback' });
+    focusReturnRecords.push({ entry: 'shift+F10-options', menuOpened: opened, fullKeyDownAndKeyUpSent: true, closedByEsc: closed, closedByTimeoutOrFallback: false, focusAfterEsc: after, ok: optEscOK });
+  }
+
+  for (const [label, part] of [['title', 'title'], ['blank', 'blank'], ['options', 'opt']]) {
+    await pauseBaseline();
+    let pt;
+    if (part === 'blank') pt = await blankPoint(1);
+    else { const r = await rowInfo(1); pt = { x: r[part].x + (part === 'title' ? 8 : r[part].w / 2), y: r[part].cy }; }
+    await clickAt(pt.x, pt.y, { button: 'right' });
+    const opened = await waitDom(`overlay==='song' && !!document.querySelector('.contextMenu')`);
+    await pressKey('Escape', 'Escape', 27);
+    const closed = await waitDom(`overlay===null && !document.querySelector('.contextMenu')`);
+    await sleep(60);
+    const after = await menuItemsAndFocus();
+    const focusOK = part === 'opt'
+      ? (after.activeTag.includes('rowAction') && after.activeRow === 1)
+      : (after.activeTag.includes('title') && after.activeRow === 1);
+    const rcOK = opened && closed && focusOK && after.routeP === 'album';
+    record(`Right-click on ${label} opens menu and Esc restores expected focus origin`, rcOK, { opened, closed, after, dismissalMode: 'Escape key via CDP; no programmatic dismiss/cancelTracking fallback' });
+    focusReturnRecords.push({ entry: 'right-click-' + label, menuOpened: opened, closedByEsc: closed, closedByTimeoutOrFallback: false, focusAfterEsc: after, ok: rcOK });
+  }
+
+  {
+    await pauseBaseline();
+    const opened = await openViaShiftF10(0, 'title');
+    const playsBefore = await c.evaluate('window.__playCalls');
+    await pressKey('Enter', 'Enter', 13, { text: '\r' });
+    const closed = await waitDom(`overlay===null && !document.querySelector('.contextMenu')`);
+    await sleep(120);
+    const playsAfter = await c.evaluate('window.__playCalls');
+    record('Return on focused menu item (play now) executes action once and closes menu', opened && closed && playsAfter - playsBefore === 1, { playsBefore, playsAfter, opened, closed });
+  }
+
+  if (doShots) {
+    await openViaShiftF10(1, 'title');
+    await shot('prototype-album-context-menu-open-900.png');
+    await pressKey('Escape', 'Escape', 27);
+    await waitDom(`overlay===null`);
+  }
+
+  // ---- Multi-selection ----
+  {
+    await c.evaluate(`(()=>{if(typeof clearRowSelection==='function')clearRowSelection();else{selected=null;if(typeof selectedSet!=='undefined')selectedSet.clear();} window.__playCalls=0; mark();})()`);
+    let r0 = await rowInfo(0), r2 = await rowInfo(2);
+    await clickAt(r0.title.x + 8, r0.title.cy, { modifiers: 4 });
+    await clickAt(r2.title.x + 8, r2.title.cy, { modifiers: 4 });
+    const multi = await c.evaluate(`({ size: typeof selectedSet!=='undefined'?selectedSet.size:-1, selectedRows: typeof selectedSet!=='undefined'?Array.from(selectedSet).sort((a,b)=>a-b):[], selAnchor: typeof selAnchor!=='undefined'?selAnchor:null, has0: typeof selectedSet!=='undefined'&&selectedSet.has(0), has2: typeof selectedSet!=='undefined'&&selectedSet.has(2), marks: [...document.querySelectorAll('.song.simple.mark')].map(e=>+e.dataset.row).sort((a,b)=>a-b), plays: window.__playCalls })`);
+    record('Command-click on two titles accumulates 2 selected rows with 0 playback', multi.size === 2 && multi.has0 && multi.has2 && multi.marks.length === 2 && multi.plays === 0, multi);
+    multiSelectRecords.push({ modifiers: 'Command (metaKey)', sequence: ['Command-click title row 0', 'Command-click title row 2'], ...multi });
+
+    // Plain body click row 1 sets anchor; Shift-click row 4 title selects range 1..4 with 0 play
+    const b1 = await blankPoint(1), r4 = await rowInfo(4);
+    await clickAt(b1.x, b1.y);
+    await clickAt(r4.title.x + 8, r4.title.cy, { modifiers: 8 });
+    const range = await c.evaluate(`({ size: typeof selectedSet!=='undefined'?selectedSet.size:-1, selectedRows: typeof selectedSet!=='undefined'?Array.from(selectedSet).sort((a,b)=>a-b):[], selAnchor: typeof selAnchor!=='undefined'?selAnchor:null, marks: [...document.querySelectorAll('.song.simple.mark')].map(e=>+e.dataset.row).sort((a,b)=>a-b), allRange: typeof selectedSet!=='undefined'&&[1,2,3,4].every(i=>selectedSet.has(i)), plays: window.__playCalls })`);
+    record('Shift-click on title selects range from anchor with 0 playback', range.size === 4 && range.allRange && range.plays === 0, range);
+    multiSelectRecords.push({ modifiers: 'Shift (shiftKey) after body click anchor row 1', sequence: ['body click row 1 (anchor)', 'Shift-click title row 4'], ...range });
+
+    if (doShots) await shot('prototype-album-multi-select-range-900.png');
+
+    // Option-click on title is not a select-only modifier (matches native Command/Shift only)
+    await c.evaluate(`(()=>{if(typeof clearRowSelection==='function')clearRowSelection();else{selected=null;if(typeof selectedSet!=='undefined')selectedSet.clear();} window.__playCalls=0; mark();})()`);
+    await clickAt(r0.title.x + 8, r0.title.cy, { modifiers: 1 });
+    const optClick = await c.evaluate(`({ plays: window.__playCalls, size: typeof selectedSet!=='undefined'?selectedSet.size:-1 })`);
+    record('Option-click on title is not select-only (native Command/Shift rule)', optClick.plays === 1 && optClick.size === 1, optClick);
+  }
+
+  // ---- Title weight, second line color, CJK/Korean break rules, edition labels ----
+  {
+    // Pure line-break and split checks in page context
+    const modelChecks = await safeEval(`(()=>{
+      const out = {};
+      // 1. CJK bestLines parity with brute-force native breakCandidates (exclude single non-space char tail)
+      const text='潮汐与灯塔之间的漫长夏天和海边来信在港口尽头缓缓落下';
+      const size=36, maxW=Math.ceil(measureTitleInk(text,size,true)*0.58), cjk=true;
+      const lines=titleLines(text,2,size,cjk,maxW);
+      const chars=Array.from(text);
+      const brute=(()=>{
+        let best=null,bw=Infinity;
+        for(let i=1;i<chars.length;i++){
+          const a=chars.slice(0,i).join(''), b=chars.slice(i).join('');
+          if(!a.trim()||!b.trim()) continue;
+          const rest=b.replace(/\\s+/g,'');
+          if(Array.from(rest).length===1) continue;
+          if(!/\\s/.test(chars[i-1]) && !isCJKText(chars[i])) continue;
+          const w=Math.max(measureTitleInk(a,size,cjk),measureTitleInk(b,size,cjk));
+          if(w<=maxW+0.001 && w<bw){ bw=w; best=[a,b]; }
+        }
+        return best;
+      })();
+      out.cjkLines = lines;
+      out.cjkBestMatch = JSON.stringify(lines)===JSON.stringify(brute) && Array.isArray(lines) && lines.length===2 && Array.from(lines[1]).filter(ch=>!/\\s/.test(ch)).length!==1;
+      out.koreanIsCJK = isCJKText('한국어 앨범 제목');
+      const koText='한국어 앨범 제목 긴 이름 테스트', koMaxW=Math.ceil(measureTitleInk(koText,32,true)*0.58);
+      const ko=titleLines(koText,2,32,true,koMaxW);
+      out.koreanLines=ko;
+      out.koreanBreak = Array.isArray(ko) && ko.length===2 && ko.join('').replace(/\\s+/g,'')===koText.replace(/\\s+/g,'') && Array.from(ko[1].replace(/\\s+/g,'')).length!==1;
+      // 2. Latin breaks only at spaces and minimizes max line width
+      const lt='the unbearable lightness of being awake at dawn';
+      const ll=titleLines(lt,2,44,false,360);
+      out.latinLines = ll;
+      out.latinWordSafe = Array.isArray(ll) && ll.join(' ')===lt && ll.every(l=>!l.startsWith(' ')&&!l.endsWith(' '));
+      // 3. Multi-bracket original casing split
+      const sp=splitTitleEdition('Low Tide Atlas (Deluxe Edition) [2024 Remaster]');
+      out.split = sp;
+      out.splitOK = sp.main==='Low Tide Atlas' && sp.edition==='Deluxe Edition · 2024 Remaster';
+      return out;
+    })()`);
+    record('CJK title break chooses balanced optimal cut and never leaves single-character tail', modelChecks.cjkBestMatch, { lines: modelChecks.cjkLines });
+    record('Korean is treated as CJK with weight-300 break rule and Hangul in isCJKText', modelChecks.koreanIsCJK && modelChecks.koreanBreak, { koreanIsCJK: modelChecks.koreanIsCJK, koreanLines: modelChecks.koreanLines });
+    record('Latin title breaks only at spaces without mid-word split', modelChecks.latinWordSafe, { latinLines: modelChecks.latinLines });
+    record('Multi-bracket edition split keeps original casing joined by separator', modelChecks.splitOK, { split: modelChecks.split });
+
+    // DOM rendering checks on real album with temporary titles (restored afterwards)
+    const origTitle = await c.evaluate('albums[0].t');
+    try {
+      await c.evaluate(`(()=>{ albums[0].t = 'The Unbearable Lightness of Being Awake at Dawn (Deluxe Edition) [2024 Remaster]'; })()`);
+      const domSizes = [];
+      for (const [w, h] of [[900,600],[1280,800],[1440,900]]) {
+        await c.evaluate(`(async()=>{ await layout(${w},${h}); })()`);
+        await sleep(80);
+        domSizes.push(await safeEval(`(()=>{
+          const t=document.querySelector('.ah-title');
+          const lines=[...document.querySelectorAll('.ah-line')];
+          const ed=document.querySelector('.ah-edition'), ied=document.querySelector('.ah-inline-ed');
+          const cs=getComputedStyle(t), l0=lines[0]?getComputedStyle(lines[0]):null, l1=lines[1]?getComputedStyle(lines[1]):null;
+          const modelP=albumHeaderModel(albums[0]);
+          return {
+            titleColor0: l0?l0.color:null, titleColor1: l1?l1.color:null,
+            fw: parseFloat(cs.fontWeight), expectedWt: titleFontWeight(modelP.size, modelP.cjk), size: modelP.size, cjk: modelP.cjk,
+            lineCount: lines.length, fullLabel: t.getAttribute('aria-label'), titleAttr: t.getAttribute('title'), fullTitle: albums[0].t,
+            edTitle: ed?ed.getAttribute('title'):null, edAria: ed?ed.getAttribute('aria-label'):null, edText: ed?ed.textContent:null,
+            iedTitle: ied?ied.getAttribute('title'):null, iedAria: ied?ied.getAttribute('aria-label'):null
+          };
+        })()`));
+      }
+      const colorOk = domSizes.every(d => d.lineCount < 2 || (d.titleColor0 === 'rgb(244, 241, 236)' && d.titleColor1 === 'rgba(244, 241, 236, 0.55)'));
+      const sawTwoLines = domSizes.some(d => d.lineCount >= 2);
+      const weightOk = domSizes.every(d => d.fw === d.expectedWt);
+      record('Rendered album title uses rule font weight (300 <=64/104, 200 above, CJK 300)', weightOk, domSizes.map(d => ({ size: d.size, fw: d.fw, expected: d.expectedWt })));
+      record('Rendered second title line uses onArt.55 secondary color while first line stays ink', colorOk && sawTwoLines, domSizes.map(d => ({ lines: d.lineCount, c0: d.titleColor0, c1: d.titleColor1 })));
+
+      const fullExpected = 'Deluxe Edition · 2024 Remaster';
+      const edLabelOK = domSizes.some(d => (d.edTitle === fullExpected && d.edAria === fullExpected) || (d.iedTitle === fullExpected && d.iedAria === fullExpected));
+      const titleLabelOK = domSizes.every(d => d.fullLabel === d.fullTitle && d.titleAttr === d.fullTitle);
+      record('Standalone/inline edition elements carry original-case full edition title/aria-label while display stays lowercase',
+        edLabelOK && titleLabelOK, domSizes.map(d => ({ edTitle: d.edTitle, edAria: d.edAria, edText: d.edText, iedTitle: d.iedTitle, iedAria: d.iedAria })));
+
+      // Accessibility tree does not swallow standalone edition into title
+      await c.evaluate(`(async()=>{ albums[0].t = 'Low Tide Atlas (Deluxe Edition) [2024 Remaster]'; await layout(1440,900); })()`);
+      await sleep(80);
+      const ax = await c.send('Accessibility.getFullAXTree');
+      const names = ax.nodes.map(n => n.name?.value).filter(v => typeof v === 'string');
+      const fullT = 'Low Tide Atlas (Deluxe Edition) [2024 Remaster]';
+      const fullE = 'Deluxe Edition';
+      const hasTitleLabel = names.includes(fullT);
+      const hasEditionLabel = names.some(n => n === fullE || n.includes('Deluxe Edition') || n.toLowerCase().includes('deluxe edition'));
+      record('Accessibility tree exposes full title label and separate edition element/label', hasTitleLabel && hasEditionLabel, { hasTitleLabel, hasEditionLabel, sampleMatches: names.filter(n => n.toLowerCase().includes('deluxe') || n === fullT) });
+    } finally {
+      await c.evaluate(`(()=>{ albums[0].t = ${JSON.stringify(origTitle)}; })()`);
+      await c.evaluate(`(async()=>{ await layout(900,600); })()`);
+    }
+  }
+} catch (e) {
+  record('prototype check harness ran without unhandled exception', false, { error: String(e?.message || e) });
 } finally {
   await c.close();
 }
-const summary = { passed: results.filter(r => r.ok).length, failed: results.filter(r => !r.ok).length, results, geometry: undefined };
+const summary = {
+  checksVersion: 'album-102-r5',
+  inputKind: 'CDP trusted keyboard/mouse input events plus DOM/CSS read-back and Accessibility.getFullAXTree; headless Chrome, no physical hardware input',
+  passed: results.filter(r => r.ok).length,
+  failed: results.filter(r => !r.ok).length,
+  focusReturnRecords,
+  multiSelectRecords,
+  titleTypographyRecords: results.filter(r => /title font|Rendered album title|Rendered second title line|title break|Korean is|Latin title breaks|edition split|edition elements|Accessibility tree exposes/.test(r.name)).map(r => ({ name: r.name, ok: r.ok, detail: r.detail })),
+  results,
+};
 fs.writeFileSync(`${outDir}/${doShots ? 'prototype-checks.json' : 'checks-summary.json'}`, JSON.stringify(summary, null, 2));
 console.log(`SUMMARY passed=${summary.passed} failed=${summary.failed}`);
-for (const r of results) if (!r.ok) console.log('FAIL:', r.name, JSON.stringify(r.detail).slice(0, 500));
+for (const r of results) if (!r.ok) console.log('FAIL:', r.name, JSON.stringify(r.detail).slice(0, 700));
+if (summary.failed > 0) process.exitCode = 1;

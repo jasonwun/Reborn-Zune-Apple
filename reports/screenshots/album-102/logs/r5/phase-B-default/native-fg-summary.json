@@ -1,0 +1,1351 @@
+{
+  "productSHA": "cd0cf3bd119fa05a33ffd885eb7fbce1e2d73c6b",
+  "phase": "phase-B-default",
+  "fixture": {
+    "title": "Long Island City",
+    "sizes": [
+      [
+        900,
+        600
+      ],
+      [
+        1100,
+        700
+      ],
+      [
+        1440,
+        900
+      ]
+    ],
+    "cases": [
+      {
+        "label": "default 900 options (900x600 options)",
+        "size": [
+          900,
+          600
+        ],
+        "track_id": "a01-04",
+        "focus_kind": "options",
+        "entry_kind": "menu-go-to-artist",
+        "return_kind": "back-axpress",
+        "shot": "native-return-default-900-options-via-back-axpress.png"
+      },
+      {
+        "label": "default 1100 track (1100x700 track)",
+        "size": [
+          1100,
+          700
+        ],
+        "track_id": "a01-05",
+        "focus_kind": "track",
+        "entry_kind": "menu-go-to-artist",
+        "return_kind": "escape-hid",
+        "shot": "native-return-default-1100-track-via-escape-hid.png"
+      },
+      {
+        "label": "default 1440 artistCredit (1440x900 artistCredit)",
+        "size": [
+          1440,
+          900
+        ],
+        "track_id": "a01-06",
+        "focus_kind": "artistCredit",
+        "entry_kind": "artist-link-return-key",
+        "return_kind": "cmd-bracket-hid",
+        "shot": "native-return-default-1440-artistCredit-via-cmd-bracket-hid.png"
+      },
+      {
+        "label": "default 900 track (900x600 track)",
+        "size": [
+          900,
+          600
+        ],
+        "track_id": "a01-06",
+        "focus_kind": "track",
+        "entry_kind": "menu-go-to-artist",
+        "return_kind": "back-axpress",
+        "shot": "native-return-default-900-track-via-back-axpress.png"
+      },
+      {
+        "label": "default 1100 artistCredit (1100x700 artistCredit)",
+        "size": [
+          1100,
+          700
+        ],
+        "track_id": "a01-03",
+        "focus_kind": "artistCredit",
+        "entry_kind": "artist-link-return-key",
+        "return_kind": "escape-hid",
+        "shot": "native-return-default-1100-artistCredit-via-escape-hid.png"
+      },
+      {
+        "label": "default 1440 options (1440x900 options)",
+        "size": [
+          1440,
+          900
+        ],
+        "track_id": "a01-02",
+        "focus_kind": "options",
+        "entry_kind": "menu-go-to-artist",
+        "return_kind": "cmd-bracket-hid",
+        "shot": "native-return-default-1440-options-via-cmd-bracket-hid.png"
+      },
+      {
+        "label": "default 900 artistCredit (900x600 artistCredit)",
+        "size": [
+          900,
+          600
+        ],
+        "track_id": "a01-03",
+        "focus_kind": "artistCredit",
+        "entry_kind": "artist-link-return-key",
+        "return_kind": "cmd-bracket-hid",
+        "shot": "native-return-default-900-artistCredit-via-cmd-bracket-hid.png"
+      },
+      {
+        "label": "default 1100 options (1100x700 options)",
+        "size": [
+          1100,
+          700
+        ],
+        "track_id": "a01-06",
+        "focus_kind": "options",
+        "entry_kind": "menu-go-to-artist",
+        "return_kind": "back-axpress",
+        "shot": "native-return-default-1100-options-via-back-axpress.png"
+      },
+      {
+        "label": "default 1440 track (1440x900 track)",
+        "size": [
+          1440,
+          900
+        ],
+        "track_id": "a01-03",
+        "focus_kind": "track",
+        "entry_kind": "menu-go-to-artist",
+        "return_kind": "escape-hid",
+        "shot": "native-return-default-1440-track-via-escape-hid.png"
+      }
+    ]
+  },
+  "physicalHardwareInput": false,
+  "audibleOutput": "silent WAV fixtures; no audible sound claimed",
+  "inputKind": "System Events keyboard simulation via AppleScript (Esc, Command-[, Return, Tab, Shift+F10) and CGEvent .cghidEventTap for mouse/scroll; AXPress for Back button and Go to Artist menu item where stated",
+  "frontmostBefore": {
+    "bundleId": "com.stablyai.orca",
+    "name": "Orca",
+    "pid": 86545
+  },
+  "targetRestorePid": 86545,
+  "checks": [
+    {
+      "name": "default 900 options (900x600 options) -> menu-go-to-artist -> return by back-axpress restores exact row, focus and scroll",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "focusBefore": {
+          "ok": true,
+          "targetId": "album-song-options-a01-04",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-song-options-a01-04",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              789,
+              261
+            ],
+            "size": [
+              90,
+              62
+            ]
+          },
+          "targetFrame": [
+            789,
+            261,
+            90,
+            62
+          ]
+        },
+        "focusAfter": {
+          "ok": true,
+          "targetId": "album-song-options-a01-04",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-song-options-a01-04",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              792,
+              264
+            ],
+            "size": [
+              84,
+              56
+            ]
+          },
+          "targetFrame": [
+            792,
+            264,
+            84,
+            56
+          ]
+        },
+        "appFocusedBefore": {
+          "id": "album-song-options-a01-04",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            789,
+            261
+          ],
+          "size": [
+            90,
+            62
+          ]
+        },
+        "appFocusedAfter": {
+          "id": "album-song-options-a01-04",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            792,
+            264
+          ],
+          "size": [
+            84,
+            56
+          ]
+        },
+        "focusFrameRestored": true,
+        "focusCenterDelta": [
+          0.0,
+          0.0
+        ],
+        "focusVisibleInSafeViewportBandAfter": true,
+        "scrollbarBefore": 0.4166666666666667,
+        "scrollbarAfter": 0.4166666666666667,
+        "scrollbarMatch": true,
+        "scrollMatchUsed": true,
+        "rowsCommonChecked": 8,
+        "rowFramesMatch": true,
+        "albumRowPitch56Kept": true,
+        "onAlbumReturned": true,
+        "entry": {
+          "opened": true,
+          "openMethod": "real right-click on options button (origin options)",
+          "menu": {
+            "open": true,
+            "titles": [
+              "Play Now",
+              "Play Next",
+              "Add to Queue",
+              "Add to Playlist",
+              "Go to Artist"
+            ],
+            "enabled": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "highlighted": [
+              "Play Now"
+            ]
+          },
+          "pressMenuItemOK": true,
+          "onArtistVisited": true,
+          "input": "real right-click on options button (origin options); AXPress on Go to Artist menu item"
+        },
+        "returnTrigger": "back-axpress",
+        "screenshot": "phase-B-default/native-return-default-900-options-via-back-axpress.png"
+      }
+    },
+    {
+      "name": "default 1100 track (1100x700 track) -> menu-go-to-artist -> return by escape-hid restores exact row, focus and scroll",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "focusBefore": {
+          "ok": true,
+          "targetId": "album-track-title-a01-05",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-track-title-a01-05",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              137,
+              488
+            ],
+            "size": [
+              107,
+              32
+            ]
+          },
+          "targetFrame": [
+            137,
+            488,
+            107,
+            32
+          ]
+        },
+        "focusAfter": {
+          "ok": true,
+          "targetId": "album-track-title-a01-05",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-track-title-a01-05",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              137,
+              488
+            ],
+            "size": [
+              107,
+              32
+            ]
+          },
+          "targetFrame": [
+            137,
+            488,
+            107,
+            32
+          ]
+        },
+        "appFocusedBefore": {
+          "id": "album-track-title-a01-05",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            137,
+            488
+          ],
+          "size": [
+            107,
+            32
+          ]
+        },
+        "appFocusedAfter": {
+          "id": "album-track-title-a01-05",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            137,
+            488
+          ],
+          "size": [
+            107,
+            32
+          ]
+        },
+        "focusFrameRestored": true,
+        "focusCenterDelta": [
+          0.0,
+          0.0
+        ],
+        "focusVisibleInSafeViewportBandAfter": true,
+        "scrollbarBefore": 0.4166666666666667,
+        "scrollbarAfter": 0.4166666666666667,
+        "scrollbarMatch": true,
+        "scrollMatchUsed": true,
+        "rowsCommonChecked": 8,
+        "rowFramesMatch": true,
+        "albumRowPitch56Kept": true,
+        "onAlbumReturned": true,
+        "entry": {
+          "opened": true,
+          "openMethod": "real right-click on row title (origin title)",
+          "menu": {
+            "open": true,
+            "titles": [
+              "Play Now",
+              "Play Next",
+              "Add to Queue",
+              "Add to Playlist",
+              "Go to Artist"
+            ],
+            "enabled": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "highlighted": [
+              "Play Now"
+            ]
+          },
+          "pressMenuItemOK": true,
+          "onArtistVisited": true,
+          "input": "real right-click on row title (origin title); AXPress on Go to Artist menu item"
+        },
+        "returnTrigger": "escape-hid",
+        "screenshot": "phase-B-default/native-return-default-1100-track-via-escape-hid.png"
+      }
+    },
+    {
+      "name": "default 1440 artistCredit (1440x900 artistCredit) -> artist-link-return-key -> return by cmd-bracket-hid restores exact row, focus and scroll",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "focusBefore": {
+          "ok": true,
+          "targetId": "album-artist-button",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-artist-button",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              433,
+              324.5
+            ],
+            "size": [
+              135.5,
+              35
+            ]
+          },
+          "targetFrame": [
+            433,
+            324.5,
+            135.5,
+            35
+          ]
+        },
+        "focusAfter": {
+          "ok": true,
+          "targetId": "album-artist-button",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-artist-button",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              433,
+              324.5
+            ],
+            "size": [
+              135.5,
+              35
+            ]
+          },
+          "targetFrame": [
+            433,
+            324.5,
+            135.5,
+            35
+          ]
+        },
+        "appFocusedBefore": {
+          "id": "album-artist-button",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            433,
+            324.5
+          ],
+          "size": [
+            135.5,
+            35
+          ]
+        },
+        "appFocusedAfter": {
+          "id": "album-artist-button",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            433,
+            324.5
+          ],
+          "size": [
+            135.5,
+            35
+          ]
+        },
+        "focusFrameRestored": true,
+        "focusCenterDelta": [
+          0.0,
+          0.0
+        ],
+        "focusVisibleInSafeViewportBandAfter": true,
+        "scrollbarBefore": 0.5357142857142857,
+        "scrollbarAfter": 0.5357142857142857,
+        "scrollbarMatch": true,
+        "scrollMatchUsed": true,
+        "rowsCommonChecked": 8,
+        "rowFramesMatch": true,
+        "albumRowPitch56Kept": true,
+        "onAlbumReturned": true,
+        "entry": {
+          "onArtistVisited": true,
+          "input": "real Return key on focused album-artist-button"
+        },
+        "returnTrigger": "cmd-bracket-hid",
+        "screenshot": "phase-B-default/native-return-default-1440-artistCredit-via-cmd-bracket-hid.png"
+      }
+    },
+    {
+      "name": "default 900 track (900x600 track) -> menu-go-to-artist -> return by back-axpress restores exact row, focus and scroll",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "focusBefore": {
+          "ok": true,
+          "targetId": "album-track-title-a01-06",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-track-title-a01-06",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              129,
+              544
+            ],
+            "size": [
+              102,
+              32
+            ]
+          },
+          "targetFrame": [
+            129,
+            544,
+            102,
+            32
+          ]
+        },
+        "focusAfter": {
+          "ok": true,
+          "targetId": "album-track-title-a01-06",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-track-title-a01-06",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              129,
+              544
+            ],
+            "size": [
+              102,
+              32
+            ]
+          },
+          "targetFrame": [
+            129,
+            544,
+            102,
+            32
+          ]
+        },
+        "appFocusedBefore": {
+          "id": "album-track-title-a01-06",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            129,
+            544
+          ],
+          "size": [
+            102,
+            32
+          ]
+        },
+        "appFocusedAfter": {
+          "id": "album-track-title-a01-06",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            129,
+            544
+          ],
+          "size": [
+            102,
+            32
+          ]
+        },
+        "focusFrameRestored": true,
+        "focusCenterDelta": [
+          0.0,
+          0.0
+        ],
+        "focusVisibleInSafeViewportBandAfter": true,
+        "scrollbarBefore": 0.2638888888888889,
+        "scrollbarAfter": 0.2638888888888889,
+        "scrollbarMatch": true,
+        "scrollMatchUsed": true,
+        "rowsCommonChecked": 8,
+        "rowFramesMatch": true,
+        "albumRowPitch56Kept": true,
+        "onAlbumReturned": true,
+        "entry": {
+          "opened": true,
+          "openMethod": "real right-click on row title (origin title)",
+          "menu": {
+            "open": true,
+            "titles": [
+              "Play Now",
+              "Play Next",
+              "Add to Queue",
+              "Add to Playlist",
+              "Go to Artist"
+            ],
+            "enabled": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "highlighted": [
+              "Play Now"
+            ]
+          },
+          "pressMenuItemOK": true,
+          "onArtistVisited": true,
+          "input": "real right-click on row title (origin title); AXPress on Go to Artist menu item"
+        },
+        "returnTrigger": "back-axpress",
+        "screenshot": "phase-B-default/native-return-default-900-track-via-back-axpress.png"
+      }
+    },
+    {
+      "name": "default 1100 artistCredit (1100x700 artistCredit) -> artist-link-return-key -> return by escape-hid restores exact row, focus and scroll",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "focusBefore": {
+          "ok": true,
+          "targetId": "album-artist-button",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-artist-button",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              265,
+              276.5
+            ],
+            "size": [
+              135.5,
+              35
+            ]
+          },
+          "targetFrame": [
+            265,
+            276.5,
+            135.5,
+            35
+          ]
+        },
+        "focusAfter": {
+          "ok": true,
+          "targetId": "album-artist-button",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-artist-button",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              265,
+              276.5
+            ],
+            "size": [
+              135.5,
+              35
+            ]
+          },
+          "targetFrame": [
+            265,
+            276.5,
+            135.5,
+            35
+          ]
+        },
+        "appFocusedBefore": {
+          "id": "album-artist-button",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            265,
+            276.5
+          ],
+          "size": [
+            135.5,
+            35
+          ]
+        },
+        "appFocusedAfter": {
+          "id": "album-artist-button",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            265,
+            276.5
+          ],
+          "size": [
+            135.5,
+            35
+          ]
+        },
+        "focusFrameRestored": true,
+        "focusCenterDelta": [
+          0.0,
+          0.0
+        ],
+        "focusVisibleInSafeViewportBandAfter": true,
+        "scrollbarBefore": 0.2638888888888889,
+        "scrollbarAfter": 0.2638888888888889,
+        "scrollbarMatch": true,
+        "scrollMatchUsed": true,
+        "rowsCommonChecked": 8,
+        "rowFramesMatch": true,
+        "albumRowPitch56Kept": true,
+        "onAlbumReturned": true,
+        "entry": {
+          "onArtistVisited": true,
+          "input": "real Return key on focused album-artist-button"
+        },
+        "returnTrigger": "escape-hid",
+        "screenshot": "phase-B-default/native-return-default-1100-artistCredit-via-escape-hid.png"
+      }
+    },
+    {
+      "name": "default 1440 options (1440x900 options) -> menu-go-to-artist -> return by cmd-bracket-hid restores exact row, focus and scroll",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "focusBefore": {
+          "ok": true,
+          "targetId": "album-song-options-a01-02",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-song-options-a01-02",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              1308,
+              844
+            ],
+            "size": [
+              84,
+              56
+            ]
+          },
+          "targetFrame": [
+            1308,
+            844,
+            84,
+            56
+          ]
+        },
+        "focusAfter": {
+          "ok": true,
+          "targetId": "album-song-options-a01-02",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-song-options-a01-02",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              1308,
+              844
+            ],
+            "size": [
+              84,
+              56
+            ]
+          },
+          "targetFrame": [
+            1308,
+            844,
+            84,
+            56
+          ]
+        },
+        "appFocusedBefore": {
+          "id": "album-song-options-a01-02",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            1308,
+            844
+          ],
+          "size": [
+            84,
+            56
+          ]
+        },
+        "appFocusedAfter": {
+          "id": "album-song-options-a01-02",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            1308,
+            844
+          ],
+          "size": [
+            84,
+            56
+          ]
+        },
+        "focusFrameRestored": true,
+        "focusCenterDelta": [
+          0.0,
+          0.0
+        ],
+        "focusVisibleInSafeViewportBandAfter": true,
+        "scrollbarBefore": 1,
+        "scrollbarAfter": 1,
+        "scrollbarMatch": true,
+        "scrollMatchUsed": true,
+        "rowsCommonChecked": 8,
+        "rowFramesMatch": true,
+        "albumRowPitch56Kept": true,
+        "onAlbumReturned": true,
+        "entry": {
+          "opened": true,
+          "openMethod": "real right-click on options button (origin options)",
+          "menu": {
+            "open": true,
+            "titles": [
+              "Play Now",
+              "Play Next",
+              "Add to Queue",
+              "Add to Playlist",
+              "Go to Artist"
+            ],
+            "enabled": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "highlighted": [
+              "Play Now"
+            ]
+          },
+          "pressMenuItemOK": true,
+          "onArtistVisited": true,
+          "input": "real right-click on options button (origin options); AXPress on Go to Artist menu item"
+        },
+        "returnTrigger": "cmd-bracket-hid",
+        "screenshot": "phase-B-default/native-return-default-1440-options-via-cmd-bracket-hid.png"
+      }
+    },
+    {
+      "name": "default 900 artistCredit (900x600 artistCredit) -> artist-link-return-key -> return by cmd-bracket-hid restores exact row, focus and scroll",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "focusBefore": {
+          "ok": true,
+          "targetId": "album-artist-button",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-artist-button",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              241,
+              276.5
+            ],
+            "size": [
+              135.5,
+              35
+            ]
+          },
+          "targetFrame": [
+            241,
+            276.5,
+            135.5,
+            35
+          ]
+        },
+        "focusAfter": {
+          "ok": true,
+          "targetId": "album-artist-button",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-artist-button",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              241,
+              276.5
+            ],
+            "size": [
+              135.5,
+              35
+            ]
+          },
+          "targetFrame": [
+            241,
+            276.5,
+            135.5,
+            35
+          ]
+        },
+        "appFocusedBefore": {
+          "id": "album-artist-button",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            241,
+            276.5
+          ],
+          "size": [
+            135.5,
+            35
+          ]
+        },
+        "appFocusedAfter": {
+          "id": "album-artist-button",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            241,
+            276.5
+          ],
+          "size": [
+            135.5,
+            35
+          ]
+        },
+        "focusFrameRestored": true,
+        "focusCenterDelta": [
+          0.0,
+          0.0
+        ],
+        "focusVisibleInSafeViewportBandAfter": true,
+        "scrollbarBefore": 0.05555555555555555,
+        "scrollbarAfter": 0.05555555555555555,
+        "scrollbarMatch": true,
+        "scrollMatchUsed": true,
+        "rowsCommonChecked": 8,
+        "rowFramesMatch": true,
+        "albumRowPitch56Kept": true,
+        "onAlbumReturned": true,
+        "entry": {
+          "onArtistVisited": true,
+          "input": "real Return key on focused album-artist-button"
+        },
+        "returnTrigger": "cmd-bracket-hid",
+        "screenshot": "phase-B-default/native-return-default-900-artistCredit-via-cmd-bracket-hid.png"
+      }
+    },
+    {
+      "name": "default 1100 options (1100x700 options) -> menu-go-to-artist -> return by back-axpress restores exact row, focus and scroll",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "focusBefore": {
+          "ok": true,
+          "targetId": "album-song-options-a01-06",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-song-options-a01-06",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              981,
+              629
+            ],
+            "size": [
+              90,
+              62
+            ]
+          },
+          "targetFrame": [
+            981,
+            629,
+            90,
+            62
+          ]
+        },
+        "focusAfter": {
+          "ok": true,
+          "targetId": "album-song-options-a01-06",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-song-options-a01-06",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              984,
+              632
+            ],
+            "size": [
+              84,
+              56
+            ]
+          },
+          "targetFrame": [
+            984,
+            632,
+            84,
+            56
+          ]
+        },
+        "appFocusedBefore": {
+          "id": "album-song-options-a01-06",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            981,
+            629
+          ],
+          "size": [
+            90,
+            62
+          ]
+        },
+        "appFocusedAfter": {
+          "id": "album-song-options-a01-06",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            984,
+            632
+          ],
+          "size": [
+            84,
+            56
+          ]
+        },
+        "focusFrameRestored": true,
+        "focusCenterDelta": [
+          0.0,
+          0.0
+        ],
+        "focusVisibleInSafeViewportBandAfter": true,
+        "scrollbarBefore": 0.2638888888888889,
+        "scrollbarAfter": 0.2638888888888889,
+        "scrollbarMatch": true,
+        "scrollMatchUsed": true,
+        "rowsCommonChecked": 8,
+        "rowFramesMatch": true,
+        "albumRowPitch56Kept": true,
+        "onAlbumReturned": true,
+        "entry": {
+          "opened": true,
+          "openMethod": "real right-click on options button (origin options)",
+          "menu": {
+            "open": true,
+            "titles": [
+              "Play Now",
+              "Play Next",
+              "Add to Queue",
+              "Add to Playlist",
+              "Go to Artist"
+            ],
+            "enabled": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "highlighted": [
+              "Play Now"
+            ]
+          },
+          "pressMenuItemOK": true,
+          "onArtistVisited": true,
+          "input": "real right-click on options button (origin options); AXPress on Go to Artist menu item"
+        },
+        "returnTrigger": "back-axpress",
+        "screenshot": "phase-B-default/native-return-default-1100-options-via-back-axpress.png"
+      }
+    },
+    {
+      "name": "default 1440 track (1440x900 track) -> menu-go-to-artist -> return by escape-hid restores exact row, focus and scroll",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "focusBefore": {
+          "ok": true,
+          "targetId": "album-track-title-a01-03",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-track-title-a01-03",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              153,
+              500
+            ],
+            "size": [
+              77,
+              32
+            ]
+          },
+          "targetFrame": [
+            153,
+            500,
+            77,
+            32
+          ]
+        },
+        "focusAfter": {
+          "ok": true,
+          "targetId": "album-track-title-a01-03",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-track-title-a01-03",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              153,
+              500
+            ],
+            "size": [
+              77,
+              32
+            ]
+          },
+          "targetFrame": [
+            153,
+            500,
+            77,
+            32
+          ]
+        },
+        "appFocusedBefore": {
+          "id": "album-track-title-a01-03",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            153,
+            500
+          ],
+          "size": [
+            77,
+            32
+          ]
+        },
+        "appFocusedAfter": {
+          "id": "album-track-title-a01-03",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            153,
+            500
+          ],
+          "size": [
+            77,
+            32
+          ]
+        },
+        "focusFrameRestored": true,
+        "focusCenterDelta": [
+          0.0,
+          0.0
+        ],
+        "focusVisibleInSafeViewportBandAfter": true,
+        "scrollbarBefore": 0.3392857142857143,
+        "scrollbarAfter": 0.3392857142857143,
+        "scrollbarMatch": true,
+        "scrollMatchUsed": true,
+        "rowsCommonChecked": 8,
+        "rowFramesMatch": true,
+        "albumRowPitch56Kept": true,
+        "onAlbumReturned": true,
+        "entry": {
+          "opened": true,
+          "openMethod": "real right-click on row title (origin title)",
+          "menu": {
+            "open": true,
+            "titles": [
+              "Play Now",
+              "Play Next",
+              "Add to Queue",
+              "Add to Playlist",
+              "Go to Artist"
+            ],
+            "enabled": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "highlighted": [
+              "Play Now"
+            ]
+          },
+          "pressMenuItemOK": true,
+          "onArtistVisited": true,
+          "input": "real right-click on row title (origin title); AXPress on Go to Artist menu item"
+        },
+        "returnTrigger": "escape-hid",
+        "screenshot": "phase-B-default/native-return-default-1440-track-via-escape-hid.png"
+      }
+    }
+  ],
+  "passedCount": 9,
+  "failedCount": 0,
+  "unverifiedCount": 0,
+  "abortedOnFocusLoss": false,
+  "abortedError": null,
+  "focusPauses": [],
+  "focusPauseCount": 0,
+  "screenshots": [
+    {
+      "path": "phase-B-default/native-return-default-900-options-via-back-axpress.png",
+      "sha256": "0db4532d4b21f7f7e2f2c4ac77b27ce2d3f02c8b196c32d189489e94ff8473c9",
+      "windowNumber": 88300
+    },
+    {
+      "path": "phase-B-default/native-return-default-1100-track-via-escape-hid.png",
+      "sha256": "6e4be46006231bf6128329ef51b0a000382c0be94e4560d74088b3811adba546",
+      "windowNumber": 88300
+    },
+    {
+      "path": "phase-B-default/native-return-default-1440-artistCredit-via-cmd-bracket-hid.png",
+      "sha256": "76c1e981b69422532a3c1a985b2065612181ad9d4990a14555b9730d8dbbb728",
+      "windowNumber": 88300
+    },
+    {
+      "path": "phase-B-default/native-return-default-900-track-via-back-axpress.png",
+      "sha256": "c202971ba2e298f2c2cbcbfb6adced6dc1894fcd617c0ed753428ac9ba480008",
+      "windowNumber": 88300
+    },
+    {
+      "path": "phase-B-default/native-return-default-1100-artistCredit-via-escape-hid.png",
+      "sha256": "eab7cb5f4a5fe76c15b2b5191c4f7ed33a369cd8808debb473dc66504df3b0ab",
+      "windowNumber": 88300
+    },
+    {
+      "path": "phase-B-default/native-return-default-1440-options-via-cmd-bracket-hid.png",
+      "sha256": "0679dde9ee8c45c29e30ccec7eba78e0e337dba6528e6ddc6fb76eb465e58c66",
+      "windowNumber": 88300
+    },
+    {
+      "path": "phase-B-default/native-return-default-900-artistCredit-via-cmd-bracket-hid.png",
+      "sha256": "0525a11b431df62b1b157b1f84f06f969601d6a0ac598b169a0fec6c45e81051",
+      "windowNumber": 88300
+    },
+    {
+      "path": "phase-B-default/native-return-default-1100-options-via-back-axpress.png",
+      "sha256": "41c2d94e7dc37d7526676aaade5e6753cdf01c1b134c9399454f671dfa823900",
+      "windowNumber": 88300
+    },
+    {
+      "path": "phase-B-default/native-return-default-1440-track-via-escape-hid.png",
+      "sha256": "9684c127b54d966dfd27775177b6750067f0f6fb4f289550f374305f0545d8d8",
+      "windowNumber": 88300
+    }
+  ],
+  "remainingAppProcesses": [],
+  "frontmostAfterRestore": {
+    "bundleId": "com.stablyai.orca",
+    "name": "Orca",
+    "pid": 86545
+  },
+  "focusRestoredToOriginal": true,
+  "runLog": [
+    "[passed] default 900 options (900x600 options) -> menu-go-to-artist -> return by back-axpress restores exact row, focus and scroll: {\"focusBefore\": {\"ok\": true, \"targetId\": \"album-song-options-a01-04\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-song-options-a01-04\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [789, 261], \"size\": [90, 62]}, \"targetFrame\": [789, 261, 90, 62]}, \"focusAfter\": {\"ok\": true, \"targetId\": \"album-song-options-a01-04\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-song-options-a01-04\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [792, 264], \"size\": [84, 56]}, \"targetFrame\": [792, 264, 84, 56]}, \"appFocusedBefore\": {\"id\": \"album-song-options-a01-04\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [789, 261], \"size\": [90, 62]}, \"appFocusedAfter\": {\"id\": \"album-song-options",
+    "[passed] default 1100 track (1100x700 track) -> menu-go-to-artist -> return by escape-hid restores exact row, focus and scroll: {\"focusBefore\": {\"ok\": true, \"targetId\": \"album-track-title-a01-05\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-track-title-a01-05\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [137, 488], \"size\": [107, 32]}, \"targetFrame\": [137, 488, 107, 32]}, \"focusAfter\": {\"ok\": true, \"targetId\": \"album-track-title-a01-05\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-track-title-a01-05\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [137, 488], \"size\": [107, 32]}, \"targetFrame\": [137, 488, 107, 32]}, \"appFocusedBefore\": {\"id\": \"album-track-title-a01-05\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [137, 488], \"size\": [107, 32]}, \"appFocusedAfter\": {\"id\": \"album-track-title-",
+    "[passed] default 1440 artistCredit (1440x900 artistCredit) -> artist-link-return-key -> return by cmd-bracket-hid restores exact row, focus and scroll: {\"focusBefore\": {\"ok\": true, \"targetId\": \"album-artist-button\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-artist-button\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [433, 324.5], \"size\": [135.5, 35]}, \"targetFrame\": [433, 324.5, 135.5, 35]}, \"focusAfter\": {\"ok\": true, \"targetId\": \"album-artist-button\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-artist-button\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [433, 324.5], \"size\": [135.5, 35]}, \"targetFrame\": [433, 324.5, 135.5, 35]}, \"appFocusedBefore\": {\"id\": \"album-artist-button\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [433, 324.5], \"size\": [135.5, 35]}, \"appFocusedAfter\": {\"id\": \"album-artist-button\", \"",
+    "[passed] default 900 track (900x600 track) -> menu-go-to-artist -> return by back-axpress restores exact row, focus and scroll: {\"focusBefore\": {\"ok\": true, \"targetId\": \"album-track-title-a01-06\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-track-title-a01-06\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [129, 544], \"size\": [102, 32]}, \"targetFrame\": [129, 544, 102, 32]}, \"focusAfter\": {\"ok\": true, \"targetId\": \"album-track-title-a01-06\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-track-title-a01-06\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [129, 544], \"size\": [102, 32]}, \"targetFrame\": [129, 544, 102, 32]}, \"appFocusedBefore\": {\"id\": \"album-track-title-a01-06\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [129, 544], \"size\": [102, 32]}, \"appFocusedAfter\": {\"id\": \"album-track-title-",
+    "[passed] default 1100 artistCredit (1100x700 artistCredit) -> artist-link-return-key -> return by escape-hid restores exact row, focus and scroll: {\"focusBefore\": {\"ok\": true, \"targetId\": \"album-artist-button\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-artist-button\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [265, 276.5], \"size\": [135.5, 35]}, \"targetFrame\": [265, 276.5, 135.5, 35]}, \"focusAfter\": {\"ok\": true, \"targetId\": \"album-artist-button\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-artist-button\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [265, 276.5], \"size\": [135.5, 35]}, \"targetFrame\": [265, 276.5, 135.5, 35]}, \"appFocusedBefore\": {\"id\": \"album-artist-button\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [265, 276.5], \"size\": [135.5, 35]}, \"appFocusedAfter\": {\"id\": \"album-artist-button\", \"",
+    "[passed] default 1440 options (1440x900 options) -> menu-go-to-artist -> return by cmd-bracket-hid restores exact row, focus and scroll: {\"focusBefore\": {\"ok\": true, \"targetId\": \"album-song-options-a01-02\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-song-options-a01-02\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [1308, 844], \"size\": [84, 56]}, \"targetFrame\": [1308, 844, 84, 56]}, \"focusAfter\": {\"ok\": true, \"targetId\": \"album-song-options-a01-02\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-song-options-a01-02\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [1308, 844], \"size\": [84, 56]}, \"targetFrame\": [1308, 844, 84, 56]}, \"appFocusedBefore\": {\"id\": \"album-song-options-a01-02\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [1308, 844], \"size\": [84, 56]}, \"appFocusedAfter\": {\"id\": \"album-song-op",
+    "[passed] default 900 artistCredit (900x600 artistCredit) -> artist-link-return-key -> return by cmd-bracket-hid restores exact row, focus and scroll: {\"focusBefore\": {\"ok\": true, \"targetId\": \"album-artist-button\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-artist-button\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [241, 276.5], \"size\": [135.5, 35]}, \"targetFrame\": [241, 276.5, 135.5, 35]}, \"focusAfter\": {\"ok\": true, \"targetId\": \"album-artist-button\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-artist-button\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [241, 276.5], \"size\": [135.5, 35]}, \"targetFrame\": [241, 276.5, 135.5, 35]}, \"appFocusedBefore\": {\"id\": \"album-artist-button\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [241, 276.5], \"size\": [135.5, 35]}, \"appFocusedAfter\": {\"id\": \"album-artist-button\", \"",
+    "[passed] default 1100 options (1100x700 options) -> menu-go-to-artist -> return by back-axpress restores exact row, focus and scroll: {\"focusBefore\": {\"ok\": true, \"targetId\": \"album-song-options-a01-06\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-song-options-a01-06\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [981, 629], \"size\": [90, 62]}, \"targetFrame\": [981, 629, 90, 62]}, \"focusAfter\": {\"ok\": true, \"targetId\": \"album-song-options-a01-06\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-song-options-a01-06\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [984, 632], \"size\": [84, 56]}, \"targetFrame\": [984, 632, 84, 56]}, \"appFocusedBefore\": {\"id\": \"album-song-options-a01-06\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [981, 629], \"size\": [90, 62]}, \"appFocusedAfter\": {\"id\": \"album-song-options",
+    "[passed] default 1440 track (1440x900 track) -> menu-go-to-artist -> return by escape-hid restores exact row, focus and scroll: {\"focusBefore\": {\"ok\": true, \"targetId\": \"album-track-title-a01-03\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-track-title-a01-03\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [153, 500], \"size\": [77, 32]}, \"targetFrame\": [153, 500, 77, 32]}, \"focusAfter\": {\"ok\": true, \"targetId\": \"album-track-title-a01-03\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-track-title-a01-03\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [153, 500], \"size\": [77, 32]}, \"targetFrame\": [153, 500, 77, 32]}, \"appFocusedBefore\": {\"id\": \"album-track-title-a01-03\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [153, 500], \"size\": [77, 32]}, \"appFocusedAfter\": {\"id\": \"album-track-title-a01-0"
+  ]
+}

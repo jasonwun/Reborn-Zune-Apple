@@ -1,0 +1,4 @@
+cmd: event-path-probe.swift sendEvent (exit 0)
+PROBE method=sendEvent closedBeforeWatchdog=1 closedByWatchdogFallback=1 closeAt=0.843 popUpSelected=0 highlights= monitor=down:53 active=1
+cmd: event-path-probe.swift postEvent (exit 0)
+PROBE method=postEvent closedBeforeWatchdog=1 closedByWatchdogFallback=0 closeAt=0.503 popUpSelected=0 highlights= monitor= active=1

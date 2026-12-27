@@ -1,0 +1,104 @@
+Product base SHA: cd0cf3bd119fa05a33ffd885eb7fbce1e2d73c6b
+Mutation: right-click-options-origin-downgraded-to-title — classify right-click on options button as title origin
+Exit: 1 timedOut=False
+
+Test Suite 'Selected tests' started at 2026-12-26 21:40:17.995.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-26 21:40:17.996.
+Test Suite 'AlbumActionAndTitleHitTests' started at 2026-12-26 21:40:17.996.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:967: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus] : XCTAssertTrue failed
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:968: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus] : XCTAssertEqualWithAccuracy failed: ("40.0") is not equal to ("764.0") +/- ("0.5") - firstResponder minX
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:968: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus] : XCTAssertEqualWithAccuracy failed: ("71.0") is not equal to ("56.0") +/- ("0.5") - firstResponder minY
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:968: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus] : XCTAssertEqualWithAccuracy failed: ("105.0") is not equal to ("84.0") +/- ("0.5") - firstResponder width
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:968: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus] : XCTAssertEqualWithAccuracy failed: ("26.0") is not equal to ("56.0") +/- ("0.5") - firstResponder height
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus]' failed (4.542 seconds).
+Test Suite 'AlbumActionAndTitleHitTests' failed at 2026-12-26 21:40:22.538.
+	 Executed 1 test, with 5 failures (0 unexpected) in 4.542 (4.542) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-26 21:40:22.538.
+	 Executed 1 test, with 5 failures (0 unexpected) in 4.542 (4.542) seconds
+Test Suite 'Selected tests' failed at 2026-12-26 21:40:22.539.
+	 Executed 1 test, with 5 failures (0 unexpected) in 4.542 (4.543) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)
+Building for debugging...
+[1 / 3]
+[2 / 4] RebornZuneCore
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/Screens/AlbumDetailLayout.swift:155:43: warning: call to main actor-isolated static method 'fontSize(forHeight:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+143 |     }
+144 | 
+145 |     static func actionRowWidth(
+    |                 `- note: add '@MainActor' to make static method 'actionRowWidth(windowSize:hasPlaylistActions:pixelScale:measure:)' part of global actor 'MainActor'
+146 |         windowSize: CGSize,
+147 |         hasPlaylistActions: Bool,
+    :
+153 |         let secondarySize = AlbumDetailActionLayout.secondaryFontSize(windowWidth: windowSize.width)
+154 |         let playlistBox = AlbumDetailActionLayout.playlistButtonWidth(windowSize: windowSize)
+155 |         let playSize = ResonantHeroButton.fontSize(forHeight: actionHeight)
+    |                                           `- warning: call to main actor-isolated static method 'fontSize(forHeight:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+156 |         let playPadding = ResonantHeroButton.horizontalPadding(forHeight: actionHeight) * 2
+157 |         let play = pixelCeil(measureLabel("play album", playSize) + playPadding, scale: pixelScale)
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/ResonantHeroButton.swift:4:17: note: calls to static method 'fontSize(forHeight:)' from outside of its actor context are implicitly asynchronous
+ 2 | 
+ 3 | struct ResonantHeroButton: View {
+ 4 |     static func fontSize(forHeight height: CGFloat) -> CGFloat { height == 36 ? 17 : 18 }
+   |                 |- note: calls to static method 'fontSize(forHeight:)' from outside of its actor context are implicitly asynchronous
+   |                 `- note: main actor isolation inferred from conformance to protocol 'View'
+ 5 |     static func horizontalPadding(forHeight height: CGFloat) -> CGFloat { height == 36 ? 16 : 20 }
+ 6 | 
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/Screens/AlbumDetailLayout.swift:156:46: warning: call to main actor-isolated static method 'horizontalPadding(forHeight:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+143 |     }
+144 | 
+145 |     static func actionRowWidth(
+    |                 `- note: add '@MainActor' to make static method 'actionRowWidth(windowSize:hasPlaylistActions:pixelScale:measure:)' part of global actor 'MainActor'
+146 |         windowSize: CGSize,
+147 |         hasPlaylistActions: Bool,
+    :
+154 |         let playlistBox = AlbumDetailActionLayout.playlistButtonWidth(windowSize: windowSize)
+155 |         let playSize = ResonantHeroButton.fontSize(forHeight: actionHeight)
+156 |         let playPadding = ResonantHeroButton.horizontalPadding(forHeight: actionHeight) * 2
+    |                                              `- warning: call to main actor-isolated static method 'horizontalPadding(forHeight:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+157 |         let play = pixelCeil(measureLabel("play album", playSize) + playPadding, scale: pixelScale)
+158 |         let shuffle = pixelCeil(measureLabel("shuffle", secondarySize), scale: pixelScale)
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/ResonantHeroButton.swift:5:17: note: calls to static method 'horizontalPadding(forHeight:)' from outside of its actor context are implicitly asynchronous
+ 3 | struct ResonantHeroButton: View {
+ 4 |     static func fontSize(forHeight height: CGFloat) -> CGFloat { height == 36 ? 17 : 18 }
+ 5 |     static func horizontalPadding(forHeight height: CGFloat) -> CGFloat { height == 36 ? 16 : 20 }
+   |                 |- note: calls to static method 'horizontalPadding(forHeight:)' from outside of its actor context are implicitly asynchronous
+   |                 `- note: main actor isolation inferred from conformance to protocol 'View'
+ 6 | 
+ 7 |     let title: String
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/Screens/AlbumDetailLayout.swift:385:16: warning: immutable value 'edition' was never used; consider replacing with '_' or removing it [#NoUsage]
+383 | 
+384 |         // Two-line compact title paths.
+385 |         if let edition, editionDisplay != nil {
+    |                `- warning: immutable value 'edition' was never used; consider replacing with '_' or removing it [#NoUsage]
+386 |             let withEditionSize: CGFloat = isCJK ? 40 : 48
+387 |             let withEditionLH = lineHeight(for: withEditionSize)
+
+[#ActorIsolatedCall]: <https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call>
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+[5 / 7] RebornZuneCore
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/ResonantTrackRow.swift:433:13: warning: no calls to throwing functions occur within 'try' expression [#UnnecessaryEffectMarker]
+ 431 |         guard request > 0 else { return }
+ 432 |         if variant != .album {
+ 433 |             try? await Task.yield()
+     |             `- warning: no calls to throwing functions occur within 'try' expression [#UnnecessaryEffectMarker]
+ 434 |             guard !Task.isCancelled else { return }
+ 435 |             focused = true
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/ResonantTrackRow.swift:634:51: warning: converting non-Sendable function value to '@MainActor @Sendable @convention(block) () -> Void' may introduce data races
+ 632 |                 }
+ 633 |                 applyPrior()
+ 634 |                 DispatchQueue.main.async(execute: applyPrior)
+     |                                                   `- warning: converting non-Sendable function value to '@MainActor @Sendable @convention(block) () -> Void' may introduce data races
+ 635 |                 return
+ 636 |             }
+
+[#UnnecessaryEffectMarker]: <https://docs.swift.org/compiler/documentation/diagnostics/unnecessary-effect-marker>
+[10 / 11] RebornZuneCore
+[11 / 12] RebornZuneCoreTests-product
+Build complete! (3.46 sec)
