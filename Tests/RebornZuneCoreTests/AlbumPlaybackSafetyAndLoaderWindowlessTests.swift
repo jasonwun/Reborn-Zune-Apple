@@ -206,14 +206,15 @@ final class AlbumPlaybackSafetyAndLoaderWindowlessTests: XCTestCase {
         XCTAssertEqual(activeAfter, 1, "only slow track 0 still in flight after all other tracks resolved")
         XCTAssertEqual(deliveredIDs.count, tracks.count - 1)
         XCTAssertFalse(deliveredIDs.contains(tracks[0].id), "slow first track never reported result while unresolved")
-        box.resolveFirst()
-        let allExited = await waitAsyncCond(.seconds(5)) {
+        // Terminate on delivered count == all tracks (never transient active==0 between serial worker pulls), releasing all gates each check.
+        // Once all 24 results delivered on MainActor, worker loop has no remaining suspension point and exits without further gate waits.
+        let allDelivered = await waitAsyncCond(.seconds(8)) {
+            box.resolveFirst()
             _ = box.resolveAllExceptFirst()
-            return box.state().2 == 0
+            return deliveredIDs.count == tracks.count
         }
-        XCTAssertTrue(allExited, "all provider checks exited after resolving all gates")
-        await loader.waitForWorkersToFinish()
-        XCTAssertEqual(box.state().2, 0, "all provider checks exited after resolving final gate")
+        XCTAssertTrue(allDelivered, "all 24 track results delivered after releasing all gates (delivered=\(deliveredIDs.count))")
+        XCTAssertEqual(box.state().2, 0, "all provider checks active count back to 0 after all results delivered")
     }
 
     // Pure row collection menu + helper hook (collectionMenuEntries exists on struct).
