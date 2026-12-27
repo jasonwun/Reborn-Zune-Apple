@@ -1,25 +1,25 @@
 Command: swift test --filter AlbumPlaybackSafetyAndLoaderWindowlessTests/testLateFollowUpDuplicateOccurrencesKeepExactMultiplicityWindowless
-Product SHA: aa298f158ac178917d5b38ea093dd72112750bc5
+Product SHA: 9e118da8b8a3d7cc6fc896195d97328a02c8bd5a
 Building for debugging...
 [1 / 3]
 [2 / 4] RebornZuneCore
 [4 / 6] RebornZuneCore
-[9 / 13] RebornZuneCoreTests-product
+[9 / 11] RebornZuneCoreTests-product
 [10 / 11] RebornZuneCoreTests-product
-Build complete! (3.22 sec)
-Test Suite 'Selected tests' started at 2026-12-27 05:35:06.130.
-Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-27 05:35:06.131.
-Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' started at 2026-12-27 05:35:06.131.
+Build complete! (3.42 sec)
+Test Suite 'Selected tests' started at 2026-12-27 05:46:41.949.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-27 05:46:41.950.
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' started at 2026-12-27 05:46:41.950.
 Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLateFollowUpDuplicateOccurrencesKeepExactMultiplicityWindowless]' started.
 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:711: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLateFollowUpDuplicateOccurrencesKeepExactMultiplicityWindowless] : XCTAssertEqual failed: ("["base-dup", "d0", "dup", "d3"]") is not equal to ("["base-dup", "d0", "dup", "dup", "d3"]") - two pending occurrences of duplicate track in batch both enter queue in exact batch order without collapsing or duplicating extra copies
-Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLateFollowUpDuplicateOccurrencesKeepExactMultiplicityWindowless]' failed (0.217 seconds).
-Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' failed at 2026-12-27 05:35:06.348.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.217 (0.217) seconds
-Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-27 05:35:06.348.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.217 (0.217) seconds
-Test Suite 'Selected tests' failed at 2026-12-27 05:35:06.348.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.217 (0.218) seconds
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLateFollowUpDuplicateOccurrencesKeepExactMultiplicityWindowless]' failed (0.219 seconds).
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' failed at 2026-12-27 05:46:42.169.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.219 (0.220) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-27 05:46:42.169.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.219 (0.220) seconds
+Test Suite 'Selected tests' failed at 2026-12-27 05:46:42.169.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.219 (0.220) seconds
 Note: Some test targets reported failures:
   - RebornZuneCoreTests (XCTest)
 
-Exit: 1 timedOut=False durationSec=4.61
+Exit: 1 timedOut=False durationSec=4.85

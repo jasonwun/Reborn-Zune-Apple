@@ -1,25 +1,24 @@
 Command: swift test --filter AlbumPlaybackSafetyAndLoaderWindowlessTests/testBulkPlayableQueueOrderAndMissingPendingExclusion
-Product SHA: aa298f158ac178917d5b38ea093dd72112750bc5
+Product SHA: 9e118da8b8a3d7cc6fc896195d97328a02c8bd5a
 Building for debugging...
 [1 / 3]
 [2 / 4] RebornZuneCore
 [4 / 6] RebornZuneCore
-[9 / 11] RebornZuneCoreTests-product
 [10 / 11] RebornZuneCoreTests-product
 Build complete! (3.20 sec)
-Test Suite 'Selected tests' started at 2026-12-27 05:34:28.707.
-Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-27 05:34:28.708.
-Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' started at 2026-12-27 05:34:28.708.
+Test Suite 'Selected tests' started at 2026-12-27 05:46:05.513.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-27 05:46:05.514.
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' started at 2026-12-27 05:46:05.514.
 Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testBulkPlayableQueueOrderAndMissingPendingExclusion]' started.
 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:101: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testBulkPlayableQueueOrderAndMissingPendingExclusion] : XCTAssertEqual failed: ("["w0", "w1", "w3", "w4", "w5"]") is not equal to ("["w0", "w3"]") - immediate bulk queue excludes both confirmed missing and unresolved pending tracks, preserving available order
-Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testBulkPlayableQueueOrderAndMissingPendingExclusion]' failed (0.220 seconds).
-Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' failed at 2026-12-27 05:34:28.928.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.220 (0.220) seconds
-Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-27 05:34:28.928.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.220 (0.220) seconds
-Test Suite 'Selected tests' failed at 2026-12-27 05:34:28.928.
-	 Executed 1 test, with 1 failure (0 unexpected) in 0.220 (0.221) seconds
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testBulkPlayableQueueOrderAndMissingPendingExclusion]' failed (0.033 seconds).
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' failed at 2026-12-27 05:46:05.547.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.033 (0.034) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-27 05:46:05.547.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.033 (0.034) seconds
+Test Suite 'Selected tests' failed at 2026-12-27 05:46:05.547.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.033 (0.034) seconds
 Note: Some test targets reported failures:
   - RebornZuneCoreTests (XCTest)
 
-Exit: 1 timedOut=False durationSec=4.62
+Exit: 1 timedOut=False durationSec=4.38

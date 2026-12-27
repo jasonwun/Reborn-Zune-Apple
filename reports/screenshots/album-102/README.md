@@ -1,11 +1,11 @@
 # Album detail verification (PR #109 / issue #102)
 
-Current Round 10 (frozen narrow scope) code commit tested locally and pushed for same-head remote CI/mutations: **`aa298f158ac178917d5b38ea093dd72112750bc5`** (prior green head `5c4eeb58b1729ed2939b0b9fe732e1cdbfd948f6` had CI `52113312389` and `52113305255` green). Evidence commit on top touches only `reports/screenshots/album-102/`.
+Current Round 10 (frozen narrow scope) product fix commit **`aa298f158ac178917d5b38ea093dd72112750bc5`** plus mutation-runner warm-up script-only commit **`9e118da8b8a3d7cc6fc896195d97328a02c8bd5a`** (Sources/Tests/design identical to `aa298f1`), pushed for same-head remote CI/mutations (prior green head `5c4eeb58b1729ed2939b0b9fe732e1cdbfd948f6` had CI `52113312389` and `52113305255` green). Evidence commit on top touches only `reports/screenshots/album-102/`.
 **Round 10 immediately below is the current verified state** (only the two frozen acceptance items were fixed; all other findings are record-only). Round 9 and older sections remain historical for their commits. Local runs never opened a window on screen, activated apps, injected input or moved the pointer (including child processes).
 Spec authority: `design/DESIGN_SYSTEM.md` §3.3 (width-only navigation), §3.14 (Album header and action mapping) and §3.16 (text actions and title hit box), board `design/canvas/03-Home-Browse.dc.html` artboards `3.3` / `3.3b` / `3.3c` / `3.3d` / `3.7`, and interactive study `design/canvas/Flow-Prototype.html`. Issue #102 wording and §2.3 tokens were kept.
 
 
-## Round 10 narrow frozen-scope verification on `aa298f158ac178917d5b38ea093dd72112750bc5`
+## Round 10 narrow frozen-scope verification on `aa298f158ac178917d5b38ea093dd72112750bc5` (script warm-up `9e118da8b8a3d7cc6fc896195d97328a02c8bd5a`)
 
 ### Scope and runtime confirmation
 
@@ -38,11 +38,18 @@ Spec authority: `design/DESIGN_SYSTEM.md` §3.3 (width-only navigation), §3.14 
   - Focused new native regression passed (`Executed 1 test, 0 failures` — exact `[b0,w0,w1,w2,w3,w4]` on active, `originalQueueSnapshot` and after shuffle ON/OFF, `activeQueueEntryIDs` array exactly equal to pre-toggle `entryIDsBeforeToggle`, `b0` current preserved).
   - Full pure windowless filter set: **64 tests, 0 failures** (`logs/r10/windowless-local-tests.log`); shared `PlaybackEngineTests` + `TrackAvailabilityTests`: **64 tests, 0 failures** (`logs/r10/shared-engine-windowless.log`).
   - Builds: `xcodegen` exit 0 (`pbxproj` clean), `swift build` exit 0, `swift build --build-tests` exit 0 (compile-only), `xcodebuild build` exit 0 `BUILD SUCCEEDED` (`logs/r10/` build logs).
-  - Local 15 windowless mutants: **15/15 killed**, `allRestored=True`, `restoreGreenExit=0`, 0 timeouts (`logs/r10/mutations-windowless/mutations-summary.json`).
+  - Local 15 windowless mutants (re-run on script commit `9e118da8b8a3d7cc6fc896195d97328a02c8bd5a` with warm-up mode): warm-up `swift build --build-tests` exit 0 (`3.93s`), then **15/15 killed**, `allRestored=True`, `restoreGreenExit=0`, 0 timeouts (`logs/r10/mutations-windowless/mutations-summary.json` includes `warmUpBuild` record and `logs/r10/mutations-windowless/warmup-build.log`).
   - Canonical headless Chrome CDP: **`checksVersion: album-102-r10`, 71 passed / 0 failed** (`prototype/prototype-checks.json`, `logs/r10/prototype-cdp-canonical.log`), 2 new/3 new independent checks (`appendNoShuffleOK`, `appendShuffleToggleOK`, `shuffleLateOK` all true). Two consecutive canonical `--shots` runs gave identical PNG hashes.
   - **PNG audit**: all 8 `prototype/*.png` are **byte-identical to `5c4eeb5`** (hashes `3564806bc2d7`, `d2cf20131015`, `0c9a2c650937`, `ba445b66d710`, `d5f51577a9b3`, `f05bc03a836c`, `80888e3f344f`, `6cab35fc081e` — verified byte-for-byte against `git show 5c4eeb5:...`, so visually identical to already-inspected `5c4eeb5` renders with zero new pixel diff); folder-wide **60 PNGs = 60 unique SHA-256** and `png-sha256.txt` 22/22 OK (`logs/r10/png-audit.json`).
 - Remote on pushed head: PR `build-and-test` (full `swift test` incl. windowed tests and all pure tests + app build) and same-head `workflow_dispatch` `album-mutations` (all **20** mutants — list unchanged from r9 — plus byte restore and restore-green). Exact run IDs/URLs/conclusions are reported via `gh` to coordinator in handoff (README committed before remote completion so `headRefOid` stays bound to green runs).
 - Provenance: prior manifests `r4..r9` refreshed for changed current-path hashes with `sha256RefreshedInR10: true` flags and verified **0 mismatches**; `logs/r10/r10-provenance.json` indexes `logs/r10/` and current prototype/script/source files (self-hash and README self-reference excluded) with hashes verified.
+
+### ③a Remote first attempt on `4cb25d9` and runner warm-up fix (`9e118da8b8a3d7cc6fc896195d97328a02c8bd5a`)
+
+- On first pushed Round 10 head `4cb25d9433b38d2c62c4f27d065fb67621ac3a5a` (product code identical to final `Sources/`/`design/` tree):
+  - PR `build-and-test` (run `52116561389`, job `161151408840`) **SUCCESS** and dispatch `build-and-test` (job `161151398271`) **SUCCESS** — full windowed + pure `swift test` and macOS app build green on the Round 10 product fix.
+  - `album-mutations` job `161151397866` (in `52116555764`): killed **19/20** mutants (`allRestored=True`, `restoreGreenExit=0`), sole failure was the **first** mutant `availability-concurrent-loader-serialized` with `timedOut=true`, `durationSec=240.04`, `xctAssertFailureCount=0` and **no suite summary lines** — killed at `13:40:35` exactly 240.02 s after mutant step start `13:36:35` while subsequent warm-build mutants each took 5–14 s. Root cause: first mutant on a pristine runner checkout pays full cold SwiftPM build inside the same 240 s per-mutant subprocess timeout and exhausted budget before test assertions flushed (on other runs cold build happened to finish inside 240 s).
+  - Script-only fix `9e118da8b8a3d7cc6fc896195d97328a02c8bd5a` (`tools/run_mutations_r6.py`, **zero product code changes**): runs `swift build --build-tests` on pristine unmodified sources **before** the mutant loop with a separate 900 s budget, records `WARMUP BUILD` line and `summary.warmUpBuild` JSON object, and aborts before touching mutant sources if warm-up fails. Every mutant then runs with warm `.build` incremental compile well inside 240 s. Local warm-up run verified 15/15 windowless mutants killed. Follow-up same-head remote PR CI and `album-mutations` triggered on final pushed head and reported via `gh`.
 
 ### ④ Other findings — recorded only, NOT fixed (per frozen scope)
 

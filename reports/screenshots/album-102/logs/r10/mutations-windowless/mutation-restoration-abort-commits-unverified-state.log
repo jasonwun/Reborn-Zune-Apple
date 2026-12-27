@@ -1,26 +1,25 @@
 Command: swift test --filter AlbumPlaybackSafetyAndLoaderWindowlessTests/testControllerBudgetExhaustionDoesNotCommitPartialStateWindowless
-Product SHA: aa298f158ac178917d5b38ea093dd72112750bc5
+Product SHA: 9e118da8b8a3d7cc6fc896195d97328a02c8bd5a
 Building for debugging...
 [1 / 3]
 [2 / 4] RebornZuneCore
 [5 / 7] RebornZuneCore
-[10 / 13] RebornZuneCoreTests-product
 [11 / 12] RebornZuneCoreTests-product
-Build complete! (3.29 sec)
-Test Suite 'Selected tests' started at 2026-12-27 05:34:42.706.
-Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-27 05:34:42.707.
-Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' started at 2026-12-27 05:34:42.707.
+Build complete! (3.28 sec)
+Test Suite 'Selected tests' started at 2026-12-27 05:46:18.933.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-27 05:46:18.933.
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' started at 2026-12-27 05:46:18.933.
 Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testControllerBudgetExhaustionDoesNotCommitPartialStateWindowless]' started.
 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:271: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testControllerBudgetExhaustionDoesNotCommitPartialStateWindowless] : XCTAssertTrue failed - termination was via abort/timeout budget
 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:272: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testControllerBudgetExhaustionDoesNotCommitPartialStateWindowless] : XCTAssertEqual failed: ("1") is not equal to ("0") - budget/timeout abort must NOT invoke verified-commit callback overwriting router snapshot; got commitCalls=1 focus=nil
-Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testControllerBudgetExhaustionDoesNotCommitPartialStateWindowless]' failed (0.267 seconds).
-Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' failed at 2026-12-27 05:34:42.974.
-	 Executed 1 test, with 2 failures (0 unexpected) in 0.267 (0.267) seconds
-Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-27 05:34:42.974.
-	 Executed 1 test, with 2 failures (0 unexpected) in 0.267 (0.267) seconds
-Test Suite 'Selected tests' failed at 2026-12-27 05:34:42.974.
-	 Executed 1 test, with 2 failures (0 unexpected) in 0.267 (0.268) seconds
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testControllerBudgetExhaustionDoesNotCommitPartialStateWindowless]' failed (0.268 seconds).
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' failed at 2026-12-27 05:46:19.202.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.268 (0.268) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-27 05:46:19.202.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.268 (0.268) seconds
+Test Suite 'Selected tests' failed at 2026-12-27 05:46:19.202.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.268 (0.269) seconds
 Note: Some test targets reported failures:
   - RebornZuneCoreTests (XCTest)
 
-Exit: 1 timedOut=False durationSec=4.74
+Exit: 1 timedOut=False durationSec=4.72

@@ -1,20 +1,20 @@
 Command: swift test --filter AlbumActionAndTitleHitTests/testShiftF10MonitorPredicateRejectsAutoRepeatAndForeignWindow|AlbumPlaybackSafetyAndLoaderWindowlessTests/testBulkPlayableQueueOrderAndMissingPendingExclusion|AlbumPlaybackSafetyAndLoaderWindowlessTests/testControllerBudgetExhaustionDoesNotCommitPartialStateWindowless|AlbumPlaybackSafetyAndLoaderWindowlessTests/testDeferringSingleIntentDoesNotWipePriorQueueBatchesWindowless|AlbumPlaybackSafetyAndLoaderWindowlessTests/testFollowUpBatchesPreserveBoundariesInsertionModesAndOverOrderWindowless|AlbumPlaybackSafetyAndLoaderWindowlessTests/testLateFollowUpDuplicateOccurrencesKeepExactMultiplicityWindowless|AlbumPlaybackSafetyAndLoaderWindowlessTests/testLateUnknownResolutionMatchesImmediateQueueabilityWindowless|AlbumPlaybackSafetyAndLoaderWindowlessTests/testLoaderCancelDropsResultsVsUncancelledControlWindowless|AlbumPlaybackSafetyAndLoaderWindowlessTests/testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded|AlbumPlaybackSafetyAndLoaderWindowlessTests/testPendingIntentCancelledByAvailableTrackStartOrReset|AlbumPlaybackSafetyAndLoaderWindowlessTests/testPointerSelectModifiersClosureReceivesExactFlagsWindowless|AlbumPlaybackSafetyAndLoaderWindowlessTests/testTitleDirectPlayRuleSharedTruthTableWindowless|RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests/testMenuPresentationIsOpenSurvivesImmediateSecondPresentation|RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests/testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing
-Product SHA: aa298f158ac178917d5b38ea093dd72112750bc5
+Product SHA: 9e118da8b8a3d7cc6fc896195d97328a02c8bd5a
 Building for debugging...
 [1 / 3]
 [2 / 4] RebornZuneCore
 [4 / 6] RebornZuneCore
-[9 / 13] RebornZuneCoreTests-product
+[9 / 15] RebornZuneCoreTests-product
 [10 / 11] RebornZuneCoreTests-product
-Build complete! (3.27 sec)
-Test Suite 'Selected tests' started at 2026-12-27 05:35:15.543.
-Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-27 05:35:15.544.
-Test Suite 'AlbumActionAndTitleHitTests' started at 2026-12-27 05:35:15.544.
+Build complete! (3.43 sec)
+Test Suite 'Selected tests' started at 2026-12-27 05:46:51.378.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-27 05:46:51.378.
+Test Suite 'AlbumActionAndTitleHitTests' started at 2026-12-27 05:46:51.378.
 Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testShiftF10MonitorPredicateRejectsAutoRepeatAndForeignWindow]' started.
 Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testShiftF10MonitorPredicateRejectsAutoRepeatAndForeignWindow]' passed (0.001 seconds).
-Test Suite 'AlbumActionAndTitleHitTests' passed at 2026-12-27 05:35:15.545.
+Test Suite 'AlbumActionAndTitleHitTests' passed at 2026-12-27 05:46:51.379.
 	 Executed 1 test, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
-Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' started at 2026-12-27 05:35:15.545.
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' started at 2026-12-27 05:46:51.379.
 Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testBulkPlayableQueueOrderAndMissingPendingExclusion]' started.
 Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testBulkPlayableQueueOrderAndMissingPendingExclusion]' passed (0.001 seconds).
 Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testControllerBudgetExhaustionDoesNotCommitPartialStateWindowless]' started.
@@ -37,18 +37,18 @@ Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests tes
 Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testPointerSelectModifiersClosureReceivesExactFlagsWindowless]' passed (0.000 seconds).
 Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testTitleDirectPlayRuleSharedTruthTableWindowless]' started.
 Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testTitleDirectPlayRuleSharedTruthTableWindowless]' passed (0.000 seconds).
-Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' passed at 2026-12-27 05:35:15.631.
-	 Executed 11 tests, with 0 failures (0 unexpected) in 0.085 (0.086) seconds
-Test Suite 'AlbumRestorationAndAvailabilityTests' started at 2026-12-27 05:35:15.631.
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' passed at 2026-12-27 05:46:51.465.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.085 (0.085) seconds
+Test Suite 'AlbumRestorationAndAvailabilityTests' started at 2026-12-27 05:46:51.465.
 Test Case '-[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testMenuPresentationIsOpenSurvivesImmediateSecondPresentation]' started.
 Test Case '-[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testMenuPresentationIsOpenSurvivesImmediateSecondPresentation]' passed (0.000 seconds).
 Test Case '-[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing]' started.
 Test Case '-[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing]' passed (0.001 seconds).
-Test Suite 'AlbumRestorationAndAvailabilityTests' passed at 2026-12-27 05:35:15.632.
+Test Suite 'AlbumRestorationAndAvailabilityTests' passed at 2026-12-27 05:46:51.466.
 	 Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds
-Test Suite 'RebornZuneCoreTests.xctest' passed at 2026-12-27 05:35:15.632.
-	 Executed 14 tests, with 0 failures (0 unexpected) in 0.086 (0.088) seconds
-Test Suite 'Selected tests' passed at 2026-12-27 05:35:15.632.
+Test Suite 'RebornZuneCoreTests.xctest' passed at 2026-12-27 05:46:51.466.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.086 (0.087) seconds
+Test Suite 'Selected tests' passed at 2026-12-27 05:46:51.466.
 	 Executed 14 tests, with 0 failures (0 unexpected) in 0.086 (0.088) seconds
 
-Exit: 0 timedOut=False durationSec=4.6
+Exit: 0 timedOut=False durationSec=4.77

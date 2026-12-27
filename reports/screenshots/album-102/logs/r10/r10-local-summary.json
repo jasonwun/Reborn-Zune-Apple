@@ -16,7 +16,9 @@
     "total": 15,
     "survivors": 0,
     "allRestored": true,
-    "restoreGreenExit": 0
+    "restoreGreenExit": 0,
+    "warmUpBuildExit": 0,
+    "warmUpDurationSec": 3.93
   },
   "prototypeCDP": {
     "checksVersion": "album-102-r10",
@@ -28,5 +30,14 @@
     "passed": 69,
     "failed": 2,
     "exitCode": 1
+  },
+  "scriptSHA": "9e118da8b8a3d7cc6fc896195d97328a02c8bd5a",
+  "remoteIterationNotes": {
+    "firstHead4cb25d9": {
+      "prCI": "run 52116561389 success (build-and-test job 161151408840)",
+      "dispatchBuildAndTest": "job 161151398271 success",
+      "albumMutations": "job 161151397866 failed: 19/20 killed, allRestored=True, restoreGreenExit=0, only first mutant availability-concurrent-loader-serialized timed out at 240.04s with 0 failures captured (started exactly at step start 13:36:35 -> killed at 13:40:35 before test output while later warm-build mutants took 5-14s) \u2014 cold-build budget collision"
+    },
+    "fix": "Added pristine swift build --build-tests warm-up before mutant loop in tools/run_mutations_r6.py (script-only change in 9e118da; Sources unchanged from aa298f1) so per-mutant 240s budget covers incremental build and test execution only"
   }
 }

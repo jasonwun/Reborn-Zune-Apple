@@ -200,10 +200,11 @@
       "sha256RefreshedInR10": true
     },
     "tools/run_mutations_r6.py": {
-      "sha256": "e18938c10f8a4c4004cbf35e1a8c74c7be7ede6afd84e663f01d82f0a7ea8f1d",
+      "sha256": "b6efee9a679bfd23c17e38057fb253681287a49beafa3d575897a162873cc70d",
       "kind": "py",
       "origin": "ci-or-verification-entry-script",
-      "sha256RefreshedInR9": true
+      "sha256RefreshedInR9": true,
+      "sha256RefreshedInR10": true
     },
     ".github/workflows/ci.yml": {
       "sha256": "64e72a1108c4e3d95e5facba7e6baa8e94fd5df949c10c70e381863acc90f01a",
@@ -257,5 +258,5 @@
   },
   "testOnlyHeadBeforeEvidence": "f08ba2cb3d6fb84dfa4f910b378d4d0e6c590280",
   "r9RefreshedHashesCount": 10,
-  "r10RefreshedHashesCount": 5
+  "r10RefreshedHashesCount": 1
 }

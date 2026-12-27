@@ -1,7 +1,8 @@
-Product SHA: aa298f158ac178917d5b38ea093dd72112750bc5
-Environment: local non-intrusive (no window ordered on screen, no app activation, no NSEvent input injection, no pointer move)
-Command: python3 reports/screenshots/album-102/tools/run_mutations_r6.py --windowless-only --log-dir reports/screenshots/album-102/logs/r10/mutations-windowless --product-sha aa298f158ac178917d5b38ea093dd72112750bc5
-Exit: 0
+Product SHA (script commit; Sources identical to aa298f158ac178917d5b38ea093dd72112750bc5): 9e118da8b8a3d7cc6fc896195d97328a02c8bd5a
+Command: python3 reports/screenshots/album-102/tools/run_mutations_r6.py --windowless-only --log-dir reports/screenshots/album-102/logs/r10/mutations-windowless --product-sha 9e118da8b8a3d7cc6fc896195d97328a02c8bd5a
+Exit: 0; warm-up build exit 0 in 3.93s before mutant loop; 15/15 killed, 0 timeouts
+
+WARMUP BUILD exit=0 timedOut=False durationSec=3.93
 MUTANT availability-concurrent-loader-serialized killed=True rc=1 fails=8 restored=True
 MUTANT availability-cancelled-task-applies-late-result killed=True rc=1 fails=1 restored=True
 MUTANT pending-play-intent-not-recorded killed=True rc=1 fails=7 restored=True

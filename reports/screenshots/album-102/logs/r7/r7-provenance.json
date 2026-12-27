@@ -205,11 +205,12 @@
       "origin": "ci-or-verification-entry-script"
     },
     "tools/run_mutations_r6.py": {
-      "sha256": "e18938c10f8a4c4004cbf35e1a8c74c7be7ede6afd84e663f01d82f0a7ea8f1d",
+      "sha256": "b6efee9a679bfd23c17e38057fb253681287a49beafa3d575897a162873cc70d",
       "kind": "py",
       "origin": "windowless-mutation-summary-or-restore-run",
       "sha256RefreshedInR8": true,
-      "sha256RefreshedInR9": true
+      "sha256RefreshedInR9": true,
+      "sha256RefreshedInR10": true
     },
     "tools/verify_album_r6_extra.py": {
       "sha256": "9a904f4bd59b890438ab984e8cd16faa19edcc4c55f74b673cbf08265d64a95e",
@@ -219,5 +220,5 @@
   },
   "r8RefreshedHashesCount": 5,
   "r9RefreshedHashesCount": 4,
-  "r10RefreshedHashesCount": 2
+  "r10RefreshedHashesCount": 1
 }
