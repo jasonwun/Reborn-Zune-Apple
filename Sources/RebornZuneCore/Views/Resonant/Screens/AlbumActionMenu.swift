@@ -43,12 +43,19 @@ struct AlbumMenuEntry {
 @MainActor
 final class AlbumMenuPresentationState {
     static let shared = AlbumMenuPresentationState()
-    var isOpen = false
+    var isOpen = false {
+        didSet {
+            if isOpen { generation &+= 1 }
+        }
+    }
+    private var generation: UInt = 0
     private var dismissalTimestamp: TimeInterval?
 
     func closeAfterDismissal(at timestamp: TimeInterval? = nil) {
         dismissalTimestamp = timestamp ?? ProcessInfo.processInfo.systemUptime
+        let closingGeneration = generation
         DispatchQueue.main.async {
+            guard self.generation == closingGeneration else { return }
             self.isOpen = false
         }
     }
@@ -100,15 +107,15 @@ func retryAppKitFocusRestore(anchorView: NSView, maxAttempts: Int = 40) async {
     }
 }
 
-private final class AlbumMenuCloseDelegate: NSObject, NSMenuDelegate {
-    var onDismiss: () -> Void = {}
+final class AlbumMenuCloseDelegate: NSObject, NSMenuDelegate {
+    var didSelectItem = false
+    var externalClickClose = false
 
     func menuDidClose(_ menu: NSMenu) {
         MainActor.assumeIsolated {
             AlbumMenuPresentationState.shared.closeAfterDismissal()
-            let externalClick = [NSEvent.EventType.leftMouseDown, .rightMouseDown, .otherMouseDown]
+            externalClickClose = [NSEvent.EventType.leftMouseDown, .rightMouseDown, .otherMouseDown]
                 .contains(NSApp.currentEvent?.type ?? .leftMouseUp)
-            if !externalClick { onDismiss() }
         }
     }
 }
@@ -118,16 +125,6 @@ final class AlbumMenuAnchor {
     fileprivate weak var view: NSView?
     private var targets: [AlbumMenuTarget] = []
     private let delegate = AlbumMenuCloseDelegate()
-    private var dismissHandler: (() -> Void)?
-
-    init() {
-        delegate.onDismiss = { [weak self] in
-            guard let self else { return }
-            let handler = dismissHandler
-            dismissHandler = nil
-            handler?()
-        }
-    }
 
     func present(
         title: String,
@@ -136,15 +133,21 @@ final class AlbumMenuAnchor {
         in targetView: NSView? = nil,
         onDismiss: (() -> Void)? = nil
     ) {
-        guard let anchorView = targetView ?? view else { return }
+        guard let anchorView = targetView ?? view,
+              !AlbumMenuPresentationState.shared.isOpen else { return }
         targets = []
-        dismissHandler = onDismiss
+        delegate.didSelectItem = false
+        delegate.externalClickClose = false
         let menu = makeMenu(title: title, entries: entries)
         menu.appearance = NSAppearance(named: .darkAqua)
         menu.delegate = delegate
         AlbumMenuPresentationState.shared.isOpen = true
         let point = location ?? NSPoint(x: 0, y: -4)
         menu.popUp(positioning: menu.items.first, at: point, in: anchorView)
+        // popUp has fully exited modal tracking and dispatched any selected item action here.
+        if !delegate.externalClickClose, !delegate.didSelectItem {
+            onDismiss?()
+        }
     }
 
     private func makeMenu(title: String, entries: [AlbumMenuEntry]) -> NSMenu {
@@ -158,7 +161,9 @@ final class AlbumMenuAnchor {
             let item = NSMenuItem(title: entry.title, action: nil, keyEquivalent: "")
             item.isEnabled = entry.isEnabled
             if let action = entry.action {
-                let target = AlbumMenuTarget(action: action)
+                let target = AlbumMenuTarget(action: action, onInvoke: { [weak self] in
+                    self?.delegate.didSelectItem = true
+                })
                 targets.append(target)
                 item.target = target
                 item.action = #selector(AlbumMenuTarget.invoke)
@@ -172,21 +177,25 @@ final class AlbumMenuAnchor {
     }
 }
 
-private final class AlbumMenuTarget: NSObject {
+final class AlbumMenuTarget: NSObject {
     let action: () -> Void
+    private let onInvoke: () -> Void
 
-    init(action: @escaping () -> Void) {
+    init(action: @escaping () -> Void, onInvoke: @escaping () -> Void = {}) {
         self.action = action
+        self.onInvoke = onInvoke
     }
 
     @objc func invoke() {
+        onInvoke()
         action()
     }
 }
 
-private final class AlbumMenuAnchorNSView: NSView {
+final class AlbumMenuAnchorNSView: NSView {
     var onReady: () -> Void = {}
     var handledFocusRequest: UInt = 0
+    var focusTask: Task<Void, Never>?
 
     var isReadyForFocus: Bool {
         guard window != nil, !isHiddenOrHasHiddenAncestor,
@@ -197,6 +206,7 @@ private final class AlbumMenuAnchorNSView: NSView {
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
+        if window == nil { focusTask?.cancel(); focusTask = nil }
         notifyReady()
     }
 
@@ -231,63 +241,9 @@ private struct AlbumMenuAnchorView: NSViewRepresentable {
         (nsView as? AlbumMenuAnchorNSView)?.onReady = onReady
         (nsView as? AlbumMenuAnchorNSView)?.notifyReady()
     }
-}
 
-struct AlbumSquareButton: View {
-    let systemName: String
-    let label: String
-    let accessibilityID: String
-    let size: CGFloat
-    let action: () -> Void
-
-    @State private var hovering = false
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: systemName)
-                .font(.system(size: AlbumDetailActionLayout.iconSize, weight: .regular))
-                .foregroundColor(hovering ? ResonantColors.OnArt.v100 : ResonantColors.OnArt.v72)
-                .frame(width: size, height: size)
-                .background(hovering ? ResonantColors.OnArt.v05 : .clear)
-                .overlay(Rectangle().strokeBorder(ResonantColors.OnArt.v40, lineWidth: 1))
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .onHover { hovering = $0 }
-        .resonantFocusable()
-        .resonantKeyboardActivation(action: action)
-        .accessibilityLabel(label)
-        .accessibilityIdentifier(accessibilityID)
-        .help(label)
-    }
-}
-
-struct AlbumActionMenu: View {
-    let systemName: String
-    let label: String
-    let accessibilityID: String
-    let size: CGFloat
-    let entries: [AlbumMenuEntry]
-
-    @State private var anchor = AlbumMenuAnchor()
-
-    var body: some View {
-        AlbumSquareButton(
-            systemName: systemName,
-            label: label,
-            accessibilityID: accessibilityID,
-            size: size,
-            action: openMenu
-        )
-        .background(AlbumMenuAnchorView(anchor: anchor))
-    }
-
-    private func openMenu() {
-        if NSApp.currentEvent?.type == .keyDown {
-            DispatchQueue.main.async { anchor.present(title: label, entries: entries) }
-        } else {
-            anchor.present(title: label, entries: entries)
-        }
+    static func dismantleNSView(_ nsView: NSView, coordinator: ()) {
+        (nsView as? AlbumMenuAnchorNSView)?.focusTask?.cancel()
     }
 }
 
@@ -328,10 +284,23 @@ struct AlbumTextMenu: View {
             .onChange(of: focusRequest) { _, request in
                 if request > 0 { restoreFocusAfterMount() }
             }
-            .onChange(of: focused) { _, value in onFocusChange(value) }
+            .onChange(of: focused) { _, value in
+                if !value, let view = anchor.view as? AlbumMenuAnchorNSView {
+                    view.focusTask?.cancel()
+                    view.focusTask = nil
+                }
+                onFocusChange(value)
+            }
             .accessibilityLabel(accessibilityLabel)
             .accessibilityIdentifier(accessibilityID)
             .help("\(accessibilityLabel) (Shift+F10)")
+    }
+
+    private func startTrackedFocusRestore(on view: AlbumMenuAnchorNSView) {
+        view.focusTask?.cancel()
+        view.focusTask = Task { @MainActor in
+            await retryAppKitFocusRestore(anchorView: view)
+        }
     }
 
     private func restoreFocusAfterMount() {
@@ -340,17 +309,13 @@ struct AlbumTextMenu: View {
               view.isReadyForFocus, view.handledFocusRequest != focusRequest else { return }
         view.handledFocusRequest = focusRequest
         focused = true
-        Task { @MainActor in
-            await retryAppKitFocusRestore(anchorView: view)
-        }
+        startTrackedFocusRestore(on: view)
     }
 
     private func restoreOptionsFocus() {
         focused = true
-        guard let view = anchor.view else { return }
-        Task { @MainActor in
-            await retryAppKitFocusRestore(anchorView: view)
-        }
+        guard let view = anchor.view as? AlbumMenuAnchorNSView else { return }
+        startTrackedFocusRestore(on: view)
     }
 
     private func openMenu() {
@@ -367,7 +332,17 @@ struct AlbumTextMenu: View {
     }
 }
 
-private struct AlbumTextMenuKeyMonitor: NSViewRepresentable {
+struct AlbumTextMenuKeyMonitor: NSViewRepresentable {
+    static func shouldInterceptShiftF10(
+        event: NSEvent, monitorWindow: NSWindow?, rowFocused: Bool
+    ) -> Bool {
+        guard rowFocused, !event.isARepeat,
+              event.type == .keyDown,
+              event.keyCode == 109,
+              event.modifierFlags.contains(.shift),
+              let monitorWindow, event.window === monitorWindow else { return false }
+        return true
+    }
     let rowFocused: Bool
     let action: () -> Void
 
@@ -397,11 +372,9 @@ private struct AlbumTextMenuKeyMonitor: NSViewRepresentable {
 
     private func install(_ coordinator: Coordinator) {
         coordinator.monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
-            guard coordinator.rowFocused,
-                  event.keyCode == 109,
-                  event.modifierFlags.contains(.shift),
-                  let window = coordinator.view?.window,
-                  event.window == window else { return event }
+            guard AlbumTextMenuKeyMonitor.shouldInterceptShiftF10(
+                event: event, monitorWindow: coordinator.view?.window, rowFocused: coordinator.rowFocused)
+            else { return event }
             MainActor.assumeIsolated { coordinator.action?() }
             return nil
         }
@@ -409,51 +382,5 @@ private struct AlbumTextMenuKeyMonitor: NSViewRepresentable {
 
     static func dismantleNSView(_ view: NSView, coordinator: Coordinator) {
         if let monitor = coordinator.monitor { NSEvent.removeMonitor(monitor) }
-    }
-}
-
-struct AlbumFocusRestoreAnchorView: NSViewRepresentable {
-    let request: UInt
-    var onFocused: () -> Void = {}
-
-    final class Coordinator {
-        var lastRequest: UInt = 0
-        var task: Task<Void, Never>?
-    }
-
-    func makeCoordinator() -> Coordinator { Coordinator() }
-
-    func makeNSView(context: Context) -> NSView {
-        let view = NSView()
-        context.coordinator.lastRequest = request
-        if request > 0 { start(view, context.coordinator) }
-        return view
-    }
-
-    func updateNSView(_ nsView: NSView, context: Context) {
-        guard context.coordinator.lastRequest != request else { return }
-        context.coordinator.lastRequest = request
-        if request > 0 { start(nsView, context.coordinator) }
-    }
-
-    private func start(_ view: NSView, _ coordinator: Coordinator) {
-        coordinator.task?.cancel()
-        coordinator.task = Task { @MainActor in
-            for _ in 0..<40 {
-                if Task.isCancelled { return }
-                if view.window != nil {
-                    let rect = view.convert(view.bounds, to: view.window?.contentView)
-                    if restoreAppKitFocus(in: view.window, matching: rect) {
-                        onFocused()
-                        return
-                    }
-                }
-                try? await Task.sleep(for: .milliseconds(25))
-            }
-        }
-    }
-
-    static func dismantleNSView(_ nsView: NSView, coordinator: Coordinator) {
-        coordinator.task?.cancel()
     }
 }

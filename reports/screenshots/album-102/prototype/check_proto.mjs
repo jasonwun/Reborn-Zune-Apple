@@ -14,6 +14,7 @@ const c = await launchChrome();
 const results = [];
 const focusReturnRecords = [];
 const multiSelectRecords = [];
+const menuAndMissingRecords = [];
 function record(name, ok, detail) { results.push({ name, ok: !!ok, detail }); }
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
@@ -193,6 +194,10 @@ try {
   const menuItemsAndFocus = () => c.evaluate(`({
     open: overlay==='song' && !!document.querySelector('.contextMenu'),
     items: [...document.querySelectorAll('.contextMenu [role="menuitem"]')].map(b=>b.textContent.trim()),
+    disabled: [...document.querySelectorAll('.contextMenu [role="menuitem"]')].map(b=>!!b.disabled),
+    activeDisabled: document.activeElement ? !!document.activeElement.disabled : null,
+    activeText: document.activeElement ? document.activeElement.textContent.trim() : null,
+    activeIsRow: document.activeElement ? document.activeElement.classList.contains('song') : false,
     activeTag: document.activeElement ? (document.activeElement.className || document.activeElement.tagName) : null,
     activeRow: document.activeElement?.closest?.('[data-row]') ? +document.activeElement.closest('[data-row]').dataset.row : null,
     routeP: route.p
@@ -259,6 +264,172 @@ try {
     await sleep(120);
     const playsAfter = await c.evaluate('window.__playCalls');
     record('Return on focused menu item (play now) executes action once and closes menu', opened && closed && playsAfter - playsBefore === 1, { playsBefore, playsAfter, opened, closed });
+  }
+
+  // ---- Full ArrowDown/ArrowUp + Return keyDown/keyUp sequence and single execution ----
+  {
+    await pauseBaseline();
+    await c.evaluate(`(()=>{ window.__menuActions=[]; if(!window.__origAction) window.__origAction=action; window.action=(...a)=>{ window.__menuActions.push(a[0]); return window.__origAction(...a); }; })()`);
+    const opened = await openViaShiftF10(1, 'title');
+    const startIdx = await c.evaluate(`[...document.querySelectorAll('.contextMenu [role="menuitem"]')].indexOf(document.activeElement)`);
+    await pressKey('ArrowDown', 'ArrowDown', 40);
+    await sleep(50);
+    const idxAfterDown1 = await c.evaluate(`[...document.querySelectorAll('.contextMenu [role="menuitem"]')].indexOf(document.activeElement)`);
+    await pressKey('ArrowDown', 'ArrowDown', 40);
+    await sleep(50);
+    const idxAfterDown2 = await c.evaluate(`[...document.querySelectorAll('.contextMenu [role="menuitem"]')].indexOf(document.activeElement)`);
+    await pressKey('ArrowUp', 'ArrowUp', 38);
+    await sleep(50);
+    const idxAfterUp = await c.evaluate(`[...document.querySelectorAll('.contextMenu [role="menuitem"]')].indexOf(document.activeElement)`);
+    const expectedCode = await c.evaluate(`document.activeElement?.dataset?.a || null`);
+    await pressKey('Enter', 'Enter', 13, { text: '\r' });
+    const closed = await waitDom(`overlay===null && !document.querySelector('.contextMenu')`);
+    await sleep(100);
+    const rec = await c.evaluate(`({ calls: window.__menuActions.slice(), plays: window.__playCalls })`);
+    await c.evaluate(`(()=>{ if(window.__origAction){ window.action=window.__origAction; delete window.__origAction; } })()`);
+    const arrowSeqOK = opened && idxAfterDown1 === (startIdx + 1) % 5 && idxAfterDown2 === (startIdx + 2) % 5 && idxAfterUp === (startIdx + 1) % 5;
+    record('Full ArrowDown/ArrowUp keyDown+keyUp moves highlight by exact steps', arrowSeqOK,
+      { startIdx, idxAfterDown1, idxAfterDown2, idxAfterUp });
+    record('Menu Return keyDown+keyUp after arrows executes exact highlighted action once (no row side-effect)', closed && rec.calls.length === 1 && rec.calls[0] === expectedCode && rec.plays === 0,
+      { closed, calls: rec.calls, expectedCode });
+    menuAndMissingRecords.push({ kind: 'arrow-return-sequence', startIdx, idxAfterDown1, idxAfterDown2, idxAfterUp, expectedCode, calls: rec.calls, closed, ok: arrowSeqOK && closed && rec.calls.length === 1 });
+    await pauseBaseline();
+  }
+
+  // ---- Real focused .song row Shift+F10 Esc focus return to the row itself, then Return plays that row ----
+  {
+    await pauseBaseline();
+    const rowIdx = 2;
+    await c.evaluate(`(()=>{ selectOnlyRow(0); mark(); const rows=document.querySelectorAll('.song.simple'); rows[${rowIdx}].focus({preventScroll:true}); window.__preEscActiveIsRow = document.activeElement === rows[${rowIdx}]; })()`);
+    const preActive = await c.evaluate(`window.__preEscActiveIsRow`);
+    await pressKey('F10', 'F10', 121, { modifiers: 8 });
+    const opened = await waitDom(`overlay==='song' && !!document.querySelector('.contextMenu')`);
+    await pressKey('Escape', 'Escape', 27);
+    const closed = await waitDom(`overlay===null && !document.querySelector('.contextMenu')`);
+    await sleep(60);
+    const afterEsc = await c.evaluate(`(()=>{const rows=document.querySelectorAll('.song.simple');const r=rows[${rowIdx}];return { isSameRowEl: document.activeElement===r, activeIsRow: document.activeElement?.classList.contains('song')||false, row: document.activeElement?.dataset?.row!==undefined?+document.activeElement.dataset.row:null, tid: +r.dataset.id, current, plays: window.__playCalls, routeP: route.p };})()`);
+    await pressKey('Enter', 'Enter', 13, { text: '\r' });
+    await sleep(120);
+    const afterEnter = await c.evaluate(`({ current, plays: window.__playCalls, playing })`);
+    const escRowOK = preActive && opened && closed && afterEsc.isSameRowEl && afterEsc.activeIsRow && afterEsc.row === rowIdx && afterEsc.routeP === 'album' && afterEsc.plays === 0;
+    const enterCorrectRowOK = afterEnter.plays === 1 && afterEnter.current === afterEsc.tid && afterEnter.playing;
+    record('Shift+F10 on real focused .song row + Esc restores focus to the row element itself (not child div/options)',
+      escRowOK, { preActive, opened, closed, afterEsc });
+    record('After row-menu Esc, Return keyDown+keyUp plays the focused row (not stale selected=0) exactly once',
+      enterCorrectRowOK, { staleSelectedBefore: 0, rowIdx, expectedTrackId: afterEsc.tid, afterEnter });
+    focusReturnRecords.push({ entry: 'shift+F10-real-song-row', menuOpened: opened, fullKeyDownAndKeyUpSent: true, closedByEsc: closed, closedByTimeoutOrFallback: false, focusAfterEsc: afterEsc, afterReturn: afterEnter, ok: escRowOK && enterCorrectRowOK });
+    await pauseBaseline();
+  }
+
+  // ---- Right-click on row title Esc then Return plays that exact row ----
+  {
+    await pauseBaseline();
+    const rowIdx = 3, ri = await rowInfo(rowIdx);
+    await clickAt(ri.title.x + 8, ri.title.cy, { button: 'right' });
+    const opened = await waitDom(`overlay==='song' && !!document.querySelector('.contextMenu')`);
+    await pressKey('Escape', 'Escape', 27);
+    const closed = await waitDom(`overlay===null && !document.querySelector('.contextMenu')`);
+    await sleep(60);
+    const afterEsc = await menuItemsAndFocus();
+    const expectedTid = await c.evaluate(`+document.querySelectorAll('.song.simple')[${rowIdx}].dataset.id`);
+    await pressKey('Enter', 'Enter', 13, { text: '\r' });
+    await sleep(120);
+    const afterEnter = await c.evaluate(`({ current, plays: window.__playCalls })`);
+    const ok = opened && closed && afterEsc.activeTag.includes('title') && afterEsc.activeRow === rowIdx && afterEnter.plays === 1 && afterEnter.current === expectedTid;
+    record('Right-click row title menu + Esc restores title focus and subsequent Return plays that row once',
+      ok, { opened, closed, afterEsc, expectedTid, afterEnter });
+    focusReturnRecords.push({ entry: 'right-click-title-return-after-esc', menuOpened: opened, closedByEsc: closed, closedByTimeoutOrFallback: false, focusAfterEsc: afterEsc, afterReturn: afterEnter, ok });
+    await pauseBaseline();
+  }
+
+  // ---- Non-Album Artist row: options style stays scoped to Album; Artist row Esc focus & Return row parity ----
+  {
+    await pauseBaseline();
+    const artistIdx = await c.evaluate(`tracks[visibleIds[0]].r`);
+    await c.evaluate(`stopFlight(); visit('artist', ${artistIdx})`);
+    const onArtist = await waitDom(`route.p==='artist' && document.querySelectorAll('#screen .song:not(.simple)').length > 0`);
+    await sleep(350);
+    const nonAlbumOpt = await c.evaluate(`(()=>{const rows=[...document.querySelectorAll('#screen .song:not(.simple)')];const ro=rows[0]?.querySelector('.rowAction');if(!ro)return null;const cs=getComputedStyle(ro),r=ro.getBoundingClientRect();return { fs: parseFloat(cs.fontSize), h: r.height, w: r.width, color: cs.color, rowCount: rows.length };})()`);
+    const styleScopedOK = onArtist && !!nonAlbumOpt && Math.abs(nonAlbumOpt.fs - 18) < 0.1 && Math.abs(nonAlbumOpt.h - 36) < 0.5 && nonAlbumOpt.color === 'rgb(226, 223, 220)';
+    record('Row options style (19/21pt, #BDB8B1, 84x56) is scoped to Album rows; non-Album rows keep 18pt/36px style',
+      styleScopedOK, { onArtist, nonAlbumOpt });
+
+    // Artist row focus + Shift+F10 + Esc + Return
+    const artistRowIdx = 1;
+    await c.evaluate(`(()=>{ const rows=document.querySelectorAll('#screen .song:not(.simple)'); rows[${artistRowIdx}].focus({preventScroll:true}); })()`);
+    await pressKey('F10', 'F10', 121, { modifiers: 8 });
+    const opened = await waitDom(`overlay==='song' && !!document.querySelector('.contextMenu')`);
+    await pressKey('Escape', 'Escape', 27);
+    const closed = await waitDom(`overlay===null && !document.querySelector('.contextMenu')`);
+    await sleep(60);
+    const afterEsc = await c.evaluate(`(()=>{const rows=document.querySelectorAll('#screen .song:not(.simple)');const r=rows[${artistRowIdx}];return { isSameRowEl: document.activeElement===r, row: document.activeElement?.dataset?.row!==undefined?+document.activeElement.dataset.row:null, tid:+r.dataset.id, visibleAtRow: visibleIds[${artistRowIdx}] };})()`);
+    await pressKey('Enter', 'Enter', 13, { text: '\r' });
+    await sleep(120);
+    const afterEnter = await c.evaluate(`({ current, plays: window.__playCalls })`);
+    const artistParityOK = opened && closed && afterEsc.isSameRowEl && afterEsc.row === artistRowIdx && afterEnter.current === afterEsc.tid && afterEnter.current === afterEsc.visibleAtRow;
+    record('Artist non-simple row Shift+F10 Esc restores row focus and Return plays exact row track',
+      artistParityOK, { opened, closed, afterEsc, afterEnter });
+    menuAndMissingRecords.push({ kind: 'artist-non-album-options-and-return', nonAlbumOpt, styleScopedOK, afterEsc, afterEnter, artistParityOK, ok: styleScopedOK && artistParityOK });
+    await pauseBaseline();
+    await c.evaluate(`stopFlight(); visit('album', 0)`);
+    const backOnAlbum = await waitDom(`route.p==='album' && document.querySelectorAll('#screen .song.simple').length > 5`, 5000);
+    await c.evaluate(`layout(900, 600)`);
+    await sleep(300);
+  }
+
+  // ---- Missing-track prototype safety: MISSING tag, disabled menu playback items, arrow skip, click/Return never play ----
+  {
+    await pauseBaseline();
+    const rowIdx = 2;
+    const tid = await c.evaluate(`+(document.querySelectorAll('#screen .song.simple')[${rowIdx}]?.dataset?.id ?? -1)`);
+    await c.evaluate(`tracks[${tid}].missing = true; paintPage();`);
+    const rowMarked = await waitDom(`document.querySelector('.song.missing-track[data-row="${rowIdx}"] .mtag')?.textContent === 'MISSING'`);
+    const titleClickInfo = rowMarked ? await rowInfo(rowIdx) : null;
+    if (titleClickInfo) await clickAt(titleClickInfo.title.x + 6, titleClickInfo.title.cy);
+    await sleep(80);
+    const afterTitleClick = await c.evaluate(`({ playing, plays: window.__playCalls, current })`);
+    await c.evaluate(`(()=>{ const t=document.querySelectorAll('#screen .song.simple')[${rowIdx}]?.querySelector('.title'); t?.focus({preventScroll:true}); })()`);
+    await pressKey('Enter', 'Enter', 13, { text: '\r' });
+    await sleep(80);
+    const afterEnter = await c.evaluate(`({ playing, plays: window.__playCalls, current })`);
+    const neverPlaysMissing = rowMarked && !afterTitleClick.playing && afterTitleClick.plays === 0 && afterTitleClick.current !== tid && !afterEnter.playing && afterEnter.plays === 0 && afterEnter.current !== tid;
+    record('Missing track row shows MISSING and title click / Return never start playback',
+      neverPlaysMissing, { rowMarked, afterTitleClick, afterEnter, tid });
+
+    await c.evaluate(`(()=>{ document.querySelectorAll('#screen .song.simple')[${rowIdx}]?.querySelector('.rowAction')?.focus({preventScroll:true}); })()`);
+    await pressKey('F10', 'F10', 121, { modifiers: 8 });
+    const menuOpened = await waitDom(`overlay==='song' && document.querySelectorAll('.contextMenu [role="menuitem"]').length===5`);
+    await sleep(60);
+    const beforeNav = await menuItemsAndFocus();
+    await pressKey('ArrowUp', 'ArrowUp', 38);
+    await sleep(50);
+    const afterUp = await menuItemsAndFocus();
+    await pressKey('ArrowDown', 'ArrowDown', 40);
+    await sleep(50);
+    const afterDown = await menuItemsAndFocus();
+    const expectedDisabled = [true, true, true, false, false];
+    const disabledExact = JSON.stringify(beforeNav.disabled) === JSON.stringify(expectedDisabled);
+    const navSkipsDisabled = beforeNav.activeDisabled === false && beforeNav.activeText === 'add to playlist'
+      && afterUp.activeDisabled === false && afterUp.activeText === 'go to artist'
+      && afterDown.activeDisabled === false && afterDown.activeText === 'add to playlist';
+    // Mouse-click disabled "play now" item:
+    const beforeDisabledClickPlays = await c.evaluate('window.__playCalls');
+    const disabledBox = await c.evaluate(`(()=>{const b=document.querySelectorAll('.contextMenu [role="menuitem"]')[0];if(!b)return null;const r=b.getBoundingClientRect();return { x:r.x+r.width/2, y:r.y+r.height/2 };})()`);
+    if (disabledBox) await clickAt(disabledBox.x, disabledBox.y);
+    await sleep(80);
+    const afterDisabledClick = await c.evaluate(`({ playing, plays: window.__playCalls, current, open: overlay==='song' })`);
+    const disabledClickSafe = !afterDisabledClick.playing && afterDisabledClick.plays === beforeDisabledClickPlays && afterDisabledClick.current !== tid && afterDisabledClick.open;
+    record('Missing track menu disables Play Now/Next/Add to Queue only and arrow navigation skips disabled items and focuses enabled first item',
+      menuOpened && disabledExact && navSkipsDisabled, { menuOpened, disabledExact, beforeNav: { disabled: beforeNav.disabled, activeText: beforeNav.activeText }, afterUp: afterUp.activeText, afterDown: afterDown.activeText });
+    record('Mouse-click on disabled Play Now menu item never plays missing track',
+      disabledClickSafe, afterDisabledClick);
+    if (doShots) await shot('prototype-album-missing-menu.png');
+    if (await c.evaluate('overlay !== null')) await pressKey('Escape', 'Escape', 27);
+    await c.evaluate(`(()=>{ if(overlay) dismiss(); tracks[${tid}].missing = false; if(route.p!=='album'){ stopFlight(); route.p='album'; route.i=0; } layout(900,600); })()`);
+    await c.evaluate(`paintPage()`);
+    await waitDom(`!document.querySelector('.song.missing-track') && document.querySelectorAll('#screen .song.simple').length > 5`);
+    await pauseBaseline();
+    menuAndMissingRecords.push({ kind: 'missing-track-safety', tid, neverPlaysMissing, disabledExact, navSkipsDisabled, disabledClickSafe, ok: neverPlaysMissing && menuOpened && disabledExact && navSkipsDisabled && disabledClickSafe });
   }
 
   if (doShots) {
@@ -397,12 +568,13 @@ try {
   await c.close();
 }
 const summary = {
-  checksVersion: 'album-102-r5',
+  checksVersion: 'album-102-r6',
   inputKind: 'CDP trusted keyboard/mouse input events plus DOM/CSS read-back and Accessibility.getFullAXTree; headless Chrome, no physical hardware input',
   passed: results.filter(r => r.ok).length,
   failed: results.filter(r => !r.ok).length,
   focusReturnRecords,
   multiSelectRecords,
+  menuAndMissingRecords,
   titleTypographyRecords: results.filter(r => /title font|Rendered album title|Rendered second title line|title break|Korean is|Latin title breaks|edition split|edition elements|Accessibility tree exposes/.test(r.name)).map(r => ({ name: r.name, ok: r.ok, detail: r.detail })),
   results,
 };

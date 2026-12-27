@@ -12,7 +12,6 @@ final class BrowseDetailSpecAlignmentTests: XCTestCase {
         XCTAssertEqual(AlbumDetailActionLayout.secondaryFontSize(windowWidth: 1440), 21)
         XCTAssertEqual(AlbumDetailActionLayout.secondaryFontSize(windowWidth: 1100), 19)
         XCTAssertEqual(AlbumDetailActionLayout.secondaryFontSize(windowWidth: 900), 19)
-        XCTAssertEqual(AlbumDetailActionLayout.iconSize, 18)
         XCTAssertNil(ResonantTrackRow.Variant.album.trailingMetadata)
         XCTAssertEqual(ResonantTrackRow.Variant.playlist.trailingMetadata, .album)
         XCTAssertEqual(ResonantTrackRow.Variant.artist.trailingMetadata, .album)

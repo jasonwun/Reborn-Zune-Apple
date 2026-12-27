@@ -182,6 +182,7 @@ public enum DetailFocusTarget: Equatable, Sendable {
     case play
     case addSongs
     case addToQueue
+    case addToPlaylist
     case editPlaylist
     case artistCredit
 }

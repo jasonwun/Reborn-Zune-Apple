@@ -595,23 +595,6 @@ final class ResonantButtonKeyboardTests: XCTestCase {
         XCTAssertEqual(submittedNames, ["Keyboard"])
     }
 
-    func testAlbumSquareButtonActivatesOnceOnSpaceAndReturn() {
-        var activationCount = 0
-        host(AlbumSquareButton(
-            systemName: "plus",
-            label: "Add album to playlist",
-            accessibilityID: "album-add-to-playlist-button",
-            size: 44,
-            action: { activationCount += 1 }
-        ))
-        focusButton()
-
-        sendKey(keyCode: 49, characters: " ")
-        XCTAssertEqual(activationCount, 1)
-        sendKey(keyCode: 36, characters: "\r")
-        XCTAssertEqual(activationCount, 2)
-    }
-
     private func makePlaylistDetail() throws -> (
         container: ModelContainer,
         playlist: StoredPlaylist,

@@ -332,6 +332,11 @@ case "scroll":
     ev.location = CGPoint(x: x, y: y)
     ev.post(tap: .cghidEventTap)
     printJSON(["ok": true])
+case "user-input-idle":
+    let leftDown = CGEventSource.buttonState(.hidSystemState, button: CGMouseButton.left)
+    let rightDown = CGEventSource.buttonState(.hidSystemState, button: CGMouseButton.right)
+    let secs = CGEventSource.secondsSinceLastEventType(.combinedSessionState, eventType: CGEventType(rawValue: UInt32.max)!)
+    printJSON(["ok": true, "leftButtonDown": leftDown, "rightButtonDown": rightDown, "secondsSinceLastEventType": secs])
 default:
     fail("unknown command \(cmd)")
 }

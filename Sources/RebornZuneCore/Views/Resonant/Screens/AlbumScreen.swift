@@ -8,7 +8,6 @@ public enum AlbumArtistNavigation {
 }
 
 enum AlbumDetailActionLayout {
-    static let iconSize: CGFloat = 18
     static let actionSpacing: CGFloat = 18
 
     static func buttonSize(windowSize: CGSize) -> CGFloat {
@@ -35,16 +34,16 @@ public struct AlbumScreen: View {
     let trackAvailability: ((Music) async -> TrackAvailability)?
 
     @State private var headerHeight: CGFloat = 0
-    @State private var trackInteraction = ResonantTrackInteractionState()
-    @State private var availabilityByTrackID: [String: TrackAvailability] = [:]
-    @State private var scrollPosition: ScrollPosition
+    @State private var trackInteraction: ResonantTrackInteractionState
+    @State private var availabilityModel: AlbumTrackAvailabilityModel
+    @State private var availabilityLoader: TrackAvailabilityLoader
+    @State private var restorationController: AlbumRestorationController
+    @State private var focusSyncBox: AlbumFocusSyncBox
     @State private var scrollOffset: CGFloat
     @State private var focusedOptionsTrackID: String?
     @State private var focusRequest: UInt = 0
-    @State private var artistCreditFocusRequest: UInt = 0
-    @State private var pendingRestoreScroll: CGFloat? = nil
     @State private var focusedTrackID: String?
-    @FocusState private var artistCreditFocused: Bool
+    @State private var revealedOptionsTrackID: String?
     @Environment(\.resonantWindowSize) private var windowSize
     @Environment(\.displayScale) private var displayScale
 
@@ -64,9 +63,15 @@ public struct AlbumScreen: View {
         self.playlistActions = playlistActions
         self.trackAvailability = trackAvailability
         let restored = router.albumDetailState(for: album.id)
-        _scrollPosition = State(initialValue: ScrollPosition(
-            point: CGPoint(x: 0, y: restored.scrollOffset)))
         _scrollOffset = State(initialValue: restored.scrollOffset)
+        _trackInteraction = State(initialValue: restored.trackInteraction)
+        _availabilityModel = State(initialValue: AlbumTrackAvailabilityModel(hasProvider: trackAvailability != nil))
+        _availabilityLoader = State(initialValue: TrackAvailabilityLoader())
+        _restorationController = State(initialValue: AlbumRestorationController(restored: restored))
+        _focusSyncBox = State(initialValue: AlbumFocusSyncBox())
+        if case .options(let oid) = restored.focusedTarget {
+            _revealedOptionsTrackID = State(initialValue: oid)
+        }
     }
 
     private var metrics: HomeHeroMetrics { HomeHeroMetrics(windowSize: windowSize) }
@@ -115,52 +120,40 @@ public struct AlbumScreen: View {
                             .padding(.horizontal, gutter)
                             .padding(.bottom, 24)
                         }
-                        .scrollPosition($scrollPosition)
-                        .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y }) { _, offset in
-                            scrollOffset = offset
-                            router.updateAlbumDetailState(for: album.id) { $0.scrollOffset = offset }
-                        }
                     }
                     if ResonantDetailLayout.isHeaderCollapsed(headerBottom: headerBottom) {
                         compactHeader
                     }
                 }
+                .background(AlbumRestorationBridgeView(
+                    controller: restorationController,
+                    onScrollOffsetChange: { y in handleBridgeScrollOffset(y) },
+                    onRestorationFinished: { clipY, focus in handleRestorationFinished(clipY, focus) },
+                    onUserFocusEvent: { syncPersistedFocusFromResponder() },
+                    isRouteActive: { isCurrentAlbumRoute }))
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .onDisappear { persistState() }
-        .onChange(of: focusedTrackID) { _, value in
-            if let value, focusedOptionsTrackID != value {
-                focusedOptionsTrackID = nil
-                persistFocus(.track(value))
-            }
-        }
-        .task(id: album.id) {
-            let restored = router.albumDetailState(for: album.id)
-            trackInteraction = restored.trackInteraction
-            pendingRestoreScroll = restored.focusedTarget != nil ? restored.scrollOffset : nil
-            applyRestoredScroll(restored.scrollOffset)
-            await Task.yield()
-            restoreFocus(restored.focusedTarget)
-            guard let target = pendingRestoreScroll else { return }
-            for delayMs in [60, 180, 400] {
-                try? await Task.sleep(for: .milliseconds(delayMs))
-                guard !Task.isCancelled else { return }
-                if abs(scrollOffset - target) > 0.5 {
-                    applyRestoredScroll(target)
-                }
-            }
-            pendingRestoreScroll = nil
+        .onDisappear {
+            availabilityLoader.cancel()
+            focusSyncBox.cancel()
+            restorationController.hostWindow = nil
+            restorationController.abortForTeardown()
         }
         .task(id: album.tracks.map(\.id)) {
             guard let trackAvailability else {
-                availabilityByTrackID = [:]
+                availabilityLoader.cancel()
+                availabilityModel.hasProvider = false
+                availabilityModel.resetAvailability()
                 return
             }
-            availabilityByTrackID = [:]
-            for track in album.tracks {
-                if Task.isCancelled { return }
-                availabilityByTrackID[track.id] = await trackAvailability(track)
+            availabilityModel.hasProvider = true
+            availabilityModel.resetAvailability()
+            availabilityLoader.start(tracks: album.tracks, provider: trackAvailability) { track, value in
+                if let start = availabilityModel.applyResolved(
+                    trackID: track.id, value: value, tracks: album.tracks) {
+                    executePlayback(start, requestedTrackID: track.id)
+                }
             }
         }
     }
@@ -177,8 +170,9 @@ public struct AlbumScreen: View {
             track: row.track,
             playing: engine.currentItem?.id == row.track.id,
             selected: trackInteraction.selectedTrackIDs.contains(row.track.id),
-            disabled: availabilityByTrackID[row.track.id] == .missing,
-            playbackDisabled: trackAvailability != nil && availabilityByTrackID[row.track.id] == nil,
+            disabled: availabilityModel.isMissing(row.track.id),
+            playbackDisabled: trackAvailability != nil && availabilityModel.availabilityByTrackID[row.track.id] == nil,
+            allowsPendingPlayIntent: trackAvailability != nil,
             playlistActions: playlistActions,
             onPlay: { play(row.track, at: row.queueIndex) },
             onSelect: { select(row.track.id) },
@@ -187,31 +181,30 @@ public struct AlbumScreen: View {
             onOpenArtist: AlbumArtistNavigation.trackArtist(for: row.track).map { artist in
                 { onArtist(artist) }
             },
-            optionsFocusRequest: focusedOptionsTrackID == row.track.id ? focusRequest : 0,
+            optionsFocusRequest: 0,
             onOptionsFocusChange: { focused in
                 if focused {
-                    artistCreditFocused = false
-                    focusedTrackID = nil
                     focusedOptionsTrackID = row.track.id
+                    focusedTrackID = nil
                     persistFocus(.options(row.track.id))
-                    applyPendingRestoredScroll()
                 } else if focusedOptionsTrackID == row.track.id {
                     focusedOptionsTrackID = nil
+                    scheduleFocusSyncFromResponder()
                 }
             },
             rowFocusRequest: focusedTrackID == row.track.id
                 && focusedOptionsTrackID != row.track.id ? focusRequest : 0,
             onRowFocusChange: { focused in
                 if focused {
-                    artistCreditFocused = false
                     focusedOptionsTrackID = nil
                     focusedTrackID = row.track.id
                     persistFocus(.track(row.track.id))
-                    applyPendingRestoredScroll()
                 } else if focusedTrackID == row.track.id {
                     focusedTrackID = nil
+                    scheduleFocusSyncFromResponder()
                 }
-            }
+            },
+            revealsActions: revealedOptionsTrackID == row.track.id
         )
         .accessibilityIdentifier("album-track-\(row.track.id)")
         .id(row.track.id)
@@ -230,7 +223,6 @@ public struct AlbumScreen: View {
         let offset = press.key == .upArrow ? -1 : 1
         let destination = min(max(0, index + offset), ids.count - 1)
         let id = ids[destination]
-        artistCreditFocused = false
         focusedOptionsTrackID = nil
         focusedTrackID = id
         focusRequest &+= 1
@@ -241,71 +233,80 @@ public struct AlbumScreen: View {
         return .handled
     }
 
-    private var currentFocus: DetailFocusTarget? {
-        if artistCreditFocused { return .artistCredit }
-        if let focusedOptionsTrackID { return .options(focusedOptionsTrackID) }
-        if let focusedTrackID { return .track(focusedTrackID) }
-        return nil
+    private var isCurrentAlbumRoute: Bool {
+        if case .album(let id) = router.route { return id == album.id }
+        return false
     }
 
-    private func applyPendingRestoredScroll() {
-        guard let target = pendingRestoreScroll else { return }
-        DispatchQueue.main.async {
-            self.applyRestoredScroll(target)
-        }
-        DispatchQueue.main.async {
-            DispatchQueue.main.async {
-                self.applyRestoredScroll(target)
-            }
+    private func handleBridgeScrollOffset(_ y: CGFloat) {
+        guard isCurrentAlbumRoute else { return }
+        if abs(scrollOffset - y) > 0.5 { scrollOffset = y }
+        if !restorationController.isRestoring,
+           abs(router.albumDetailState(for: album.id).scrollOffset - y) > 0.5 {
+            router.updateAlbumDetailState(for: album.id) { $0.scrollOffset = y }
         }
     }
 
-    private func applyRestoredScroll(_ target: CGFloat) {
-        var transaction = Transaction()
-        transaction.disablesAnimations = true
-        withTransaction(transaction) {
-            scrollPosition = ScrollPosition(point: CGPoint(x: 0, y: target))
-            scrollOffset = target
+    private func handleRestorationFinished(_ clipY: CGFloat, _ focus: DetailFocusTarget?) {
+        guard isCurrentAlbumRoute else { return }
+        scrollOffset = clipY
+        revealedOptionsTrackID = nil
+        let current = router.albumDetailState(for: album.id)
+        guard abs(current.scrollOffset - clipY) > 0.001 || current.focusedTarget != focus else { return }
+        router.updateAlbumDetailState(for: album.id) { st in
+            st.scrollOffset = clipY
+            st.focusedTarget = focus
         }
     }
 
-    private func persistFocus(_ target: DetailFocusTarget) {
+    private func syncPersistedFocusFromResponder() {
+        guard isCurrentAlbumRoute, let window = restorationController.hostWindow else { return }
+        let target = AlbumFocusTargetLookup.targetFromFirstResponder(in: window)
+        guard router.albumDetailState(for: album.id).focusedTarget != target else { return }
         router.updateAlbumDetailState(for: album.id) { $0.focusedTarget = target }
     }
 
-    private func persistState() {
-        router.updateAlbumDetailState(for: album.id) {
-            $0.scrollOffset = scrollOffset
-            if let currentFocus { $0.focusedTarget = currentFocus }
-        }
+    private func scheduleFocusSyncFromResponder() {
+        focusSyncBox.schedule { syncPersistedFocusFromResponder() }
+    }
+
+    private func persistFocus(_ target: DetailFocusTarget) {
+        guard isCurrentAlbumRoute,
+              router.albumDetailState(for: album.id).focusedTarget != target else { return }
+        router.updateAlbumDetailState(for: album.id) { $0.focusedTarget = target }
     }
 
     private func persistSelection() {
+        guard isCurrentAlbumRoute else { return }
         router.updateAlbumDetailState(for: album.id) { $0.trackInteraction = trackInteraction }
     }
 
-    private func restoreFocus(_ target: DetailFocusTarget?) {
-        switch target {
-        case .track(let id):
-            focusedTrackID = id
-            focusRequest &+= 1
-        case .options(let id):
-            focusedOptionsTrackID = id
-            focusRequest &+= 1
-        case .artistCredit:
-            focusedOptionsTrackID = nil
-            focusedTrackID = nil
-            artistCreditFocusRequest &+= 1
-        default:
+    private func play(_ track: Music, at _: Int) {
+        switch availabilityModel.playDecision(for: track.id, tracks: album.tracks) {
+        case .start(let start):
+            executePlayback(start, requestedTrackID: track.id)
+        case .deferUntilAvailable:
+            trackInteraction.handle(
+                .returnKey, trackID: track.id, orderedTrackIDs: album.tracks.map(\.id))
+            persistSelection()
+        case .doNotPlay:
             break
         }
     }
 
-    private func play(_ track: Music, at index: Int) {
+    private func executePlayback(_ start: AlbumPlaybackStart, requestedTrackID: String) {
+        guard isCurrentAlbumRoute, !start.queue.isEmpty else { return }
         trackInteraction.handle(
-            .returnKey, trackID: track.id, orderedTrackIDs: album.tracks.map(\.id))
+            .returnKey, trackID: requestedTrackID, orderedTrackIDs: album.tracks.map(\.id))
         persistSelection()
-        engine.setQueue(album.tracks, startingAt: index)
+        engine.setQueue(start.queue, startingAt: start.startIndex)
+        engine.play()
+    }
+
+    private func playWholeAlbum() {
+        let queue = availabilityModel.playableTracks(from: album.tracks)
+        guard !queue.isEmpty else { return }
+        engine.setQueue(queue)
         engine.play()
     }
 
@@ -313,7 +314,6 @@ public struct AlbumScreen: View {
         let event = ResonantTrackInteractionState.clickEvent(
             modifiers: NSApp.currentEvent?.modifierFlags.union(NSEvent.modifierFlags) ?? NSEvent.modifierFlags)
         trackInteraction.handle(event, trackID: trackID, orderedTrackIDs: album.tracks.map(\.id))
-        artistCreditFocused = false
         focusedOptionsTrackID = nil
         focusedTrackID = trackID
         focusRequest &+= 1
@@ -383,7 +383,7 @@ public struct AlbumScreen: View {
     private var compactHeader: some View {
         AlbumCompactHeader(
             album: album, gutter: gutter, onArtist: onArtist,
-            onPlay: { engine.setQueue(album.tracks); engine.play() })
+            onPlay: { playWholeAlbum() })
     }
 
     private func compactHeaderInfo(_ plan: AlbumHeaderPlan) -> some View {
@@ -455,21 +455,16 @@ public struct AlbumScreen: View {
             name: album.albumArtist,
             font: ResonantFont.display(24, weight: .regular),
             tracking: 0,
-            expands: false
-        ) {
-            onArtist(album.albumArtist)
-        }
-        .focused($artistCreditFocused)
-        .background(AlbumFocusRestoreAnchorView(request: artistCreditFocusRequest) {
-            artistCreditFocused = true
-        })
-        .onChange(of: artistCreditFocused) { _, focused in
-            guard focused else { return }
-            focusedOptionsTrackID = nil
-            focusedTrackID = nil
-            persistFocus(.artistCredit)
-            applyPendingRestoredScroll()
-        }
+            expands: false,
+            action: { onArtist(album.albumArtist) },
+            onFocusChange: { focused in
+                if focused {
+                    persistFocus(.artistCredit)
+                } else {
+                    scheduleFocusSyncFromResponder()
+                }
+            })
+        .background(AlbumFocusTargetView(target: .artistCredit))
         .accessibilityIdentifier("album-artist-button")
     }
 
@@ -493,6 +488,7 @@ public struct AlbumScreen: View {
             engine.setQueue(album.tracks)
             engine.play()
         }
+        .background(AlbumFocusTargetView(target: .play))
         .accessibilityIdentifier("album-play-button")
     }
 
@@ -501,6 +497,7 @@ public struct AlbumScreen: View {
         CollectionActionWord("shuffle", height: plan.actionHeight, fontSize: plan.secondaryFontSize, accessibilityID: "album-shuffle-button") {
             engine.shuffleArtist(album.tracks)
         }
+        .background(AlbumFocusTargetView(target: .shuffle))
     }
 
     @ViewBuilder
@@ -511,6 +508,7 @@ public struct AlbumScreen: View {
         ) {
             engine.playLater(album.tracks)
         }
+        .background(AlbumFocusTargetView(target: .addToQueue))
     }
 
     @ViewBuilder
@@ -527,6 +525,7 @@ public struct AlbumScreen: View {
                     actions: playlistActions, tracks: album.tracks),
                 rowFocused: false
             )
+            .background(AlbumFocusTargetView(target: .addToPlaylist))
         }
     }
 

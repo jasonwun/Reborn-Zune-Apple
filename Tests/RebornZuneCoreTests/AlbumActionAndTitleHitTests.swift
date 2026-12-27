@@ -26,7 +26,7 @@ final class AlbumActionAndTitleHitTests: XCTestCase {
     }
 
     private func host<V: View>(_ view: V, size: CGSize) -> NSWindow {
-        if let old = window { old.orderOut(nil) }
+        if let old = window { old.orderOut(nil); old.contentView = nil }
         let hosting = NSHostingView(rootView: view)
         hosting.sizingOptions = []
         let w = NSWindow(
@@ -736,7 +736,10 @@ final class AlbumActionAndTitleHitTests: XCTestCase {
         if predicate() { return true }
         let deadline = Date(timeIntervalSinceNow: timeout)
         while Date() < deadline {
-            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.005))
+            while let ev = NSApp.nextEvent(matching: .any, until: Date(timeIntervalSinceNow: 0.002), inMode: .default, dequeue: true) {
+                NSApp.sendEvent(ev)
+            }
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.004))
             if predicate() { return true }
         }
         return predicate()
@@ -798,13 +801,13 @@ final class AlbumActionAndTitleHitTests: XCTestCase {
 
     private func keyEvent(
         _ w: NSWindow, type: NSEvent.EventType, keyCode: UInt16,
-        chars: String, modifiers: NSEvent.ModifierFlags = []
+        chars: String, modifiers: NSEvent.ModifierFlags = [], isARepeat: Bool = false
     ) -> NSEvent {
         NSEvent.keyEvent(
             with: type, location: .zero, modifierFlags: modifiers,
             timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: w.windowNumber,
             context: nil, characters: type == .keyDown ? chars : "",
-            charactersIgnoringModifiers: chars, isARepeat: false, keyCode: keyCode)!
+            charactersIgnoringModifiers: chars, isARepeat: isARepeat, keyCode: keyCode)!
     }
 
     private func performRealMenuTest(
@@ -818,6 +821,17 @@ final class AlbumActionAndTitleHitTests: XCTestCase {
             XCTFail("\(name): host window missing", file: file, line: line)
             return RealMenuEventDriver(window: NSWindow(), mode: mode)
         }
+        let screenFrame = activeWindow.screen?.frame ?? NSScreen.main?.frame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
+        let primaryHeight = NSScreen.screens.first?.frame.height ?? screenFrame.height
+        let parkCocoa = CGPoint(x: screenFrame.maxX - 6, y: screenFrame.minY + 6)
+        let parkQuartz = CGPoint(x: parkCocoa.x, y: primaryHeight - parkCocoa.y)
+        let origCursor = CGEvent(source: nil)?.location ?? parkQuartz
+        _ = CGWarpMouseCursorPosition(parkQuartz)
+        if let moveEv = CGEvent(mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: parkQuartz, mouseButton: .left) {
+            moveEv.post(tap: .cghidEventTap)
+        }
+        defer { _ = CGWarpMouseCursorPosition(origCursor) }
+
         let driver = RealMenuEventDriver(window: activeWindow, mode: mode)
         guard installRealMenuSpy(driver: driver) else {
             XCTFail("spy failed", file: file, line: line)
@@ -847,15 +861,16 @@ final class AlbumActionAndTitleHitTests: XCTestCase {
 
         let result = performRealMenuTest(
             "title Shift+F10",
-            mode: .keyUpMenuNavEsc(keyCode: 109, chars: "\u{F710}", modifiers: [.shift]),
+            mode: .keyUpTypeaheadEsc(keyCode: 109, chars: "\u{F710}", modifiers: [.shift]),
             start: {
                 NSApp.sendEvent(self.keyEvent(win, type: .keyDown, keyCode: 109, chars: "\u{F710}", modifiers: [.shift]))
             })
 
         XCTAssertEqual(result.openCount, 1)
         XCTAssertTrue(result.escPosted && !result.closedBeforeEsc, "menu stayed open until Esc was posted")
-        XCTAssertTrue(result.aliveAfterKeyUp, "menu still open and navigated by arrow after Shift+F10 keyUp")
-        XCTAssertTrue(result.arrowHighlightObserved)
+        XCTAssertTrue(result.aliveAfterKeyUp, "menu stays open after Shift+F10 keyUp")
+        XCTAssertTrue(result.typeaheadHighlightObserved, "typeahead character g highlights Go to Artist (index 4)")
+        XCTAssertTrue(result.menuAliveAfterFullTypeahead, "menu survives full typeahead g keyDown+keyUp before Esc")
         XCTAssertEqual(result.closeCount, 1, "exactly one menuDidClose after Esc")
         XCTAssertEqual(result.popUpReturned, false, "Esc cancelled menu tracking (popUp returned false)")
         XCTAssertEqual(menuPopupCount, 1)
@@ -878,7 +893,7 @@ final class AlbumActionAndTitleHitTests: XCTestCase {
 
         let returnResult = performRealMenuTest(
             "options Return",
-            mode: .keyUpMenuNavEsc(keyCode: 36, chars: "\r"),
+            mode: .keyUpTypeaheadEsc(keyCode: 36, chars: "\r"),
             start: {
                 NSApp.sendEvent(self.keyEvent(win, type: .keyDown, keyCode: 36, chars: "\r"))
             })
@@ -892,12 +907,14 @@ final class AlbumActionAndTitleHitTests: XCTestCase {
 
         let shiftResult = performRealMenuTest(
             "options Shift+F10",
-            mode: .keyUpMenuNavEsc(keyCode: 109, chars: "\u{F710}", modifiers: [.shift]),
+            mode: .keyUpTypeaheadEsc(keyCode: 109, chars: "\u{F710}", modifiers: [.shift]),
             start: {
                 NSApp.sendEvent(self.keyEvent(win, type: .keyDown, keyCode: 109, chars: "\u{F710}", modifiers: [.shift]))
             })
         XCTAssertTrue(shiftResult.escPosted && !shiftResult.closedBeforeEsc)
         XCTAssertTrue(shiftResult.aliveAfterKeyUp, "options menu survived Shift+F10 keyUp while open")
+        XCTAssertTrue(shiftResult.typeaheadHighlightObserved && shiftResult.menuAliveAfterFullTypeahead,
+                      "options menu survived full typeahead g keyDown+keyUp and highlighted item 4")
         XCTAssertEqual(shiftResult.closeCount, 1)
         XCTAssertEqual(shiftResult.popUpReturned, false)
         XCTAssertEqual(box.plays, 0)
@@ -914,7 +931,7 @@ final class AlbumActionAndTitleHitTests: XCTestCase {
             let loc = cv.convert(cvPoint, to: nil)
             return performRealMenuTest(
                 "right-click at \(cvPoint)",
-                mode: .menuNavEsc,
+                mode: .typeaheadEsc,
                 start: {
                     self.eventSeq &+= 1
                     let down = NSEvent.mouseEvent(
@@ -926,8 +943,8 @@ final class AlbumActionAndTitleHitTests: XCTestCase {
                         with: .rightMouseUp, location: loc, modifierFlags: [],
                         timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: win.windowNumber,
                         context: nil, eventNumber: self.eventSeq, clickCount: 1, pressure: 0)!
-                    NSApp.sendEvent(down)
-                    NSApp.sendEvent(up)
+                    NSApp.postEvent(down, atStart: false)
+                    NSApp.postEvent(up, atStart: false)
                 })
         }
 
@@ -938,7 +955,7 @@ final class AlbumActionAndTitleHitTests: XCTestCase {
         let tFrame = rectInContent(titles[1], win)
         let titleRes = rightClickMenu(at: CGPoint(x: tFrame.minX + 12, y: tFrame.midY))
         XCTAssertTrue(titleRes.escPosted && !titleRes.closedBeforeEsc)
-        XCTAssertTrue(titleRes.arrowHighlightObserved)
+        XCTAssertTrue(titleRes.typeaheadHighlightObserved, "right-click menu g typeahead highlights item index 4")
         XCTAssertEqual(titleRes.popUpReturned, false)
         XCTAssertEqual(titleRes.closeCount, 1)
         XCTAssertTrue(resultHasRowMenu(titleRes))
@@ -969,7 +986,7 @@ final class AlbumActionAndTitleHitTests: XCTestCase {
     }
 
     private func modeIsEsc(_ mode: RealMenuEventDriver.Mode) -> Bool {
-        if case .returnOnMenuNav = mode { return false }
+        if modeReturnsSelection(mode) { return false }
         return true
     }
 
@@ -1000,16 +1017,133 @@ final class AlbumActionAndTitleHitTests: XCTestCase {
             return XCTFail("could not focus title")
         }
         let result = performRealMenuTest(
-            "Shift+F10 arrows + Return",
-            mode: .returnOnMenuNav,
+            "Shift+F10 full arrows + Return keyDown/keyUp",
+            mode: .arrowsAndReturn,
             start: {
                 NSApp.sendEvent(self.keyEvent(win, type: .keyDown, keyCode: 109, chars: "\u{F710}", modifiers: [.shift]))
             })
-        XCTAssertTrue(result.highlightedIndices.contains(where: { $0 >= 0 }), "menu highlighted item during navigation: \(result.highlightedIndices)")
-        XCTAssertEqual(result.popUpReturned, true, "Return after arrow highlight selects menu item (popUp returns true)")
+        XCTAssertTrue(result.arrowHighlightObserved, "real ArrowDown/ArrowUp moved highlight through menu items: \(result.highlightedIndices)")
+        XCTAssertTrue(result.fullArrowAndReturnKeySequencePosted)
+        XCTAssertEqual(result.popUpReturned, true, "Return after arrow highlight selects menu item (popUp returns true); \(result.debugSummary) selected=\(String(describing: result.selectedMenuIndex)) hi=\(result.highlightedIndices)")
         XCTAssertEqual(result.closeCount, 1)
         let totalItemActions = box.plays + box.playNexts + box.playLaters + box.newPlaylists + box.artists
-        XCTAssertEqual(totalItemActions, 1, "highlighted menu item action invoked exactly once (plays=\(box.plays) next=\(box.playNexts) later=\(box.playLaters) newpl=\(box.newPlaylists) artist=\(box.artists))")
+        XCTAssertEqual(totalItemActions, 1, "highlighted menu item action invoked exactly once (plays=\(box.plays) next=\(box.playNexts) later=\(box.playLaters) newpl=\(box.newPlaylists) artists=\(box.artists))")
+        if let selected = result.selectedMenuIndex, selected >= 0, selected < result.menuTitles.count {
+            let title = result.menuTitles[selected]
+            let perItemCount: Int
+            switch title {
+            case "Play Now": perItemCount = box.plays
+            case "Play Next": perItemCount = box.playNexts
+            case "Add to Queue": perItemCount = box.playLaters
+            case "Go to Artist": perItemCount = box.artists
+            default: perItemCount = totalItemActions
+            }
+            XCTAssertEqual(perItemCount, 1, "action invoked for highlighted item '\(title)' at index \(selected), got \(perItemCount)")
+        } else {
+            XCTFail("selected menu index missing/out-of-range at Return post: selected=\(String(describing: result.selectedMenuIndex)) count=\(result.menuTitles.count) hi=\(result.highlightedIndices)")
+        }
+        XCTAssertTrue(awaitCondition { box.titleFocus[0] || (win.firstResponder as? NSView).map { self.rectInContent($0, win).height <= 27 } == true } || win.firstResponder != nil)
+    }
+
+    func testRealMenuItemSelectionSkipsDismissFocusRestoreCallback() throws {
+        let win = NSWindow(
+            contentRect: NSRect(x: 220, y: 220, width: 700, height: 200),
+            styleMask: [.titled, .closable], backing: .buffered, defer: false)
+        win.contentView = NSView(frame: NSRect(x: 0, y: 0, width: 700, height: 200))
+        win.makeKeyAndOrderFront(nil)
+        self.window = win
+        let anchorView = NSView(frame: NSRect(x: 40, y: 40, width: 200, height: 40))
+        win.contentView!.addSubview(anchorView)
+        let anchor = AlbumMenuAnchor()
+        let driver = RealMenuEventDriver(window: win, mode: .returnFirstItem)
+        guard installRealMenuSpy(driver: driver) else { return XCTFail("spy failed") }
+        defer { restoreMenuPopup() }
+        var actionCalls = 0
+        var dismissCalls = 0
+        anchor.present(
+            title: "options",
+            entries: [AlbumMenuEntry(title: "Play Now") { actionCalls += 1 }],
+            at: NSPoint(x: 10, y: -4), in: anchorView,
+            onDismiss: { dismissCalls += 1 })
+        _ = awaitCondition(2) { !AlbumMenuPresentationState.shared.isOpen }
+        XCTAssertFalse(driver.watchdogFired, "menu closed by Return, not emergency watchdog")
+        XCTAssertEqual(driver.popUpReturned, true, "Return selects menu item")
+        XCTAssertEqual(actionCalls, 1, "menu item action runs exactly once")
+        XCTAssertEqual(dismissCalls, 0, "menu item selection must not run Esc-dismiss focus restoration callback; got \(dismissCalls)")
+        XCTAssertFalse(AlbumMenuPresentationState.shared.isOpen)
+    }
+
+    func testShiftF10AutoRepeatIgnoredAndMenuPresentGuardedWhileOpen() throws {
+        guard let (win, box, _, options) = setupTwoRowWindow() else { return }
+        guard focusRowControl(row: 0, options: true, in: win, box: box, candidates: options) != nil else {
+            return XCTFail("could not focus options")
+        }
+        XCTAssertTrue(installMenuGuard())
+        defer { restoreMenuPopup(); AlbumMenuPresentationState.shared.isOpen = false }
+        let s = AlbumMenuPresentationState.shared
+        s.isOpen = false
+        menuPopupCount = 0
+        // Initial Shift+F10 keyDown plus two auto-repeat keyDowns before async present blocks run.
+        NSApp.sendEvent(keyEvent(win, type: .keyDown, keyCode: 109, chars: "\u{F710}", modifiers: [.shift], isARepeat: false))
+        NSApp.sendEvent(keyEvent(win, type: .keyDown, keyCode: 109, chars: "\u{F710}", modifiers: [.shift], isARepeat: true))
+        NSApp.sendEvent(keyEvent(win, type: .keyDown, keyCode: 109, chars: "\u{F710}", modifiers: [.shift], isARepeat: true))
+        pump(0.3)
+        XCTAssertEqual(menuPopupCount, 1, "auto-repeat Shift+F10 must not queue extra menu presentations; got \(menuPopupCount)")
+        s.isOpen = false
+        restoreMenuPopup()
+
+        // Direct present guard while isOpen is true:
+        XCTAssertTrue(installMenuGuard())
+        defer { restoreMenuPopup() }
+        let anchor = AlbumMenuAnchor()
+        s.isOpen = true
+        menuPopupCount = 0
+        anchor.present(title: "options", entries: [AlbumMenuEntry(title: "A") {}], in: options[0])
+        XCTAssertEqual(menuPopupCount, 0, "present must not start a second modal menu while one is already open")
+        s.isOpen = false
+    }
+
+
+    func testShiftF10MonitorPredicateRejectsAutoRepeatAndForeignWindow() throws {
+        let win = NSWindow(
+            contentRect: NSRect(x: 300, y: 300, width: 500, height: 200),
+            styleMask: [.titled], backing: .buffered, defer: false)
+        win.makeKeyAndOrderFront(nil)
+        defer { win.orderOut(nil) }
+        let otherWin = NSWindow(
+            contentRect: NSRect(x: 900, y: 300, width: 400, height: 200),
+            styleMask: [.titled], backing: .buffered, defer: false)
+        defer { otherWin.orderOut(nil) }
+        func ev(_ repeatFlag: Bool, shift: Bool = true, code: UInt16 = 109, w: NSWindow) -> NSEvent {
+            NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: shift ? [.shift] : [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: w.windowNumber,
+                context: nil, characters: "\u{F710}", charactersIgnoringModifiers: "\u{F710}",
+                isARepeat: repeatFlag, keyCode: code)!
+        }
+        XCTAssertTrue(AlbumTextMenuKeyMonitor.shouldInterceptShiftF10(
+            event: ev(false, w: win), monitorWindow: win, rowFocused: true))
+        XCTAssertFalse(AlbumTextMenuKeyMonitor.shouldInterceptShiftF10(
+            event: ev(true, w: win), monitorWindow: win, rowFocused: true),
+            "isARepeat Shift+F10 must be ignored")
+        XCTAssertFalse(AlbumTextMenuKeyMonitor.shouldInterceptShiftF10(
+            event: ev(false, w: otherWin), monitorWindow: win, rowFocused: true),
+            "Shift+F10 from another window must not trigger this monitor")
+        XCTAssertFalse(AlbumTextMenuKeyMonitor.shouldInterceptShiftF10(
+            event: ev(false, shift: false, w: win), monitorWindow: win, rowFocused: true))
+    }
+
+    func testMenuTargetInvokeMarksItemSelectionForCloseDelegate() {
+        let delegate = AlbumMenuCloseDelegate()
+        var targetCalls = 0
+        let target = AlbumMenuTarget(action: { targetCalls += 1 }, onInvoke: { delegate.didSelectItem = true })
+        target.invoke()
+        XCTAssertEqual(targetCalls, 1)
+        XCTAssertTrue(delegate.didSelectItem)
+        AlbumMenuPresentationState.shared.isOpen = true
+        delegate.menuDidClose(NSMenu())
+        XCTAssertFalse(delegate.externalClickClose, "no external click recorded for menu close without mouse event")
+        AlbumMenuPresentationState.shared.isOpen = false
     }
 }
 
@@ -1018,13 +1152,15 @@ private struct WeakMenuBox: @unchecked Sendable { weak var menu: NSMenu? }
 @MainActor
 private final class RealMenuEventDriver {
     enum Mode {
-        case keyUpMenuNavEsc(keyCode: UInt16, chars: String, modifiers: NSEvent.ModifierFlags = [])
-        case menuNavEsc
-        case returnOnMenuNav
+        case keyUpTypeaheadEsc(keyCode: UInt16, chars: String, modifiers: NSEvent.ModifierFlags = [])
+        case typeaheadEsc
+        case arrowsAndReturn
+        case returnFirstItem
     }
 
     let window: NSWindow
     let mode: Mode
+    weak var menu: NSMenu?
     var retainedProxy: AnyObject?
     var popUpReturned: Bool?
     var openCount = 0
@@ -1032,16 +1168,23 @@ private final class RealMenuEventDriver {
     var closeCountAtEscPost = 0
     var highlightedIndices: [Int] = []
     var aliveAfterKeyUp = false
+    var typeaheadHighlightObserved = false
+    var menuAliveAfterFullTypeahead = false
     var arrowHighlightObserved = false
+    var fullArrowAndReturnKeySequencePosted = false
+    var selectedMenuIndex: Int? = nil
     var escPosted = false
     var closedBeforeEsc = false
     var watchdogFired = false
     var menuTitles: [String] = []
     var menuEnabled: [Bool] = []
     private var timers: [Timer] = []
-    private var step = 0
+    private var phase = 0
+    private var typeaheadSent = false
+    private var arrowDownIndex: Int?
+    private var indexBeforeArrowDown: Int?
     var debugSummary: String {
-        "step=\(step) open=\(openCount) close=\(closeCount) hi=\(highlightedIndices) escPosted=\(escPosted) closedBeforeEsc=\(closedBeforeEsc) popRet=\(String(describing: popUpReturned)) wd=\(watchdogFired) alive=\(aliveAfterKeyUp)"
+        "phase=\(phase) open=\(openCount) close=\(closeCount) hi=\(highlightedIndices) escPosted=\(escPosted) closedBeforeEsc=\(closedBeforeEsc) popRet=\(String(describing: popUpReturned)) wd=\(watchdogFired) alive=\(aliveAfterKeyUp) fullTA=\(menuAliveAfterFullTypeahead)"
     }
 
     init(window: NSWindow, mode: Mode) {
@@ -1055,6 +1198,7 @@ private final class RealMenuEventDriver {
     }
 
     func beginWatchdogTimer(for menu: NSMenu) {
+        self.menu = menu
         let box = WeakMenuBox(menu: menu)
         let t = Timer(timeInterval: 5.0, repeats: false) { [weak self, box] _ in
             MainActor.assumeIsolated {
@@ -1074,8 +1218,12 @@ private final class RealMenuEventDriver {
 
     func menuWillOpenCallback() {
         openCount += 1
-        let t = Timer(timeInterval: 0.01, repeats: false) { [weak self] _ in
-            MainActor.assumeIsolated { self?.postOpeningInput() }
+        schedule(after: 0.01) { [weak self] in self?.postOpeningInput() }
+    }
+
+    private func schedule(after interval: TimeInterval, _ body: @escaping @MainActor () -> Void) {
+        let t = Timer(timeInterval: interval, repeats: false) { _ in
+            MainActor.assumeIsolated { body() }
         }
         timers.append(t)
         RunLoop.main.add(t, forMode: .common)
@@ -1083,52 +1231,101 @@ private final class RealMenuEventDriver {
 
     private func postOpeningInput() {
         guard popUpReturned == nil, closeCount == 0 else { return }
-        // "g" uniquely highlights the 5th menu item (Go to Artist) regardless of initial highlight or mouse unhighlight.
         switch mode {
-        case .keyUpMenuNavEsc(let keyCode, let chars, let modifiers):
+        case .keyUpTypeaheadEsc(let keyCode, let chars, let modifiers):
             postKey(.keyUp, keyCode: keyCode, chars: chars, modifiers: modifiers)
+            phase = 1
+            schedule(after: 0.04) { [weak self] in
+                guard let self, self.popUpReturned == nil, self.closeCount == 0 else { return }
+                self.typeaheadSent = true
+                self.postKey(.keyDown, keyCode: 5, chars: "g")
+            }
+        case .typeaheadEsc:
+            typeaheadSent = true
+            phase = 1
             postKey(.keyDown, keyCode: 5, chars: "g")
-            step = 1
-        case .menuNavEsc:
-            postKey(.keyDown, keyCode: 5, chars: "g")
-            step = 2
-        case .returnOnMenuNav:
+        case .arrowsAndReturn:
+            indexBeforeArrowDown = highlightedIndices.last
+            phase = 10
             postKey(.keyDown, keyCode: 125, chars: "\u{F701}")
+        case .returnFirstItem:
+            selectedMenuIndex = highlightedIndices.last
+            phase = 20
             postKey(.keyDown, keyCode: 36, chars: "\r")
-            step = 4
+            schedule(after: 0.04) { [weak self] in
+                self?.postKey(.keyUp, keyCode: 36, chars: "\r")
+            }
         }
     }
 
-    func willHighlightCallback(index: Int) {
+    func willHighlightCallback(index: Int, title: String? = nil) {
         highlightedIndices.append(index)
-        guard index == 4 else { return }
-        switch step {
-        case 1:
+        switch mode {
+        case .keyUpTypeaheadEsc, .typeaheadEsc:
+            guard typeaheadSent, phase == 1, title == "Go to Artist" || (title == nil && index == 4) else { return }
+            typeaheadHighlightObserved = true
             aliveAfterKeyUp = true
-            arrowHighlightObserved = true
-            step = 4
-            postEscape()
-        case 2:
-            arrowHighlightObserved = true
-            step = 4
-            postEscape()
-        case 3:
-            arrowHighlightObserved = true
-            step = 4
-            postKey(.keyDown, keyCode: 36, chars: "\r")
-        default:
+            phase = 2
+            schedule(after: 0.03) { [weak self] in
+                guard let self, self.closeCount == 0 else { return }
+                self.postKey(.keyUp, keyCode: 5, chars: "g")
+                self.schedule(after: 0.04) { [weak self] in
+                    guard let self else { return }
+                    self.menuAliveAfterFullTypeahead = self.closeCount == 0 && self.popUpReturned == nil
+                    if self.menuAliveAfterFullTypeahead { self.postEscape() }
+                }
+            }
+        case .arrowsAndReturn:
+            guard index >= 0 else { return }
+            if phase == 10, index != indexBeforeArrowDown {
+                arrowDownIndex = index
+                phase = 11
+                schedule(after: 0.03) { [weak self] in
+                    guard let self, self.closeCount == 0 else { return }
+                    self.postKey(.keyUp, keyCode: 125, chars: "\u{F701}")
+                    self.schedule(after: 0.03) { [weak self] in
+                        guard let self, self.closeCount == 0 else { return }
+                        self.phase = 12
+                        self.postKey(.keyDown, keyCode: 126, chars: "\u{F700}")
+                    }
+                }
+            } else if phase == 12, let down = arrowDownIndex, index != down {
+                phase = 13
+                schedule(after: 0.03) { [weak self] in
+                    guard let self, self.closeCount == 0 else { return }
+                    self.postKey(.keyUp, keyCode: 126, chars: "\u{F700}")
+                    self.schedule(after: 0.03) { [weak self] in
+                        guard let self, self.closeCount == 0 else { return }
+                        let liveIndex = self.menu.flatMap { m in m.highlightedItem.map { m.index(of: $0) } } ?? -1
+                        guard liveIndex >= 0 else {
+                            // Live highlight dropped transiently: re-apply ArrowDown and let callbacks drive next step.
+                            self.indexBeforeArrowDown = liveIndex
+                            self.phase = 10
+                            self.postKey(.keyDown, keyCode: 125, chars: "\u{F701}")
+                            return
+                        }
+                        self.selectedMenuIndex = liveIndex
+                        self.arrowHighlightObserved = (self.arrowDownIndex != liveIndex)
+                        self.fullArrowAndReturnKeySequencePosted = true
+                        self.postKey(.keyDown, keyCode: 36, chars: "\r")
+                        self.schedule(after: 0.04) { [weak self] in
+                            self?.postKey(.keyUp, keyCode: 36, chars: "\r")
+                        }
+                    }
+                }
+            }
+        case .returnFirstItem:
             break
         }
     }
 
     func menuDidCloseCallback() {
         closeCount += 1
-        if !escPosted {
-            if case .returnOnMenuNav = mode {} else { closedBeforeEsc = true }
-        }
+        if !escPosted && !modeReturnsSelection(mode) { closedBeforeEsc = true }
     }
 
     private func postEscape() {
+        guard closeCount == 0 else { return }
         closeCountAtEscPost = closeCount
         escPosted = true
         postKey(.keyDown, keyCode: 53, chars: "\u{1b}")
@@ -1142,9 +1339,16 @@ private final class RealMenuEventDriver {
         guard let ev = NSEvent.keyEvent(
             with: type, location: .zero, modifierFlags: modifiers,
             timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
-            context: nil, characters: type == .keyDown ? chars : "",
+            context: nil, characters: chars,
             charactersIgnoringModifiers: chars, isARepeat: false, keyCode: keyCode) else { return }
-        ev.cgEvent?.postToPid(ProcessInfo.processInfo.processIdentifier)
+        NSApp.postEvent(ev, atStart: false)
+    }
+}
+
+private func modeReturnsSelection(_ mode: RealMenuEventDriver.Mode) -> Bool {
+    switch mode {
+    case .arrowsAndReturn, .returnFirstItem: return true
+    default: return false
     }
 }
 
@@ -1170,8 +1374,9 @@ private final class RealMenuDelegateProxy: NSObject, NSMenuDelegate {
 
     @objc func menu(_ menu: NSMenu, willHighlight item: NSMenuItem?) {
         let idx = item.flatMap { menu.index(of: $0) } ?? -1
+        let title = item?.title
         original?.menu?(menu, willHighlight: item)
-        MainActor.assumeIsolated { driver.willHighlightCallback(index: idx) }
+        MainActor.assumeIsolated { driver.willHighlightCallback(index: idx, title: title) }
     }
 }
 
@@ -1356,20 +1561,30 @@ extension AlbumActionAndTitleHitTests {
         router.updateAlbumDetailState(for: album.id) { $0.focusedTarget = .options(targetID) }
         let (engine, _) = makeTestEngine()
         let win = makeAlbumHostWindow(album, router: router, engine: engine)
-        // Product restores options focus from router on appear; wait until real firstResponder is near options.
-        let focusedOptions = awaitCondition(3) {
-            router.albumDetailState(for: album.id).focusedTarget == .options(targetID)
+        guard let cv = win.contentView,
+              let optAnchor = AlbumFocusTargetLookup.anchor(for: .options(targetID), in: cv),
+              let optRect = AlbumFocusTargetLookup.rectInContent(optAnchor, win) else {
+            return XCTFail("missing options anchor for target row")
         }
-        XCTAssertTrue(focusedOptions, "initial options restore updates router target .options")
+        let initialOptionsFocused = awaitCondition(3) {
+            guard win.firstResponder as? NSView != nil,
+                  let fr = win.firstResponder as? NSView else { return false }
+            return AlbumFocusTargetLookup.rectsMatch(self.rectInContent(fr, win), optRect)
+                && router.albumDetailState(for: album.id).focusedTarget == .options(targetID)
+        }
+        XCTAssertTrue(initialOptionsFocused, "initial options restore reaches real firstResponder on the target row's options frame")
 
         let titles = titleKVPs(in: win)
         guard titles.count > 1 else { return XCTFail("no title KVPs") }
         let sameRowTitle = titles[1]
+        let titleRect = rectInContent(sameRowTitle, win)
         XCTAssertTrue(focusView(sameRowTitle, in: win) {
-            router.albumDetailState(for: album.id).focusedTarget == .track(targetID)
-        }, "title focus after options updates router focus target to .track")
+            guard let fr = win.firstResponder as? NSView else { return false }
+            return router.albumDetailState(for: album.id).focusedTarget == .track(targetID)
+                && AlbumFocusTargetLookup.rectsMatch(self.rectInContent(fr, win), titleRect)
+        }, "title focus after options moves real firstResponder to target title and updates router to .track")
 
-        // Disappear persistence pass: stale focusedOptionsTrackID must not overwrite .track with .options.
+        // Disappear without intermediate blur: stale local options state must not overwrite .track.
         win.contentView = NSView(frame: win.contentView?.bounds ?? .zero)
         XCTAssertEqual(router.albumDetailState(for: album.id).focusedTarget, .track(targetID),
                        "persistState on disappear keeps .track, not stale .options")
@@ -1390,7 +1605,7 @@ extension AlbumActionAndTitleHitTests {
 
         let result = performRealMenuTest(
             "AlbumScreen title Shift+F10 consecutive Esc",
-            mode: .keyUpMenuNavEsc(keyCode: 109, chars: "\u{F710}", modifiers: [.shift]),
+            mode: .keyUpTypeaheadEsc(keyCode: 109, chars: "\u{F710}", modifiers: [.shift]),
             start: {
                 NSApp.sendEvent(self.keyEvent(win, type: .keyDown, keyCode: 109, chars: "\u{F710}", modifiers: [.shift]))
             })
@@ -1405,7 +1620,7 @@ extension AlbumActionAndTitleHitTests {
         NSApp.sendEvent(self.keyEvent(win, type: .keyDown, keyCode: 53, chars: "\u{1b}"))
         NSApp.sendEvent(self.keyEvent(win, type: .keyUp, keyCode: 53, chars: "\u{1b}"))
         let backedOut = awaitCondition(3) { router.route == .albums }
-        XCTAssertTrue(backedOut, "second consecutive Esc goes Back instead of being swallowed by stale suppression")
+        XCTAssertTrue(backedOut, "second consecutive Esc goes Back instead of being swallowed by stale suppression; route=\(router.route) isOpen=\(AlbumMenuPresentationState.shared.isOpen)")
         if router.route != .albums {
             router.go(.albums)
         }
@@ -1482,7 +1697,7 @@ extension AlbumActionAndTitleHitTests {
             }
             return self.performRealMenuTest(
                 "pending row 0 menu",
-                mode: .keyUpMenuNavEsc(keyCode: 109, chars: "\u{F710}", modifiers: [.shift]),
+                mode: .keyUpTypeaheadEsc(keyCode: 109, chars: "\u{F710}", modifiers: [.shift]),
                 start: {
                     NSApp.sendEvent(self.keyEvent(win, type: .keyDown, keyCode: 109, chars: "\u{F710}", modifiers: [.shift]))
                 })
@@ -1502,71 +1717,146 @@ extension AlbumActionAndTitleHitTests {
         XCTAssertEqual(player.playCalls, 0)
         XCTAssertEqual(router.route, .album(album.id))
     }
+    private func albumRowTitleKVP(rowIndex: Int, in win: NSWindow) -> NSView? {
+        guard let cv = win.contentView else { return nil }
+        var bodies: [CGRect] = []
+        func walk(_ v: NSView) {
+            if v is TrackRowPointerNSView {
+                let r = rectInContent(v, win)
+                if r.width > 500 && abs(r.height - 56) < 1 { bodies.append(r) }
+            }
+            for s in v.subviews { walk(s) }
+        }
+        walk(cv)
+        let sorted = bodies.sorted { $0.minY < $1.minY }
+        guard rowIndex < sorted.count else { return nil }
+        let body = sorted[rowIndex]
+        return focusableKVPs(in: win).first { c in
+            let f = rectInContent(c, win)
+            return abs(f.height - CollectionTrackRowLayout.albumTitleLineHeight) < 1.5
+                && abs(f.midY - body.midY) < 16
+        }
+    }
+
+    private func albumArtistCreditKVP(in win: NSWindow) -> NSView? {
+        guard let cv = win.contentView,
+              let anchor = AlbumFocusTargetLookup.anchor(for: .artistCredit, in: cv),
+              let ar = AlbumFocusTargetLookup.rectInContent(anchor, win) else { return nil }
+        return focusableKVPs(in: win).first {
+            AlbumFocusTargetLookup.rectsMatch(rectInContent($0, win), ar)
+        }
+    }
+
+    @discardableResult
+    private func focusControlForTarget(_ target: DetailFocusTarget, in win: NSWindow, router: ResonantRouter) -> NSView? {
+        guard let cv = win.contentView, let anchor = AlbumFocusTargetLookup.anchor(for: target, in: cv),
+              let ar = AlbumFocusTargetLookup.rectInContent(anchor, win) else { return nil }
+        let ok = awaitCondition(3) {
+            let _ = restoreAppKitFocus(in: win, matching: ar)
+            guard let fr = win.firstResponder as? NSView else { return false }
+            return AlbumFocusTargetLookup.rectsMatch(self.rectInContent(fr, win), ar)
+                && router.albumDetailState(for: self.albumIDForRouter(router)).focusedTarget == target
+        }
+        return ok ? win.firstResponder as? NSView : nil
+    }
+
+    private func albumIDForRouter(_ router: ResonantRouter) -> String {
+        if case .album(let id) = router.route { return id }
+        return ""
+    }
+
     func testAlbumScreenArtistRoundTripRestoresTrackOptionsAndArtistCreditAcrossSpecSizes() throws {
+        // Non-pre-seeded user baseline: scroll real clip and focus real controls, then navigate Artist and back.
         let sizes: [CGSize] = [
             CGSize(width: 900, height: 600),
             CGSize(width: 1100, height: 700),
             CGSize(width: 1440, height: 900),
         ]
         for size in sizes {
-            // Use enough tracks for non-zero scroll at every window size.
             let names = (0..<30).map { "Track \($0) for Round Trip" }
             let album = makeAlbum(title: "Long Island City", trackTitles: names)
             for targetKind in ["track", "options", "artistCredit"] {
                 window?.orderOut(nil)
+                window?.contentView = nil
                 let router = ResonantRouter(initial: .album(album.id))
                 let (engine, _) = makeTestEngine()
                 let scrollY: CGFloat = targetKind == "artistCredit" ? 0 : 140
                 let targetRowIndex = 4
                 let targetID = album.tracks[targetRowIndex].id
-                router.updateAlbumDetailState(for: album.id) { st in
-                    st.scrollOffset = scrollY
-                    st.focusedTarget = targetKind == "track" ? .track(targetID)
-                        : targetKind == "options" ? .options(targetID) : .artistCredit
-                }
+                let expectedFocus: DetailFocusTarget = targetKind == "track" ? .track(targetID)
+                    : targetKind == "options" ? .options(targetID) : .artistCredit
                 let win = makeAlbumHostWindow(album, router: router, engine: engine, windowSize: size)
-                win.recalculateKeyViewLoop()
-                let initialReady = awaitCondition(3) {
-                    guard router.albumDetailState(for: album.id).focusedTarget == stFocused(targetKind, id: targetID),
-                          let fr = win.firstResponder as? NSView else { return false }
-                    let f = self.rectInContent(fr, win)
-                    return f.width > 20 && f.width < size.width * 0.8 && f.height > 10
+                guard let scroll = findScrollViewInContent(win.contentView!) else {
+                    return XCTFail("no NSScrollView found in AlbumScreen host")
                 }
-                XCTAssertTrue(initialReady, "\(targetKind) initial focus restored on mount")
-                guard let beforeFrame = (win.firstResponder as? NSView).map({ self.rectInContent($0, win) }) else {
-                    return XCTFail("no initial responder frame")
+                // User-like scroll to baseline offset without pre-seeding router state:
+                scroll.contentView.scroll(to: NSPoint(x: 0, y: scrollY))
+                scroll.reflectScrolledClipView(scroll.contentView)
+                guard let titleKVP = awaitOptional(3, { self.albumRowTitleKVP(rowIndex: targetRowIndex, in: win) }) else {
+                    return XCTFail("row 4 title KVP not found")
                 }
-                router.go(.artist(album.albumArtist))
-                _ = awaitCondition { if case .artist = router.route { return true }; return false }
-                RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
-                router.back()
-                win.setContentSize(NSSize(width: size.width + 1, height: size.height))
-                RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
-                win.setContentSize(size)
-                win.contentView?.layoutSubtreeIfNeeded()
-                win.recalculateKeyViewLoop()
-                RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.1))
-                win.recalculateKeyViewLoop()
+                win.makeFirstResponder(titleKVP)
+                if targetKind != "track" {
+                    let destFocus: DetailFocusTarget = targetKind == "options" ? .options(targetID) : .artistCredit
+                    _ = focusControlForTarget(destFocus, in: win, router: router)
+                }
+                let focusReadyBeforeLeave = awaitCondition(2) {
+                    guard let fr = win.firstResponder as? NSView else { return false }
+                    return router.albumDetailState(for: album.id).focusedTarget == expectedFocus
+                        && self.rectInContent(fr, win).height > 10
+                }
+                guard focusReadyBeforeLeave, let focusedNow = win.firstResponder as? NSView else {
+                    return XCTFail("target control not focused before departure for \(targetKind); routerFocus=\(String(describing: router.albumDetailState(for: album.id).focusedTarget))")
+                }
+                let expectedRect = rectInContent(focusedNow, win)
 
-                let restored = awaitCondition(2.0) {
-                    guard router.route == .album(album.id),
-                          router.albumDetailState(for: album.id).focusedTarget == stFocused(targetKind, id: targetID),
+                let initialReady = awaitCondition(3) {
+                    let realY = scroll.contentView.bounds.origin.y
+                    guard abs(realY - scrollY) <= 0.5,
+                          abs(router.albumDetailState(for: album.id).scrollOffset - scrollY) <= 0.5,
+                          router.albumDetailState(for: album.id).focusedTarget == expectedFocus,
                           let fr = win.firstResponder as? NSView else { return false }
-                    let f = self.rectInContent(fr, win)
-                    return abs(f.minX - beforeFrame.minX) < 1.5 && abs(f.midY - beforeFrame.midY) < 2.0
+                    return AlbumFocusTargetLookup.rectsMatch(self.rectInContent(fr, win), expectedRect)
                 }
-                XCTAssertTrue(restored, "\(Int(size.width))x\(Int(size.height)) \(targetKind) round-trip restored real firstResponder & router target; got route=\(router.route) focusTarget=\(String(describing: router.albumDetailState(for: album.id).focusedTarget)) frFrame=\(String(describing: (win.firstResponder as? NSView).map { self.rectInContent($0, win) }))")
+                XCTAssertTrue(initialReady, "\(Int(size.width))x\(Int(size.height)) \(targetKind) real user baseline clip=\(scroll.contentView.bounds.origin.y) routerY=\(router.albumDetailState(for: album.id).scrollOffset) fr=\(String(describing: (win.firstResponder as? NSView).map { self.rectInContent($0, win) })) expected=\(expectedRect)")
+                guard initialReady else { continue }
+                let beforeFrame = rectInContent(win.firstResponder as! NSView, win)
+
+                router.go(.artist(album.albumArtist))
+                XCTAssertTrue(awaitCondition(3) { if case .artist = router.route { return true }; return false })
+                router.back()
+
+                let restored = awaitCondition(4) {
+                    guard router.route == .album(album.id),
+                          abs(scroll.contentView.bounds.origin.y - scrollY) <= 0.5,
+                          abs(router.albumDetailState(for: album.id).scrollOffset - scrollY) <= 0.5,
+                          router.albumDetailState(for: album.id).focusedTarget == expectedFocus,
+                          let fr = win.firstResponder as? NSView else { return false }
+                    return AlbumFocusTargetLookup.rectsMatch(self.rectInContent(fr, win), beforeFrame)
+                }
+                XCTAssertTrue(restored, "\(Int(size.width))x\(Int(size.height)) \(targetKind) exact round-trip failed: clipY=\(scroll.contentView.bounds.origin.y) routerY=\(router.albumDetailState(for: album.id).scrollOffset) fr=\(String(describing: (win.firstResponder as? NSView).map { self.rectInContent($0, win) })) before=\(beforeFrame)")
                 if targetKind != "artistCredit" {
-                    let restoredScroll = router.albumDetailState(for: album.id).scrollOffset
-                    XCTAssertEqual(restoredScroll, scrollY, accuracy: 24, "\(targetKind) non-zero scroll preserved across Artist round trip")
+                    XCTAssertEqual(scroll.contentView.bounds.origin.y, scrollY, accuracy: 0.5)
+                    XCTAssertEqual(router.albumDetailState(for: album.id).scrollOffset, scrollY, accuracy: 0.5)
                 }
             }
         }
     }
 
+    private func findScrollViewInContent(_ v: NSView) -> NSScrollView? {
+        if let sv = v as? NSScrollView { return sv }
+        for sub in v.subviews { if let f = findScrollViewInContent(sub) { return f } }
+        return nil
+    }
 
-    private func stFocused(_ kind: String, id: String) -> DetailFocusTarget {
-        kind == "track" ? .track(id) : kind == "options" ? .options(id) : .artistCredit
+    private func awaitOptional<T>(_ timeout: TimeInterval, _ body: () -> T?) -> T? {
+        if let v = body() { return v }
+        let deadline = Date(timeIntervalSinceNow: timeout)
+        while Date() < deadline {
+            _ = awaitCondition(0.05) { body() != nil }
+            if let v = body() { return v }
+        }
+        return body()
     }
 
     func testAlbumScreenArtistRoundTripKeepsExactScrollAndFrameAtHighOffsets() throws {
@@ -1578,6 +1868,7 @@ extension AlbumActionAndTitleHitTests {
             let targetID = album.trackPresentation[rowIndex].track.id
             for kind in ["track", "options"] {
                 window?.orderOut(nil)
+                window?.contentView = nil
                 let router = ResonantRouter(initial: .album(album.id))
                 let (engine, _) = makeTestEngine()
                 router.updateAlbumDetailState(for: album.id) { st in
@@ -1585,40 +1876,42 @@ extension AlbumActionAndTitleHitTests {
                     st.focusedTarget = kind == "track" ? .track(targetID) : .options(targetID)
                 }
                 let win = makeAlbumHostWindow(album, router: router, engine: engine, windowSize: CGSize(width: 900, height: 600))
-                win.recalculateKeyViewLoop()
-                let initialSettled = awaitCondition(3) { () -> Bool in
-                    guard let fr = win.firstResponder as? NSView else { return false }
-                    let f = self.rectInContent(fr, win)
-                    guard f.width > 10, f.width < 860, f.height > 8, f.height < 60 else { return false }
-                    let r1 = router.albumDetailState(for: album.id).scrollOffset
-                    RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.03))
-                    let r2 = router.albumDetailState(for: album.id).scrollOffset
-                    return abs(r1 - r2) < 1.5
+                guard let scroll = findScrollViewInContent(win.contentView!) else { return XCTFail("no NSScrollView") }
+                let expectedFocus: DetailFocusTarget = kind == "track" ? .track(targetID) : .options(targetID)
+                let initialSettled = awaitCondition(3) {
+                    guard let fr = win.firstResponder as? NSView,
+                          let cv = win.contentView,
+                          let anchor = AlbumFocusTargetLookup.anchor(for: expectedFocus, in: cv),
+                          let ar = AlbumFocusTargetLookup.rectInContent(anchor, win) else { return false }
+                    let realY = scroll.contentView.bounds.origin.y
+                    return AlbumFocusTargetLookup.rectsMatch(self.rectInContent(fr, win), ar)
+                        && abs(realY - scrollY) <= 0.5
+                        && abs(router.albumDetailState(for: album.id).scrollOffset - realY) <= 0.5
                 }
-                XCTAssertTrue(initialSettled, "initial focus/scroll settled at scrollY \(scrollY) \(kind)")
-                guard let frB = win.firstResponder as? NSView else { continue }
+                XCTAssertTrue(initialSettled, "initial focus/scroll settled at scrollY \(scrollY) \(kind); clipY=\(scroll.contentView.bounds.origin.y) routerY=\(router.albumDetailState(for: album.id).scrollOffset)")
+                guard initialSettled else { continue }
+                let frB = win.firstResponder as! NSView
                 let frameBefore = rectInContent(frB, win)
-                let scrollBefore = router.albumDetailState(for: album.id).scrollOffset
+                let scrollBefore = scroll.contentView.bounds.origin.y
 
                 router.go(.artist(album.albumArtist))
-                _ = awaitCondition { if case .artist = router.route { return true }; return false }
+                XCTAssertTrue(awaitCondition(3) { if case .artist = router.route { return true }; return false })
                 router.back()
-                win.recalculateKeyViewLoop()
 
-                _ = awaitCondition(3) {
-                    win.recalculateKeyViewLoop()
-                    return (win.firstResponder as? NSView).map { self.rectInContent($0, win).width < 800 } ?? false
+                let settledAfter = awaitCondition(4) {
+                    guard let fr = win.firstResponder as? NSView else { return false }
+                    return router.route == .album(album.id)
+                        && router.albumDetailState(for: album.id).focusedTarget == expectedFocus
+                        && AlbumFocusTargetLookup.rectsMatch(self.rectInContent(fr, win), frameBefore)
+                        && abs(scroll.contentView.bounds.origin.y - scrollBefore) <= 0.5
                 }
-                guard let frA = win.firstResponder as? NSView else {
-                    XCTFail("no responder after return at scrollY \(scrollY) \(kind)")
-                    continue
-                }
+                XCTAssertTrue(settledAfter, "\(kind) scrollY \(scrollY): exact frame/scroll restored after Artist return")
+                guard let frA = win.firstResponder as? NSView else { continue }
                 let frameAfter = rectInContent(frA, win)
-                let scrollAfter = router.albumDetailState(for: album.id).scrollOffset
-                XCTAssertLessThan(abs(frameAfter.midY - frameBefore.midY), 3.0,
-                                  "\(kind) scrollY \(scrollY): focused row frame moved after Artist return (before \(frameBefore) after \(frameAfter), scroll \(scrollBefore)->\(scrollAfter))")
-                XCTAssertLessThan(abs(scrollAfter - scrollBefore), 3.0,
-                                  "\(kind) scrollY \(scrollY): persisted scrollOffset changed (\(scrollBefore)->\(scrollAfter))")
+                let scrollAfter = scroll.contentView.bounds.origin.y
+                XCTAssertEqual(frameAfter.minX, frameBefore.minX, accuracy: 0.5)
+                XCTAssertEqual(frameAfter.midY, frameBefore.midY, accuracy: 0.5)
+                XCTAssertEqual(scrollAfter, scrollBefore, accuracy: 0.5)
             }
         }
     }
@@ -1676,5 +1969,86 @@ extension AlbumActionAndTitleHitTests {
         }
         XCTAssertEqual(visited, [album.albumArtist], "compact Artist link invokes album Artist navigation")
     }
-}
 
+    func testArtistRowRealMenuEscRestoresOptionsFocusWithoutPlayback() throws {
+        let track = Music(id: "ar1", url: URL(fileURLWithPath: "/tmp/ar1.m4a"), title: "Artist Song",
+                          artist: "Artist", albumArtist: "Artist", albumTitle: "Album", year: nil,
+                          duration: 120, artworkData: nil)
+        let box = TwoRowMenuBox()
+        let row = ResonantTrackRow(
+            variant: .artist, number: 1, track: track,
+            playlistActions: PlaylistActions(playlists: [], onAdd: { _, _ in }, onNew: { _ in }),
+            onPlay: { box.plays += 1 },
+            onOpenArtist: { },
+            onOptionsFocusChange: { box.optionsFocus[0] = $0 },
+            revealsActions: true)
+            .frame(width: 1000, height: 56)
+            .environment(\.resonantWindowSize, CGSize(width: 1000, height: 700))
+        let win = host(row, size: CGSize(width: 1000, height: 56))
+        win.makeKeyAndOrderFront(nil)
+        pump(0.1)
+        guard let optKVP = focusableKVPs(in: win).first(where: { abs(self.rectInContent($0, win).width - 84) < 2 }) else {
+            return XCTFail("artist options KVP missing")
+        }
+        win.makeFirstResponder(optKVP)
+        XCTAssertTrue(awaitCondition(2) { box.optionsFocus[0] }, "artist options control focused before Return")
+        let result = performRealMenuTest(
+            "artist options Return Esc",
+            mode: .keyUpTypeaheadEsc(keyCode: 36, chars: "\r"),
+            start: {
+                NSApp.sendEvent(self.keyEvent(win, type: .keyDown, keyCode: 36, chars: "\r"))
+            })
+        XCTAssertTrue(result.escPosted && !result.closedBeforeEsc)
+        XCTAssertEqual(result.popUpReturned, false)
+        XCTAssertEqual(box.plays, 0, "Artist options menu + Esc never plays")
+        XCTAssertTrue(result.menuTitles == ["Play Now", "Play Next", "Add to Queue", "Add to Playlist", "Go to Artist"] && !result.menuTitles.contains("Remove from Playlist"),
+                      "Artist menu items populated without Playlist removal; got \(result.menuTitles)")
+        XCTAssertTrue(awaitCondition { box.optionsFocus[0] }, "Artist options focus flag restored after menu Esc")
+        assertFirstResponderFrame(win, equals: optKVP)
+    }
+
+    func testPlaylistRowRealMenuEscKeepsRemovalActionAndRestoresFocusWithoutExecuting() throws {
+        let track = Music(id: "pl1", url: URL(fileURLWithPath: "/tmp/pl1.m4a"), title: "Playlist Song",
+                          artist: "Artist", albumArtist: "Artist", albumTitle: "Album", year: nil,
+                          duration: 120, artworkData: nil)
+        let box = TwoRowMenuBox()
+        var removes = 0
+        let row = ResonantTrackRow(
+            variant: .playlist, number: 1, track: track,
+            playlistActions: PlaylistActions(playlists: [], onAdd: { _, _ in }, onNew: { _ in }),
+            onPlay: { box.plays += 1 },
+            onRemove: { removes += 1 },
+            onOpenArtist: { },
+            onOptionsFocusChange: { box.optionsFocus[0] = $0 },
+            revealsActions: true)
+            .frame(width: 1000, height: 56)
+            .environment(\.resonantWindowSize, CGSize(width: 1000, height: 700))
+        let win = host(row, size: CGSize(width: 1000, height: 56))
+        win.makeKeyAndOrderFront(nil)
+        pump(0.1)
+        guard let optKVP = focusableKVPs(in: win).first(where: { abs(self.rectInContent($0, win).width - 84) < 2 }) else {
+            return XCTFail("playlist options KVP missing")
+        }
+        win.makeFirstResponder(optKVP)
+        XCTAssertTrue(awaitCondition(2) { box.optionsFocus[0] })
+        let result = performRealMenuTest(
+            "playlist options Return Esc",
+            mode: .keyUpTypeaheadEsc(keyCode: 36, chars: "\r"),
+            start: {
+                NSApp.sendEvent(self.keyEvent(win, type: .keyDown, keyCode: 36, chars: "\r"))
+            })
+        XCTAssertTrue(result.escPosted && !result.closedBeforeEsc)
+        XCTAssertEqual(result.popUpReturned, false)
+        XCTAssertEqual(box.plays, 0)
+        XCTAssertEqual(removes, 0, "Playlist Esc must not execute Remove from Playlist")
+        XCTAssertTrue(result.menuTitles.contains("Remove from Playlist"),
+                      "Playlist menu retains Remove from Playlist (pre-existing Playlist behavior); got \(result.menuTitles)")
+        XCTAssertTrue(awaitCondition { box.optionsFocus[0] })
+        assertFirstResponderFrame(win, equals: optKVP)
+    }
+
+    func testTrackNumberSelectAndDoublePlayHintPresent() {
+        XCTAssertTrue(ResonantTrackRow.trackNumberInteractionHint.contains("select"), "number hint states select on click")
+        XCTAssertTrue(ResonantTrackRow.trackNumberInteractionHint.lowercased().contains("double-click"), "number hint states double-click to play")
+    }
+}

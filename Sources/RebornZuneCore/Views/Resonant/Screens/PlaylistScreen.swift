@@ -127,6 +127,7 @@ public struct PlaylistScreen: View {
 
     @State private var trackInteraction = ResonantTrackInteractionState()
     @State private var availabilityByTrackID: [String: TrackAvailability] = [:]
+    @State private var availabilityLoader: TrackAvailabilityLoader
     @State private var dragState = PlaylistDragState()
     @State private var scrollPosition: ScrollPosition
     @State private var scrollOffset: CGFloat
@@ -177,6 +178,7 @@ public struct PlaylistScreen: View {
         self.onOpenAlbum = onOpenAlbum
         self.onOpenArtist = onOpenArtist
         self.trackAvailability = trackAvailability
+        _availabilityLoader = State(initialValue: TrackAvailabilityLoader())
     }
 
     private var store: PlaylistStore { PlaylistStore(modelContext: modelContext) }
@@ -234,7 +236,10 @@ public struct PlaylistScreen: View {
             DispatchQueue.main.async { restoreFocus(target) }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .onDisappear { persistState() }
+        .onDisappear {
+            availabilityLoader.cancel()
+            persistState()
+        }
         .onChange(of: focusedEntryID) { _, value in
             if let value, PlaylistEntryFocus.shouldClearOptions(
                 focusedEntryID: value, focusedOptionsEntryID: focusedOptionsEntryID) {
@@ -256,13 +261,13 @@ public struct PlaylistScreen: View {
         }
         .task(id: resolvedTracks.map(\.id)) {
             guard let trackAvailability else {
+                availabilityLoader.cancel()
                 availabilityByTrackID = [:]
                 return
             }
             availabilityByTrackID = [:]
-            for track in resolvedTracks {
-                if Task.isCancelled { return }
-                availabilityByTrackID[track.id] = await trackAvailability(track)
+            availabilityLoader.start(tracks: resolvedTracks, provider: trackAvailability) { track, value in
+                availabilityByTrackID[track.id] = value
             }
         }
     }
@@ -390,7 +395,7 @@ public struct PlaylistScreen: View {
             addQueueFocused = true
         case .editPlaylist:
             editFocusRequest &+= 1
-        case .album, .pivot, .shuffle, .artistCredit, nil:
+        case .album, .pivot, .shuffle, .artistCredit, .addToPlaylist, nil:
             break
         }
     }

@@ -1,0 +1,273 @@
+#!/usr/bin/env python3
+"""Self-contained mutation runner for Album #102 r6 verification.
+
+Repository root comes from `git rev-parse --show-toplevel`; --log-dir selects output.
+Each mutation applies exact replacement(s) to working-tree source files, runs
+`swift test --filter <filters>` under a per-mutant timeout, restores original bytes in a
+`finally` block, and verifies SHA-256 equality after restore. Final step reruns the union
+of filters green on restored sources. Writes no outside-temp machine-specific paths.
+"""
+import argparse
+import hashlib
+import json
+import pathlib
+import re
+import subprocess
+import time
+
+REST = "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumRestoration.swift"
+AVAIL = "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumAvailability.swift"
+MENU = "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumActionMenu.swift"
+NP = "Sources/RebornZuneCore/Views/Resonant/Screens/NowPlayingScreen.swift"
+
+R6_TEST = "RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests"
+
+MUTANTS = [
+    {
+        "id": "availability-concurrent-loader-serialized",
+        "file": AVAIL,
+        "old": """        for track in tracks {
+            let task = Task { @MainActor in
+                if Task.isCancelled { return }
+                let value = await provider(track)
+                if Task.isCancelled { return }
+                onResult(track, value)
+            }
+            tasks.append(task)
+        }""",
+        "new": """        let serialTask = Task { @MainActor in
+            for track in tracks {
+                if Task.isCancelled { return }
+                let value = await provider(track)
+                if Task.isCancelled { return }
+                onResult(track, value)
+            }
+        }
+        tasks.append(serialTask)""",
+        "filters": [f"{R6_TEST}/testAvailabilityChecksAreConcurrentSoSlowTrackDoesNotBlockLaterTracks"],
+        "behavior": "Availability checks run concurrently so slow track 0 never blocks later tracks.",
+    },
+    {
+        "id": "availability-cancelled-task-applies-late-result",
+        "file": AVAIL,
+        "old": "                let value = await provider(track)\n                if Task.isCancelled { return }",
+        "new": "                let value = await provider(track)",
+        "filters": [f"{R6_TEST}/testAvailabilityLoaderCancelDropsLateInFlightResults"],
+        "behavior": "Cancelled availability loads discard late in-flight results.",
+    },
+    {
+        "id": "pending-play-intent-not-recorded",
+        "file": AVAIL,
+        "old": "            pendingPlayTrackID = trackID\n            return .deferUntilAvailable",
+        "new": "            return .deferUntilAvailable",
+        "filters": [f"{R6_TEST}/testPendingTrackReturnDefersUntilAvailableAndPlaysOnce",
+                    f"{R6_TEST}/testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing"],
+        "behavior": "Pending play intent is recorded and executed once availability resolves .available.",
+    },
+    {
+        "id": "missing-tracks-included-in-play-queue",
+        "file": AVAIL,
+        "old": "        return tracks.filter { !isMissing($0.id) }",
+        "new": "        return tracks",
+        "filters": [f"{R6_TEST}/testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing"],
+        "behavior": "Confirmed missing tracks are excluded from Album playback queues.",
+    },
+    {
+        "id": "restoration-clip-target-not-applied",
+        "file": REST,
+        "old": "        if let targetY = targetScrollY, abs(clip.bounds.origin.y - targetY) > 0.5 {",
+        "new": "        if let targetY = targetScrollY, false, abs(clip.bounds.origin.y - targetY) > 0.5 {",
+        "count": 1,
+        "filters": [f"{R6_TEST}/testClipPerturbationDuringInitialRestoreConvergesToSavedOffset"],
+        "behavior": "Restoration applies saved scroll offset directly to real NSScrollView clip.",
+    },
+    {
+        "id": "restoration-focus-steals-back-after-user-move",
+        "file": REST,
+        "old": "            if focusReachedTargetOnce, !matchesBefore {",
+        "new": "            if false, focusReachedTargetOnce, !matchesBefore {",
+        "filters": [f"{R6_TEST}/testRestorationNeverStealsFocusBackBetweenExplicitSteps"],
+        "behavior": "Once focus reached the restored target, moving focus elsewhere never triggers focus steal-back.",
+    },
+    {
+        "id": "restoration-stops-driving-before-readiness",
+        "file": REST,
+        "old": """        if remainingEventSteps <= 0 || Date() >= retryDeadline {
+            didHitAbortTimeout = true
+            finishWithCurrentState(clipY: clipY, focus: nil, onFinished: onFinished)
+            return false
+        }
+        return true""",
+        "new": """        if remainingEventSteps <= 0 || Date() >= retryDeadline {
+            didHitAbortTimeout = true
+            finishWithCurrentState(clipY: clipY, focus: nil, onFinished: onFinished)
+            return false
+        }
+        return false""",
+        "filters": [f"{R6_TEST}/testRestorationBridgeSurvivesInvisibleMountThenNonKeyOrderFront",
+                    f"{R6_TEST}/testRestorationControllerStepRequestsFollowUpWhileTargetNotYetReached"],
+        "behavior": "Bridge keeps driving event-loop turns until readiness is verified instead of stalling on quiet main loop.",
+    },
+    {
+        "id": "menu-shift-f10-autorepeat-guard-removed",
+        "file": MENU,
+        "old": "        guard rowFocused, !event.isARepeat,",
+        "new": "        guard rowFocused,",
+        "filters": [f"AlbumActionAndTitleHitTests/testShiftF10MonitorPredicateRejectsAutoRepeatAndForeignWindow",
+                    "AlbumActionAndTitleHitTests/testShiftF10AutoRepeatIgnoredAndMenuPresentGuardedWhileOpen"],
+        "behavior": "Shift+F10 key auto-repeat is rejected by the key monitor predicate.",
+    },
+    {
+        "id": "menu-present-guard-while-open-removed",
+        "file": MENU,
+        "old": "        guard let anchorView = targetView ?? view,\n              !AlbumMenuPresentationState.shared.isOpen else { return }",
+        "new": "        guard let anchorView = targetView ?? view else { return }",
+        "filters": ["AlbumActionAndTitleHitTests/testShiftF10AutoRepeatIgnoredAndMenuPresentGuardedWhileOpen"],
+        "behavior": "AlbumMenuAnchor.present refuses to present a second modal menu while one is open.",
+    },
+    {
+        "id": "menu-item-selection-triggers-focus-restore",
+        "file": MENU,
+        "old": "        if !delegate.externalClickClose, !delegate.didSelectItem {",
+        "new": "        if !delegate.externalClickClose {",
+        "filters": ["AlbumActionAndTitleHitTests/testRealMenuItemSelectionSkipsDismissFocusRestoreCallback"],
+        "behavior": "Menu item selection does not invoke Escape-dismiss focus restoration.",
+    },
+    {
+        "id": "menu-isOpen-deferred-clear-generation-removed",
+        "file": MENU,
+        "old": "            guard self.generation == closingGeneration else { return }\n",
+        "new": "",
+        "filters": [f"{R6_TEST}/testMenuPresentationIsOpenSurvivesImmediateSecondPresentation"],
+        "behavior": "An earlier menu's deferred isOpen=false clear is generation-guarded and cannot clear a newer menu's isOpen.",
+    },
+    {
+        "id": "escape-monitor-window-scoping-removed",
+        "file": NP,
+        "old": "guard event.keyCode == 53, let window = coordinator.view?.window,\n                      event.window === window, !coordinator.isSuppressed(event.timestamp) else { return event }",
+        "new": "guard event.keyCode == 53, coordinator.view?.window != nil,\n                      !coordinator.isSuppressed(event.timestamp) else { return event }",
+        "filters": [f"{R6_TEST}/testEscapeMonitorOnlyRespondsToKeyEventsInOwnWindow"],
+        "behavior": "ResonantEscapeKeyMonitor only handles Escape keyDown events belonging to its own NSWindow.",
+    },
+]
+
+
+def sha256_bytes(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--log-dir", required=True)
+    ap.add_argument("--timeout-per-mutant", type=int, default=240)
+    ap.add_argument("--restore-timeout", type=int, default=600)
+    ap.add_argument("--product-sha", default=None)
+    args = ap.parse_args()
+
+    root = pathlib.Path(subprocess.check_output(
+        ["git", "rev-parse", "--show-toplevel"], text=True, timeout=10).strip())
+    log_dir = pathlib.Path(args.log_dir).resolve()
+    log_dir.mkdir(parents=True, exist_ok=True)
+    sha = args.product_sha or subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=root, text=True, timeout=10).strip()
+
+    for m in MUTANTS:
+        txt = (pathlib.Path(subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip()) / m["file"]).read_text()
+        if m["old"] not in txt:
+            raise SystemExit(f"Preflight pattern missing for mutant {m['id']}; nothing modified")
+
+    originals = {}
+    sha_before = {}
+    for m in MUTANTS:
+        f = root / m["file"]
+        data = f.read_bytes()
+        if m["file"] not in originals:
+            originals[m["file"]] = data
+            sha_before[m["file"]] = sha256_bytes(data)
+
+    results = []
+    t0 = time.time()
+    all_restored = True
+
+    def run_tests(filters, timeout, log_path):
+        cmd = ["swift", "test", "--filter", "|".join(filters)]
+        start = time.time()
+        timed_out = False
+        with open(log_path, "w") as lf:
+            lf.write("Command: " + " ".join(cmd) + f"\nProduct SHA: {sha}\n")
+            lf.flush()
+            try:
+                p = subprocess.run(cmd, cwd=root, stdout=lf, stderr=subprocess.STDOUT, timeout=timeout)
+                rc = p.returncode
+            except subprocess.TimeoutExpired:
+                timed_out = True
+                rc = None
+            lf.write(f"\nExit: {rc} timedOut={timed_out} durationSec={round(time.time() - start, 2)}\n")
+        text = log_path.read_text(errors="replace")
+        xct_fails = [l.strip() for l in text.splitlines() if "error:" in l and "XCTAssert" in l]
+        summaries = [l.strip() for l in text.splitlines() if "Executed " in l and "tests" in l]
+        return {
+            "exitCode": rc, "timedOut": timed_out,
+            "durationSec": round(time.time() - start, 2),
+            "xctAssertFailureCount": len(xct_fails),
+            "xctAssertFailures": xct_fails[:6],
+            "suiteSummaries": summaries[-3:],
+        }
+
+    try:
+        for m in MUTANTS:
+            target = root / m["file"]
+            orig = target.read_text()
+            cnt = m.get("count", 1)
+            assert orig.count(m["old"]) >= 1, f"Pattern missing for {m['id']}"
+            modified = orig.replace(m["old"], m["new"], cnt)
+            assert modified != orig, f"No change for {m['id']}"
+            log_path = log_dir / f"mutation-{m['id']}.log"
+            target.write_text(modified)
+            try:
+                info = run_tests(m["filters"], args.timeout_per_mutant, log_path)
+            finally:
+                target.write_bytes(originals[m["file"]])
+            restored_bytes = target.read_bytes()
+            restored = restored_bytes == originals[m["file"]]
+            all_restored = all_restored and restored
+            killed = (info["exitCode"] == 1 and not info["timedOut"]
+                      and info["xctAssertFailureCount"] > 0)
+            entry = {
+                "id": m["id"], "file": m["file"], "behavior": m["behavior"],
+                "filters": m["filters"], "killed": killed,
+                "restoredByteIdentical": restored,
+                "sha256Before": sha_before[m["file"]],
+                "sha256AfterRestore": sha256_bytes(restored_bytes),
+                "log": log_path.name,
+                **info,
+            }
+            results.append(entry)
+            print(f"MUTANT {m['id']} killed={killed} rc={info['exitCode']} fails={info['xctAssertFailureCount']} restored={restored}", flush=True)
+
+        union_filters = sorted({f for m in MUTANTS for f in m["filters"]})
+        green_log = log_dir / "mutation-restore-green.log"
+        green = run_tests(union_filters, args.restore_timeout, green_log)
+        summary = {
+            "productSHA": sha,
+            "runner": "tools/run_mutations_r6.py",
+            "durationSec": round(time.time() - t0, 2),
+            "mutantCount": len(results),
+            "killedCount": sum(1 for r in results if r["killed"]),
+            "survivingMutants": [r["id"] for r in results if not r["killed"]],
+            "allRestoredByteIdentical": all_restored,
+            "restoreGreen": green,
+            "results": results,
+        }
+        (log_dir / "mutations-summary.json").write_text(
+            json.dumps(summary, indent=2, ensure_ascii=False) + "\n")
+        print(f"MUTATION SUMMARY killed={summary['killedCount']}/{summary['mutantCount']} allRestored={all_restored} restoreGreenExit={green['exitCode']} surviving={summary['survivingMutants']}")
+        if summary["survivingMutants"] or not all_restored or green["exitCode"] != 0:
+            raise SystemExit(1)
+    finally:
+        for f, data in originals.items():
+            (root / f).write_bytes(data)
+
+
+if __name__ == "__main__":
+    main()
