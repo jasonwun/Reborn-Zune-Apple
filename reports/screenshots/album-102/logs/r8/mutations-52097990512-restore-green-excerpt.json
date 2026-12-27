@@ -1,0 +1,24 @@
+{
+  "sourceRun": "https://github.com/jasonwun/Reborn-Zune-Apple/actions/runs/52097990512",
+  "jobId": 161092045842,
+  "killedCount": 16,
+  "mutantCount": 16,
+  "survivingMutants": [],
+  "allRestoredByteIdentical": true,
+  "restoreGreen": {
+2026-12-27T10:59:22.6807350Z     "exitCode": 1,
+2026-12-27T10:59:22.6807580Z     "timedOut": false,
+2026-12-27T10:59:22.6807900Z     "durationSec": 10.72,
+2026-12-27T10:59:22.6808200Z     "xctAssertFailureCount": 2,
+2026-12-27T10:59:22.6808540Z     "xctAssertFailures": [
+2026-12-27T10:59:22.6809590Z       "/Users/runner/work/Reborn-Zune-Apple/Reborn-Zune-Apple/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:587: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testEscapeMonitorOnlyRespondsToKeyEventsInOwnWindow] : XCTAssertTrue failed",
+2026-12-27T10:59:22.6811610Z       "/Users/runner/work/Reborn-Zune-Apple/Reborn-Zune-Apple/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:593: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testEscapeMonitorOnlyRespondsToKeyEventsInOwnWindow] : XCTAssertTrue failed"
+2026-12-27T10:59:22.6812840Z     ],
+2026-12-27T10:59:22.6813170Z     "suiteSummaries": [
+2026-12-27T10:59:22.6813530Z       "Executed 7 tests, with 2 failures (0 unexpected) in 4.305 (4.307) seconds",
+2026-12-27T10:59:22.6814120Z       "Executed 16 tests, with 2 failures (0 unexpected) in 5.914 (5.919) seconds",
+2026-12-27T10:59:22.6814630Z       "Executed 16 tests, with 2 failures (0 unexpected) in 5.914 (5.920) seconds"
+2026-12-27T10:59:22.6815080Z     ]
+2026-12-27T10:59:22.6815270Z   },
+2026-12-27T10:59:22.6815540Z
+}

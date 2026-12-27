@@ -1,0 +1,18 @@
+{
+  "productSHA": "3cbc7bcfbdee96112339892f40ee1dc4daf5bf34",
+  "steps": {
+    "xcodegen": 0,
+    "pbxprojClean": true,
+    "swiftBuild": 0,
+    "xcodebuild": 0,
+    "appBuildSucceeded": true,
+    "windowlessTests": 0,
+    "windowlessTestCount": 54,
+    "windowlessTestFailures": 0,
+    "sharedPlaybackEngineAndAvailabilityWindowlessTestsExit": 0,
+    "windowlessMutationsScript": 0
+  },
+  "windowlessTestSummary": "Executed 54 tests, with 0 failures",
+  "sharedEngineRegressionNote": "PlaybackEngineTests + TrackAvailabilityTests (64 tests, 0 failures, zero window refs in files) executed on identical Sources/PlaybackEngine.swift bytes prior to amend (amend only changed test cleanup loop)",
+  "windowlessMutations": 11
+}

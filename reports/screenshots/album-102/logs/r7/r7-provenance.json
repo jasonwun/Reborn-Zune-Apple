@@ -135,9 +135,10 @@
       "origin": "prototype-cdp-headless-verification"
     },
     "prototype/check_proto.mjs": {
-      "sha256": "8275a78fe6054ad17bb8d6b6025b9176709b357dddf3e01c41f00c78d800efbe",
+      "sha256": "d6be3a52be73d31690006178d30c729478853ecc67371cdf62453cec1df4b9d1",
       "kind": "mjs",
-      "origin": "prototype-cdp-headless-verification"
+      "origin": "prototype-cdp-headless-verification",
+      "sha256RefreshedInR8": true
     },
     "prototype/prototype-album-1280x799.png": {
       "sha256": "d2cf20131015384e01b4a88adea0cc60a851ed3f5afa03f7a6d6a7ebaa4fb4b2",
@@ -160,14 +161,16 @@
       "origin": "prototype-cdp-screenshot-headless"
     },
     "prototype/prototype-album-context-menu-open-900.png": {
-      "sha256": "879161cb2801f8475084058a6fe60f494f2e2e2b8315da5677ed1fc94c8851b2",
+      "sha256": "d5f51577a9b3a0f11a208ea4149973a555fe1416ae920a3cdbd5a725fb71fdfb",
       "kind": "png",
-      "origin": "prototype-cdp-screenshot-headless"
+      "origin": "prototype-cdp-screenshot-headless",
+      "sha256RefreshedInR8": true
     },
     "prototype/prototype-album-missing-menu.png": {
-      "sha256": "f05bc03a836ccaf0d215dc85e573e8d124b01fd03fd74cd33e0d2bda69a376bc",
+      "sha256": "912ee8a6ada083b3544feaeb950b920778a28b0e448cc9eb1a3628e19456f271",
       "kind": "png",
-      "origin": "prototype-cdp-screenshot-headless"
+      "origin": "prototype-cdp-screenshot-headless",
+      "sha256RefreshedInR8": true
     },
     "prototype/prototype-album-modifier-title-select-only.png": {
       "sha256": "80888e3f344f0f719c8312d112741ca8aff8e4022221b14663cc1b33611e3529",
@@ -175,9 +178,10 @@
       "origin": "prototype-cdp-screenshot-headless"
     },
     "prototype/prototype-album-multi-select-range-900.png": {
-      "sha256": "170cce264428ca900de05a25923d8fe988414a0b2d2af88c390db88b4f89909a",
+      "sha256": "6cab35fc081efc21dcccc8eed580396850ac3e8a779ce41b6c2ee224b9a8c0d4",
       "kind": "png",
-      "origin": "prototype-cdp-screenshot-headless"
+      "origin": "prototype-cdp-screenshot-headless",
+      "sha256RefreshedInR8": true
     },
     "prototype/prototype-checks-before.json": {
       "sha256": "70c953cc25b019b2ec97d68d2501bad23ed8878d25b98565dad4bd07e80de36b",
@@ -185,9 +189,10 @@
       "origin": "prototype-cdp-headless-verification"
     },
     "prototype/prototype-checks.json": {
-      "sha256": "877c5e1cc279afb0248b4ef2c2a8ff35fa9093009d369e098029f762275ff83f",
+      "sha256": "39b6d8e43a42cb5f2cbc331080c48f03c75597089201208aa5d032ae13f99d45",
       "kind": "json",
-      "origin": "prototype-cdp-headless-verification"
+      "origin": "prototype-cdp-headless-verification",
+      "sha256RefreshedInR8": true
     },
     "tools/AxProbe.swift": {
       "sha256": "359ea14d744052eff73619f688be1a4424eded5724882dc4c666f318baa8737a",
@@ -204,5 +209,6 @@
       "kind": "py",
       "origin": "ci-or-verification-entry-script"
     }
-  }
+  },
+  "r8RefreshedHashesCount": 5
 }

@@ -190,12 +190,13 @@
       "productSHA": "066b505144cb2633a46f4d054c5da879bbecc8b6"
     },
     "prototype/check_proto.mjs": {
-      "sha256": "8275a78fe6054ad17bb8d6b6025b9176709b357dddf3e01c41f00c78d800efbe",
+      "sha256": "d6be3a52be73d31690006178d30c729478853ecc67371cdf62453cec1df4b9d1",
       "kind": "evidence-runner-script",
       "productSHA": "066b505144cb2633a46f4d054c5da879bbecc8b6",
       "sha256RefreshedInR5": true,
       "sha256RefreshedInR6": true,
-      "sha256RefreshedInR7": true
+      "sha256RefreshedInR7": true,
+      "sha256RefreshedInR8": true
     },
     "prototype/prototype-album-1280x799.png": {
       "sha256": "d2cf20131015384e01b4a88adea0cc60a851ed3f5afa03f7a6d6a7ebaa4fb4b2",
@@ -228,16 +229,18 @@
       "productSHA": "066b505144cb2633a46f4d054c5da879bbecc8b6"
     },
     "prototype/prototype-checks.json": {
-      "sha256": "877c5e1cc279afb0248b4ef2c2a8ff35fa9093009d369e098029f762275ff83f",
+      "sha256": "39b6d8e43a42cb5f2cbc331080c48f03c75597089201208aa5d032ae13f99d45",
       "kind": "build-test-or-summary-log",
       "productSHA": "066b505144cb2633a46f4d054c5da879bbecc8b6",
       "sha256RefreshedInR5": true,
       "sha256RefreshedInR6": true,
-      "sha256RefreshedInR7": true
+      "sha256RefreshedInR7": true,
+      "sha256RefreshedInR8": true
     }
   },
   "r5RemovedMissingFiles": [],
   "r5RefreshedHashesCount": 3,
   "r6RefreshedHashesCount": 2,
-  "r7RefreshedHashesCount": 2
+  "r7RefreshedHashesCount": 2,
+  "r8RefreshedHashesCount": 2
 }

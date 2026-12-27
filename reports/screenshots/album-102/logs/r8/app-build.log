@@ -1,0 +1,14 @@
+Product SHA: 3cbc7bcfbdee96112339892f40ee1dc4daf5bf34
+Command: xcodebuild -project RebornZune.xcodeproj -scheme RebornZune-macOS -destination 'platform=macOS' build
+Environment: local non-intrusive (no window ordered on screen, no NSEvent injection, no app activation, no pointer move)
+Exit: 0
+Incremental compile-only build summary (key lines extracted verbatim from xcodebuild output; full log not duplicated)
+2026-12-27 03:38:47.635 xcodebuild[22053:304698645]  iOSSimulator: [SimServiceContext sharedServiceContextForDeveloperDir:error:] returned nil (Error Domain=DVTCoreSimulatorAdditionsErrorDomain Code=3 "CoreSimulator is out of date. Current version (1174.21.0) is older than build version (1215.3.0)." UserInfo={NSLocalizedDescription=CoreSimulator is out of date. Current version (1174.21.0) is older than build version (1215.3.0).}). Simulator device support disabled.
+SwiftCompile normal arm64 Compiling\ AlbumRestoration.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/Screens/AlbumRestoration.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+SwiftCompile normal arm64 Compiling\ AlbumActionMenu.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/Screens/AlbumActionMenu.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+SwiftCompile normal arm64 Compiling\ AlbumAvailability.swift /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/Screens/AlbumAvailability.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+SwiftDriverJobDiscovery normal arm64 Compiling AlbumAvailability.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+SwiftDriverJobDiscovery normal arm64 Compiling AlbumRestoration.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+SwiftDriverJobDiscovery normal arm64 Compiling AlbumActionMenu.swift (in target 'RebornZuneCore' from project 'RebornZuneCore')
+** BUILD SUCCEEDED **
+

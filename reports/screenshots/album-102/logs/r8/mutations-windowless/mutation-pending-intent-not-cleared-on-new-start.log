@@ -1,0 +1,26 @@
+Command: swift test --filter AlbumPlaybackSafetyAndLoaderWindowlessTests/testPendingIntentCancelledByAvailableTrackStartOrReset
+Product SHA: 3cbc7bcfbdee96112339892f40ee1dc4daf5bf34
+Building for debugging...
+[1 / 3]
+[2 / 4] RebornZuneCore
+[4 / 6] RebornZuneCore
+[9 / 10] RebornZuneCore
+[10 / 11] RebornZuneCoreTests-product
+Build complete! (3.62 sec)
+Test Suite 'Selected tests' started at 2026-12-27 03:37:44.371.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-27 03:37:44.372.
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' started at 2026-12-27 03:37:44.372.
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testPendingIntentCancelledByAvailableTrackStartOrReset]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:57: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testPendingIntentCancelledByAvailableTrackStartOrReset] : XCTAssertNil failed: "w0" - starting available track B must cancel pending intent A
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:58: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testPendingIntentCancelledByAvailableTrackStartOrReset] : XCTAssertNil failed: "AlbumPlaybackStart(queue: [RebornZuneCore.Music(id: "w0", url: file:///virtual/track-0.m4a, title: "Track 0", artist: Optional("Artist"), albumArtist: Optional("Artist"), albumTitle: Optional("Windowless"), year: nil, trackNumber: Optional(1), discNumber: Optional(1), genre: nil, duration: 100.0, artworkData: nil), RebornZuneCore.Music(id: "w1", url: file:///virtual/track-1.m4a, title: "Track 1", artist: Optional("Artist"), albumArtist: Optional("Artist"), albumTitle: Optional("Windowless"), year: nil, trackNumber: Optional(2), discNumber: Optional(1), genre: nil, duration: 100.0, artworkData: nil)], startIndex: 0)" - late availability resolution of A must not hijack playback after B started
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testPendingIntentCancelledByAvailableTrackStartOrReset]' failed (0.233 seconds).
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' failed at 2026-12-27 03:37:44.605.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.233 (0.233) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-27 03:37:44.605.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.233 (0.233) seconds
+Test Suite 'Selected tests' failed at 2026-12-27 03:37:44.605.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.233 (0.234) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)
+
+Exit: 1 timedOut=False durationSec=5.19

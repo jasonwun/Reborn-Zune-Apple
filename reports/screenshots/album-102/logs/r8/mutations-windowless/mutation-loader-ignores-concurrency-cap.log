@@ -1,0 +1,27 @@
+Command: swift test --filter AlbumPlaybackSafetyAndLoaderWindowlessTests/testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded
+Product SHA: 3cbc7bcfbdee96112339892f40ee1dc4daf5bf34
+Building for debugging...
+[1 / 3]
+[2 / 4] RebornZuneCore
+[4 / 6] RebornZuneCore
+[9 / 10] RebornZuneCore
+[10 / 11] RebornZuneCoreTests-product
+Build complete! (3.52 sec)
+Test Suite 'Selected tests' started at 2026-12-27 03:37:59.751.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-27 03:37:59.751.
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' started at 2026-12-27 03:37:59.752.
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:190: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded] : XCTAssertEqual failed: ("24") is not equal to ("8") - at most 8 concurrent provider checks in flight; peak=24
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:191: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded] : XCTAssertEqual failed: ("24") is not equal to ("8")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:202: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded] : XCTAssertLessThanOrEqual failed: ("24") is greater than ("8") - peak concurrency stays <= cap during progress
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded]' failed (0.247 seconds).
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' failed at 2026-12-27 03:37:59.998.
+	 Executed 1 test, with 3 failures (0 unexpected) in 0.247 (0.247) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-27 03:37:59.998.
+	 Executed 1 test, with 3 failures (0 unexpected) in 0.247 (0.247) seconds
+Test Suite 'Selected tests' failed at 2026-12-27 03:37:59.998.
+	 Executed 1 test, with 3 failures (0 unexpected) in 0.247 (0.248) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)
+
+Exit: 1 timedOut=False durationSec=5.06

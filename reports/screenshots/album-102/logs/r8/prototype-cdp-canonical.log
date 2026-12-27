@@ -1,0 +1,5 @@
+Product SHA: 3cbc7bcfbdee96112339892f40ee1dc4daf5bf34
+Command: node reports/screenshots/album-102/prototype/check_proto.mjs design/canvas/Flow-Prototype.html reports/screenshots/album-102/prototype shots
+Flow-Prototype.html SHA-256 verified byte-identical to committed 3cbc7bcfbdee96112339892f40ee1dc4daf5bf34 tree: 1313ba3b664a461e7ded4962a9cc5ccd26e6bd62e1597e7109a316f5f10a2eb4
+Environment: headless Chrome (--headless=new, temp mkdtemp profile, CDP trusted input); exit 0; run2 of two consecutive canonical runs (both 63/0, exit 0)
+SUMMARY passed=63 failed=0
