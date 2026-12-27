@@ -42,6 +42,8 @@ public struct AlbumScreen: View {
     @State private var scrollOffset: CGFloat
     @State private var focusedOptionsTrackID: String?
     @State private var focusRequest: UInt = 0
+    @State private var artistCreditFocusRequest: UInt = 0
+    @State private var pendingRestoreScroll: CGFloat? = nil
     @State private var focusedTrackID: String?
     @FocusState private var artistCreditFocused: Bool
     @Environment(\.resonantWindowSize) private var windowSize
@@ -89,37 +91,39 @@ public struct AlbumScreen: View {
                 PivotNav(router: router, spacing: spacing)
                 ResonantBackRow(
                     destination: router.backLabel?.lowercased() ?? "albums", action: onBack)
-                if ResonantDetailLayout.isHeaderCollapsed(headerBottom: headerBottom) {
-                    compactHeader
-                }
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        LazyVStack(alignment: .leading, spacing: 0) {
-                            heroHeader
-                                .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) {
-                                    headerHeight = $0
-                                    headerBottom = headerHeight - scrollOffset
+                ZStack(alignment: .top) {
+                    ScrollViewReader { proxy in
+                        ScrollView {
+                            LazyVStack(alignment: .leading, spacing: 0) {
+                                heroHeader
+                                    .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) {
+                                        headerHeight = $0
+                                        headerBottom = headerHeight - scrollOffset
+                                    }
+                                ForEach(album.trackPresentation) { (row: AlbumTrackPresentation) in
+                                    if let heading = row.discHeading,
+                                       AlbumDetailLayout.showsStandaloneDiscHeading(windowSize: windowSize) {
+                                        ResonantText(heading, style: .labelS, color: ResonantColors.ink.opacity(0.72))
+                                            .padding(.top, 24)
+                                            .padding(.bottom, 8)
+                                    }
+                                    albumRow(row, proxy: proxy)
                                 }
-                            ForEach(album.trackPresentation) { (row: AlbumTrackPresentation) in
-                                if let heading = row.discHeading,
-                                   AlbumDetailLayout.showsStandaloneDiscHeading(windowSize: windowSize) {
-                                    ResonantText(heading, style: .labelS, color: ResonantColors.ink.opacity(0.72))
-                                        .padding(.top, 24)
-                                        .padding(.bottom, 8)
-                                }
-                                albumRow(row, proxy: proxy)
                             }
+                            .frame(width: max(0, windowSize.width - gutter * 2), alignment: .leading)
+                            .padding(.horizontal, gutter)
+                            .padding(.bottom, 24)
                         }
-                        .frame(width: max(0, windowSize.width - gutter * 2), alignment: .leading)
-                        .padding(.horizontal, gutter)
-                        .padding(.bottom, 24)
+                        .scrollPosition($scrollPosition)
+                        .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y }) { _, offset in
+                            scrollOffset = offset
+                            router.updateAlbumDetailState(for: album.id) { $0.scrollOffset = offset }
+                            guard headerHeight > 0 else { return }
+                            headerBottom = headerHeight - offset
+                        }
                     }
-                    .scrollPosition($scrollPosition)
-                    .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.y }) { _, offset in
-                        scrollOffset = offset
-                        router.updateAlbumDetailState(for: album.id) { $0.scrollOffset = offset }
-                        guard headerHeight > 0 else { return }
-                        headerBottom = headerHeight - offset
+                    if ResonantDetailLayout.isHeaderCollapsed(headerBottom: headerBottom) {
+                        compactHeader
                     }
                 }
             }
@@ -136,10 +140,19 @@ public struct AlbumScreen: View {
             let restored = router.albumDetailState(for: album.id)
             headerBottom = .greatestFiniteMagnitude
             trackInteraction = restored.trackInteraction
-            scrollOffset = restored.scrollOffset
-            scrollPosition = ScrollPosition(point: CGPoint(x: 0, y: restored.scrollOffset))
+            pendingRestoreScroll = restored.focusedTarget != nil ? restored.scrollOffset : nil
+            applyRestoredScroll(restored.scrollOffset)
             await Task.yield()
             restoreFocus(restored.focusedTarget)
+            guard let target = pendingRestoreScroll else { return }
+            for delayMs in [60, 180, 400] {
+                try? await Task.sleep(for: .milliseconds(delayMs))
+                guard !Task.isCancelled else { return }
+                if abs(scrollOffset - target) > 0.5 {
+                    applyRestoredScroll(target)
+                }
+            }
+            pendingRestoreScroll = nil
         }
         .task(id: album.tracks.map(\.id)) {
             guard let trackAvailability else {
@@ -167,6 +180,7 @@ public struct AlbumScreen: View {
             playing: engine.currentItem?.id == row.track.id,
             selected: trackInteraction.selectedTrackIDs.contains(row.track.id),
             disabled: availabilityByTrackID[row.track.id] == .missing,
+            playbackDisabled: trackAvailability != nil && availabilityByTrackID[row.track.id] == nil,
             playlistActions: playlistActions,
             onPlay: { play(row.track, at: row.queueIndex) },
             onSelect: { select(row.track.id) },
@@ -179,12 +193,12 @@ public struct AlbumScreen: View {
             onOptionsFocusChange: { focused in
                 if focused {
                     artistCreditFocused = false
-                    if focusedTrackID != row.track.id { focusedTrackID = nil }
+                    focusedTrackID = nil
                     focusedOptionsTrackID = row.track.id
                     persistFocus(.options(row.track.id))
-                } else if focusedTrackID == row.track.id {
+                    applyPendingRestoredScroll()
+                } else if focusedOptionsTrackID == row.track.id {
                     focusedOptionsTrackID = nil
-                    persistFocus(.track(row.track.id))
                 }
             },
             rowFocusRequest: focusedTrackID == row.track.id
@@ -192,11 +206,11 @@ public struct AlbumScreen: View {
             onRowFocusChange: { focused in
                 if focused {
                     artistCreditFocused = false
-                    if focusedOptionsTrackID != row.track.id { focusedOptionsTrackID = nil }
+                    focusedOptionsTrackID = nil
                     focusedTrackID = row.track.id
                     persistFocus(.track(row.track.id))
-                } else if focusedTrackID == row.track.id
-                            && focusedOptionsTrackID != row.track.id {
+                    applyPendingRestoredScroll()
+                } else if focusedTrackID == row.track.id {
                     focusedTrackID = nil
                 }
             }
@@ -236,6 +250,27 @@ public struct AlbumScreen: View {
         return nil
     }
 
+    private func applyPendingRestoredScroll() {
+        guard let target = pendingRestoreScroll else { return }
+        DispatchQueue.main.async {
+            self.applyRestoredScroll(target)
+        }
+        DispatchQueue.main.async {
+            DispatchQueue.main.async {
+                self.applyRestoredScroll(target)
+            }
+        }
+    }
+
+    private func applyRestoredScroll(_ target: CGFloat) {
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            scrollPosition = ScrollPosition(point: CGPoint(x: 0, y: target))
+            scrollOffset = target
+        }
+    }
+
     private func persistFocus(_ target: DetailFocusTarget) {
         router.updateAlbumDetailState(for: album.id) { $0.focusedTarget = target }
     }
@@ -262,7 +297,7 @@ public struct AlbumScreen: View {
         case .artistCredit:
             focusedOptionsTrackID = nil
             focusedTrackID = nil
-            artistCreditFocused = true
+            artistCreditFocusRequest &+= 1
         default:
             break
         }
@@ -296,7 +331,11 @@ public struct AlbumScreen: View {
             windowSize: windowSize,
             pixelScale: displayScale,
             measureTitle: { text, size, isCJK in
-                HomeTitleTypography.width(text, size: size, isCJK: isCJK, light: true)
+                HomeTitleTypography.width(
+                    text, size: size, isCJK: isCJK,
+                    light: AlbumDetailLayout.usesLightTitleWeight(
+                        size: size, isCJK: isCJK,
+                        compact: AlbumDetailLayout.isCompact(windowSize: windowSize)))
             },
             measureUI: { text, size in
                 NSAttributedString(string: text, attributes: [
@@ -344,25 +383,9 @@ public struct AlbumScreen: View {
     }
 
     private var compactHeader: some View {
-        HStack(spacing: 12) {
-            CoverArt(entry: album.coverEntry)
-                .frame(width: 36, height: 36)
-            ResonantText(album.title, style: .title1)
-                .lineLimit(1)
-                .help(album.title)
-            Spacer(minLength: 12)
-            ResonantButton("Play", variant: .primary, size: .s) {
-                engine.setQueue(album.tracks)
-                engine.play()
-            }
-        }
-        .padding(.horizontal, gutter)
-        .frame(height: ResonantDetailLayout.compactHeaderHeight)
-        .background(ResonantColors.paper.opacity(0.9))
-        .overlay(alignment: .bottom) {
-            Rectangle().fill(ResonantColors.ink4).frame(height: 1)
-        }
-        .accessibilityIdentifier("album-compact-header")
+        AlbumCompactHeader(
+            album: album, gutter: gutter, onArtist: onArtist,
+            onPlay: { engine.setQueue(album.tracks); engine.play() })
     }
 
     private func compactHeaderInfo(_ plan: AlbumHeaderPlan) -> some View {
@@ -439,11 +462,15 @@ public struct AlbumScreen: View {
             onArtist(album.albumArtist)
         }
         .focused($artistCreditFocused)
+        .background(AlbumFocusRestoreAnchorView(request: artistCreditFocusRequest) {
+            artistCreditFocused = true
+        })
         .onChange(of: artistCreditFocused) { _, focused in
             guard focused else { return }
             focusedOptionsTrackID = nil
             focusedTrackID = nil
             persistFocus(.artistCredit)
+            applyPendingRestoredScroll()
         }
         .accessibilityIdentifier("album-artist-button")
     }
@@ -561,5 +588,42 @@ private struct AlbumHeroTitle: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
+    }
+}
+
+struct AlbumCompactHeader: View {
+    let album: Album
+    let gutter: CGFloat
+    let onArtist: (String) -> Void
+    let onPlay: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            CoverArt(entry: album.coverEntry)
+                .frame(width: 36, height: 36)
+            ResonantText(album.title, style: .title1)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .help(album.title)
+            ResonantArtistButton(
+                name: album.albumArtist,
+                font: ResonantFont.display(19, weight: .regular),
+                tracking: 0,
+                expands: false
+            ) {
+                onArtist(album.albumArtist)
+            }
+            .frame(maxWidth: 220, alignment: .leading)
+            .layoutPriority(1)
+            .accessibilityIdentifier("album-compact-artist-button")
+            ResonantButton("Play", variant: .primary, size: .s, action: onPlay)
+                .layoutPriority(1)
+        }
+        .padding(.horizontal, gutter)
+        .frame(height: ResonantDetailLayout.compactHeaderHeight)
+        .background(ResonantColors.paper.opacity(0.9))
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(ResonantColors.ink4).frame(height: 1)
+        }
     }
 }

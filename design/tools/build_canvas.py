@@ -906,7 +906,7 @@ def album_detail_wide_short_window(w: int, h: int, annotate_hit: bool = False) -
                 f'margin:6px 12px;background:rgba(255,255,255,.035);border:1px dashed rgba(255,255,255,.14)">'
                 f'<span style="font:500 11px/16px JetBrains Mono,monospace;letter-spacing:.06em;color:var(--rz-on-art-55)">'
                 f'SELECT ONLY · 0 PLAY</span></span>'
-                f'<span style="width:84px;flex:none;font:400 18px/1 var(--rz-font-display);color:var(--rz-on-art-55)">options</span>'
+                f'<span style="width:84px;height:56px;flex:none;display:inline-flex;align-items:center;justify-content:flex-end;font:400 21px/1 var(--rz-font-display);color:#bdb8b1">options</span>'
                 f'<span style="width:56px;flex:none;text-align:right;font:var(--rz-numeric);color:var(--rz-on-art-72)">{d}</span></div>'
             )
         else:
@@ -916,7 +916,7 @@ def album_detail_wide_short_window(w: int, h: int, annotate_hit: bool = False) -
                 f'<span style="width:28px;flex:none;font:var(--rz-numeric);color:var(--rz-on-art-55)">{i + 1:02d}</span>'
                 f'<span style="margin-left:12px;font:var(--rz-title-1);color:var(--rz-ink);line-height:26px">{t}</span>'
                 f'<span style="flex:1"></span>'
-                f'<span style="width:84px;flex:none;font:400 18px/1 var(--rz-font-display);color:var(--rz-on-art-55);opacity:{more_opacity}">options</span>'
+                f'<span style="width:84px;height:56px;flex:none;display:inline-flex;align-items:center;justify-content:flex-end;font:400 21px/1 var(--rz-font-display);color:#bdb8b1;opacity:{more_opacity}">options</span>'
                 f'<span style="width:56px;flex:none;text-align:right;font:var(--rz-numeric);color:var(--rz-on-art-72)">{d}</span></div>'
             )
         parts.append(row)

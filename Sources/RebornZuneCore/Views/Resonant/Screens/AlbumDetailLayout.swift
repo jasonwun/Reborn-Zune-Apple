@@ -127,6 +127,10 @@ enum AlbumDetailLayout {
         return row.track.discNumber ?? 1
     }
 
+    static func usesLightTitleWeight(size: CGFloat, isCJK: Bool, compact: Bool) -> Bool {
+        isCJK || size <= (compact ? 64 : 104)
+    }
+
     static func measureActionText(_ text: String, size: CGFloat) -> CGFloat {
         ResonantFontRegistrar.ensureRegistered()
         let psName = text == "play album" ? "BarlowCondensed-Medium" : "BarlowCondensed-Regular"
@@ -201,7 +205,7 @@ enum AlbumDetailLayout {
                 lines: lines, edition: layoutEdition, fontSize: size,
                 lineHeight: lineHeight(for: size), isCJK: isCJK,
                 isTruncated: truncated,
-                usesLightWeight: isCJK || size <= (compact ? 64 : 104))
+                usesLightWeight: AlbumDetailLayout.usesLightTitleWeight(size: size, isCJK: isCJK, compact: compact))
         }
 
         func inlineEditionFits() -> Bool {

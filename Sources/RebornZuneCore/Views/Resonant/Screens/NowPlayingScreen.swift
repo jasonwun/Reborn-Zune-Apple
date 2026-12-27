@@ -489,12 +489,12 @@ public struct NowPlayingScreen: View {
 
 struct ResonantEscapeKeyMonitor: NSViewRepresentable {
     let isActive: Bool
-    let isSuppressed: () -> Bool
+    let isSuppressed: (TimeInterval) -> Bool
     let onEscape: () -> Void
 
     init(
         isActive: Bool,
-        isSuppressed: @escaping () -> Bool = { false },
+        isSuppressed: @escaping (TimeInterval) -> Bool = { _ in false },
         onEscape: @escaping () -> Void
     ) {
         self.isActive = isActive
@@ -519,7 +519,7 @@ struct ResonantEscapeKeyMonitor: NSViewRepresentable {
             context.coordinator.monitor = nil
         } else if isActive, context.coordinator.monitor == nil {
             context.coordinator.monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
-                guard event.keyCode == 53, !isSuppressed() else { return event }
+                guard event.keyCode == 53, !isSuppressed(event.timestamp) else { return event }
                 Task { @MainActor in onEscape() }
                 return nil
             }

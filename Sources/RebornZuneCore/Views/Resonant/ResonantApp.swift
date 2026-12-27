@@ -380,7 +380,7 @@ public struct ResonantApp: View {
             isActive: ResonantDetailEscapePolicy.allowsEscape(
                 route: router.route,
                 isPresentingSheet: playlistInteraction.isPresentingSheet),
-            isSuppressed: { AlbumMenuPresentationState.shared.shouldSuppressEscape() },
+            isSuppressed: { eventTimestamp in AlbumMenuPresentationState.shared.shouldSuppressEscape(eventTimestamp: eventTimestamp) },
             onEscape: handleDetailEscape))
     }
 

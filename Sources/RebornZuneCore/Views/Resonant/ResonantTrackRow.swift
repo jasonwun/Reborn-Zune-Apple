@@ -201,6 +201,7 @@ public struct ResonantTrackRow: View {
     let playing: Bool
     let selected: Bool
     let disabled: Bool
+    let playbackDisabled: Bool
     let playlistActions: PlaylistActions?
     let onPlay: (() -> Void)?
     let onSelect: (() -> Void)?
@@ -241,6 +242,7 @@ public struct ResonantTrackRow: View {
         playing: Bool = false,
         selected: Bool = false,
         disabled: Bool = false,
+        playbackDisabled: Bool = false,
         playlistActions: PlaylistActions? = nil,
         onPlay: (() -> Void)? = nil,
         onSelect: (() -> Void)? = nil,
@@ -265,6 +267,7 @@ public struct ResonantTrackRow: View {
         self.playing = playing
         self.selected = selected
         self.disabled = disabled
+        self.playbackDisabled = playbackDisabled
         self.playlistActions = playlistActions
         self.onPlay = onPlay
         self.onSelect = onSelect
@@ -298,6 +301,7 @@ public struct ResonantTrackRow: View {
     }
 
     private var isCollection: Bool { variant == .album || variant == .artist || variant == .playlist }
+    private var isPlaybackDisabled: Bool { disabled || playbackDisabled }
     private var rowInteractionID: String { interactionID ?? track.id }
     private var accessibilityPrefix: String {
         switch variant {
@@ -404,31 +408,43 @@ public struct ResonantTrackRow: View {
             Rectangle().fill(palette.divider.color).frame(height: 0.5)
         }
         .contentShape(Rectangle())
-        .modifier(AlbumConditionalTapModifier(variant: variant, disabled: disabled, onPlay: onPlay, onSelect: onSelect, titleInteraction: titleInteraction))
+        .modifier(AlbumConditionalTapModifier(variant: variant, disabled: isPlaybackDisabled, onPlay: onPlay, onSelect: onSelect, titleInteraction: titleInteraction))
         .onHover { hovering = $0 }
         .modifier(ResonantTrackRowFocus(
             enabled: variant != .upNext && !isCollection, focused: $focused))
         .resonantFocusRing(visible: isCollection && rowFocusVisible)
-        .onAppear { restoreRowFocus(rowFocusRequest) }
-        .onChange(of: rowFocusRequest) { _, request in restoreRowFocus(request) }
+        .task(id: rowFocusRequest) { await restoreRowFocus(rowFocusRequest) }
         .onChange(of: focused) { _, value in onRowFocusChange(value) }
         .resonantKeyboardActivation(
-            keys: [.return], action: isCollection || disabled ? nil : onPlay)
+            keys: [.return], action: isCollection || isPlaybackDisabled ? nil : onPlay)
         .modifier(AlbumConditionalContextMenuModifier(variant: variant, menuItems: { AnyView(menuItems) }))
         .accessibilityElement(children: isCollection || (variant == .upNext && onRemove != nil) ? .contain : .combine)
         .accessibilityLabel("\(track.title), \(artistLine), \(ResonantSynth.runtime(seconds: track.duration))")
         .accessibilityHint(Self.accessibilityHint(
-            for: variant, hasPlayAction: onPlay != nil, disabled: disabled) ?? "")
+            for: variant, hasPlayAction: onPlay != nil, disabled: isPlaybackDisabled) ?? "")
         .accessibilityAddTraits(selected ? .isSelected : [])
         .help("\(track.title) — \(artistLine)")
         .animation(.easeInOut(duration: 0.14), value: hovering)
     }
 
-    private func restoreRowFocus(_ request: UInt) {
+    private func restoreRowFocus(_ request: UInt) async {
         guard request > 0 else { return }
-        DispatchQueue.main.async {
-            guard rowFocusRequest == request else { return }
+        if variant != .album {
+            try? await Task.yield()
+            guard !Task.isCancelled else { return }
             focused = true
+            return
+        }
+        for _ in 0..<40 {
+            if Task.isCancelled { return }
+            focused = true
+            if let rowView = rowContextMonitorRef.view, let window = rowView.window {
+                if let rect = rowKeyViewRect(in: rowView, height: CollectionTrackRowLayout.albumTitleLineHeight),
+                   restoreAppKitFocus(in: window, matching: rect) {
+                    return
+                }
+            }
+            try? await Task.sleep(for: .milliseconds(25))
         }
     }
 
@@ -470,7 +486,7 @@ public struct ResonantTrackRow: View {
         .buttonStyle(.plain)
         .artistGestureExcluded()
         .resonantFocusable(focused: $focused, focusVisible: $rowFocusVisible)
-        .resonantKeyboardActivation(keys: [.return], action: disabled ? nil : onPlay)
+        .resonantKeyboardActivation(keys: [.return], action: isPlaybackDisabled ? nil : onPlay)
         .onKeyPress(keys: [.space]) { _ in .handled }
         .background(TrackTitleMouseUpReset { titleInteraction.reset() })
         .simultaneousGesture(
@@ -499,7 +515,7 @@ public struct ResonantTrackRow: View {
                 modifiers: NSApp.currentEvent?.modifierFlags.union(NSEvent.modifierFlags) ?? NSEvent.modifierFlags)
             if event == .commandClick || event == .shiftClick {
                 onSelect?()
-            } else if !disabled {
+            } else if !isPlaybackDisabled {
                 onPlay?()
             } else {
                 onSelect?()
@@ -519,7 +535,7 @@ public struct ResonantTrackRow: View {
         .frame(width: width, height: height, alignment: .leading)
         .artistGestureExcluded()
         .resonantFocusable(focused: $focused, focusVisible: $rowFocusVisible)
-        .resonantKeyboardActivation(keys: [.return], action: disabled ? nil : onPlay)
+        .resonantKeyboardActivation(keys: [.return], action: isPlaybackDisabled ? nil : onPlay)
         .onKeyPress(keys: [.space]) { _ in .handled }
         .accessibilityLabel("Play \(track.title)")
         .accessibilityIdentifier("\(accessibilityPrefix)-track-title-\(rowInteractionID)")
@@ -530,7 +546,7 @@ public struct ResonantTrackRow: View {
                 onSingleClick: { modifiers in
                     if modifiers.contains(.command) || modifiers.contains(.shift) {
                         onSelect?()
-                    } else if !disabled {
+                    } else if !isPlaybackDisabled {
                         onPlay?()
                     } else {
                         onSelect?()
@@ -545,7 +561,7 @@ public struct ResonantTrackRow: View {
         TrackRowPointerLayer(
             role: .rowBody,
             onSingleClick: { _ in onSelect?() },
-            onDoubleClick: { if !disabled { onPlay?() } },
+            onDoubleClick: { if !isPlaybackDisabled { onPlay?() } },
             onFocusRow: { focused = true })
     }
 
@@ -646,7 +662,7 @@ public struct ResonantTrackRow: View {
             modifiers: NSApp.currentEvent?.modifierFlags.union(NSEvent.modifierFlags) ?? NSEvent.modifierFlags)
         if event == .commandClick || event == .shiftClick {
             onSelect?()
-        } else if !disabled {
+        } else if !isPlaybackDisabled {
             onPlay?()
         } else {
             onSelect?()
@@ -776,9 +792,9 @@ public struct ResonantTrackRow: View {
 
     var collectionMenuEntries: [AlbumMenuEntry] {
         var entries = [
-            AlbumMenuEntry(title: "Play Now", action: { onPlay?() }, isEnabled: !disabled),
-            AlbumMenuEntry(title: "Play Next", action: onPlayNext, isEnabled: !disabled),
-            AlbumMenuEntry(title: "Add to Queue", action: onPlayLater, isEnabled: !disabled),
+            AlbumMenuEntry(title: "Play Now", action: { onPlay?() }, isEnabled: !isPlaybackDisabled),
+            AlbumMenuEntry(title: "Play Next", action: onPlayNext, isEnabled: !isPlaybackDisabled),
+            AlbumMenuEntry(title: "Add to Queue", action: onPlayLater, isEnabled: !isPlaybackDisabled),
         ]
         if let playlistActions {
             entries.append(AlbumMenuEntry(

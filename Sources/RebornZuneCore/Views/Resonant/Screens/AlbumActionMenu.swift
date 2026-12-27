@@ -55,16 +55,18 @@ final class AlbumMenuPresentationState {
 
     func shouldSuppressEscape(eventTimestamp: TimeInterval? = nil) -> Bool {
         if isOpen { return true }
-        let timestamp = eventTimestamp ?? NSApp?.currentEvent?.timestamp ?? ProcessInfo.processInfo.systemUptime
+        let timestamp = eventTimestamp ?? ProcessInfo.processInfo.systemUptime
         defer { dismissalTimestamp = nil }
         guard let dismissalTimestamp else { return false }
-        return timestamp >= dismissalTimestamp && timestamp - dismissalTimestamp <= 0.5
+        return timestamp <= dismissalTimestamp
     }
 }
 
 @MainActor
-func restoreAppKitFocus(in window: NSWindow?, matching rectInContent: NSRect) {
-    guard let window, let content = window.contentView else { return }
+@discardableResult
+func restoreAppKitFocus(in window: NSWindow?, matching rectInContent: NSRect) -> Bool {
+    guard let window, let content = window.contentView else { return false }
+    window.recalculateKeyViewLoop()
     func find(_ view: NSView) -> NSView? {
         if view.acceptsFirstResponder, !view.isHiddenOrHasHiddenAncestor {
             let f = view.convert(view.bounds, to: content)
@@ -80,8 +82,22 @@ func restoreAppKitFocus(in window: NSWindow?, matching rectInContent: NSRect) {
         }
         return nil
     }
-    guard let target = find(content) else { return }
+    guard let target = find(content) else { return false }
     if window.firstResponder !== target { window.makeFirstResponder(target) }
+    return window.firstResponder === target
+}
+
+@MainActor
+func retryAppKitFocusRestore(anchorView: NSView, maxAttempts: Int = 40) async {
+    for attempt in 0..<maxAttempts {
+        if Task.isCancelled { return }
+        guard let window = anchorView.window else { return }
+        let rect = anchorView.convert(anchorView.bounds, to: window.contentView)
+        if restoreAppKitFocus(in: window, matching: rect) { return }
+        if attempt + 1 < maxAttempts {
+            try? await Task.sleep(for: .milliseconds(25))
+        }
+    }
 }
 
 private final class AlbumMenuCloseDelegate: NSObject, NSMenuDelegate {
@@ -324,21 +340,16 @@ struct AlbumTextMenu: View {
               view.isReadyForFocus, view.handledFocusRequest != focusRequest else { return }
         view.handledFocusRequest = focusRequest
         focused = true
-        if let window = view.window {
-            let rect = view.convert(view.bounds, to: window.contentView)
-            DispatchQueue.main.async {
-                restoreAppKitFocus(in: window, matching: rect)
-            }
+        Task { @MainActor in
+            await retryAppKitFocusRestore(anchorView: view)
         }
     }
 
     private func restoreOptionsFocus() {
         focused = true
-        guard let view = anchor.view, let window = view.window else { return }
-        let rect = view.convert(view.bounds, to: window.contentView)
-        restoreAppKitFocus(in: window, matching: rect)
-        DispatchQueue.main.async {
-            restoreAppKitFocus(in: window, matching: rect)
+        guard let view = anchor.view else { return }
+        Task { @MainActor in
+            await retryAppKitFocusRestore(anchorView: view)
         }
     }
 
@@ -398,5 +409,51 @@ private struct AlbumTextMenuKeyMonitor: NSViewRepresentable {
 
     static func dismantleNSView(_ view: NSView, coordinator: Coordinator) {
         if let monitor = coordinator.monitor { NSEvent.removeMonitor(monitor) }
+    }
+}
+
+struct AlbumFocusRestoreAnchorView: NSViewRepresentable {
+    let request: UInt
+    var onFocused: () -> Void = {}
+
+    final class Coordinator {
+        var lastRequest: UInt = 0
+        var task: Task<Void, Never>?
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        context.coordinator.lastRequest = request
+        if request > 0 { start(view, context.coordinator) }
+        return view
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        guard context.coordinator.lastRequest != request else { return }
+        context.coordinator.lastRequest = request
+        if request > 0 { start(nsView, context.coordinator) }
+    }
+
+    private func start(_ view: NSView, _ coordinator: Coordinator) {
+        coordinator.task?.cancel()
+        coordinator.task = Task { @MainActor in
+            for _ in 0..<40 {
+                if Task.isCancelled { return }
+                if view.window != nil {
+                    let rect = view.convert(view.bounds, to: view.window?.contentView)
+                    if restoreAppKitFocus(in: view.window, matching: rect) {
+                        onFocused()
+                        return
+                    }
+                }
+                try? await Task.sleep(for: .milliseconds(25))
+            }
+        }
+    }
+
+    static func dismantleNSView(_ nsView: NSView, coordinator: Coordinator) {
+        coordinator.task?.cancel()
     }
 }
