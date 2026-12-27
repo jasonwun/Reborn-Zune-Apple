@@ -1,0 +1,42 @@
+{
+  "restoredSourceSHA256": {
+    "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumDetailLayout.swift": "bcc8ca6d1a5a5b3a815e1271ab5a5e630ff49abe7e16738492a9c40df4bbac78",
+    "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumScreen.swift": "ee13236a96ac5ae4a3079a874d10e12c793cf2065b0d3b8f48b6468f05236752",
+    "Sources/RebornZuneCore/Views/Resonant/ResonantTrackRow.swift": "225ffe485f0a377dcf2326adae13010ae2a3ac86ad56f5de9b779b7f0c92fa65"
+  },
+  "allRestoredAndVerified": true,
+  "mutations": [
+    {
+      "name": "secondary font re-bound to action height (AC2)",
+      "exit": 1,
+      "assertionFailureLines": 8,
+      "matchedAssertionLines": 8,
+      "ok": true,
+      "log": "logs/r3/mutation-secondary-font-by-height-red.log"
+    },
+    {
+      "name": "action height ignores height >= 800 (AC2)",
+      "exit": 1,
+      "assertionFailureLines": 2,
+      "matchedAssertionLines": 2,
+      "ok": true,
+      "log": "logs/r3/mutation-action-height-width-only-red.log"
+    },
+    {
+      "name": "title hit box fills full column (AC3)",
+      "exit": 1,
+      "assertionFailureLines": 7,
+      "matchedAssertionLines": 3,
+      "ok": true,
+      "log": "logs/r3/mutation-title-full-column-fill-red.log"
+    },
+    {
+      "name": "title plays again on double-click clickCount 2 (AC3)",
+      "exit": 1,
+      "assertionFailureLines": 1,
+      "matchedAssertionLines": 1,
+      "ok": true,
+      "log": "logs/r3/mutation-title-double-click-twice-red.log"
+    }
+  ]
+}

@@ -56,8 +56,67 @@ final class Wave2DetailLayoutTests: XCTestCase {
         XCTAssertEqual(PivotNavLayout.fontSize(windowWidth: 900), 32)
         XCTAssertEqual(PivotNavLayout.lineHeight(windowWidth: 900), 40)
         XCTAssertEqual(PivotNavLayout.gap(windowWidth: 900), 28)
-        XCTAssertEqual(ResonantTrackRow.Variant.album.rowHeight(windowWidth: 900), 44)
+        XCTAssertEqual(ResonantTrackRow.Variant.album.rowHeight(windowWidth: 900), 56)
         XCTAssertEqual(ResonantTrackRow.Variant.album.rowHeight(windowWidth: 1440), 56)
+    }
+
+    func testMinimumAlbumWindowUsesFixedNavigationAndFiveCompleteRows() {
+        let windowSize = CGSize(width: 900, height: 600)
+        XCTAssertEqual(PivotNavLayout.topPadding(windowWidth: 900), 36)
+        XCTAssertEqual(PivotNavLayout.height(windowWidth: 900), 80)
+        XCTAssertEqual(AlbumDetailLayout.backLinkTop(windowSize: windowSize), 92)
+        XCTAssertEqual(AlbumDetailLayout.backBottom(windowSize: windowSize), 120)
+        XCTAssertEqual(AlbumDetailLayout.availableHeaderBudget(windowSize: windowSize), 128)
+        XCTAssertEqual(AlbumDetailLayout.coverSize(windowSize: windowSize), 128)
+        XCTAssertEqual(AlbumDetailLayout.spaceBeforeHeader(windowSize: windowSize), 0)
+        XCTAssertEqual(AlbumDetailLayout.spaceAfterHeader(windowSize: windowSize), 0)
+        XCTAssertTrue(AlbumDetailLayout.isCompact(windowSize: windowSize))
+        XCTAssertFalse(AlbumDetailLayout.isCompact(windowSize: CGSize(width: 1000, height: 800)))
+        XCTAssertEqual(ResonantTrackRow.Variant.album.rowHeight(windowWidth: 900), 56)
+        XCTAssertEqual(AlbumDetailActionLayout.buttonSize(windowSize: CGSize(width: 900, height: 600)), 36)
+    }
+
+    @MainActor
+    func testMinimumAlbumTitlesFitHeaderBudgetThroughPlanner() {
+        let windowSize = CGSize(width: 900, height: 600)
+        let cjkPlan = AlbumDetailLayout.headerPlan(
+            title: "潮汐与灯塔之间的漫长夏天和海边来信", artist: "青木",
+            hasPlaylistActions: true, windowSize: windowSize,
+            measureTitle: { HomeTitleTypography.width($0, size: $1, isCJK: $2, light: true) },
+            measureUI: { text, size in
+                NSAttributedString(string: text, attributes: [
+                    .font: NSFont(name: "BarlowCondensed-Regular", size: size)!
+                ]).size().width
+            })
+        XCTAssertEqual(cjkPlan.titleLayout.lines.count, 2)
+        XCTAssertEqual(cjkPlan.titleLayout.fontSize, 36)
+        XCTAssertLessThanOrEqual(cjkPlan.headerHeight, cjkPlan.budget)
+        XCTAssertEqual(cjkPlan.fifthRowBottom, 528)
+    }
+
+    func testMinimumAlbumMultiDiscKeepsFiveSongRowsWithInlineDiscBoundaries() {
+        let tracks = (0..<6).map { index in
+            Music(
+                id: "track-\(index)", url: URL(fileURLWithPath: "/tmp/\(index).m4a"),
+                title: "Track \(index)", artist: "Artist", albumArtist: "Artist",
+                albumTitle: "Album", year: nil,
+                trackNumber: index < 2 ? index + 1 : index - 1,
+                discNumber: index < 2 ? 1 : 2,
+                duration: 60, artworkData: nil)
+        }
+        let album = Album(id: "album", title: "Album", albumArtist: "Artist", year: nil, tracks: tracks)
+        let rows = album.trackPresentation
+        let compact = CGSize(width: 900, height: 600)
+
+        XCTAssertFalse(AlbumDetailLayout.showsStandaloneDiscHeading(windowSize: compact))
+        XCTAssertTrue(AlbumDetailLayout.showsStandaloneDiscHeading(
+            windowSize: CGSize(width: 1440, height: 900)))
+        XCTAssertEqual(rows.prefix(5).map(\.track.id), ["track-0", "track-1", "track-2", "track-3", "track-4"])
+        XCTAssertEqual(rows[0].discHeading, "Disc 1")
+        XCTAssertEqual(rows[2].discHeading, "Disc 2")
+        XCTAssertEqual(AlbumDetailLayout.inlineDiscNumber(for: rows[0], windowSize: compact), 1)
+        XCTAssertEqual(AlbumDetailLayout.inlineDiscNumber(for: rows[2], windowSize: compact), 2)
+        XCTAssertNil(AlbumDetailLayout.inlineDiscNumber(for: rows[1], windowSize: compact))
     }
 
     func testMosaicCellsCanFillTheirTwoCoverRectsWithoutAspectRatioOverflow() {

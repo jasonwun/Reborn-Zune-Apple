@@ -1,0 +1,35 @@
+Command: swift test --filter AlbumPlaybackSafetyAndLoaderWindowlessTests/testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded
+Product SHA: 794151ddf2b351be7a85aa4851cec67f553ca843
+Building for debugging...
+[5 / 19] RebornZuneCore_RebornZuneCore
+[18 / 31]
+[19 / 32] RebornZuneCore
+[21 / 34] RebornZuneCore
+[33 / 38] RebornZuneCore-product
+[33 / 38] RebornZuneCoreTests-product
+[35 / 40] RebornZuneCoreTests-product
+[42 / 43] RebornZuneCoreTests-product
+Build complete! (4.28 sec)
+Test Suite 'Selected tests' started at 2026-12-27 05:06:05.625.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-27 05:06:05.626.
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' started at 2026-12-27 05:06:05.626.
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:191: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded] : XCTAssertTrue failed - 8 initial workers started before any gate resolves
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:193: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded] : XCTAssertEqual failed: ("1") is not equal to ("8") - at most 8 concurrent provider checks in flight; peak=1
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:194: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded] : XCTAssertEqual failed: ("1") is not equal to ("8")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:195: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded] : XCTAssertTrue failed
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:201: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded] : XCTAssertTrue failed - all non-slow tracks delivered without waiting for slow track 0; delivered=0
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:203: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded] : XCTAssertEqual failed: ("1") is not equal to ("24") - all non-slow tracks started even while track 0 still unresolved; started=1
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:204: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded] : XCTAssertTrue failed - last track started without waiting for slow first track
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:207: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded] : XCTAssertEqual failed: ("0") is not equal to ("23")
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded]' failed (8.340 seconds).
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' failed at 2026-12-27 05:06:13.966.
+	 Executed 1 test, with 8 failures (0 unexpected) in 8.340 (8.340) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-27 05:06:13.966.
+	 Executed 1 test, with 8 failures (0 unexpected) in 8.340 (8.341) seconds
+Test Suite 'Selected tests' failed at 2026-12-27 05:06:13.966.
+	 Executed 1 test, with 8 failures (0 unexpected) in 8.340 (8.341) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)
+
+Exit: 1 timedOut=False durationSec=14.3

@@ -7,6 +7,26 @@ struct ResonantArtistButton: View {
     let expands: Bool
     let action: () -> Void
     var accessibilityLabel: String?
+    var onFocusChange: (Bool) -> Void
+    @FocusState private var focused: Bool
+
+    init(
+        name: String,
+        font: Font,
+        tracking: CGFloat,
+        expands: Bool,
+        action: @escaping () -> Void,
+        accessibilityLabel: String? = nil,
+        onFocusChange: @escaping (Bool) -> Void = { _ in }
+    ) {
+        self.name = name
+        self.font = font
+        self.tracking = tracking
+        self.expands = expands
+        self.accessibilityLabel = accessibilityLabel
+        self.onFocusChange = onFocusChange
+        self.action = action
+    }
 
     var body: some View {
         Button(action: action) {
@@ -20,7 +40,8 @@ struct ResonantArtistButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .resonantFocusable()
+        .resonantFocusable(focused: $focused)
+        .onChange(of: focused) { _, value in onFocusChange(value) }
         .resonantKeyboardActivation(action: action)
         .help(name)
         .accessibilityLabel(accessibilityLabel ?? name)

@@ -1,0 +1,4 @@
+Product SHA: 5802be13d3ab702e0f472ae05ded13c2dfccbc5d
+Command: node reports/screenshots/album-102/prototype/check_proto.mjs design/canvas/Flow-Prototype.html reports/screenshots/album-102/prototype shots
+Environment: headless Chrome (--headless=new, temp mkdtemp profile, CDP trusted input); exit 0
+SUMMARY passed=56 failed=0

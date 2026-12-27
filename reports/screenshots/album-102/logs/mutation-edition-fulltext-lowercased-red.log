@@ -1,0 +1,63 @@
+Building for debugging...
+[1 / 4]
+[2 / 5] RebornZuneCore
+[3 / 6] RebornZuneCore
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/Screens/AlbumDetailLayout.swift:366:16: warning: immutable value 'edition' was never used; consider replacing with '_' or removing it [#NoUsage]
+364 | 
+365 |         // Two-line compact title paths.
+366 |         if let edition, editionDisplay != nil {
+    |                `- warning: immutable value 'edition' was never used; consider replacing with '_' or removing it [#NoUsage]
+367 |             let withEditionSize: CGFloat = isCJK ? 40 : 48
+368 |             let withEditionLH = lineHeight(for: withEditionSize)
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+[7 / 10] RebornZuneCore
+[10 / 11] RebornZuneCoreTests-product
+Build complete! (3.67 sec)
+Test Suite 'Selected tests' started at 2026-12-23 04:42:51.175.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-23 04:42:51.176.
+Test Suite 'AlbumDetailHeaderPlanTests' started at 2026-12-23 04:42:51.176.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testActionRowWidthMeasuresSecondaryLabelsAtRenderedFontSize]' started.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testActionRowWidthMeasuresSecondaryLabelsAtRenderedFontSize]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testCompactDefinitionIsWidthBelow1000OrHeightBelow800]' started.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testCompactDefinitionIsWidthBelow1000OrHeightBelow800]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionAccessibilityFullTextPreservesOriginalMixedCase]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumDetailHeaderPlanTests.swift:367: error: -[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionAccessibilityFullTextPreservesOriginalMixedCase] : XCTAssertEqual failed: ("Optional("live at red rocks · remastered 2024")") is not equal to ("Optional("Live At Red Rocks · Remastered 2024")")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumDetailHeaderPlanTests.swift:367: error: -[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionAccessibilityFullTextPreservesOriginalMixedCase] : XCTAssertEqual failed: ("Optional("live at red rocks · remastered 2024")") is not equal to ("Optional("Live At Red Rocks · Remastered 2024")")
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionAccessibilityFullTextPreservesOriginalMixedCase]' failed (0.235 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionDroppedAsWholeFieldWithoutOrphanSeparatorKeepsFullTextForHelpAndAX]' started.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionDroppedAsWholeFieldWithoutOrphanSeparatorKeepsFullTextForHelpAndAX]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionInlineAllowedOnlyBelowBudget168AndTwoLines]' started.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionInlineAllowedOnlyBelowBudget168AndTwoLines]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionOmittedWhenFullFieldTooWideInsteadOfTruncating]' started.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionOmittedWhenFullFieldTooWideInsteadOfTruncating]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionStandaloneRequiredAtBudget168AndAboveNeverInline]' started.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testEditionStandaloneRequiredAtBudget168AndAboveNeverInline]' passed (0.024 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testExact900And1000By600Geometry]' started.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testExact900And1000By600Geometry]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testExtremelyShortWindowAdaptsTitleToBudgetMinus48]' started.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testExtremelyShortWindowAdaptsTitleToBudgetMinus48]' passed (0.003 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testHeightAndWidthThresholdsOnBothSides]' started.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testHeightAndWidthThresholdsOnBothSides]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testMultiDiscFiveCompleteSongsAcrossAllRequiredBoundaries]' started.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testMultiDiscFiveCompleteSongsAcrossAllRequiredBoundaries]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testNavigationIsFixedByWidthWithoutAlbumOverrides]' started.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testNavigationIsFixedByWidthWithoutAlbumOverrides]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testPlanDrivesActionHeightWidthAndFontAcrossCompactAndWideBoundaries]' started.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testPlanDrivesActionHeightWidthAndFontAcrossCompactAndWideBoundaries]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testSingleLineFirstDropsStatsThenCombinesArtistAndActions]' started.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testSingleLineFirstDropsStatsThenCombinesArtistAndActions]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testSingleLineWithEditionKeepsSubtitleWhenItFitsElseFallsBack]' started.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testSingleLineWithEditionKeepsSubtitleWhenItFitsElseFallsBack]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testTwoLineWithoutEditionUses44LatinAnd36CJKAt900x600]' started.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testTwoLineWithoutEditionUses44LatinAnd36CJKAt900x600]' passed (0.002 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testWideOtherLayoutsAndActionCopyAreUnchanged]' started.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testWideOtherLayoutsAndActionCopyAreUnchanged]' passed (0.000 seconds).
+Test Suite 'AlbumDetailHeaderPlanTests' failed at 2026-12-23 04:42:51.448.
+	 Executed 17 tests, with 2 failures (0 unexpected) in 0.271 (0.272) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-23 04:42:51.448.
+	 Executed 17 tests, with 2 failures (0 unexpected) in 0.271 (0.272) seconds
+Test Suite 'Selected tests' failed at 2026-12-23 04:42:51.448.
+	 Executed 17 tests, with 2 failures (0 unexpected) in 0.271 (0.273) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)

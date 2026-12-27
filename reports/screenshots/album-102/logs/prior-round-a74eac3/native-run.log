@@ -1,0 +1,49 @@
+PASS isolated launch background pid=42463
+PASS native compact exact 900x600 single-line
+PASS 900x600 single-line stats hidden
+PASS 900x600 play button inner target y 212..248 h36
+PASS row container click applies selected trait and stays on album
+PASS duration x fixed on selection
+PASS options menu exposes contextual items and no Remove from Playlist
+PASS duration x fixed with menu open
+PASS menu dismissal closes menu and restores options focus
+PASS boundary sweep all 32 width/height critical-side states pass
+PASS Pivot and Back identical on Album and same-width Artist across 5 sizes
+PASS isolated instance closed pid=42463
+PASS isolated launch background pid=42750
+PASS isolated instance closed pid=42750
+PASS isolated launch background pid=42835
+PASS isolated instance closed pid=42835
+PASS isolated launch background pid=42919
+PASS three spec sizes Artist return restores exact rows, nonzero scroll and exact options focus
+PASS isolated instance closed pid=42919
+PASS isolated launch background pid=43021
+PASS 1440x900 wide non-compact matches board 3.3 cover/back/rows geometry
+PASS isolated instance closed pid=43021
+PASS isolated launch background pid=43066
+PASS playlist detail 1100x700 opened and shares fixed nav/back
+PASS isolated instance closed pid=43066
+PASS isolated launch background pid=43195
+PASS 900x600 long EN two-line budget geometry and full title/edition in help
+PASS B=168 (900x640) forces standalone edition placement, no inline edition, full edition in help
+PASS 1440x900 long EN wide layout matches board 3.3b geometry and full edition help
+PASS isolated instance closed pid=43195
+PASS isolated launch background pid=44103
+PASS 900x600 CJK two-line budget geometry and artist/actions row
+PASS isolated instance closed pid=44103
+PASS isolated launch background pid=44672
+PASS multi-disc five cross-disc complete songs at all compact boundary sizes; non-compact 1000x800 keeps wide layout
+PASS 900x600 multi-disc baseline five complete rows and inline disc boundary
+PASS isolated instance closed pid=44672
+PASS isolated launch background pid=47800
+PASS missing track renders MISSING state label
+PASS missing track menu disables Play Now / Play Next / Add to Queue and omits Playlist removal
+PASS isolated instance closed pid=47800
+PASS no Reborn Zune process left running at end
+SUMMARY: {"totalChecks": 42, "passedChecks": 42, "failedChecks": 0, "allPassed": true}
+
+--- Clean focus/artist re-capture (toast-free PNGs; exact focus asserted before toast dismissal) ---
+PASS clean artist nav parity toast-free at 900x600 and 1100x700
+PASS clean focus return [900, 600] restoredFocus=['album-song-options-a01-04'] scroll=0.4166666666666667
+PASS clean focus return [1100, 700] restoredFocus=['album-song-options-a01-07'] scroll=0.4166666666666667
+PASS clean focus return [1440, 900] restoredFocus=['album-song-options-a01-01'] scroll=0.5357142857142857

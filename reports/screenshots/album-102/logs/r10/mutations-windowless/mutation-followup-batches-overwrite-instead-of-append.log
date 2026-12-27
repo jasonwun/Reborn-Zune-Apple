@@ -1,0 +1,27 @@
+Command: swift test --filter AlbumPlaybackSafetyAndLoaderWindowlessTests/testFollowUpBatchesPreserveBoundariesInsertionModesAndOverOrderWindowless|AlbumPlaybackSafetyAndLoaderWindowlessTests/testDeferringSingleIntentDoesNotWipePriorQueueBatchesWindowless
+Product SHA: 10f800aec4a2daa57c38679d332d93099063d2ea
+Building for debugging...
+[1 / 3]
+[2 / 4] RebornZuneCore
+[4 / 6] RebornZuneCore
+[9 / 11] RebornZuneCoreTests-product
+[10 / 11] RebornZuneCoreTests-product
+Build complete! (3.20 sec)
+Test Suite 'Selected tests' started at 2026-12-27 06:00:20.061.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-27 06:00:20.062.
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' started at 2026-12-27 06:00:20.062.
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testDeferringSingleIntentDoesNotWipePriorQueueBatchesWindowless]' started.
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testDeferringSingleIntentDoesNotWipePriorQueueBatchesWindowless]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testFollowUpBatchesPreserveBoundariesInsertionModesAndOverOrderWindowless]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:664: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testFollowUpBatchesPreserveBoundariesInsertionModesAndOverOrderWindowless] : XCTAssertEqual failed: ("["b0", "c0", "c1-pn", "c2", "b1", "b2", "a0", "a2"]") is not equal to ("["b0", "c0", "c1-pn", "c2", "b1", "b2", "a0", "w1", "a2"]") - each batch's late-resolved track stays inside its own batch block in original relative order: Play Next block after current stays intact, Add to Queue block at end keeps its promised position and is not moved after current or before b1/b2
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testFollowUpBatchesPreserveBoundariesInsertionModesAndOverOrderWindowless]' failed (0.217 seconds).
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' failed at 2026-12-27 06:00:20.281.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 0.219 (0.219) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-27 06:00:20.281.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 0.219 (0.219) seconds
+Test Suite 'Selected tests' failed at 2026-12-27 06:00:20.281.
+	 Executed 2 tests, with 1 failure (0 unexpected) in 0.219 (0.220) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)
+
+Exit: 1 timedOut=False durationSec=4.62

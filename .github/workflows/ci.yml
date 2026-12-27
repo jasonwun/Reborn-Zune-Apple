@@ -5,6 +5,13 @@ on:
     branches: [main]
   pull_request:
     types: [opened, synchronize, reopened, edited, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      run_album_mutations:
+        description: 'Run full windowed and pure Album mutation suite on isolated runner'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -50,4 +57,21 @@ jobs:
 
       - name: Build macOS app
         run: xcodebuild -project RebornZune.xcodeproj -scheme RebornZune-macOS -destination 'platform=macOS' build
+
+  album-mutations:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_album_mutations
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify exact checkout commit
+        run: test "$GITHUB_SHA" = "$(git rev-parse HEAD)" && echo "Verified commit $GITHUB_SHA"
+      - name: Run windowed and pure Album mutations on isolated runner
+        timeout-minutes: 20
+        run: python3 reports/screenshots/album-102/tools/run_mutations_r6.py --log-dir "$RUNNER_TEMP/album-mutations" --product-sha "$GITHUB_SHA"
+      - name: Print mutation summary
+        if: always()
+        run: find "$RUNNER_TEMP/album-mutations" -maxdepth 1 -name 'mutations-summary.json' -exec cat {} \;
 

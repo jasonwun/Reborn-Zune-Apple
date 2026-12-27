@@ -1,0 +1,152 @@
+{
+  "passed": 5,
+  "failed": 11,
+  "results": [
+    {
+      "name": "layout 900x600",
+      "ok": false,
+      "detail": [
+        "row height not 56: 44.000003814697266,44.000003814697266,44.000003814697266,44.000003814697266,44.000003814697266,43.999935150146484,44.000038146972656,44.000038146972656,43.999969482421875,44.000038146972656",
+        "title font/line-height 22/26px != 24/26",
+        "snum hint does not state select-on-single / play-on-double",
+        "compact 5th row bottom 526 vs H-72=528 (mpTop 528)"
+      ]
+    },
+    {
+      "name": "layout 1000x800",
+      "ok": false,
+      "detail": [
+        "title font/line-height 22/26px != 24/26",
+        "snum hint does not state select-on-single / play-on-double"
+      ]
+    },
+    {
+      "name": "layout 1279x799",
+      "ok": false,
+      "detail": [
+        "title font/line-height 22/26px != 24/26",
+        "snum hint does not state select-on-single / play-on-double",
+        "compact 5th row bottom 662 vs H-72=727 (mpTop 727)"
+      ]
+    },
+    {
+      "name": "layout 1279x800",
+      "ok": false,
+      "detail": [
+        "title font/line-height 22/26px != 24/26",
+        "snum hint does not state select-on-single / play-on-double"
+      ]
+    },
+    {
+      "name": "layout 1280x799",
+      "ok": false,
+      "detail": [
+        "title font/line-height 22/26px != 24/26",
+        "snum hint does not state select-on-single / play-on-double",
+        "compact 5th row bottom 686.73 vs H-72=727 (mpTop 727)"
+      ]
+    },
+    {
+      "name": "layout 1440x700",
+      "ok": false,
+      "detail": [
+        "title font/line-height 22/26px != 24/26",
+        "snum hint does not state select-on-single / play-on-double",
+        "compact 5th row bottom 686.73 vs H-72=628 (mpTop 628)"
+      ]
+    },
+    {
+      "name": "layout 1280x800",
+      "ok": false,
+      "detail": [
+        "title font/line-height 22/26px != 24/26",
+        "snum hint does not state select-on-single / play-on-double",
+        "hero font 17 != 18"
+      ]
+    },
+    {
+      "name": "layout 1440x800",
+      "ok": false,
+      "detail": [
+        "title font/line-height 22/26px != 24/26",
+        "snum hint does not state select-on-single / play-on-double",
+        "hero font 17 != 18"
+      ]
+    },
+    {
+      "name": "snum single click selects only (0 play)",
+      "ok": true,
+      "detail": {
+        "sel": 1,
+        "plays": 0,
+        "playing": false,
+        "mark": true
+      }
+    },
+    {
+      "name": "snum double click plays exactly once",
+      "ok": false,
+      "detail": {
+        "sel": 1,
+        "plays": 0,
+        "playing": false
+      }
+    },
+    {
+      "name": "title single click inside text plays once",
+      "ok": true,
+      "detail": {
+        "sel": 1,
+        "plays": 1,
+        "playing": true
+      }
+    },
+    {
+      "name": "row right blank click selects only, 0 play",
+      "ok": true,
+      "detail": {
+        "sel": 2,
+        "plays": 0,
+        "playing": false
+      }
+    },
+    {
+      "name": "title double click plays exactly once",
+      "ok": true,
+      "detail": {
+        "sel": 1,
+        "plays": 1,
+        "playing": true
+      }
+    },
+    {
+      "name": "row body double click plays exactly once",
+      "ok": true,
+      "detail": {
+        "sel": 2,
+        "plays": 1,
+        "playing": true
+      }
+    },
+    {
+      "name": "modifier (meta) click on title selects only, 0 play",
+      "ok": false,
+      "detail": {
+        "sel": 1,
+        "plays": 1,
+        "playing": true,
+        "mark": true
+      }
+    },
+    {
+      "name": "modifier (shift) click on title selects only, 0 play",
+      "ok": false,
+      "detail": {
+        "sel": 1,
+        "plays": 1,
+        "playing": true,
+        "mark": true
+      }
+    }
+  ]
+}

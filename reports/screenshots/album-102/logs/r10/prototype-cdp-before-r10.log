@@ -1,0 +1,7 @@
+Product SHA (pre-fix Flow-Prototype.html): 5c4eeb58b1729ed2939b0b9fe732e1cdbfd948f6
+Command: node reports/screenshots/album-102/prototype/check_proto.mjs design/canvas/Flow-Prototype.html <tmp-out>
+Environment: headless Chrome (--headless=new), exit 1; 71 checks completed, 0 harness exceptions; 69 passed / 2 failed (1A appendNoShuffleOK passed on prototype pre-fix)
+
+SUMMARY passed=69 failed=2
+FAIL: Prototype append then shuffle on/off restores exact unshuffled queue order (appended block stays after pre-existing p1,p2 and in w0..w4 order) {"afterToggleOrdered":[10,0,1,2,3,4,11,12],"expOrdered":[10,11,12,0,1,2,3,4]}
+FAIL: Prototype Shuffle bulk late follow-ups after out-of-order resolves [3,1,4,2] match native original batch rank order w0..w4 {"shuffleLateOrdered":[0,3,1,4,2],"shuffleLateExpected":[0,1,2,3,4]}

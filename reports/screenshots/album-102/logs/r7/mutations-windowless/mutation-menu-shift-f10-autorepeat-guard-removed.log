@@ -1,0 +1,25 @@
+Command: swift test --filter AlbumActionAndTitleHitTests/testShiftF10MonitorPredicateRejectsAutoRepeatAndForeignWindow
+Product SHA: 5802be13d3ab702e0f472ae05ded13c2dfccbc5d
+Building for debugging...
+[1 / 1]
+[2 / 11] RebornZuneCore
+[5 / 14] RebornZuneCore
+[10 / 17] RebornZuneCore
+[12 / 13] RebornZuneCoreTests-product
+Build complete! (3.70 sec)
+Test Suite 'Selected tests' started at 2026-12-27 02:52:30.107.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-27 02:52:30.108.
+Test Suite 'AlbumActionAndTitleHitTests' started at 2026-12-27 02:52:30.108.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testShiftF10MonitorPredicateRejectsAutoRepeatAndForeignWindow]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1121: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testShiftF10MonitorPredicateRejectsAutoRepeatAndForeignWindow] : XCTAssertFalse failed - isARepeat Shift+F10 must be ignored
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testShiftF10MonitorPredicateRejectsAutoRepeatAndForeignWindow]' failed (0.241 seconds).
+Test Suite 'AlbumActionAndTitleHitTests' failed at 2026-12-27 02:52:30.349.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.241 (0.242) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-27 02:52:30.349.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.241 (0.242) seconds
+Test Suite 'Selected tests' failed at 2026-12-27 02:52:30.349.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.241 (0.243) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)
+
+Exit: 1 timedOut=False durationSec=5.33

@@ -1,0 +1,33 @@
+Command: swift test --filter RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests/testMenuPresentationIsOpenSurvivesImmediateSecondPresentation
+Product SHA: 794151ddf2b351be7a85aa4851cec67f553ca843
+Building for debugging...
+[1 / 3]
+[2 / 4] RebornZuneCore
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/Screens/AlbumActionMenu.swift:56:13: warning: initialization of immutable value 'closingGeneration' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+ 54 |     func closeAfterDismissal(at timestamp: TimeInterval? = nil) {
+ 55 |         dismissalTimestamp = timestamp ?? ProcessInfo.processInfo.systemUptime
+ 56 |         let closingGeneration = generation
+    |             `- warning: initialization of immutable value 'closingGeneration' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+ 57 |         DispatchQueue.main.async {
+ 58 |             self.isOpen = false
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+[4 / 6] RebornZuneCore
+[10 / 11] RebornZuneCoreTests-product
+Build complete! (3.28 sec)
+Test Suite 'Selected tests' started at 2026-12-27 05:07:01.654.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-27 05:07:01.655.
+Test Suite 'AlbumRestorationAndAvailabilityTests' started at 2026-12-27 05:07:01.655.
+Test Case '-[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testMenuPresentationIsOpenSurvivesImmediateSecondPresentation]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:620: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testMenuPresentationIsOpenSurvivesImmediateSecondPresentation] : XCTAssertTrue failed - an earlier menu's deferred isOpen=false clear must not clear a newly presented menu's isOpen
+Test Case '-[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testMenuPresentationIsOpenSurvivesImmediateSecondPresentation]' failed (0.230 seconds).
+Test Suite 'AlbumRestorationAndAvailabilityTests' failed at 2026-12-27 05:07:01.885.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.230 (0.230) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-27 05:07:01.886.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.230 (0.231) seconds
+Test Suite 'Selected tests' failed at 2026-12-27 05:07:01.886.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.230 (0.231) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)
+
+Exit: 1 timedOut=False durationSec=4.75

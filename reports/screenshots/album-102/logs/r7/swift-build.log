@@ -1,0 +1,8 @@
+Product SHA: 5802be13d3ab702e0f472ae05ded13c2dfccbc5d
+Non-intrusive local run: no screen NSWindow, no NSEvent injection, no app activation, no pointer move
+Command: swift build
+Building for debugging...
+[2 / 7]
+[3 / 8] RebornZuneCore
+[8 / 13] RebornZuneCore
+Build complete! (3.38 sec)

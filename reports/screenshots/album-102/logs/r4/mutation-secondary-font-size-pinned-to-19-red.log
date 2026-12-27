@@ -1,0 +1,40 @@
+Mutation: secondary-font-size-pinned-to-19
+File: Sources/RebornZuneCore/Views/Resonant/Screens/AlbumScreen.swift
+SHA before: fc60e01095f743f7598dd67cba8c73c9309a9874e6d0f0ec6c804333fb80636f
+Change: 'windowWidth < 1280 ? 19 : 21' -> 'windowWidth < 1280 ? 19 : 19'
+
+$ swift build --build-tests (exit 0)
+Building for debugging...
+[2 / 4] RebornZuneCore
+[5 / 7] RebornZuneCore
+[10 / 11] RebornZuneCore
+[11 / 12] RebornZuneCoreTests-product
+Build complete! (3.93 sec)
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/ResonantTrackRow.swift:618:51: warning: converting non-Sendable function value to '@MainActor @Sendable @convention(block) () -> Void' may introduce data races
+ 616 |                 }
+ 617 |                 applyPrior()
+ 618 |                 DispatchQueue.main.async(execute: applyPrior)
+     |                                                   `- warning: converting non-Sendable function value to '@MainActor @Sendable @convention(block) () -> Void' may introduce data races
+ 619 |                 return
+ 620 |             }
+
+
+$ xctest RebornZuneCoreTests.AlbumActionAndTitleHitTests/testSecondaryFontHeightAndPlaylistWidthUseIndependentRules (exit 1)
+Test Suite 'Selected tests' started at 2026-12-23 23:02:41.515.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-23 23:02:41.516.
+Test Suite 'AlbumActionAndTitleHitTests' started at 2026-12-23 23:02:41.516.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testSecondaryFontHeightAndPlaylistWidthUseIndependentRules]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:85: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testSecondaryFontHeightAndPlaylistWidthUseIndependentRules] : XCTAssertEqual failed: ("19.0") is not equal to ("21.0") - secondaryFontSize at (1280.0, 799.0)
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:85: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testSecondaryFontHeightAndPlaylistWidthUseIndependentRules] : XCTAssertEqual failed: ("19.0") is not equal to ("21.0") - secondaryFontSize at (1440.0, 700.0)
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:85: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testSecondaryFontHeightAndPlaylistWidthUseIndependentRules] : XCTAssertEqual failed: ("19.0") is not equal to ("21.0") - secondaryFontSize at (1280.0, 800.0)
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:85: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testSecondaryFontHeightAndPlaylistWidthUseIndependentRules] : XCTAssertEqual failed: ("19.0") is not equal to ("21.0") - secondaryFontSize at (1440.0, 800.0)
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testSecondaryFontHeightAndPlaylistWidthUseIndependentRules]' failed (0.278 seconds).
+Test Suite 'AlbumActionAndTitleHitTests' failed at 2026-12-23 23:02:41.795.
+	 Executed 1 test, with 4 failures (0 unexpected) in 0.278 (0.278) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-23 23:02:41.795.
+	 Executed 1 test, with 4 failures (0 unexpected) in 0.278 (0.279) seconds
+Test Suite 'Selected tests' failed at 2026-12-23 23:02:41.795.
+	 Executed 1 test, with 4 failures (0 unexpected) in 0.278 (0.280) seconds
+
+
+Restored file; SHA after restore: fc60e01095f743f7598dd67cba8c73c9309a9874e6d0f0ec6c804333fb80636f (byte-identical: True)

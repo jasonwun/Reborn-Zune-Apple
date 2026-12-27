@@ -100,11 +100,13 @@ public final class ResonantRouter {
     public var albumsScrollPosition = ScrollPosition()
     public var albumsScrollOffset: CGFloat = 0
     private var albumsRestorationOffset: CGFloat?
+    private var albumDetailStates: [String: AlbumDetailState] = [:]
     private var artistDetailStates: [String: ArtistDetailState] = [:]
     private var playlistDetailStates: [String: PlaylistDetailState] = [:]
     @ObservationIgnored public weak var searchController: LibrarySearchController?
     private struct HistoryEntry {
         let route: Route
+        let albumState: AlbumDetailState?
         let artistState: ArtistDetailState?
         let playlistState: PlaylistDetailState?
     }
@@ -171,6 +173,9 @@ public final class ResonantRouter {
     public func go(_ next: Route) {
         guard next != route else { return }
         let current = historyEntry(for: route)
+        if case .album(let id) = next {
+            albumDetailStates[id] = AlbumDetailState()
+        }
         if case .artist(let name) = next {
             artistDetailStates[name] = ArtistDetailState()
         }
@@ -237,19 +242,28 @@ public final class ResonantRouter {
 
     private func historyEntry(for route: Route) -> HistoryEntry {
         switch route {
+        case .album(let id):
+            return HistoryEntry(
+                route: route, albumState: albumDetailState(for: id),
+                artistState: nil, playlistState: nil)
         case .artist(let name):
             return HistoryEntry(
-                route: route, artistState: artistDetailState(for: name), playlistState: nil)
+                route: route, albumState: nil,
+                artistState: artistDetailState(for: name), playlistState: nil)
         case .playlist(let id):
             return HistoryEntry(
-                route: route, artistState: nil, playlistState: playlistDetailState(for: id))
+                route: route, albumState: nil, artistState: nil,
+                playlistState: playlistDetailState(for: id))
         default:
-            return HistoryEntry(route: route, artistState: nil, playlistState: nil)
+            return HistoryEntry(route: route, albumState: nil, artistState: nil, playlistState: nil)
         }
     }
 
     private func restore(_ entry: HistoryEntry) {
         route = entry.route
+        if case .album(let id) = entry.route, let state = entry.albumState {
+            albumDetailStates[id] = state
+        }
         if case .artist(let name) = entry.route, let state = entry.artistState {
             artistDetailStates[name] = state
         }
@@ -262,6 +276,19 @@ public final class ResonantRouter {
         detailRequestSerial &+= 1
         return DetailNavigationRequest(
             serial: detailRequestSerial, navigationRevision: navigationRevision)
+    }
+
+    public func albumDetailState(for albumID: String) -> AlbumDetailState {
+        albumDetailStates[albumID] ?? AlbumDetailState()
+    }
+
+    public func updateAlbumDetailState(
+        for albumID: String,
+        update: (inout AlbumDetailState) -> Void
+    ) {
+        var state = albumDetailState(for: albumID)
+        update(&state)
+        albumDetailStates[albumID] = state
     }
 
     public func artistDetailState(for artistName: String) -> ArtistDetailState {

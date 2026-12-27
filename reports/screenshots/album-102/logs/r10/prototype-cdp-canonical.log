@@ -1,0 +1,6 @@
+Product SHA: aa298f158ac178917d5b38ea093dd72112750bc5
+Environment: local non-intrusive (no window ordered on screen, no app activation, no NSEvent input injection, no pointer move)
+Command: node reports/screenshots/album-102/prototype/check_proto.mjs design/canvas/Flow-Prototype.html reports/screenshots/album-102/prototype shots
+Environment: headless Chrome (--headless=new); exit 0, SUMMARY passed=71 failed=0 on two consecutive canonical runs with byte-identical PNG hashes across both runs and byte-identical to 5c4eeb5 PNGs
+
+SUMMARY passed=71 failed=0

@@ -1,0 +1,79 @@
+[
+  {
+    "height" : 62,
+    "identifier" : "album-track-a01-10",
+    "width" : 842,
+    "x" : 29,
+    "y" : 245
+  },
+  {
+    "height" : 62,
+    "identifier" : "album-track-a01-01",
+    "width" : 842,
+    "x" : 29,
+    "y" : 301
+  },
+  {
+    "height" : 62,
+    "identifier" : "album-track-a01-05",
+    "width" : 842,
+    "x" : 29,
+    "y" : 357
+  },
+  {
+    "height" : 62,
+    "identifier" : "album-track-a01-02",
+    "width" : 842,
+    "x" : 29,
+    "y" : 413
+  },
+  {
+    "height" : 62,
+    "identifier" : "album-track-a01-04",
+    "width" : 842,
+    "x" : 29,
+    "y" : 469
+  },
+  {
+    "height" : 62,
+    "identifier" : "album-track-a01-09",
+    "width" : 842,
+    "x" : 29,
+    "y" : 525
+  },
+  {
+    "height" : 62,
+    "identifier" : "album-track-a01-03",
+    "width" : 842,
+    "x" : 29,
+    "y" : 581
+  },
+  {
+    "height" : 62,
+    "identifier" : "album-track-a01-07",
+    "width" : 842,
+    "x" : 29,
+    "y" : 637
+  },
+  {
+    "height" : 62,
+    "identifier" : "album-track-a01-11",
+    "width" : 842,
+    "x" : 29,
+    "y" : 693
+  },
+  {
+    "height" : 62,
+    "identifier" : "album-track-a01-08",
+    "width" : 842,
+    "x" : 29,
+    "y" : 749
+  },
+  {
+    "height" : 62,
+    "identifier" : "album-track-a01-06",
+    "width" : 842,
+    "x" : 29,
+    "y" : 805
+  }
+]

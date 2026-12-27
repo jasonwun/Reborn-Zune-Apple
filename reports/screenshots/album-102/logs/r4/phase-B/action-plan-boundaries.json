@@ -1,0 +1,688 @@
+[
+  {
+    "label": "1000x800",
+    "size": [
+      1000,
+      800
+    ],
+    "windowMeasured": {
+      "w": 1000,
+      "h": 800
+    },
+    "isCompactExpected": false,
+    "expectedSecondaryFont": 19,
+    "measuredShuffleInnerW": 45,
+    "measuredQueueInnerW": 84.5,
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "actions": {
+      "play": {
+        "raw": {
+          "x": 357,
+          "y": 417,
+          "w": 102.5,
+          "h": 42,
+          "bottom": 459,
+          "right": 459.5
+        },
+        "inner": {
+          "x": 360,
+          "y": 420,
+          "w": 96.5,
+          "h": 36,
+          "bottom": 456,
+          "right": 456.5
+        }
+      },
+      "shuffle": {
+        "raw": {
+          "x": 471.5,
+          "y": 417,
+          "w": 51,
+          "h": 42,
+          "bottom": 459,
+          "right": 522.5
+        },
+        "inner": {
+          "x": 474.5,
+          "y": 420,
+          "w": 45,
+          "h": 36,
+          "bottom": 456,
+          "right": 519.5
+        }
+      },
+      "queue": {
+        "raw": {
+          "x": 534.5,
+          "y": 417,
+          "w": 90.5,
+          "h": 42,
+          "bottom": 459,
+          "right": 625.0
+        },
+        "inner": {
+          "x": 537.5,
+          "y": 420,
+          "w": 84.5,
+          "h": 36,
+          "bottom": 456,
+          "right": 622.0
+        }
+      },
+      "playlist": {
+        "raw": {
+          "x": 640,
+          "y": 420,
+          "w": 100,
+          "h": 36,
+          "bottom": 456,
+          "right": 740
+        },
+        "inner": {
+          "x": 640,
+          "y": 420,
+          "w": 100,
+          "h": 36,
+          "bottom": 456,
+          "right": 740
+        }
+      }
+    },
+    "artistInnerX": 360,
+    "expectedRightColumnX": 360,
+    "firstRowInnerY": 484,
+    "fifthRowInnerBottom": 764,
+    "backInnerBottom": 148,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "label": "1279x799",
+    "size": [
+      1279,
+      799
+    ],
+    "windowMeasured": {
+      "w": 1279,
+      "h": 799
+    },
+    "isCompactExpected": true,
+    "expectedSecondaryFont": 19,
+    "measuredShuffleInnerW": 45,
+    "measuredQueueInnerW": 84.5,
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "actions": {
+      "play": {
+        "raw": {
+          "x": 205,
+          "y": 408,
+          "w": 102.5,
+          "h": 42,
+          "bottom": 450,
+          "right": 307.5
+        },
+        "inner": {
+          "x": 208,
+          "y": 411,
+          "w": 96.5,
+          "h": 36,
+          "bottom": 447,
+          "right": 304.5
+        }
+      },
+      "shuffle": {
+        "raw": {
+          "x": 319.5,
+          "y": 408,
+          "w": 51,
+          "h": 42,
+          "bottom": 450,
+          "right": 370.5
+        },
+        "inner": {
+          "x": 322.5,
+          "y": 411,
+          "w": 45,
+          "h": 36,
+          "bottom": 447,
+          "right": 367.5
+        }
+      },
+      "queue": {
+        "raw": {
+          "x": 382.5,
+          "y": 408,
+          "w": 90.5,
+          "h": 42,
+          "bottom": 450,
+          "right": 473.0
+        },
+        "inner": {
+          "x": 385.5,
+          "y": 411,
+          "w": 84.5,
+          "h": 36,
+          "bottom": 447,
+          "right": 470.0
+        }
+      },
+      "playlist": {
+        "raw": {
+          "x": 488,
+          "y": 411,
+          "w": 100,
+          "h": 36,
+          "bottom": 447,
+          "right": 588
+        },
+        "inner": {
+          "x": 488,
+          "y": 411,
+          "w": 100,
+          "h": 36,
+          "bottom": 447,
+          "right": 588
+        }
+      }
+    },
+    "artistInnerX": 208,
+    "expectedRightColumnX": 208,
+    "firstRowInnerY": 447,
+    "fifthRowInnerBottom": 727,
+    "backInnerBottom": 148,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "label": "1279x800",
+    "size": [
+      1279,
+      800
+    ],
+    "windowMeasured": {
+      "w": 1279,
+      "h": 800
+    },
+    "isCompactExpected": false,
+    "expectedSecondaryFont": 19,
+    "measuredShuffleInnerW": 45,
+    "measuredQueueInnerW": 84.5,
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "actions": {
+      "play": {
+        "raw": {
+          "x": 357,
+          "y": 417,
+          "w": 102.5,
+          "h": 42,
+          "bottom": 459,
+          "right": 459.5
+        },
+        "inner": {
+          "x": 360,
+          "y": 420,
+          "w": 96.5,
+          "h": 36,
+          "bottom": 456,
+          "right": 456.5
+        }
+      },
+      "shuffle": {
+        "raw": {
+          "x": 471.5,
+          "y": 417,
+          "w": 51,
+          "h": 42,
+          "bottom": 459,
+          "right": 522.5
+        },
+        "inner": {
+          "x": 474.5,
+          "y": 420,
+          "w": 45,
+          "h": 36,
+          "bottom": 456,
+          "right": 519.5
+        }
+      },
+      "queue": {
+        "raw": {
+          "x": 534.5,
+          "y": 417,
+          "w": 90.5,
+          "h": 42,
+          "bottom": 459,
+          "right": 625.0
+        },
+        "inner": {
+          "x": 537.5,
+          "y": 420,
+          "w": 84.5,
+          "h": 36,
+          "bottom": 456,
+          "right": 622.0
+        }
+      },
+      "playlist": {
+        "raw": {
+          "x": 640,
+          "y": 420,
+          "w": 100,
+          "h": 36,
+          "bottom": 456,
+          "right": 740
+        },
+        "inner": {
+          "x": 640,
+          "y": 420,
+          "w": 100,
+          "h": 36,
+          "bottom": 456,
+          "right": 740
+        }
+      }
+    },
+    "artistInnerX": 360,
+    "expectedRightColumnX": 360,
+    "firstRowInnerY": 484,
+    "fifthRowInnerBottom": 764,
+    "backInnerBottom": 148,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "label": "1280x799",
+    "size": [
+      1280,
+      799
+    ],
+    "windowMeasured": {
+      "w": 1280,
+      "h": 799
+    },
+    "isCompactExpected": true,
+    "expectedSecondaryFont": 21,
+    "measuredShuffleInnerW": 49.5,
+    "measuredQueueInnerW": 93.5,
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "actions": {
+      "play": {
+        "raw": {
+          "x": 221,
+          "y": 408,
+          "w": 102.5,
+          "h": 42,
+          "bottom": 450,
+          "right": 323.5
+        },
+        "inner": {
+          "x": 224,
+          "y": 411,
+          "w": 96.5,
+          "h": 36,
+          "bottom": 447,
+          "right": 320.5
+        }
+      },
+      "shuffle": {
+        "raw": {
+          "x": 335.5,
+          "y": 408,
+          "w": 55.5,
+          "h": 42,
+          "bottom": 450,
+          "right": 391.0
+        },
+        "inner": {
+          "x": 338.5,
+          "y": 411,
+          "w": 49.5,
+          "h": 36,
+          "bottom": 447,
+          "right": 388.0
+        }
+      },
+      "queue": {
+        "raw": {
+          "x": 403,
+          "y": 408,
+          "w": 99.5,
+          "h": 42,
+          "bottom": 450,
+          "right": 502.5
+        },
+        "inner": {
+          "x": 406,
+          "y": 411,
+          "w": 93.5,
+          "h": 36,
+          "bottom": 447,
+          "right": 499.5
+        }
+      },
+      "playlist": {
+        "raw": {
+          "x": 517.5,
+          "y": 411,
+          "w": 100,
+          "h": 36,
+          "bottom": 447,
+          "right": 617.5
+        },
+        "inner": {
+          "x": 517.5,
+          "y": 411,
+          "w": 100,
+          "h": 36,
+          "bottom": 447,
+          "right": 617.5
+        }
+      }
+    },
+    "artistInnerX": 224,
+    "expectedRightColumnX": 224,
+    "firstRowInnerY": 447,
+    "fifthRowInnerBottom": 727,
+    "backInnerBottom": 148,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "label": "1280x800",
+    "size": [
+      1280,
+      800
+    ],
+    "windowMeasured": {
+      "w": 1280,
+      "h": 800
+    },
+    "isCompactExpected": false,
+    "expectedSecondaryFont": 21,
+    "measuredShuffleInnerW": 49.5,
+    "measuredQueueInnerW": 93.5,
+    "expectedActionHeight": 44,
+    "expectedPlaylistWidth": 110,
+    "actions": {
+      "play": {
+        "raw": {
+          "x": 373,
+          "y": 409,
+          "w": 114,
+          "h": 50,
+          "bottom": 459,
+          "right": 487
+        },
+        "inner": {
+          "x": 376,
+          "y": 412,
+          "w": 108,
+          "h": 44,
+          "bottom": 456,
+          "right": 484
+        }
+      },
+      "shuffle": {
+        "raw": {
+          "x": 499,
+          "y": 409,
+          "w": 55.5,
+          "h": 50,
+          "bottom": 459,
+          "right": 554.5
+        },
+        "inner": {
+          "x": 502,
+          "y": 412,
+          "w": 49.5,
+          "h": 44,
+          "bottom": 456,
+          "right": 551.5
+        }
+      },
+      "queue": {
+        "raw": {
+          "x": 566.5,
+          "y": 409,
+          "w": 99.5,
+          "h": 50,
+          "bottom": 459,
+          "right": 666.0
+        },
+        "inner": {
+          "x": 569.5,
+          "y": 412,
+          "w": 93.5,
+          "h": 44,
+          "bottom": 456,
+          "right": 663.0
+        }
+      },
+      "playlist": {
+        "raw": {
+          "x": 681,
+          "y": 412,
+          "w": 110,
+          "h": 44,
+          "bottom": 456,
+          "right": 791
+        },
+        "inner": {
+          "x": 681,
+          "y": 412,
+          "w": 110,
+          "h": 44,
+          "bottom": 456,
+          "right": 791
+        }
+      }
+    },
+    "artistInnerX": 376,
+    "expectedRightColumnX": 376,
+    "firstRowInnerY": 484,
+    "fifthRowInnerBottom": 764,
+    "backInnerBottom": 148,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "label": "1440x700",
+    "size": [
+      1440,
+      700
+    ],
+    "windowMeasured": {
+      "w": 1440,
+      "h": 700
+    },
+    "isCompactExpected": true,
+    "expectedSecondaryFont": 21,
+    "measuredShuffleInnerW": 49.5,
+    "measuredQueueInnerW": 93.5,
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "actions": {
+      "play": {
+        "raw": {
+          "x": 221,
+          "y": 309,
+          "w": 102.5,
+          "h": 42,
+          "bottom": 351,
+          "right": 323.5
+        },
+        "inner": {
+          "x": 224,
+          "y": 312,
+          "w": 96.5,
+          "h": 36,
+          "bottom": 348,
+          "right": 320.5
+        }
+      },
+      "shuffle": {
+        "raw": {
+          "x": 335.5,
+          "y": 309,
+          "w": 55.5,
+          "h": 42,
+          "bottom": 351,
+          "right": 391.0
+        },
+        "inner": {
+          "x": 338.5,
+          "y": 312,
+          "w": 49.5,
+          "h": 36,
+          "bottom": 348,
+          "right": 388.0
+        }
+      },
+      "queue": {
+        "raw": {
+          "x": 403,
+          "y": 309,
+          "w": 99.5,
+          "h": 42,
+          "bottom": 351,
+          "right": 502.5
+        },
+        "inner": {
+          "x": 406,
+          "y": 312,
+          "w": 93.5,
+          "h": 36,
+          "bottom": 348,
+          "right": 499.5
+        }
+      },
+      "playlist": {
+        "raw": {
+          "x": 517.5,
+          "y": 312,
+          "w": 100,
+          "h": 36,
+          "bottom": 348,
+          "right": 617.5
+        },
+        "inner": {
+          "x": 517.5,
+          "y": 312,
+          "w": 100,
+          "h": 36,
+          "bottom": 348,
+          "right": 617.5
+        }
+      }
+    },
+    "artistInnerX": 224,
+    "expectedRightColumnX": 224,
+    "firstRowInnerY": 348,
+    "fifthRowInnerBottom": 628,
+    "backInnerBottom": 148,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "label": "1440x800",
+    "size": [
+      1440,
+      800
+    ],
+    "windowMeasured": {
+      "w": 1440,
+      "h": 800
+    },
+    "isCompactExpected": false,
+    "expectedSecondaryFont": 21,
+    "measuredShuffleInnerW": 49.5,
+    "measuredQueueInnerW": 93.5,
+    "expectedActionHeight": 44,
+    "expectedPlaylistWidth": 110,
+    "actions": {
+      "play": {
+        "raw": {
+          "x": 373,
+          "y": 409,
+          "w": 114,
+          "h": 50,
+          "bottom": 459,
+          "right": 487
+        },
+        "inner": {
+          "x": 376,
+          "y": 412,
+          "w": 108,
+          "h": 44,
+          "bottom": 456,
+          "right": 484
+        }
+      },
+      "shuffle": {
+        "raw": {
+          "x": 499,
+          "y": 409,
+          "w": 55.5,
+          "h": 50,
+          "bottom": 459,
+          "right": 554.5
+        },
+        "inner": {
+          "x": 502,
+          "y": 412,
+          "w": 49.5,
+          "h": 44,
+          "bottom": 456,
+          "right": 551.5
+        }
+      },
+      "queue": {
+        "raw": {
+          "x": 566.5,
+          "y": 409,
+          "w": 99.5,
+          "h": 50,
+          "bottom": 459,
+          "right": 666.0
+        },
+        "inner": {
+          "x": 569.5,
+          "y": 412,
+          "w": 93.5,
+          "h": 44,
+          "bottom": 456,
+          "right": 663.0
+        }
+      },
+      "playlist": {
+        "raw": {
+          "x": 681,
+          "y": 412,
+          "w": 110,
+          "h": 44,
+          "bottom": 456,
+          "right": 791
+        },
+        "inner": {
+          "x": 681,
+          "y": 412,
+          "w": 110,
+          "h": 44,
+          "bottom": 456,
+          "right": 791
+        }
+      }
+    },
+    "artistInnerX": 376,
+    "expectedRightColumnX": 376,
+    "firstRowInnerY": 484,
+    "fifthRowInnerBottom": 764,
+    "backInnerBottom": 148,
+    "errors": [],
+    "ok": true
+  }
+]

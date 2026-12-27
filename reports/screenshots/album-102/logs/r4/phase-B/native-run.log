@@ -1,0 +1,14 @@
+23:07:43 launched single isolated Demo pid=34793 frontmostBefore=99690 bundle=com.stablyai.orca
+23:07:44 PASSED AC2 native boundary 1000x800 (19/36/100)
+23:07:46 PASSED AC2 native boundary 1279x799 (19/36/100)
+23:07:46 PASSED AC2 native boundary 1279x800 (19/36/100)
+23:07:47 PASSED AC2 native boundary 1280x799 (21/36/100)
+23:07:48 PASSED AC2 native boundary 1280x800 (21/44/110)
+23:07:49 PASSED AC2 native boundary 1440x700 (21/36/100)
+23:07:50 PASSED AC2 native boundary 1440x800 (21/44/110)
+23:07:59 PASSED Three-size Artist return restores row focus and scroll at 900x600 (new on 066b505)
+23:08:09 PASSED Three-size Artist return restores row focus and scroll at 1100x700 (new on 066b505)
+23:08:18 PASSED Three-size Artist return restores row focus and scroll at 1440x900 (new on 066b505)
+23:08:26 PASSED Artist row modifier multi-select and Artist title Shift+F10 menu regression
+23:08:33 PASSED Playlist multi-select and Option+Down keyboard reorder regression (drag not retried)
+23:08:33 UNVERIFIED Playlist native drag-to-reorder regression :: {"reason": "Retained from prior rounds: two synthetic HID drag strategies already failed to trigger SwiftUI .draggable and stopped per standards; task explicitly forbids repeating ineffective drag strategies. Unit drop/move tests green and keyboard Option+Down verified above."}

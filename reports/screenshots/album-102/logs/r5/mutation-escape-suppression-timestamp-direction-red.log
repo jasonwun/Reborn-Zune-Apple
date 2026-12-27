@@ -1,0 +1,29 @@
+Product base SHA: cd0cf3bd119fa05a33ffd885eb7fbce1e2d73c6b
+Mutation: escape-suppression-timestamp-direction — revert shouldSuppressEscape to post-dismissal window (swallows second Esc / misses stale Esc)
+Exit: 1 timedOut=False
+
+Test Suite 'Selected tests' started at 2026-12-26 21:39:09.923.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-26 21:39:09.924.
+Test Suite 'Wave2ShortcutTests' started at 2026-12-26 21:39:09.924.
+Test Case '-[RebornZuneCoreTests.Wave2ShortcutTests testDismissedAlbumMenuSuppressesOnlyStaleEscapeNotLaterSecondEscape]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/Wave2ShortcutTests.swift:134: error: -[RebornZuneCoreTests.Wave2ShortcutTests testDismissedAlbumMenuSuppressesOnlyStaleEscapeNotLaterSecondEscape] : XCTAssertTrue failed - an Esc event generated before menu dismissal is stale and suppressed
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/Wave2ShortcutTests.swift:142: error: -[RebornZuneCoreTests.Wave2ShortcutTests testDismissedAlbumMenuSuppressesOnlyStaleEscapeNotLaterSecondEscape] : XCTAssertFalse failed - a fresh second Esc pressed 50ms after menu closed is not swallowed
+Test Case '-[RebornZuneCoreTests.Wave2ShortcutTests testDismissedAlbumMenuSuppressesOnlyStaleEscapeNotLaterSecondEscape]' failed (0.218 seconds).
+Test Suite 'Wave2ShortcutTests' failed at 2026-12-26 21:39:10.142.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.218 (0.218) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-26 21:39:10.142.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.218 (0.218) seconds
+Test Suite 'Selected tests' failed at 2026-12-26 21:39:10.142.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.218 (0.219) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)
+Building for debugging...
+[5 / 19] RebornZuneCore_RebornZuneCore
+[15 / 30] RebornZuneCore_RebornZuneCore
+[19 / 32] RebornZuneCore
+[21 / 34] RebornZuneCore
+[33 / 38] RebornZuneCore-product
+[33 / 38] RebornZuneCoreTests-product
+[35 / 40] RebornZuneCoreTests-product
+[42 / 43] RebornZuneCoreTests-product
+Build complete! (4.32 sec)

@@ -1,0 +1,1587 @@
+{
+  "checksVersion": "album-102-r7",
+  "inputKind": "CDP trusted keyboard/mouse input events plus DOM/CSS read-back and Accessibility.getFullAXTree; headless Chrome, no physical hardware input",
+  "passed": 49,
+  "failed": 7,
+  "focusReturnRecords": [
+    {
+      "entry": "shift+F10-title",
+      "menuOpened": true,
+      "fullKeyDownAndKeyUpSent": true,
+      "arrowMovedToIndex": 1,
+      "closedByEsc": true,
+      "closedByTimeoutOrFallback": false,
+      "focusAfterEsc": {
+        "open": false,
+        "items": [],
+        "disabled": [],
+        "activeDisabled": false,
+        "activeText": "Salt Lines",
+        "activeIsRow": false,
+        "activeTag": "title ell",
+        "activeRow": 1,
+        "routeP": "album"
+      },
+      "ok": true
+    },
+    {
+      "entry": "shift+F10-options",
+      "menuOpened": true,
+      "fullKeyDownAndKeyUpSent": true,
+      "closedByEsc": true,
+      "closedByTimeoutOrFallback": false,
+      "focusAfterEsc": {
+        "open": false,
+        "items": [],
+        "disabled": [],
+        "activeDisabled": false,
+        "activeText": "options",
+        "activeIsRow": false,
+        "activeTag": "rowAction",
+        "activeRow": 2,
+        "routeP": "album"
+      },
+      "ok": true
+    },
+    {
+      "entry": "right-click-title",
+      "menuOpened": true,
+      "closedByEsc": true,
+      "closedByTimeoutOrFallback": false,
+      "focusAfterEsc": {
+        "open": false,
+        "items": [],
+        "disabled": [],
+        "activeDisabled": false,
+        "activeText": "Salt Lines",
+        "activeIsRow": false,
+        "activeTag": "title ell",
+        "activeRow": 1,
+        "routeP": "album"
+      },
+      "ok": true
+    },
+    {
+      "entry": "right-click-blank",
+      "menuOpened": true,
+      "closedByEsc": true,
+      "closedByTimeoutOrFallback": false,
+      "focusAfterEsc": {
+        "open": false,
+        "items": [],
+        "disabled": [],
+        "activeDisabled": false,
+        "activeText": "Salt Lines",
+        "activeIsRow": false,
+        "activeTag": "title ell",
+        "activeRow": 1,
+        "routeP": "album"
+      },
+      "ok": true
+    },
+    {
+      "entry": "right-click-options",
+      "menuOpened": true,
+      "closedByEsc": true,
+      "closedByTimeoutOrFallback": false,
+      "focusAfterEsc": {
+        "open": false,
+        "items": [],
+        "disabled": [],
+        "activeDisabled": false,
+        "activeText": "options",
+        "activeIsRow": false,
+        "activeTag": "rowAction",
+        "activeRow": 1,
+        "routeP": "album"
+      },
+      "ok": true
+    },
+    {
+      "entry": "shift+F10-real-song-row",
+      "menuOpened": true,
+      "fullKeyDownAndKeyUpSent": true,
+      "closedByEsc": true,
+      "closedByTimeoutOrFallback": false,
+      "focusAfterEsc": {
+        "isSameRowEl": true,
+        "activeIsRow": true,
+        "row": 2,
+        "tid": 2,
+        "current": 0,
+        "plays": 0,
+        "routeP": "album"
+      },
+      "afterReturn": {
+        "current": 2,
+        "plays": 1,
+        "playing": true
+      },
+      "ok": true
+    },
+    {
+      "entry": "right-click-title-return-after-esc",
+      "menuOpened": true,
+      "closedByEsc": true,
+      "closedByTimeoutOrFallback": false,
+      "focusAfterEsc": {
+        "open": false,
+        "items": [],
+        "disabled": [],
+        "activeDisabled": false,
+        "activeText": "Kelp Forest Choir",
+        "activeIsRow": false,
+        "activeTag": "title ell",
+        "activeRow": 3,
+        "routeP": "album"
+      },
+      "afterReturn": {
+        "current": 3,
+        "plays": 1
+      },
+      "ok": true
+    }
+  ],
+  "multiSelectRecords": [
+    {
+      "modifiers": "Command (metaKey)",
+      "sequence": [
+        "Command-click title row 0",
+        "Command-click title row 2"
+      ],
+      "size": 2,
+      "selectedRows": [
+        0,
+        2
+      ],
+      "selAnchor": null,
+      "has0": true,
+      "has2": true,
+      "marks": [
+        0,
+        2
+      ],
+      "plays": 0
+    },
+    {
+      "modifiers": "Shift (shiftKey) after body click anchor row 1",
+      "sequence": [
+        "body click row 1 (anchor)",
+        "Shift-click title row 4"
+      ],
+      "size": 4,
+      "selectedRows": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "selAnchor": 1,
+      "marks": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "allRange": true,
+      "plays": 0
+    }
+  ],
+  "menuAndMissingRecords": [
+    {
+      "kind": "arrow-return-sequence",
+      "startIdx": 0,
+      "idxAfterDown1": 1,
+      "idxAfterDown2": 2,
+      "idxAfterUp": 1,
+      "expectedCode": "front",
+      "calls": [
+        "front"
+      ],
+      "closed": true,
+      "ok": true
+    },
+    {
+      "kind": "artist-non-album-options-and-return",
+      "nonAlbumOpt": {
+        "fs": 18,
+        "h": 36,
+        "w": 83.99995422363281,
+        "color": "rgb(226, 223, 220)",
+        "sc": 1.7777777777777777,
+        "rowCount": 18
+      },
+      "styleScopedOK": true,
+      "afterEsc": {
+        "isSameRowEl": true,
+        "row": 1,
+        "tid": 1,
+        "visibleAtRow": 1
+      },
+      "afterEnter": {
+        "current": 1,
+        "plays": 1
+      },
+      "artistParityOK": true,
+      "ok": true
+    },
+    {
+      "kind": "missing-track-safety",
+      "tid": 2,
+      "neverPlaysMissing": true,
+      "disabledExact": true,
+      "navSkipsDisabled": true,
+      "disabledClickSafe": true,
+      "ok": true
+    },
+    {
+      "kind": "queue-missing-pending-matrix",
+      "firstOK": false,
+      "midOrderOK": true,
+      "midShuffleOK": true,
+      "addNonInterrupt": false,
+      "playNextOK": true,
+      "onDemandOK": true,
+      "allMissingOK": false,
+      "pendingBulkOK": false,
+      "pendingMenuOK": false,
+      "pendingDeferredOK": false,
+      "supersedeOK": true,
+      "nextSkipOK": false,
+      "ok": false
+    }
+  ],
+  "titleTypographyRecords": [
+    {
+      "name": "CJK title break chooses balanced optimal cut and never leaves single-character tail",
+      "ok": true,
+      "detail": {
+        "lines": [
+          "潮汐与灯塔之间的漫长夏天和",
+          "海边来信在港口尽头缓缓落下"
+        ]
+      }
+    },
+    {
+      "name": "Korean is treated as CJK with weight-300 break rule and Hangul in isCJKText",
+      "ok": true,
+      "detail": {
+        "koreanIsCJK": true,
+        "koreanLines": [
+          "한국어 앨범 제목",
+          "긴 이름 테스트"
+        ]
+      }
+    },
+    {
+      "name": "Latin title breaks only at spaces without mid-word split",
+      "ok": true,
+      "detail": {
+        "latinLines": [
+          "the unbearable lightness",
+          "of being awake at dawn"
+        ]
+      }
+    },
+    {
+      "name": "Multi-bracket edition split keeps original casing joined by separator",
+      "ok": true,
+      "detail": {
+        "split": {
+          "main": "Low Tide Atlas",
+          "edition": "Deluxe Edition · 2024 Remaster"
+        }
+      }
+    },
+    {
+      "name": "Rendered album title uses rule font weight (300 <=64/104, 200 above, CJK 300)",
+      "ok": true,
+      "detail": [
+        {
+          "size": 44,
+          "fw": 300,
+          "expected": 300
+        },
+        {
+          "size": 80,
+          "fw": 300,
+          "expected": 300
+        },
+        {
+          "size": 80,
+          "fw": 300,
+          "expected": 300
+        }
+      ]
+    },
+    {
+      "name": "Rendered second title line uses onArt.55 secondary color while first line stays ink",
+      "ok": true,
+      "detail": [
+        {
+          "lines": 2,
+          "c0": "rgb(244, 241, 236)",
+          "c1": "rgba(244, 241, 236, 0.55)"
+        },
+        {
+          "lines": 2,
+          "c0": "rgb(244, 241, 236)",
+          "c1": "rgba(244, 241, 236, 0.55)"
+        },
+        {
+          "lines": 2,
+          "c0": "rgb(244, 241, 236)",
+          "c1": "rgba(244, 241, 236, 0.55)"
+        }
+      ]
+    },
+    {
+      "name": "Standalone/inline edition elements carry original-case full edition title/aria-label while display stays lowercase",
+      "ok": true,
+      "detail": [
+        {
+          "edTitle": null,
+          "edAria": null,
+          "edText": null,
+          "iedTitle": null,
+          "iedAria": null
+        },
+        {
+          "edTitle": "Deluxe Edition · 2024 Remaster",
+          "edAria": "Deluxe Edition · 2024 Remaster",
+          "edText": "deluxe edition · 2024 remaster",
+          "iedTitle": null,
+          "iedAria": null
+        },
+        {
+          "edTitle": "Deluxe Edition · 2024 Remaster",
+          "edAria": "Deluxe Edition · 2024 Remaster",
+          "edText": "deluxe edition · 2024 remaster",
+          "iedTitle": null,
+          "iedAria": null
+        }
+      ]
+    },
+    {
+      "name": "Accessibility tree exposes full title label and separate edition element/label",
+      "ok": true,
+      "detail": {
+        "hasTitleLabel": true,
+        "hasEditionLabel": true,
+        "sampleMatches": [
+          "Low Tide Atlas (Deluxe Edition) [2024 Remaster]",
+          "Deluxe Edition · 2024 Remaster",
+          "deluxe edition · 2024 remaster",
+          "deluxe edition · 2024 remaster"
+        ]
+      }
+    }
+  ],
+  "results": [
+    {
+      "name": "layout 900x600",
+      "ok": true,
+      "detail": {
+        "rowHeights": [
+          56.000009536743164,
+          55.99999237060547,
+          55.99999237060547,
+          56.00002670288086,
+          55.99999237060547,
+          56.00002670288086,
+          55.99999237060547,
+          55.99999237060547,
+          55.99999237060547,
+          55.99999237060547
+        ],
+        "titleFs": 24,
+        "titleLh": "26px",
+        "titleW": 77.8593692779541,
+        "rowOpt": {
+          "fs": 19,
+          "w": 83.99995422363281,
+          "h": 56.000009536743164,
+          "color": "rgb(189, 184, 177)",
+          "sw": 84,
+          "cw": 84
+        },
+        "ops": [
+          [
+            "play album",
+            17,
+            36,
+            99.7
+          ],
+          [
+            "shuffle",
+            19,
+            36,
+            44.7
+          ],
+          [
+            "add to queue",
+            19,
+            36,
+            84.2
+          ],
+          [
+            "add to playlist",
+            19,
+            36,
+            100
+          ]
+        ],
+        "fifthBottom": 528,
+        "mpTop": 528
+      }
+    },
+    {
+      "name": "layout 1000x800",
+      "ok": true,
+      "detail": {
+        "rowHeights": [
+          55.99998474121094,
+          56.000022888183594,
+          56.000022888183594,
+          55.99998474121094,
+          55.99998474121094,
+          55.99998474121094,
+          55.99998474121094,
+          56.00006103515625,
+          55.99998474121094,
+          55.99998474121094
+        ],
+        "titleFs": 24,
+        "titleLh": "26px",
+        "titleW": 77.85937309265137,
+        "rowOpt": {
+          "fs": 19,
+          "w": 84.00001525878906,
+          "h": 55.99998474121094,
+          "color": "rgb(189, 184, 177)",
+          "sw": 84,
+          "cw": 84
+        },
+        "ops": [
+          [
+            "play album",
+            17,
+            36.000022888183594,
+            99.7
+          ],
+          [
+            "shuffle",
+            19,
+            36.000022888183594,
+            44.7
+          ],
+          [
+            "add to queue",
+            19,
+            36.000022888183594,
+            84.2
+          ],
+          [
+            "add to playlist",
+            19,
+            36.000022888183594,
+            100
+          ]
+        ],
+        "fifthBottom": 764,
+        "mpTop": 728
+      }
+    },
+    {
+      "name": "layout 1279x799",
+      "ok": true,
+      "detail": {
+        "rowHeights": [
+          56.000018882752904,
+          56.000018882752904,
+          55.99997009277116,
+          56.000018882752904,
+          56.000018882752904,
+          55.99997009277116,
+          56.000018882752904,
+          55.99997009277116,
+          56.00006767273465,
+          55.99997009277116
+        ],
+        "titleFs": 24,
+        "titleLh": "26px",
+        "titleW": 77.85937001109085,
+        "rowOpt": {
+          "fs": 19,
+          "w": 84.00005271912023,
+          "h": 56.000018882752904,
+          "color": "rgb(189, 184, 177)",
+          "sw": 84,
+          "cw": 84
+        },
+        "ops": [
+          [
+            "play album",
+            17,
+            35.999980773924314,
+            99.7
+          ],
+          [
+            "shuffle",
+            19,
+            35.999980773924314,
+            44.7
+          ],
+          [
+            "add to queue",
+            19,
+            35.999980773924314,
+            84.2
+          ],
+          [
+            "add to playlist",
+            19,
+            35.999980773924314,
+            100
+          ]
+        ],
+        "fifthBottom": 727,
+        "mpTop": 727
+      }
+    },
+    {
+      "name": "layout 1279x800",
+      "ok": true,
+      "detail": {
+        "rowHeights": [
+          55.99997009277116,
+          56.000018882752904,
+          56.000018882752904,
+          55.99997009277116,
+          56.000018882752904,
+          56.000018882752904,
+          55.99997009277116,
+          55.99997009277116,
+          56.00006767273465,
+          55.99997009277116
+        ],
+        "titleFs": 24,
+        "titleLh": "26px",
+        "titleW": 77.85937001109085,
+        "rowOpt": {
+          "fs": 19,
+          "w": 84.00005271912023,
+          "h": 55.99997009277116,
+          "color": "rgb(189, 184, 177)",
+          "sw": 84,
+          "cw": 84
+        },
+        "ops": [
+          [
+            "play album",
+            17,
+            35.999980773924314,
+            99.7
+          ],
+          [
+            "shuffle",
+            19,
+            35.999980773924314,
+            44.7
+          ],
+          [
+            "add to queue",
+            19,
+            35.999980773924314,
+            84.2
+          ],
+          [
+            "add to playlist",
+            19,
+            35.999980773924314,
+            100
+          ]
+        ],
+        "fifthBottom": 764,
+        "mpTop": 728
+      }
+    },
+    {
+      "name": "layout 1280x799",
+      "ok": true,
+      "detail": {
+        "rowHeights": [
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56
+        ],
+        "titleFs": 24,
+        "titleLh": "26px",
+        "titleW": 77.859375,
+        "rowOpt": {
+          "fs": 21,
+          "w": 84,
+          "h": 56,
+          "color": "rgb(189, 184, 177)",
+          "sw": 84,
+          "cw": 84
+        },
+        "ops": [
+          [
+            "play album",
+            17,
+            36,
+            99.7
+          ],
+          [
+            "shuffle",
+            21,
+            36,
+            49.4
+          ],
+          [
+            "add to queue",
+            21,
+            36,
+            93.1
+          ],
+          [
+            "add to playlist",
+            21,
+            36,
+            100
+          ]
+        ],
+        "fifthBottom": 727,
+        "mpTop": 727
+      }
+    },
+    {
+      "name": "layout 1440x700",
+      "ok": true,
+      "detail": {
+        "rowHeights": [
+          56.00000183105454,
+          56.00000183105454,
+          56.00000183105454,
+          56.00000183105454,
+          56.00000183105454,
+          56.00000183105454,
+          56.00000183105454,
+          55.999946899418106,
+          56.00000183105454,
+          56.00000183105454
+        ],
+        "titleFs": 24,
+        "titleLh": "26px",
+        "titleW": 77.85937363743791,
+        "rowOpt": {
+          "fs": 21,
+          "w": 84.00003021240003,
+          "h": 56.00000183105454,
+          "color": "rgb(189, 184, 177)",
+          "sw": 84,
+          "cw": 84
+        },
+        "ops": [
+          [
+            "play album",
+            17,
+            35.99999725341817,
+            99.7
+          ],
+          [
+            "shuffle",
+            21,
+            35.99999725341817,
+            49.4
+          ],
+          [
+            "add to queue",
+            21,
+            35.99999725341817,
+            93.1
+          ],
+          [
+            "add to playlist",
+            21,
+            35.99999725341817,
+            100
+          ]
+        ],
+        "fifthBottom": 628,
+        "mpTop": 628
+      }
+    },
+    {
+      "name": "layout 1280x800",
+      "ok": true,
+      "detail": {
+        "rowHeights": [
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56
+        ],
+        "titleFs": 24,
+        "titleLh": "26px",
+        "titleW": 77.859375,
+        "rowOpt": {
+          "fs": 21,
+          "w": 84,
+          "h": 56,
+          "color": "rgb(189, 184, 177)",
+          "sw": 84,
+          "cw": 84
+        },
+        "ops": [
+          [
+            "play album",
+            18,
+            44,
+            111.6
+          ],
+          [
+            "shuffle",
+            21,
+            44,
+            49.4
+          ],
+          [
+            "add to queue",
+            21,
+            44,
+            93.1
+          ],
+          [
+            "add to playlist",
+            21,
+            44,
+            110
+          ]
+        ],
+        "fifthBottom": 764,
+        "mpTop": 728
+      }
+    },
+    {
+      "name": "layout 1440x800",
+      "ok": true,
+      "detail": {
+        "rowHeights": [
+          55.999946899418106,
+          56.00000183105454,
+          56.00000183105454,
+          56.00000183105454,
+          56.00000183105454,
+          56.00000183105454,
+          56.00000183105454,
+          56.000056762690974,
+          55.999946899418106,
+          55.999946899418106
+        ],
+        "titleFs": 24,
+        "titleLh": "26px",
+        "titleW": 77.85937363743791,
+        "rowOpt": {
+          "fs": 21,
+          "w": 84.00003021240003,
+          "h": 55.999946899418106,
+          "color": "rgb(189, 184, 177)",
+          "sw": 84,
+          "cw": 84
+        },
+        "ops": [
+          [
+            "play album",
+            18,
+            43.99999359130908,
+            111.6
+          ],
+          [
+            "shuffle",
+            21,
+            43.99999359130908,
+            49.4
+          ],
+          [
+            "add to queue",
+            21,
+            43.99999359130908,
+            93.1
+          ],
+          [
+            "add to playlist",
+            21,
+            43.99999359130908,
+            110
+          ]
+        ],
+        "fifthBottom": 764,
+        "mpTop": 728
+      }
+    },
+    {
+      "name": "snum single click selects only (0 play)",
+      "ok": true,
+      "detail": {
+        "sel": 1,
+        "plays": 0,
+        "playing": false,
+        "mark": true
+      }
+    },
+    {
+      "name": "snum double click plays exactly once",
+      "ok": true,
+      "detail": {
+        "sel": 1,
+        "plays": 1,
+        "playing": true
+      }
+    },
+    {
+      "name": "title single click inside text plays once",
+      "ok": true,
+      "detail": {
+        "sel": 1,
+        "plays": 1,
+        "playing": true
+      }
+    },
+    {
+      "name": "row right blank click selects only, 0 play",
+      "ok": true,
+      "detail": {
+        "sel": 2,
+        "plays": 0,
+        "playing": false
+      }
+    },
+    {
+      "name": "title double click plays exactly once",
+      "ok": true,
+      "detail": {
+        "sel": 1,
+        "plays": 1,
+        "playing": true
+      }
+    },
+    {
+      "name": "row body double click plays exactly once",
+      "ok": true,
+      "detail": {
+        "sel": 2,
+        "plays": 1,
+        "playing": true
+      }
+    },
+    {
+      "name": "modifier (meta) click on title selects only, 0 play",
+      "ok": true,
+      "detail": {
+        "sel": 1,
+        "plays": 0,
+        "playing": false,
+        "mark": true
+      }
+    },
+    {
+      "name": "modifier (shift) click on title selects only, 0 play",
+      "ok": true,
+      "detail": {
+        "sel": 1,
+        "plays": 0,
+        "playing": false,
+        "mark": true
+      }
+    },
+    {
+      "name": "Album context menu has exact 5 items without playlist removal or go to album",
+      "ok": true,
+      "detail": {
+        "opened": true,
+        "before": {
+          "open": true,
+          "items": [
+            "play now",
+            "play next",
+            "add to queue",
+            "add to playlist",
+            "go to artist"
+          ],
+          "disabled": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "activeDisabled": false,
+          "activeText": "play now",
+          "activeIsRow": false,
+          "activeTag": "option",
+          "activeRow": null,
+          "routeP": "album"
+        }
+      }
+    },
+    {
+      "name": "Menu ArrowDown moves focus among menuitems",
+      "ok": true,
+      "detail": {
+        "afterArrow": 1
+      }
+    },
+    {
+      "name": "Shift+F10 on title + ArrowDown + Esc closes menu and restores exact title focus without leaving Album",
+      "ok": true,
+      "detail": {
+        "after": {
+          "open": false,
+          "items": [],
+          "disabled": [],
+          "activeDisabled": false,
+          "activeText": "Salt Lines",
+          "activeIsRow": false,
+          "activeTag": "title ell",
+          "activeRow": 1,
+          "routeP": "album"
+        },
+        "dismissalMode": "Escape key via CDP; no programmatic dismiss/cancelTracking fallback"
+      }
+    },
+    {
+      "name": "Shift+F10 on options + Esc restores options button focus",
+      "ok": true,
+      "detail": {
+        "after": {
+          "open": false,
+          "items": [],
+          "disabled": [],
+          "activeDisabled": false,
+          "activeText": "options",
+          "activeIsRow": false,
+          "activeTag": "rowAction",
+          "activeRow": 2,
+          "routeP": "album"
+        },
+        "dismissalMode": "Escape key via CDP; no programmatic dismiss/cancelTracking fallback"
+      }
+    },
+    {
+      "name": "Right-click on title opens menu and Esc restores expected focus origin",
+      "ok": true,
+      "detail": {
+        "opened": true,
+        "closed": true,
+        "after": {
+          "open": false,
+          "items": [],
+          "disabled": [],
+          "activeDisabled": false,
+          "activeText": "Salt Lines",
+          "activeIsRow": false,
+          "activeTag": "title ell",
+          "activeRow": 1,
+          "routeP": "album"
+        },
+        "dismissalMode": "Escape key via CDP; no programmatic dismiss/cancelTracking fallback"
+      }
+    },
+    {
+      "name": "Right-click on blank opens menu and Esc restores expected focus origin",
+      "ok": true,
+      "detail": {
+        "opened": true,
+        "closed": true,
+        "after": {
+          "open": false,
+          "items": [],
+          "disabled": [],
+          "activeDisabled": false,
+          "activeText": "Salt Lines",
+          "activeIsRow": false,
+          "activeTag": "title ell",
+          "activeRow": 1,
+          "routeP": "album"
+        },
+        "dismissalMode": "Escape key via CDP; no programmatic dismiss/cancelTracking fallback"
+      }
+    },
+    {
+      "name": "Right-click on options opens menu and Esc restores expected focus origin",
+      "ok": true,
+      "detail": {
+        "opened": true,
+        "closed": true,
+        "after": {
+          "open": false,
+          "items": [],
+          "disabled": [],
+          "activeDisabled": false,
+          "activeText": "options",
+          "activeIsRow": false,
+          "activeTag": "rowAction",
+          "activeRow": 1,
+          "routeP": "album"
+        },
+        "dismissalMode": "Escape key via CDP; no programmatic dismiss/cancelTracking fallback"
+      }
+    },
+    {
+      "name": "Return on focused menu item (play now) executes action once and closes menu",
+      "ok": true,
+      "detail": {
+        "playsBefore": 0,
+        "playsAfter": 1,
+        "opened": true,
+        "closed": true
+      }
+    },
+    {
+      "name": "Full ArrowDown/ArrowUp keyDown+keyUp moves highlight by exact steps",
+      "ok": true,
+      "detail": {
+        "startIdx": 0,
+        "idxAfterDown1": 1,
+        "idxAfterDown2": 2,
+        "idxAfterUp": 1
+      }
+    },
+    {
+      "name": "Menu Return keyDown+keyUp after arrows executes exact highlighted action once (no row side-effect)",
+      "ok": true,
+      "detail": {
+        "closed": true,
+        "calls": [
+          "front"
+        ],
+        "expectedCode": "front"
+      }
+    },
+    {
+      "name": "Shift+F10 on real focused .song row + Esc restores focus to the row element itself (not child div/options)",
+      "ok": true,
+      "detail": {
+        "preActive": true,
+        "opened": true,
+        "closed": true,
+        "afterEsc": {
+          "isSameRowEl": true,
+          "activeIsRow": true,
+          "row": 2,
+          "tid": 2,
+          "current": 0,
+          "plays": 0,
+          "routeP": "album"
+        }
+      }
+    },
+    {
+      "name": "After row-menu Esc, Return keyDown+keyUp plays the focused row (not stale selected=0) exactly once",
+      "ok": true,
+      "detail": {
+        "staleSelectedBefore": 0,
+        "rowIdx": 2,
+        "expectedTrackId": 2,
+        "afterEnter": {
+          "current": 2,
+          "plays": 1,
+          "playing": true
+        }
+      }
+    },
+    {
+      "name": "Right-click row title menu + Esc restores title focus and subsequent Return plays that row once",
+      "ok": true,
+      "detail": {
+        "opened": true,
+        "closed": true,
+        "afterEsc": {
+          "open": false,
+          "items": [],
+          "disabled": [],
+          "activeDisabled": false,
+          "activeText": "Kelp Forest Choir",
+          "activeIsRow": false,
+          "activeTag": "title ell",
+          "activeRow": 3,
+          "routeP": "album"
+        },
+        "expectedTid": 3,
+        "afterEnter": {
+          "current": 3,
+          "plays": 1
+        }
+      }
+    },
+    {
+      "name": "Row options style (19/21pt, #BDB8B1, 84x56) is scoped to Album rows; non-Album rows keep 18pt/36px style",
+      "ok": true,
+      "detail": {
+        "onArtist": true,
+        "nonAlbumOpt": {
+          "fs": 18,
+          "h": 36,
+          "w": 83.99995422363281,
+          "color": "rgb(226, 223, 220)",
+          "sc": 1.7777777777777777,
+          "rowCount": 18
+        }
+      }
+    },
+    {
+      "name": "Artist non-simple row Shift+F10 Esc restores row focus and Return plays exact row track",
+      "ok": true,
+      "detail": {
+        "opened": true,
+        "closed": true,
+        "afterEsc": {
+          "isSameRowEl": true,
+          "row": 1,
+          "tid": 1,
+          "visibleAtRow": 1
+        },
+        "afterEnter": {
+          "current": 1,
+          "plays": 1
+        }
+      }
+    },
+    {
+      "name": "Missing track row shows MISSING and title click / Return never start playback",
+      "ok": true,
+      "detail": {
+        "rowMarked": true,
+        "afterTitleClick": {
+          "playing": false,
+          "plays": 0,
+          "current": 1
+        },
+        "afterEnter": {
+          "playing": false,
+          "plays": 0,
+          "current": 1
+        },
+        "tid": 2
+      }
+    },
+    {
+      "name": "Missing track menu disables Play Now/Next/Add to Queue only and arrow navigation skips disabled items and focuses enabled first item",
+      "ok": true,
+      "detail": {
+        "menuOpened": true,
+        "disabledExact": true,
+        "beforeNav": {
+          "disabled": [
+            true,
+            true,
+            true,
+            false,
+            false
+          ],
+          "activeText": "add to playlist"
+        },
+        "afterUp": "go to artist",
+        "afterDown": "add to playlist"
+      }
+    },
+    {
+      "name": "Mouse-click on disabled Play Now menu item never plays missing track",
+      "ok": true,
+      "detail": {
+        "playing": false,
+        "plays": 0,
+        "current": 1,
+        "open": true
+      }
+    },
+    {
+      "name": "First track missing: Play Album starts first available track and preserves exact available queue order",
+      "ok": false,
+      "detail": {
+        "expFirstMissing": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "stFirst": {
+          "current": 1,
+          "playing": false,
+          "q": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "ordered": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "pendingPlayId": null
+        }
+      }
+    },
+    {
+      "name": "Middle track missing: Play Album keeps exact available order and Shuffle excludes missing tracks",
+      "ok": true,
+      "detail": {
+        "midOrderOK": true,
+        "midShuffleOK": true,
+        "expMidMissing": [
+          0,
+          1,
+          3,
+          4,
+          5,
+          6
+        ],
+        "stMid": [
+          0,
+          1,
+          3,
+          4,
+          5,
+          6
+        ],
+        "stShuffle": [
+          6,
+          1,
+          5,
+          7,
+          8,
+          9
+        ]
+      }
+    },
+    {
+      "name": "Header Add to Queue filters missing/pending, keeps appended order and never interrupts current playback",
+      "ok": false,
+      "detail": {
+        "beforeCurrent": 4,
+        "afterCurrent": 4,
+        "beforeAddPlaying": true,
+        "afterAddPlaying": true,
+        "beforeQLen": 4,
+        "afterQLen": 14,
+        "actualAppended": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "expectedAppended": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "beforeQ": [
+          5,
+          6,
+          7,
+          8
+        ],
+        "missing9": 9,
+        "hasMissing9InQ": true
+      }
+    },
+    {
+      "name": "Context-menu Play Next inserts track right after current without interrupting current playback",
+      "ok": true,
+      "detail": {
+        "openedShift": true,
+        "current": 4,
+        "q0": 5,
+        "expectedQ0": 5
+      }
+    },
+    {
+      "name": "Context-menu Play Now plays explicit requested track once (on-demand parity)",
+      "ok": true,
+      "detail": {
+        "openedPN": true,
+        "current": 5,
+        "expected": 5,
+        "playing": true
+      }
+    },
+    {
+      "name": "All tracks missing: Play Album / Shuffle / Add to Queue never start playback or change queue/order",
+      "ok": false,
+      "detail": {
+        "pre": {
+          "current": 5,
+          "qlen": 15
+        },
+        "post": {
+          "current": 5,
+          "playing": false,
+          "qlen": 25
+        }
+      }
+    },
+    {
+      "name": "Pending track excluded from immediate bulk Play Album queue while other available tracks keep order",
+      "ok": false,
+      "detail": {
+        "ordered": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "expected": [
+          0,
+          2,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "name": "Pending track menu disables unsafe playback items and keeps metadata items enabled (native parity)",
+      "ok": false,
+      "detail": {
+        "disabled": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      }
+    },
+    {
+      "name": "Pending title click records deferred intent without immediate play and plays exact track once resolved available",
+      "ok": false,
+      "detail": {
+        "pendingPlayIdAtClick": null,
+        "resolvedCurrent": 1,
+        "expected": 1
+      }
+    },
+    {
+      "name": "Superseded pending intent cancelled by later playback and late resolution never hijacks current track (prototype)",
+      "ok": true,
+      "detail": {
+        "beforeLate": 4,
+        "afterLate": 4,
+        "expected": 4
+      }
+    },
+    {
+      "name": "next() never advances into a missing queue item and preserves next available track order",
+      "ok": false,
+      "detail": {
+        "current": 7,
+        "expected": 8
+      }
+    },
+    {
+      "name": "Command-click on two titles accumulates 2 selected rows with 0 playback",
+      "ok": true,
+      "detail": {
+        "size": 2,
+        "selectedRows": [
+          0,
+          2
+        ],
+        "selAnchor": null,
+        "has0": true,
+        "has2": true,
+        "marks": [
+          0,
+          2
+        ],
+        "plays": 0
+      }
+    },
+    {
+      "name": "Shift-click on title selects range from anchor with 0 playback",
+      "ok": true,
+      "detail": {
+        "size": 4,
+        "selectedRows": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "selAnchor": 1,
+        "marks": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "allRange": true,
+        "plays": 0
+      }
+    },
+    {
+      "name": "Option-click on title is not select-only (native Command/Shift rule)",
+      "ok": true,
+      "detail": {
+        "plays": 1,
+        "size": 1
+      }
+    },
+    {
+      "name": "CJK title break chooses balanced optimal cut and never leaves single-character tail",
+      "ok": true,
+      "detail": {
+        "lines": [
+          "潮汐与灯塔之间的漫长夏天和",
+          "海边来信在港口尽头缓缓落下"
+        ]
+      }
+    },
+    {
+      "name": "Korean is treated as CJK with weight-300 break rule and Hangul in isCJKText",
+      "ok": true,
+      "detail": {
+        "koreanIsCJK": true,
+        "koreanLines": [
+          "한국어 앨범 제목",
+          "긴 이름 테스트"
+        ]
+      }
+    },
+    {
+      "name": "Latin title breaks only at spaces without mid-word split",
+      "ok": true,
+      "detail": {
+        "latinLines": [
+          "the unbearable lightness",
+          "of being awake at dawn"
+        ]
+      }
+    },
+    {
+      "name": "Multi-bracket edition split keeps original casing joined by separator",
+      "ok": true,
+      "detail": {
+        "split": {
+          "main": "Low Tide Atlas",
+          "edition": "Deluxe Edition · 2024 Remaster"
+        }
+      }
+    },
+    {
+      "name": "Rendered album title uses rule font weight (300 <=64/104, 200 above, CJK 300)",
+      "ok": true,
+      "detail": [
+        {
+          "size": 44,
+          "fw": 300,
+          "expected": 300
+        },
+        {
+          "size": 80,
+          "fw": 300,
+          "expected": 300
+        },
+        {
+          "size": 80,
+          "fw": 300,
+          "expected": 300
+        }
+      ]
+    },
+    {
+      "name": "Rendered second title line uses onArt.55 secondary color while first line stays ink",
+      "ok": true,
+      "detail": [
+        {
+          "lines": 2,
+          "c0": "rgb(244, 241, 236)",
+          "c1": "rgba(244, 241, 236, 0.55)"
+        },
+        {
+          "lines": 2,
+          "c0": "rgb(244, 241, 236)",
+          "c1": "rgba(244, 241, 236, 0.55)"
+        },
+        {
+          "lines": 2,
+          "c0": "rgb(244, 241, 236)",
+          "c1": "rgba(244, 241, 236, 0.55)"
+        }
+      ]
+    },
+    {
+      "name": "Standalone/inline edition elements carry original-case full edition title/aria-label while display stays lowercase",
+      "ok": true,
+      "detail": [
+        {
+          "edTitle": null,
+          "edAria": null,
+          "edText": null,
+          "iedTitle": null,
+          "iedAria": null
+        },
+        {
+          "edTitle": "Deluxe Edition · 2024 Remaster",
+          "edAria": "Deluxe Edition · 2024 Remaster",
+          "edText": "deluxe edition · 2024 remaster",
+          "iedTitle": null,
+          "iedAria": null
+        },
+        {
+          "edTitle": "Deluxe Edition · 2024 Remaster",
+          "edAria": "Deluxe Edition · 2024 Remaster",
+          "edText": "deluxe edition · 2024 remaster",
+          "iedTitle": null,
+          "iedAria": null
+        }
+      ]
+    },
+    {
+      "name": "Accessibility tree exposes full title label and separate edition element/label",
+      "ok": true,
+      "detail": {
+        "hasTitleLabel": true,
+        "hasEditionLabel": true,
+        "sampleMatches": [
+          "Low Tide Atlas (Deluxe Edition) [2024 Remaster]",
+          "Deluxe Edition · 2024 Remaster",
+          "deluxe edition · 2024 remaster",
+          "deluxe edition · 2024 remaster"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,530 @@
+Product base SHA: b2984bd0ba29908e9c6ad4274ea546c704ae516f (product files checked out to HEAD for TDD red; test code = final branch test suite minus new-symbol tests)
+Command: swift test --filter 'testDismissedAlbumMenuSuppressesOnlyStaleEscapeNotLaterSecondEscape|testAlbumScreenOptionsToSameRowTitleLeavesNoStaleOptionsAndPersistsTrack|testAlbumScreenRealShiftF10ThroughAlbumScreenAndConsecutiveEscape|testAlbumScreenPendingMissingTrackDisablesUnsafeActionsUntilResolved|testAlbumScreenArtistRoundTripRestoresTrackOptionsAndArtistCreditAcrossSpecSizes|testTitleShiftF10RealMenuSurvivesKeyUpAndEscRestoresTitleFocus|testOptionsReturnAndShiftF10RealMenuSurvivesKeyUpAndEscRestoresOptionsFocus|testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus|testRealMenuArrowAndReturnSelectsItemOnce'
+Building for debugging...
+[1 / 5]
+[2 / 6] RebornZuneCore
+[3 / 7] RebornZuneCore
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/Screens/AlbumDetailLayout.swift:151:43: warning: call to main actor-isolated static method 'fontSize(forHeight:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+139 |     }
+140 | 
+141 |     static func actionRowWidth(
+    |                 `- note: add '@MainActor' to make static method 'actionRowWidth(windowSize:hasPlaylistActions:pixelScale:measure:)' part of global actor 'MainActor'
+142 |         windowSize: CGSize,
+143 |         hasPlaylistActions: Bool,
+    :
+149 |         let secondarySize = AlbumDetailActionLayout.secondaryFontSize(windowWidth: windowSize.width)
+150 |         let playlistBox = AlbumDetailActionLayout.playlistButtonWidth(windowSize: windowSize)
+151 |         let playSize = ResonantHeroButton.fontSize(forHeight: actionHeight)
+    |                                           `- warning: call to main actor-isolated static method 'fontSize(forHeight:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+152 |         let playPadding = ResonantHeroButton.horizontalPadding(forHeight: actionHeight) * 2
+153 |         let play = pixelCeil(measureLabel("play album", playSize) + playPadding, scale: pixelScale)
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/ResonantHeroButton.swift:4:17: note: calls to static method 'fontSize(forHeight:)' from outside of its actor context are implicitly asynchronous
+ 2 | 
+ 3 | struct ResonantHeroButton: View {
+ 4 |     static func fontSize(forHeight height: CGFloat) -> CGFloat { height == 36 ? 17 : 18 }
+   |                 |- note: calls to static method 'fontSize(forHeight:)' from outside of its actor context are implicitly asynchronous
+   |                 `- note: main actor isolation inferred from conformance to protocol 'View'
+ 5 |     static func horizontalPadding(forHeight height: CGFloat) -> CGFloat { height == 36 ? 16 : 20 }
+ 6 | 
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/Screens/AlbumDetailLayout.swift:152:46: warning: call to main actor-isolated static method 'horizontalPadding(forHeight:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+139 |     }
+140 | 
+141 |     static func actionRowWidth(
+    |                 `- note: add '@MainActor' to make static method 'actionRowWidth(windowSize:hasPlaylistActions:pixelScale:measure:)' part of global actor 'MainActor'
+142 |         windowSize: CGSize,
+143 |         hasPlaylistActions: Bool,
+    :
+150 |         let playlistBox = AlbumDetailActionLayout.playlistButtonWidth(windowSize: windowSize)
+151 |         let playSize = ResonantHeroButton.fontSize(forHeight: actionHeight)
+152 |         let playPadding = ResonantHeroButton.horizontalPadding(forHeight: actionHeight) * 2
+    |                                              `- warning: call to main actor-isolated static method 'horizontalPadding(forHeight:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+153 |         let play = pixelCeil(measureLabel("play album", playSize) + playPadding, scale: pixelScale)
+154 |         let shuffle = pixelCeil(measureLabel("shuffle", secondarySize), scale: pixelScale)
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/ResonantHeroButton.swift:5:17: note: calls to static method 'horizontalPadding(forHeight:)' from outside of its actor context are implicitly asynchronous
+ 3 | struct ResonantHeroButton: View {
+ 4 |     static func fontSize(forHeight height: CGFloat) -> CGFloat { height == 36 ? 17 : 18 }
+ 5 |     static func horizontalPadding(forHeight height: CGFloat) -> CGFloat { height == 36 ? 16 : 20 }
+   |                 |- note: calls to static method 'horizontalPadding(forHeight:)' from outside of its actor context are implicitly asynchronous
+   |                 `- note: main actor isolation inferred from conformance to protocol 'View'
+ 6 | 
+ 7 |     let title: String
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/Screens/AlbumDetailLayout.swift:381:16: warning: immutable value 'edition' was never used; consider replacing with '_' or removing it [#NoUsage]
+379 | 
+380 |         // Two-line compact title paths.
+381 |         if let edition, editionDisplay != nil {
+    |                `- warning: immutable value 'edition' was never used; consider replacing with '_' or removing it [#NoUsage]
+382 |             let withEditionSize: CGFloat = isCJK ? 40 : 48
+383 |             let withEditionLH = lineHeight(for: withEditionSize)
+
+[#ActorIsolatedCall]: <https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call>
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+[13 / 15] RebornZuneCore
+[18 / 20] RebornZuneCore
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/ResonantTrackRow.swift:618:51: warning: converting non-Sendable function value to '@MainActor @Sendable @convention(block) () -> Void' may introduce data races
+ 616 |                 }
+ 617 |                 applyPrior()
+ 618 |                 DispatchQueue.main.async(execute: applyPrior)
+     |                                                   `- warning: converting non-Sendable function value to '@MainActor @Sendable @convention(block) () -> Void' may introduce data races
+ 619 |                 return
+ 620 |             }
+[19 / 21] RebornZuneCore
+[22 / 25] RebornZuneCoreTests-product
+[39 / 42] RebornZuneCoreTests-product
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/TileWallExpansionTests.swift:18:26: warning: call to main actor-isolated static method 'expansionID(seed:index:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 16 |     func testExpansionIDIsDeterministic() {
+ 17 |         XCTAssertEqual(
+ 18 |             TileWallView.expansionID(seed: 42, index: 7),
+    |                          `- warning: call to main actor-isolated static method 'expansionID(seed:index:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 19 |             TileWallView.expansionID(seed: 42, index: 7)
+ 20 |         )
+
+RebornZuneCore.TileWallView.expansionID:2:33: note: calls to static method 'expansionID(seed:index:)' from outside of its actor context are implicitly asynchronous
+1 | struct TileWallView {
+2 | @MainActor internal static func expansionID(seed: UInt64, index: Int) -> UUID}
+  |                                 `- note: calls to static method 'expansionID(seed:index:)' from outside of its actor context are implicitly asynchronous
+3 | 
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/TileWallExpansionTests.swift:19:26: warning: call to main actor-isolated static method 'expansionID(seed:index:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 17 |         XCTAssertEqual(
+ 18 |             TileWallView.expansionID(seed: 42, index: 7),
+ 19 |             TileWallView.expansionID(seed: 42, index: 7)
+    |                          `- warning: call to main actor-isolated static method 'expansionID(seed:index:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 20 |         )
+ 21 |     }
+
+RebornZuneCore.TileWallView.expansionID:2:33: note: calls to static method 'expansionID(seed:index:)' from outside of its actor context are implicitly asynchronous
+1 | struct TileWallView {
+2 | @MainActor internal static func expansionID(seed: UInt64, index: Int) -> UUID}
+  |                                 `- note: calls to static method 'expansionID(seed:index:)' from outside of its actor context are implicitly asynchronous
+3 | 
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/TileWallExpansionTests.swift:25:26: warning: call to main actor-isolated static method 'expansionID(seed:index:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 23 |     func testExpansionIDVariesWithSeedAndIndex() {
+ 24 |         XCTAssertNotEqual(
+ 25 |             TileWallView.expansionID(seed: 42, index: 7),
+    |                          `- warning: call to main actor-isolated static method 'expansionID(seed:index:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 26 |             TileWallView.expansionID(seed: 43, index: 7)
+ 27 |         )
+
+RebornZuneCore.TileWallView.expansionID:2:33: note: calls to static method 'expansionID(seed:index:)' from outside of its actor context are implicitly asynchronous
+1 | struct TileWallView {
+2 | @MainActor internal static func expansionID(seed: UInt64, index: Int) -> UUID}
+  |                                 `- note: calls to static method 'expansionID(seed:index:)' from outside of its actor context are implicitly asynchronous
+3 | 
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/TileWallExpansionTests.swift:26:26: warning: call to main actor-isolated static method 'expansionID(seed:index:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 24 |         XCTAssertNotEqual(
+ 25 |             TileWallView.expansionID(seed: 42, index: 7),
+ 26 |             TileWallView.expansionID(seed: 43, index: 7)
+    |                          `- warning: call to main actor-isolated static method 'expansionID(seed:index:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 27 |         )
+ 28 |         XCTAssertNotEqual(
+
+RebornZuneCore.TileWallView.expansionID:2:33: note: calls to static method 'expansionID(seed:index:)' from outside of its actor context are implicitly asynchronous
+1 | struct TileWallView {
+2 | @MainActor internal static func expansionID(seed: UInt64, index: Int) -> UUID}
+  |                                 `- note: calls to static method 'expansionID(seed:index:)' from outside of its actor context are implicitly asynchronous
+3 | 
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/TileWallExpansionTests.swift:29:26: warning: call to main actor-isolated static method 'expansionID(seed:index:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 27 |         )
+ 28 |         XCTAssertNotEqual(
+ 29 |             TileWallView.expansionID(seed: 42, index: 7),
+    |                          `- warning: call to main actor-isolated static method 'expansionID(seed:index:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 30 |             TileWallView.expansionID(seed: 42, index: 8)
+ 31 |         )
+
+RebornZuneCore.TileWallView.expansionID:2:33: note: calls to static method 'expansionID(seed:index:)' from outside of its actor context are implicitly asynchronous
+1 | struct TileWallView {
+2 | @MainActor internal static func expansionID(seed: UInt64, index: Int) -> UUID}
+  |                                 `- note: calls to static method 'expansionID(seed:index:)' from outside of its actor context are implicitly asynchronous
+3 | 
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/TileWallExpansionTests.swift:30:26: warning: call to main actor-isolated static method 'expansionID(seed:index:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 28 |         XCTAssertNotEqual(
+ 29 |             TileWallView.expansionID(seed: 42, index: 7),
+ 30 |             TileWallView.expansionID(seed: 42, index: 8)
+    |                          `- warning: call to main actor-isolated static method 'expansionID(seed:index:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 31 |         )
+ 32 |     }
+
+RebornZuneCore.TileWallView.expansionID:2:33: note: calls to static method 'expansionID(seed:index:)' from outside of its actor context are implicitly asynchronous
+1 | struct TileWallView {
+2 | @MainActor internal static func expansionID(seed: UInt64, index: Int) -> UUID}
+  |                                 `- note: calls to static method 'expansionID(seed:index:)' from outside of its actor context are implicitly asynchronous
+3 | 
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/TileWallExpansionTests.swift:36:49: warning: call to main actor-isolated static method 'expansionID(seed:index:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 34 |     func testExpansionIDDoesNotCollideWithinAWall() {
+ 35 |         // 2000 synthesized tiles (a large window's worth) must all be distinct.
+ 36 |         let ids = (0..<2000).map { TileWallView.expansionID(seed: 99, index: $0) }
+    |                                                 `- warning: call to main actor-isolated static method 'expansionID(seed:index:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 37 |         XCTAssertEqual(Set(ids).count, ids.count)
+ 38 |     }
+
+RebornZuneCore.TileWallView.expansionID:2:33: note: calls to static method 'expansionID(seed:index:)' from outside of its actor context are implicitly asynchronous
+1 | struct TileWallView {
+2 | @MainActor internal static func expansionID(seed: UInt64, index: Int) -> UUID}
+  |                                 `- note: calls to static method 'expansionID(seed:index:)' from outside of its actor context are implicitly asynchronous
+3 | 
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/TileWallExpansionTests.swift:45:30: warning: call to main actor-isolated static method 'expanded(source:forPanelSize:unitSize:seed:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 40 |     // MARK: - expanded() id stability
+ 41 | 
+ 42 |     func testExpandedIDsAreStableAcrossCalls() {
+    |          `- note: add '@MainActor' to make instance method 'testExpandedIDsAreStableAcrossCalls()' part of global actor 'MainActor'
+ 43 |         let source = makeSource()
+ 44 |         let size = CGSize(width: 1440, height: 900)
+ 45 |         let a = TileWallView.expanded(source: source, forPanelSize: size, unitSize: 50, seed: 1)
+    |                              `- warning: call to main actor-isolated static method 'expanded(source:forPanelSize:unitSize:seed:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 46 |         let b = TileWallView.expanded(source: source, forPanelSize: size, unitSize: 50, seed: 1)
+ 47 |         XCTAssertGreaterThan(a.count, source.count) // expansion path was taken
+
+RebornZuneCore.TileWallView.expanded:2:33: note: calls to static method 'expanded(source:forPanelSize:unitSize:seed:)' from outside of its actor context are implicitly asynchronous
+1 | struct TileWallView {
+2 | @MainActor internal static func expanded(source: [RebornZuneCore.TileWallEntry], forPanelSize panelSize: CGSize, unitSize: CGFloat, seed: UInt64 = 0) -> [RebornZuneCore.TileWallEntry]}
+  |                                 `- note: calls to static method 'expanded(source:forPanelSize:unitSize:seed:)' from outside of its actor context are implicitly asynchronous
+3 | 
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/TileWallExpansionTests.swift:46:30: warning: call to main actor-isolated static method 'expanded(source:forPanelSize:unitSize:seed:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 40 |     // MARK: - expanded() id stability
+ 41 | 
+ 42 |     func testExpandedIDsAreStableAcrossCalls() {
+    |          `- note: add '@MainActor' to make instance method 'testExpandedIDsAreStableAcrossCalls()' part of global actor 'MainActor'
+ 43 |         let source = makeSource()
+ 44 |         let size = CGSize(width: 1440, height: 900)
+ 45 |         let a = TileWallView.expanded(source: source, forPanelSize: size, unitSize: 50, seed: 1)
+ 46 |         let b = TileWallView.expanded(source: source, forPanelSize: size, unitSize: 50, seed: 1)
+    |                              `- warning: call to main actor-isolated static method 'expanded(source:forPanelSize:unitSize:seed:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 47 |         XCTAssertGreaterThan(a.count, source.count) // expansion path was taken
+ 48 |         XCTAssertEqual(a.map(\.id), b.map(\.id))
+
+RebornZuneCore.TileWallView.expanded:2:33: note: calls to static method 'expanded(source:forPanelSize:unitSize:seed:)' from outside of its actor context are implicitly asynchronous
+1 | struct TileWallView {
+2 | @MainActor internal static func expanded(source: [RebornZuneCore.TileWallEntry], forPanelSize panelSize: CGSize, unitSize: CGFloat, seed: UInt64 = 0) -> [RebornZuneCore.TileWallEntry]}
+  |                                 `- note: calls to static method 'expanded(source:forPanelSize:unitSize:seed:)' from outside of its actor context are implicitly asynchronous
+3 | 
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/TileWallExpansionTests.swift:55:34: warning: call to main actor-isolated static method 'expanded(source:forPanelSize:unitSize:seed:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 49 |     }
+ 50 | 
+ 51 |     func testExpandedPrefixSurvivesPanelGrowth() {
+    |          `- note: add '@MainActor' to make instance method 'testExpandedPrefixSurvivesPanelGrowth()' part of global actor 'MainActor'
+ 52 |         // Growing the window must not reshuffle existing tiles: the prefix
+ 53 |         // of the larger expansion equals the whole smaller expansion.
+ 54 |         let source = makeSource()
+ 55 |         let small = TileWallView.expanded(
+    |                                  `- warning: call to main actor-isolated static method 'expanded(source:forPanelSize:unitSize:seed:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 56 |             source: source, forPanelSize: CGSize(width: 1000, height: 800),
+ 57 |             unitSize: 50, seed: 7
+
+RebornZuneCore.TileWallView.expanded:2:33: note: calls to static method 'expanded(source:forPanelSize:unitSize:seed:)' from outside of its actor context are implicitly asynchronous
+1 | struct TileWallView {
+2 | @MainActor internal static func expanded(source: [RebornZuneCore.TileWallEntry], forPanelSize panelSize: CGSize, unitSize: CGFloat, seed: UInt64 = 0) -> [RebornZuneCore.TileWallEntry]}
+  |                                 `- note: calls to static method 'expanded(source:forPanelSize:unitSize:seed:)' from outside of its actor context are implicitly asynchronous
+3 | 
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/TileWallExpansionTests.swift:59:34: warning: call to main actor-isolated static method 'expanded(source:forPanelSize:unitSize:seed:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 49 |     }
+ 50 | 
+ 51 |     func testExpandedPrefixSurvivesPanelGrowth() {
+    |          `- note: add '@MainActor' to make instance method 'testExpandedPrefixSurvivesPanelGrowth()' part of global actor 'MainActor'
+ 52 |         // Growing the window must not reshuffle existing tiles: the prefix
+ 53 |         // of the larger expansion equals the whole smaller expansion.
+    :
+ 57 |             unitSize: 50, seed: 7
+ 58 |         )
+ 59 |         let large = TileWallView.expanded(
+    |                                  `- warning: call to main actor-isolated static method 'expanded(source:forPanelSize:unitSize:seed:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 60 |             source: source, forPanelSize: CGSize(width: 1400, height: 800),
+ 61 |             unitSize: 50, seed: 7
+
+RebornZuneCore.TileWallView.expanded:2:33: note: calls to static method 'expanded(source:forPanelSize:unitSize:seed:)' from outside of its actor context are implicitly asynchronous
+1 | struct TileWallView {
+2 | @MainActor internal static func expanded(source: [RebornZuneCore.TileWallEntry], forPanelSize panelSize: CGSize, unitSize: CGFloat, seed: UInt64 = 0) -> [RebornZuneCore.TileWallEntry]}
+  |                                 `- note: calls to static method 'expanded(source:forPanelSize:unitSize:seed:)' from outside of its actor context are implicitly asynchronous
+3 | 
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/TileWallExpansionTests.swift:70:30: warning: call to main actor-isolated static method 'expanded(source:forPanelSize:unitSize:seed:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 65 |     }
+ 66 | 
+ 67 |     func testExpandedWithDifferentSeedProducesDifferentIDs() {
+    |          `- note: add '@MainActor' to make instance method 'testExpandedWithDifferentSeedProducesDifferentIDs()' part of global actor 'MainActor'
+ 68 |         let source = makeSource()
+ 69 |         let size = CGSize(width: 1440, height: 900)
+ 70 |         let a = TileWallView.expanded(source: source, forPanelSize: size, unitSize: 50, seed: 1)
+    |                              `- warning: call to main actor-isolated static method 'expanded(source:forPanelSize:unitSize:seed:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 71 |         let b = TileWallView.expanded(source: source, forPanelSize: size, unitSize: 50, seed: 2)
+ 72 |         XCTAssertNotEqual(a.map(\.id), b.map(\.id))
+
+RebornZuneCore.TileWallView.expanded:2:33: note: calls to static method 'expanded(source:forPanelSize:unitSize:seed:)' from outside of its actor context are implicitly asynchronous
+1 | struct TileWallView {
+2 | @MainActor internal static func expanded(source: [RebornZuneCore.TileWallEntry], forPanelSize panelSize: CGSize, unitSize: CGFloat, seed: UInt64 = 0) -> [RebornZuneCore.TileWallEntry]}
+  |                                 `- note: calls to static method 'expanded(source:forPanelSize:unitSize:seed:)' from outside of its actor context are implicitly asynchronous
+3 | 
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/TileWallExpansionTests.swift:71:30: warning: call to main actor-isolated static method 'expanded(source:forPanelSize:unitSize:seed:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 65 |     }
+ 66 | 
+ 67 |     func testExpandedWithDifferentSeedProducesDifferentIDs() {
+    |          `- note: add '@MainActor' to make instance method 'testExpandedWithDifferentSeedProducesDifferentIDs()' part of global actor 'MainActor'
+ 68 |         let source = makeSource()
+ 69 |         let size = CGSize(width: 1440, height: 900)
+ 70 |         let a = TileWallView.expanded(source: source, forPanelSize: size, unitSize: 50, seed: 1)
+ 71 |         let b = TileWallView.expanded(source: source, forPanelSize: size, unitSize: 50, seed: 2)
+    |                              `- warning: call to main actor-isolated static method 'expanded(source:forPanelSize:unitSize:seed:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 72 |         XCTAssertNotEqual(a.map(\.id), b.map(\.id))
+ 73 |     }
+
+RebornZuneCore.TileWallView.expanded:2:33: note: calls to static method 'expanded(source:forPanelSize:unitSize:seed:)' from outside of its actor context are implicitly asynchronous
+1 | struct TileWallView {
+2 | @MainActor internal static func expanded(source: [RebornZuneCore.TileWallEntry], forPanelSize panelSize: CGSize, unitSize: CGFloat, seed: UInt64 = 0) -> [RebornZuneCore.TileWallEntry]}
+  |                                 `- note: calls to static method 'expanded(source:forPanelSize:unitSize:seed:)' from outside of its actor context are implicitly asynchronous
+3 | 
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/TileWallExpansionTests.swift:79:32: warning: call to main actor-isolated static method 'expanded(source:forPanelSize:unitSize:seed:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 73 |     }
+ 74 | 
+ 75 |     func testSourcePassthroughWhenSourceCoversPanel() {
+    |          `- note: add '@MainActor' to make instance method 'testSourcePassthroughWhenSourceCoversPanel()' part of global actor 'MainActor'
+ 76 |         // When the source already covers the panel it is returned verbatim —
+ 77 |         // ids untouched.
+ 78 |         let source = makeSource(5000)
+ 79 |         let out = TileWallView.expanded(
+    |                                `- warning: call to main actor-isolated static method 'expanded(source:forPanelSize:unitSize:seed:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 80 |             source: source, forPanelSize: CGSize(width: 300, height: 200),
+ 81 |             unitSize: 50, seed: 1
+
+RebornZuneCore.TileWallView.expanded:2:33: note: calls to static method 'expanded(source:forPanelSize:unitSize:seed:)' from outside of its actor context are implicitly asynchronous
+1 | struct TileWallView {
+2 | @MainActor internal static func expanded(source: [RebornZuneCore.TileWallEntry], forPanelSize panelSize: CGSize, unitSize: CGFloat, seed: UInt64 = 0) -> [RebornZuneCore.TileWallEntry]}
+  |                                 `- note: calls to static method 'expanded(source:forPanelSize:unitSize:seed:)' from outside of its actor context are implicitly asynchronous
+3 | 
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/TileWallExpansionTests.swift:133:41: warning: main actor-isolated static property 'frameInterval' can not be referenced from a nonisolated autoclosure
+131 | 
+132 |     func testLightingFrameIntervalIsCappedAt15fps() {
+133 |         XCTAssertEqual(LightingModifier.frameInterval, 1.0 / 15, accuracy: 1e-9)
+    |                                         `- warning: main actor-isolated static property 'frameInterval' can not be referenced from a nonisolated autoclosure
+134 |     }
+135 | 
+
+RebornZuneCore.LightingModifier.frameInterval:2:30: note: static property declared here
+1 | struct LightingModifier {
+2 | @MainActor public static let frameInterval: TimeInterval}
+  |                              `- note: static property declared here
+3 | 
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/TileWallExpansionTests.swift:139:32: warning: call to main actor-isolated static method 'frozenPanelSize(entry:screen:unitSize:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+136 |     // MARK: - M16.1 frozen panel coverage
+137 | 
+138 |     func testFrozenPanelCoversScreenPlusOneLargeTile() {
+    |          `- note: add '@MainActor' to make instance method 'testFrozenPanelCoversScreenPlusOneLargeTile()' part of global actor 'MainActor'
+139 |         let out = TileWallView.frozenPanelSize(
+    |                                `- warning: call to main actor-isolated static method 'frozenPanelSize(entry:screen:unitSize:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+140 |             entry: CGSize(width: 1336, height: 767),
+141 |             screen: CGSize(width: 1512, height: 949),
+
+RebornZuneCore.TileWallView.frozenPanelSize:2:33: note: calls to static method 'frozenPanelSize(entry:screen:unitSize:)' from outside of its actor context are implicitly asynchronous
+1 | struct TileWallView {
+2 | @MainActor internal static func frozenPanelSize(entry: CGSize, screen: CGSize?, unitSize: CGFloat) -> CGSize}
+  |                                 `- note: calls to static method 'frozenPanelSize(entry:screen:unitSize:)' from outside of its actor context are implicitly asynchronous
+3 | 
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/TileWallExpansionTests.swift:150:26: warning: call to main actor-isolated static method 'frozenPanelSize(entry:screen:unitSize:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+148 |         let entry = CGSize(width: 1000, height: 700)
+149 |         XCTAssertEqual(
+150 |             TileWallView.frozenPanelSize(entry: entry, screen: nil, unitSize: 50),
+    |                          `- warning: call to main actor-isolated static method 'frozenPanelSize(entry:screen:unitSize:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+151 |             entry
+152 |         )
+
+RebornZuneCore.TileWallView.frozenPanelSize:2:33: note: calls to static method 'frozenPanelSize(entry:screen:unitSize:)' from outside of its actor context are implicitly asynchronous
+1 | struct TileWallView {
+2 | @MainActor internal static func frozenPanelSize(entry: CGSize, screen: CGSize?, unitSize: CGFloat) -> CGSize}
+  |                                 `- note: calls to static method 'frozenPanelSize(entry:screen:unitSize:)' from outside of its actor context are implicitly asynchronous
+3 | 
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/TileWallExpansionTests.swift:158:32: warning: call to main actor-isolated static method 'frozenPanelSize(entry:screen:unitSize:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+153 |     }
+154 | 
+155 |     func testFrozenPanelKeepsEntryWhenEntryExceedsScreen() {
+    |          `- note: add '@MainActor' to make instance method 'testFrozenPanelKeepsEntryWhenEntryExceedsScreen()' part of global actor 'MainActor'
+156 |         // Oversized entry (e.g. window already spanning beyond the screen)
+157 |         // is never shrunk by the coverage rule.
+158 |         let out = TileWallView.frozenPanelSize(
+    |                                `- warning: call to main actor-isolated static method 'frozenPanelSize(entry:screen:unitSize:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+159 |             entry: CGSize(width: 2000, height: 1300),
+160 |             screen: CGSize(width: 1512, height: 949),
+
+RebornZuneCore.TileWallView.frozenPanelSize:2:33: note: calls to static method 'frozenPanelSize(entry:screen:unitSize:)' from outside of its actor context are implicitly asynchronous
+1 | struct TileWallView {
+2 | @MainActor internal static func frozenPanelSize(entry: CGSize, screen: CGSize?, unitSize: CGFloat) -> CGSize}
+  |                                 `- note: calls to static method 'frozenPanelSize(entry:screen:unitSize:)' from outside of its actor context are implicitly asynchronous
+3 | 
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/TileWallExpansionTests.swift:180:26: warning: call to main actor-isolated static method 'visibleTileIndices(placements:unitSize:viewport:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+178 |         let v = CGRect(x: 0, y: 0, width: 60, height: 60)
+179 |         XCTAssertEqual(
+180 |             TileWallView.visibleTileIndices(placements: poolPlacements, unitSize: 50, viewport: v),
+    |                          `- warning: call to main actor-isolated static method 'visibleTileIndices(placements:unitSize:viewport:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+181 |             [0, 1]
+182 |         )
+
+RebornZuneCore.TileWallView.visibleTileIndices:2:33: note: calls to static method 'visibleTileIndices(placements:unitSize:viewport:)' from outside of its actor context are implicitly asynchronous
+1 | struct TileWallView {
+2 | @MainActor internal static func visibleTileIndices(placements: [(row: Int, col: Int, span: RebornZuneCore.TileSpan)], unitSize: CGFloat, viewport: CGRect) -> [Int]}
+  |                                 `- note: calls to static method 'visibleTileIndices(placements:unitSize:viewport:)' from outside of its actor context are implicitly asynchronous
+3 | 
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/TileWallExpansionTests.swift:188:26: warning: call to main actor-isolated static method 'visibleTileIndices(placements:unitSize:viewport:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+186 |         let v = CGRect(x: 250, y: 150, width: 100, height: 100)
+187 |         XCTAssertEqual(
+188 |             TileWallView.visibleTileIndices(placements: poolPlacements, unitSize: 50, viewport: v),
+    |                          `- warning: call to main actor-isolated static method 'visibleTileIndices(placements:unitSize:viewport:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+189 |             [2]
+190 |         )
+
+RebornZuneCore.TileWallView.visibleTileIndices:2:33: note: calls to static method 'visibleTileIndices(placements:unitSize:viewport:)' from outside of its actor context are implicitly asynchronous
+1 | struct TileWallView {
+2 | @MainActor internal static func visibleTileIndices(placements: [(row: Int, col: Int, span: RebornZuneCore.TileSpan)], unitSize: CGFloat, viewport: CGRect) -> [Int]}
+  |                                 `- note: calls to static method 'visibleTileIndices(placements:unitSize:viewport:)' from outside of its actor context are implicitly asynchronous
+3 | 
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/TileWallExpansionTests.swift:196:26: warning: call to main actor-isolated static method 'visibleTileIndices(placements:unitSize:viewport:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+194 |         let v = CGRect(x: 1000, y: 1000, width: 100, height: 100)
+195 |         XCTAssertEqual(
+196 |             TileWallView.visibleTileIndices(placements: poolPlacements, unitSize: 50, viewport: v),
+    |                          `- warning: call to main actor-isolated static method 'visibleTileIndices(placements:unitSize:viewport:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+197 |             []
+198 |         )
+
+RebornZuneCore.TileWallView.visibleTileIndices:2:33: note: calls to static method 'visibleTileIndices(placements:unitSize:viewport:)' from outside of its actor context are implicitly asynchronous
+1 | struct TileWallView {
+2 | @MainActor internal static func visibleTileIndices(placements: [(row: Int, col: Int, span: RebornZuneCore.TileSpan)], unitSize: CGFloat, viewport: CGRect) -> [Int]}
+  |                                 `- note: calls to static method 'visibleTileIndices(placements:unitSize:viewport:)' from outside of its actor context are implicitly asynchronous
+3 | 
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/TileWallExpansionTests.swift:201:26: warning: call to main actor-isolated static method 'visibleTileIndices(placements:unitSize:viewport:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+199 |         // Degenerate viewport → empty (caller falls back to default pool).
+200 |         XCTAssertEqual(
+201 |             TileWallView.visibleTileIndices(placements: poolPlacements, unitSize: 50, viewport: .zero),
+    |                          `- warning: call to main actor-isolated static method 'visibleTileIndices(placements:unitSize:viewport:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+202 |             []
+203 |         )
+
+RebornZuneCore.TileWallView.visibleTileIndices:2:33: note: calls to static method 'visibleTileIndices(placements:unitSize:viewport:)' from outside of its actor context are implicitly asynchronous
+1 | struct TileWallView {
+2 | @MainActor internal static func visibleTileIndices(placements: [(row: Int, col: Int, span: RebornZuneCore.TileSpan)], unitSize: CGFloat, viewport: CGRect) -> [Int]}
+  |                                 `- note: calls to static method 'visibleTileIndices(placements:unitSize:viewport:)' from outside of its actor context are implicitly asynchronous
+3 | 
+
+[#ActorIsolatedCall]: <https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call>
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/Wave3NowPlayingTests.swift:10:44: warning: main actor-isolated static property 'focusRingWidth' can not be referenced from a nonisolated autoclosure
+ 8 |         XCTAssertEqual(NowPlayingLayout.backButtonBorderWidth, 1)
+ 9 |         XCTAssertEqual(NowPlayingLayout.escapeKeycapBorderWidth, 1)
+10 |         XCTAssertEqual(ResonantButtonStyle.focusRingWidth, 2)
+   |                                            `- warning: main actor-isolated static property 'focusRingWidth' can not be referenced from a nonisolated autoclosure
+11 |         XCTAssertEqual(ResonantButtonStyle.focusRingOffset, 2)
+12 |     }
+
+RebornZuneCore.ResonantButtonStyle.focusRingWidth:2:30: note: static property declared here
+1 | struct ResonantButtonStyle {
+2 | @MainActor public static let focusRingWidth: CGFloat}
+  |                              `- note: static property declared here
+3 | 
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/Wave3NowPlayingTests.swift:11:44: warning: main actor-isolated static property 'focusRingOffset' can not be referenced from a nonisolated autoclosure
+ 9 |         XCTAssertEqual(NowPlayingLayout.escapeKeycapBorderWidth, 1)
+10 |         XCTAssertEqual(ResonantButtonStyle.focusRingWidth, 2)
+11 |         XCTAssertEqual(ResonantButtonStyle.focusRingOffset, 2)
+   |                                            `- warning: main actor-isolated static property 'focusRingOffset' can not be referenced from a nonisolated autoclosure
+12 |     }
+13 | 
+
+RebornZuneCore.ResonantButtonStyle.focusRingOffset:2:30: note: static property declared here
+1 | struct ResonantButtonStyle {
+2 | @MainActor public static let focusRingOffset: CGFloat}
+  |                              `- note: static property declared here
+3 | 
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/CollectionDetailSpecTests.swift:444:15: warning: result of call to 'finish(phase:onCancel:onEnd:)' is unused [#NoUsage]
+442 |         XCTAssertFalse(state.canBegin)
+443 | 
+444 |         state.finish(phase: .ended, onCancel: {}, onEnd: { _ in })
+    |               `- warning: result of call to 'finish(phase:onCancel:onEnd:)' is unused [#NoUsage]
+445 |         XCTAssertTrue(state.canBegin)
+446 |         state.begin(excluded: false, start: .songs)
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/CollectionDetailSpecTests.swift:477:15: warning: result of call to 'finish(phase:onCancel:onEnd:)' is unused [#NoUsage]
+475 |         }
+476 |         XCTAssertNil(state.gesture)
+477 |         state.finish(phase: .ended, onCancel: {}, onEnd: { staleTarget = $0 })
+    |               `- warning: result of call to 'finish(phase:onCancel:onEnd:)' is unused [#NoUsage]
+478 |         XCTAssertNil(staleTarget)
+479 | 
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1463:18: warning: result of call to 'focusView(_:in:until:)' is unused [#NoUsage]
+1461 |         // Pending track Shift+F10 menu disables unsafe playback items, keeps metadata actions.
+1462 |         func openMenuAndEscOnRow0() -> RealMenuEventDriver {
+1463 |             self.focusView(t0Title, in: win) {
+     |                  `- warning: result of call to 'focusView(_:in:until:)' is unused [#NoUsage]
+1464 |                 router.albumDetailState(for: album.id).focusedTarget == .track(album.tracks[0].id)
+1465 |             }
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+[41 / 42] RebornZuneCoreTests-product
+Build complete! (8.93 sec)
+Test Suite 'Selected tests' started at 2026-12-26 19:45:58.745.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-26 19:45:58.746.
+Test Suite 'AlbumActionAndTitleHitTests' started at 2026-12-26 19:45:58.746.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenArtistRoundTripRestoresTrackOptionsAndArtistCreditAcrossSpecSizes]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1541: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenArtistRoundTripRestoresTrackOptionsAndArtistCreditAcrossSpecSizes] : XCTAssertTrue failed - 900x600 track round-trip restored real firstResponder & router target; got route=album("a01") focusTarget=Optional(RebornZuneCore.DetailFocusTarget.track("t4")) frFrame=Optional((0.0, 0.0, 900.0, 600.0))
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1518: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenArtistRoundTripRestoresTrackOptionsAndArtistCreditAcrossSpecSizes] : XCTAssertTrue failed - options initial focus restored on mount
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1541: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenArtistRoundTripRestoresTrackOptionsAndArtistCreditAcrossSpecSizes] : XCTAssertTrue failed - 900x600 artistCredit round-trip restored real firstResponder & router target; got route=album("a01") focusTarget=Optional(RebornZuneCore.DetailFocusTarget.artistCredit) frFrame=Optional((0.0, 0.0, 900.0, 600.0))
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1541: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenArtistRoundTripRestoresTrackOptionsAndArtistCreditAcrossSpecSizes] : XCTAssertTrue failed - 1100x700 track round-trip restored real firstResponder & router target; got route=album("a01") focusTarget=Optional(RebornZuneCore.DetailFocusTarget.track("t4")) frFrame=Optional((0.0, 0.0, 1100.0, 700.0))
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1518: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenArtistRoundTripRestoresTrackOptionsAndArtistCreditAcrossSpecSizes] : XCTAssertTrue failed - options initial focus restored on mount
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1541: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenArtistRoundTripRestoresTrackOptionsAndArtistCreditAcrossSpecSizes] : XCTAssertTrue failed - 1100x700 artistCredit round-trip restored real firstResponder & router target; got route=album("a01") focusTarget=Optional(RebornZuneCore.DetailFocusTarget.artistCredit) frFrame=Optional((0.0, 0.0, 1100.0, 700.0))
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1541: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenArtistRoundTripRestoresTrackOptionsAndArtistCreditAcrossSpecSizes] : XCTAssertTrue failed - 1440x900 track round-trip restored real firstResponder & router target; got route=album("a01") focusTarget=Optional(RebornZuneCore.DetailFocusTarget.track("t4")) frFrame=Optional((0.0, 0.0, 1440.0, 900.0))
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1518: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenArtistRoundTripRestoresTrackOptionsAndArtistCreditAcrossSpecSizes] : XCTAssertTrue failed - options initial focus restored on mount
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1541: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenArtistRoundTripRestoresTrackOptionsAndArtistCreditAcrossSpecSizes] : XCTAssertTrue failed - 1440x900 artistCredit round-trip restored real firstResponder & router target; got route=album("a01") focusTarget=Optional(RebornZuneCore.DetailFocusTarget.artistCredit) frFrame=Optional((0.0, 0.0, 1440.0, 900.0))
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenArtistRoundTripRestoresTrackOptionsAndArtistCreditAcrossSpecSizes]' failed (53.946 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenOptionsToSameRowTitleLeavesNoStaleOptionsAndPersistsTrack]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1358: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenOptionsToSameRowTitleLeavesNoStaleOptionsAndPersistsTrack] : XCTAssertEqual failed: ("Optional(RebornZuneCore.DetailFocusTarget.options("t1"))") is not equal to ("Optional(RebornZuneCore.DetailFocusTarget.track("t1"))") - persistState on disappear keeps .track, not stale .options
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenOptionsToSameRowTitleLeavesNoStaleOptionsAndPersistsTrack]' failed (3.335 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenPendingMissingTrackDisablesUnsafeActionsUntilResolved]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1459: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenPendingMissingTrackDisablesUnsafeActionsUntilResolved] : XCTAssertEqual failed: ("1") is not equal to ("0") - Return on pending track does not play before availability resolves
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1478: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenPendingMissingTrackDisablesUnsafeActionsUntilResolved] : XCTAssertEqual failed: ("[true, true, true, true, true]") is not equal to ("[false, false, false, true, true]") - pending track disables Play Now/Next/Add to Queue, keeps Add to Playlist and Go to Artist enabled
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1484: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenPendingMissingTrackDisablesUnsafeActionsUntilResolved] : XCTAssertEqual failed: ("[true, true, true, true, true]") is not equal to ("[false, false, false, true, true]")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1485: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenPendingMissingTrackDisablesUnsafeActionsUntilResolved] : XCTAssertEqual failed: ("1") is not equal to ("0")
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenPendingMissingTrackDisablesUnsafeActionsUntilResolved]' failed (4.186 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenRealShiftF10ThroughAlbumScreenAndConsecutiveEscape]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenRealShiftF10ThroughAlbumScreenAndConsecutiveEscape]' passed (3.624 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testOptionsReturnAndShiftF10RealMenuSurvivesKeyUpAndEscRestoresOptionsFocus]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testOptionsReturnAndShiftF10RealMenuSurvivesKeyUpAndEscRestoresOptionsFocus]' passed (2.352 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRealMenuArrowAndReturnSelectsItemOnce]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRealMenuArrowAndReturnSelectsItemOnce]' passed (0.663 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus]' passed (1.173 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testTitleShiftF10RealMenuSurvivesKeyUpAndEscRestoresTitleFocus]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testTitleShiftF10RealMenuSurvivesKeyUpAndEscRestoresTitleFocus]' passed (2.056 seconds).
+Test Suite 'AlbumActionAndTitleHitTests' failed at 2026-12-26 19:47:10.082.
+	 Executed 8 tests, with 14 failures (0 unexpected) in 71.334 (71.336) seconds
+Test Suite 'Wave2ShortcutTests' started at 2026-12-26 19:47:10.082.
+Test Case '-[RebornZuneCoreTests.Wave2ShortcutTests testDismissedAlbumMenuSuppressesOnlyStaleEscapeNotLaterSecondEscape]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/Wave2ShortcutTests.swift:134: error: -[RebornZuneCoreTests.Wave2ShortcutTests testDismissedAlbumMenuSuppressesOnlyStaleEscapeNotLaterSecondEscape] : XCTAssertTrue failed - an Esc event generated before menu dismissal is stale and suppressed
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/Wave2ShortcutTests.swift:142: error: -[RebornZuneCoreTests.Wave2ShortcutTests testDismissedAlbumMenuSuppressesOnlyStaleEscapeNotLaterSecondEscape] : XCTAssertFalse failed - a fresh second Esc pressed 50ms after menu closed is not swallowed
+Test Case '-[RebornZuneCoreTests.Wave2ShortcutTests testDismissedAlbumMenuSuppressesOnlyStaleEscapeNotLaterSecondEscape]' failed (0.007 seconds).
+Test Suite 'Wave2ShortcutTests' failed at 2026-12-26 19:47:10.089.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.007 (0.007) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-26 19:47:10.089.
+	 Executed 9 tests, with 16 failures (0 unexpected) in 71.341 (71.344) seconds
+Test Suite 'Selected tests' failed at 2026-12-26 19:47:10.089.
+	 Executed 9 tests, with 16 failures (0 unexpected) in 71.341 (71.344) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)
+swift test exit: 1

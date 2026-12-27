@@ -1,0 +1,62 @@
+Building for debugging...
+[1 / 3]
+[2 / 4] RebornZuneCore
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/Screens/AlbumDetailLayout.swift:377:16: warning: immutable value 'edition' was never used; consider replacing with '_' or removing it [#NoUsage]
+375 | 
+376 |         // Two-line compact title paths.
+377 |         if let edition, editionDisplay != nil {
+    |                `- warning: immutable value 'edition' was never used; consider replacing with '_' or removing it [#NoUsage]
+378 |             let withEditionSize: CGFloat = isCJK ? 40 : 48
+379 |             let withEditionLH = lineHeight(for: withEditionSize)
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+[6 / 8] RebornZuneCore
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/ResonantTrackRow.swift:486:17: warning: initialization of immutable value 'fullWidth' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+484 |         let lineHeight = CollectionTrackRowLayout.albumTitleLineHeight
+485 |         return GeometryReader { geo in
+486 |             let fullWidth = CollectionTrackRowLayout.measuredTitleWidth(track.title, size: fontSize)
+    |                 `- warning: initialization of immutable value 'fullWidth' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+487 |             let visibleWidth = max(1, geo.size.width)
+488 |             albumTitleButton(width: visibleWidth, height: lineHeight)
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+[12 / 15] RebornZuneCoreTests-product
+[14 / 17] RebornZuneCoreTests-product
+[16 / 17] RebornZuneCoreTests-product
+Build complete! (4.26 sec)
+Test Suite 'Selected tests' started at 2026-12-23 15:13:26.389.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-23 15:13:26.390.
+Test Suite 'AlbumActionAndTitleHitTests' started at 2026-12-23 15:13:26.390.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testActionRowWidthMeasuresAtRenderedSecondaryFontSizeAndMatchesRealButtons]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testActionRowWidthMeasuresAtRenderedSecondaryFontSizeAndMatchesRealButtons]' passed (2.887 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testArtistAndPlaylistRowsKeepMultiSelectAndReorderHintsAndEntries]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testArtistAndPlaylistRowsKeepMultiSelectAndReorderHintsAndEntries]' passed (0.660 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testDisabledTrackTitleAndBodyClicksNeverPlay]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testDisabledTrackTitleAndBodyClicksNeverPlay]' passed (0.647 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testModifierMultiSelectAcrossTwoRealRows]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testModifierMultiSelectAcrossTwoRealRows]' passed (0.405 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickAndShiftF10ExposeSameMenuWithFocusRestorationAndEsc]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:608: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickAndShiftF10ExposeSameMenuWithFocusRestorationAndEsc] : XCTAssertEqual failed: ("0") is not equal to ("1") - right-click presents menu once
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:611: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickAndShiftF10ExposeSameMenuWithFocusRestorationAndEsc] : XCTAssertTrue failed - contextual playback/queue items present
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:630: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickAndShiftF10ExposeSameMenuWithFocusRestorationAndEsc] : XCTAssertEqual failed: ("["Play Now", "Play Next", "Add to Queue"]") is not equal to ("[]") - Shift+F10 menu items identical to right-click menu
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:631: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickAndShiftF10ExposeSameMenuWithFocusRestorationAndEsc] : XCTAssertEqual failed: ("[true, true, true]") is not equal to ("[]") - Shift+F10 enabled states match right-click menu
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickAndShiftF10ExposeSameMenuWithFocusRestorationAndEsc]' failed (1.141 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRowReturnAndOptionsReturnRealKeyDispatch]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRowReturnAndOptionsReturnRealKeyDispatch]' passed (1.270 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testSecondaryFontHeightAndPlaylistWidthUseIndependentRules]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testSecondaryFontHeightAndPlaylistWidthUseIndependentRules]' passed (0.004 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testShortTitleSameYTextVsBlankNumberAndWhitespaceDispatch]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:298: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testShortTitleSameYTextVsBlankNumberAndWhitespaceDispatch] : XCTAssertLessThan failed: ("712.0") is not less than ("83.85600000000001") - title play frame hugs visible text width; got 712.0 vs text 77.85600000000001
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:309: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testShortTitleSameYTextVsBlankNumberAndWhitespaceDispatch] : XCTAssertEqual failed: ("1") is not equal to ("0") - short title right blank must have zero playback requests
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:310: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testShortTitleSameYTextVsBlankNumberAndWhitespaceDispatch] : XCTAssertEqual failed: ("0") is not equal to ("1") - short title right blank selects once
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testShortTitleSameYTextVsBlankNumberAndWhitespaceDispatch]' failed (0.647 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testTitleAndBodyDoubleClickDragModifiersAndLongTitleTruncation]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testTitleAndBodyDoubleClickDragModifiersAndLongTitleTruncation]' passed (1.229 seconds).
+Test Suite 'AlbumActionAndTitleHitTests' failed at 2026-12-23 15:13:35.280.
+	 Executed 9 tests, with 7 failures (0 unexpected) in 8.888 (8.891) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-23 15:13:35.280.
+	 Executed 9 tests, with 7 failures (0 unexpected) in 8.888 (8.891) seconds
+Test Suite 'Selected tests' failed at 2026-12-23 15:13:35.280.
+	 Executed 9 tests, with 7 failures (0 unexpected) in 8.888 (8.892) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)

@@ -1,0 +1,25 @@
+Product base SHA: cd0cf3bd119fa05a33ffd885eb7fbce1e2d73c6b
+Mutation: escape-monitor-drops-event-timestamp — pass constant 0 instead of actual Esc event timestamp to suppression closure
+Exit: 1 timedOut=False
+
+Test Suite 'Selected tests' started at 2026-12-26 21:39:14.861.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-26 21:39:14.862.
+Test Suite 'AlbumActionAndTitleHitTests' started at 2026-12-26 21:39:14.862.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenRealShiftF10ThroughAlbumScreenAndConsecutiveEscape]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1408: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenRealShiftF10ThroughAlbumScreenAndConsecutiveEscape] : XCTAssertTrue failed - second consecutive Esc goes Back instead of being swallowed by stale suppression
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenRealShiftF10ThroughAlbumScreenAndConsecutiveEscape]' failed (7.114 seconds).
+Test Suite 'AlbumActionAndTitleHitTests' failed at 2026-12-26 21:39:21.977.
+	 Executed 1 test, with 1 failure (0 unexpected) in 7.114 (7.115) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-26 21:39:21.977.
+	 Executed 1 test, with 1 failure (0 unexpected) in 7.114 (7.115) seconds
+Test Suite 'Selected tests' failed at 2026-12-26 21:39:21.977.
+	 Executed 1 test, with 1 failure (0 unexpected) in 7.114 (7.115) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)
+Building for debugging...
+[1 / 3]
+[2 / 4] RebornZuneCore
+[5 / 7] RebornZuneCore
+[10 / 11] RebornZuneCore
+[11 / 12] RebornZuneCoreTests-product
+Build complete! (3.47 sec)

@@ -1,0 +1,7 @@
+23:09:23 launched single isolated Demo pid=37877 frontmostBefore=99690 bundle=com.stablyai.orca
+23:09:25 PASSED Menu focus precondition: row 3 title focused by real body click
+23:09:27 PASSED Title Shift+F10 opens menu and Esc returns focus to the same title (not options)
+23:09:39 PASSED Shift+F10 on 4 different titles each Esc-restores that exact title focus
+23:09:41 PASSED Options precondition: options focused via real click + Tab
+23:09:47 PASSED options Return and options Shift+F10 menus both restore focus to options itself on Esc
+23:09:58 PASSED Right-click on title, row blank, and options button opens same menu and Esc restores entry focus

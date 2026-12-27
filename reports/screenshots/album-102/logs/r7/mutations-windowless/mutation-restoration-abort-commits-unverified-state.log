@@ -1,0 +1,26 @@
+Command: swift test --filter AlbumPlaybackSafetyAndLoaderWindowlessTests/testControllerBudgetExhaustionDoesNotCommitPartialStateWindowless
+Product SHA: 5802be13d3ab702e0f472ae05ded13c2dfccbc5d
+Building for debugging...
+[1 / 1]
+[2 / 11] RebornZuneCore
+[5 / 14] RebornZuneCore
+[10 / 17] RebornZuneCore
+[12 / 13] RebornZuneCoreTests-product
+Build complete! (3.73 sec)
+Test Suite 'Selected tests' started at 2026-12-27 02:52:24.712.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-27 02:52:24.713.
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' started at 2026-12-27 02:52:24.713.
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testControllerBudgetExhaustionDoesNotCommitPartialStateWindowless]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:260: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testControllerBudgetExhaustionDoesNotCommitPartialStateWindowless] : XCTAssertTrue failed - termination was via abort/timeout budget
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:261: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testControllerBudgetExhaustionDoesNotCommitPartialStateWindowless] : XCTAssertEqual failed: ("1") is not equal to ("0") - budget/timeout abort must NOT invoke verified-commit callback overwriting router snapshot; got commitCalls=1 focus=nil
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testControllerBudgetExhaustionDoesNotCommitPartialStateWindowless]' failed (0.316 seconds).
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' failed at 2026-12-27 02:52:25.030.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.316 (0.316) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-27 02:52:25.030.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.316 (0.316) seconds
+Test Suite 'Selected tests' failed at 2026-12-27 02:52:25.030.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.316 (0.317) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)
+
+Exit: 1 timedOut=False durationSec=5.41

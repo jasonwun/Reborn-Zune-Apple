@@ -1,0 +1,510 @@
+{
+  "productSHA": "cd0cf3bd119fa05a33ffd885eb7fbce1e2d73c6b",
+  "phase": "phase-B-cjk",
+  "fixture": {
+    "title": "潮汐与灯塔之间的漫长夏天和海边来信",
+    "stress": true,
+    "missing_id": "stress-cjk-03",
+    "sizes": [
+      [
+        900,
+        600
+      ],
+      [
+        1100,
+        700
+      ],
+      [
+        1440,
+        900
+      ]
+    ],
+    "cases": [
+      {
+        "label": "CJK 900x600 track",
+        "size": [
+          900,
+          600
+        ],
+        "track_id": "stress-cjk-05",
+        "focus_kind": "track",
+        "entry_kind": "menu-go-to-artist",
+        "return_kind": "cmd-bracket-hid",
+        "shot": "native-return-cjk-900-track-cmd-bracket-hid.png"
+      },
+      {
+        "label": "CJK 1100x700 options",
+        "size": [
+          1100,
+          700
+        ],
+        "track_id": "stress-cjk-05",
+        "focus_kind": "options",
+        "entry_kind": "menu-go-to-artist",
+        "return_kind": "back-axpress",
+        "shot": "native-return-cjk-1100-options-back-axpress.png"
+      },
+      {
+        "label": "CJK 1440x900 track",
+        "size": [
+          1440,
+          900
+        ],
+        "track_id": "stress-cjk-05",
+        "focus_kind": "track",
+        "entry_kind": "menu-go-to-artist",
+        "return_kind": "escape-hid",
+        "shot": "native-return-cjk-1440-track-escape-hid.png"
+      }
+    ]
+  },
+  "physicalHardwareInput": false,
+  "audibleOutput": "silent WAV fixtures; no audible sound claimed",
+  "inputKind": "System Events keyboard simulation via AppleScript (Esc, Command-[, Return, Tab, Shift+F10) and CGEvent .cghidEventTap for mouse/scroll; AXPress for Back button and Go to Artist menu item where stated",
+  "frontmostBefore": {
+    "bundleId": "com.stablyai.orca",
+    "name": "Orca",
+    "pid": 86545
+  },
+  "targetRestorePid": 86545,
+  "checks": [
+    {
+      "name": "CJK 900x600 track -> menu-go-to-artist -> return by cmd-bracket-hid restores exact row, focus and scroll",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "focusBefore": {
+          "ok": true,
+          "targetId": "album-track-title-stress-cjk-05",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-track-title-stress-cjk-05",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              129,
+              388
+            ],
+            "size": [
+              134,
+              32
+            ]
+          },
+          "targetFrame": [
+            129,
+            388,
+            134,
+            32
+          ]
+        },
+        "focusAfter": {
+          "ok": true,
+          "targetId": "album-track-title-stress-cjk-05",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-track-title-stress-cjk-05",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              129,
+              388
+            ],
+            "size": [
+              134,
+              32
+            ]
+          },
+          "targetFrame": [
+            129,
+            388,
+            134,
+            32
+          ]
+        },
+        "appFocusedBefore": {
+          "id": "album-track-title-stress-cjk-05",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            129,
+            388
+          ],
+          "size": [
+            134,
+            32
+          ]
+        },
+        "appFocusedAfter": {
+          "id": "album-track-title-stress-cjk-05",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            129,
+            388
+          ],
+          "size": [
+            134,
+            32
+          ]
+        },
+        "focusFrameRestored": true,
+        "focusCenterDelta": [
+          0.0,
+          0.0
+        ],
+        "focusVisibleInSafeViewportBandAfter": true,
+        "scrollbarBefore": 1,
+        "scrollbarAfter": 1,
+        "scrollbarMatch": true,
+        "scrollMatchUsed": true,
+        "rowsCommonChecked": 8,
+        "rowFramesMatch": true,
+        "albumRowPitch56Kept": true,
+        "onAlbumReturned": true,
+        "entry": {
+          "opened": true,
+          "openMethod": "real right-click on row title (origin title)",
+          "menu": {
+            "open": true,
+            "titles": [
+              "Play Now",
+              "Play Next",
+              "Add to Queue",
+              "Add to Playlist",
+              "Go to Artist"
+            ],
+            "enabled": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "highlighted": [
+              "Play Now"
+            ]
+          },
+          "pressMenuItemOK": true,
+          "onArtistVisited": true,
+          "input": "real right-click on row title (origin title); AXPress on Go to Artist menu item"
+        },
+        "returnTrigger": "cmd-bracket-hid",
+        "screenshot": "phase-B-cjk/native-return-cjk-900-track-cmd-bracket-hid.png"
+      }
+    },
+    {
+      "name": "CJK 1100x700 options -> menu-go-to-artist -> return by back-axpress restores exact row, focus and scroll",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "focusBefore": {
+          "ok": true,
+          "targetId": "album-song-options-stress-cjk-05",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-song-options-stress-cjk-05",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              984,
+              476
+            ],
+            "size": [
+              84,
+              56
+            ]
+          },
+          "targetFrame": [
+            984,
+            476,
+            84,
+            56
+          ]
+        },
+        "focusAfter": {
+          "ok": true,
+          "targetId": "album-song-options-stress-cjk-05",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-song-options-stress-cjk-05",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              984,
+              476
+            ],
+            "size": [
+              84,
+              56
+            ]
+          },
+          "targetFrame": [
+            984,
+            476,
+            84,
+            56
+          ]
+        },
+        "appFocusedBefore": {
+          "id": "album-song-options-stress-cjk-05",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            984,
+            476
+          ],
+          "size": [
+            84,
+            56
+          ]
+        },
+        "appFocusedAfter": {
+          "id": "album-song-options-stress-cjk-05",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            984,
+            476
+          ],
+          "size": [
+            84,
+            56
+          ]
+        },
+        "focusFrameRestored": true,
+        "focusCenterDelta": [
+          0.0,
+          0.0
+        ],
+        "focusVisibleInSafeViewportBandAfter": true,
+        "scrollbarBefore": 1,
+        "scrollbarAfter": 1,
+        "scrollbarMatch": true,
+        "scrollMatchUsed": true,
+        "rowsCommonChecked": 8,
+        "rowFramesMatch": true,
+        "albumRowPitch56Kept": true,
+        "onAlbumReturned": true,
+        "entry": {
+          "opened": true,
+          "openMethod": "real right-click on options button (origin options)",
+          "menu": {
+            "open": true,
+            "titles": [
+              "Play Now",
+              "Play Next",
+              "Add to Queue",
+              "Add to Playlist",
+              "Go to Artist"
+            ],
+            "enabled": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "highlighted": [
+              "Play Now"
+            ]
+          },
+          "pressMenuItemOK": true,
+          "onArtistVisited": true,
+          "input": "real right-click on options button (origin options); AXPress on Go to Artist menu item"
+        },
+        "returnTrigger": "back-axpress",
+        "screenshot": "phase-B-cjk/native-return-cjk-1100-options-back-axpress.png"
+      }
+    },
+    {
+      "name": "CJK 1440x900 track -> menu-go-to-artist -> return by escape-hid restores exact row, focus and scroll",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "focusBefore": {
+          "ok": true,
+          "targetId": "album-track-title-stress-cjk-05",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-track-title-stress-cjk-05",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              153,
+              688
+            ],
+            "size": [
+              134,
+              32
+            ]
+          },
+          "targetFrame": [
+            153,
+            688,
+            134,
+            32
+          ]
+        },
+        "focusAfter": {
+          "ok": true,
+          "targetId": "album-track-title-stress-cjk-05",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-track-title-stress-cjk-05",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              153,
+              688
+            ],
+            "size": [
+              134,
+              32
+            ]
+          },
+          "targetFrame": [
+            153,
+            688,
+            134,
+            32
+          ]
+        },
+        "appFocusedBefore": {
+          "id": "album-track-title-stress-cjk-05",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            153,
+            688
+          ],
+          "size": [
+            134,
+            32
+          ]
+        },
+        "appFocusedAfter": {
+          "id": "album-track-title-stress-cjk-05",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            153,
+            688
+          ],
+          "size": [
+            134,
+            32
+          ]
+        },
+        "focusFrameRestored": true,
+        "focusCenterDelta": [
+          0.0,
+          0.0
+        ],
+        "focusVisibleInSafeViewportBandAfter": true,
+        "scrollbarBefore": 1,
+        "scrollbarAfter": 1,
+        "scrollbarMatch": true,
+        "scrollMatchUsed": true,
+        "rowsCommonChecked": 8,
+        "rowFramesMatch": true,
+        "albumRowPitch56Kept": true,
+        "onAlbumReturned": true,
+        "entry": {
+          "opened": true,
+          "openMethod": "real right-click on row title (origin title)",
+          "menu": {
+            "open": true,
+            "titles": [
+              "Play Now",
+              "Play Next",
+              "Add to Queue",
+              "Add to Playlist",
+              "Go to Artist"
+            ],
+            "enabled": [
+              true,
+              true,
+              true,
+              true,
+              true
+            ],
+            "highlighted": [
+              "Play Now"
+            ]
+          },
+          "pressMenuItemOK": true,
+          "onArtistVisited": true,
+          "input": "real right-click on row title (origin title); AXPress on Go to Artist menu item"
+        },
+        "returnTrigger": "escape-hid",
+        "screenshot": "phase-B-cjk/native-return-cjk-1440-track-escape-hid.png"
+      }
+    }
+  ],
+  "passedCount": 3,
+  "failedCount": 0,
+  "unverifiedCount": 0,
+  "abortedOnFocusLoss": false,
+  "abortedError": null,
+  "focusPauses": [],
+  "focusPauseCount": 0,
+  "screenshots": [
+    {
+      "path": "phase-B-cjk/native-return-cjk-900-track-cmd-bracket-hid.png",
+      "sha256": "0753323fea7e9b067cf8c72d40ac93a4c85cf6192881078342b57e1b241fd702",
+      "windowNumber": 88353
+    },
+    {
+      "path": "phase-B-cjk/native-return-cjk-1100-options-back-axpress.png",
+      "sha256": "ac9bdb8a8d192be26c1b58cd242fe670f2ec8207b539501afa63a6b87a6d50d9",
+      "windowNumber": 88353
+    },
+    {
+      "path": "phase-B-cjk/native-return-cjk-1440-track-escape-hid.png",
+      "sha256": "90f502a8c6ccae673f5959da33c34b382ff9b648d044bce771754ee58aaf4e42",
+      "windowNumber": 88353
+    }
+  ],
+  "remainingAppProcesses": [],
+  "frontmostAfterRestore": {
+    "bundleId": "com.stablyai.orca",
+    "name": "Orca",
+    "pid": 86545
+  },
+  "focusRestoredToOriginal": true,
+  "runLog": [
+    "[passed] CJK 900x600 track -> menu-go-to-artist -> return by cmd-bracket-hid restores exact row, focus and scroll: {\"focusBefore\": {\"ok\": true, \"targetId\": \"album-track-title-stress-cjk-05\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-track-title-stress-cjk-05\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [129, 388], \"size\": [134, 32]}, \"targetFrame\": [129, 388, 134, 32]}, \"focusAfter\": {\"ok\": true, \"targetId\": \"album-track-title-stress-cjk-05\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-track-title-stress-cjk-05\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [129, 388], \"size\": [134, 32]}, \"targetFrame\": [129, 388, 134, 32]}, \"appFocusedBefore\": {\"id\": \"album-track-title-stress-cjk-05\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [129, 388], \"size\": [134, 32]}, \"appFocuse",
+    "[passed] CJK 1100x700 options -> menu-go-to-artist -> return by back-axpress restores exact row, focus and scroll: {\"focusBefore\": {\"ok\": true, \"targetId\": \"album-song-options-stress-cjk-05\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-song-options-stress-cjk-05\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [984, 476], \"size\": [84, 56]}, \"targetFrame\": [984, 476, 84, 56]}, \"focusAfter\": {\"ok\": true, \"targetId\": \"album-song-options-stress-cjk-05\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-song-options-stress-cjk-05\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [984, 476], \"size\": [84, 56]}, \"targetFrame\": [984, 476, 84, 56]}, \"appFocusedBefore\": {\"id\": \"album-song-options-stress-cjk-05\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [984, 476], \"size\": [84, 56]}, \"appFocuse",
+    "[passed] CJK 1440x900 track -> menu-go-to-artist -> return by escape-hid restores exact row, focus and scroll: {\"focusBefore\": {\"ok\": true, \"targetId\": \"album-track-title-stress-cjk-05\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-track-title-stress-cjk-05\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [153, 688], \"size\": [134, 32]}, \"targetFrame\": [153, 688, 134, 32]}, \"focusAfter\": {\"ok\": true, \"targetId\": \"album-track-title-stress-cjk-05\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-track-title-stress-cjk-05\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [153, 688], \"size\": [134, 32]}, \"targetFrame\": [153, 688, 134, 32]}, \"appFocusedBefore\": {\"id\": \"album-track-title-stress-cjk-05\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [153, 688], \"size\": [134, 32]}, \"appFocuse"
+  ]
+}

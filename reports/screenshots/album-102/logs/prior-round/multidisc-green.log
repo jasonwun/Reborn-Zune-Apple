@@ -1,0 +1,41 @@
+Building for debugging...
+[1 / 1]
+[2 / 12] RebornZuneCore
+[5 / 15] RebornZuneCore
+[11 / 21] RebornZuneCore
+[15 / 26] RebornZuneCore
+[17 / 26] RebornZuneCore
+[19 / 25] RebornZuneCoreTests-product
+[25 / 31] RebornZuneCoreTests-product
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/CollectionDetailSpecTests.swift:444:15: warning: result of call to 'finish(phase:onCancel:onEnd:)' is unused [#NoUsage]
+442 |         XCTAssertFalse(state.canBegin)
+443 | 
+444 |         state.finish(phase: .ended, onCancel: {}, onEnd: { _ in })
+    |               `- warning: result of call to 'finish(phase:onCancel:onEnd:)' is unused [#NoUsage]
+445 |         XCTAssertTrue(state.canBegin)
+446 |         state.begin(excluded: false, start: .songs)
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/CollectionDetailSpecTests.swift:477:15: warning: result of call to 'finish(phase:onCancel:onEnd:)' is unused [#NoUsage]
+475 |         }
+476 |         XCTAssertNil(state.gesture)
+477 |         state.finish(phase: .ended, onCancel: {}, onEnd: { staleTarget = $0 })
+    |               `- warning: result of call to 'finish(phase:onCancel:onEnd:)' is unused [#NoUsage]
+478 |         XCTAssertNil(staleTarget)
+479 | 
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+[29 / 33] RebornZuneCoreTests-product
+[31 / 33] RebornZuneCoreTests-product
+[33 / 33] RebornZuneCoreTests-product
+Build complete! (10.27 sec)
+Test Suite 'Selected tests' started at 2026-12-21 22:04:40.599.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-21 22:04:40.600.
+Test Suite 'Wave2DetailLayoutTests' started at 2026-12-21 22:04:40.600.
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testMinimumAlbumMultiDiscKeepsFiveSongRowsWithInlineDiscBoundaries]' started.
+Test Case '-[RebornZuneCoreTests.Wave2DetailLayoutTests testMinimumAlbumMultiDiscKeepsFiveSongRowsWithInlineDiscBoundaries]' passed (0.009 seconds).
+Test Suite 'Wave2DetailLayoutTests' passed at 2026-12-21 22:04:40.609.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.009 (0.009) seconds
+Test Suite 'RebornZuneCoreTests.xctest' passed at 2026-12-21 22:04:40.609.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.009 (0.009) seconds
+Test Suite 'Selected tests' passed at 2026-12-21 22:04:40.609.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.009 (0.011) seconds

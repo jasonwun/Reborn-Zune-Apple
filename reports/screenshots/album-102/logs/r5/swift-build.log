@@ -1,0 +1,8 @@
+Product SHA: cd0cf3bd119fa05a33ffd885eb7fbce1e2d73c6b
+Command: swift build
+Building for debugging...
+[13 / 26] RebornZuneCore_RebornZuneCore
+[20 / 29] RebornZuneCore
+[22 / 30] RebornZuneCore
+Build complete! (3.01 sec)
+Exit: 0

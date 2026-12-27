@@ -1,0 +1,12 @@
+MUTANT availability-concurrent-loader-serialized killed=True rc=1 fails=8 restored=True
+MUTANT availability-cancelled-task-applies-late-result killed=True rc=1 fails=1 restored=True
+MUTANT pending-play-intent-not-recorded killed=True rc=1 fails=7 restored=True
+MUTANT pending-intent-not-cleared-on-new-start killed=True rc=1 fails=2 restored=True
+MUTANT missing-tracks-included-in-play-queue killed=True rc=1 fails=5 restored=True
+MUTANT bulk-queue-includes-unresolved-pending killed=True rc=1 fails=1 restored=True
+MUTANT loader-ignores-concurrency-cap killed=True rc=1 fails=3 restored=True
+MUTANT title-pointer-blocks-pending-intent-like-menu killed=True rc=1 fails=1 restored=True
+MUTANT restoration-abort-commits-unverified-state killed=True rc=1 fails=2 restored=True
+MUTANT menu-shift-f10-autorepeat-guard-removed killed=True rc=1 fails=1 restored=True
+MUTANT menu-isOpen-deferred-clear-generation-removed killed=True rc=1 fails=1 restored=True
+MUTATION SUMMARY killed=11/11 allRestored=True restoreGreenExit=0 surviving=[]

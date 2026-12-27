@@ -1,0 +1,924 @@
+[
+  {
+    "expected": {
+      "B": 128,
+      "T": 120,
+      "actionBottom": 248,
+      "actionY": 212,
+      "cover": 128,
+      "coverX": 32,
+      "coverY": 120,
+      "fifthRowBottom": 528,
+      "firstRowTop": 248,
+      "gutter": 32,
+      "miniPlayerTop": 528,
+      "rightColumnX": 184
+    },
+    "expectedFirstFiveIds": [
+      "album-track-stress-english-01",
+      "album-track-stress-english-02",
+      "album-track-stress-english-03",
+      "album-track-stress-english-04",
+      "album-track-stress-english-05"
+    ],
+    "firstFiveIds": [
+      "album-track-stress-english-01",
+      "album-track-stress-english-02",
+      "album-track-stress-english-03",
+      "album-track-stress-english-04",
+      "album-track-stress-english-05"
+    ],
+    "firstFiveInnerFrames": [
+      {
+        "bottom": 304,
+        "h": 56,
+        "y": 248
+      },
+      {
+        "bottom": 360,
+        "h": 56,
+        "y": 304
+      },
+      {
+        "bottom": 416,
+        "h": 56,
+        "y": 360
+      },
+      {
+        "bottom": 472,
+        "h": 56,
+        "y": 416
+      },
+      {
+        "bottom": 528,
+        "h": 56,
+        "y": 472
+      }
+    ],
+    "inlineDiscLabels": [
+      "D1.1",
+      "D2.1"
+    ],
+    "ok": true,
+    "scrollbar": 0,
+    "size": [
+      999,
+      600
+    ]
+  },
+  {
+    "expected": {
+      "B": 143,
+      "T": 120,
+      "actionBottom": 263,
+      "actionY": 227,
+      "cover": 143,
+      "coverX": 32,
+      "coverY": 120,
+      "fifthRowBottom": 543,
+      "firstRowTop": 263,
+      "gutter": 32,
+      "miniPlayerTop": 543,
+      "rightColumnX": 199
+    },
+    "expectedFirstFiveIds": [
+      "album-track-stress-english-01",
+      "album-track-stress-english-02",
+      "album-track-stress-english-03",
+      "album-track-stress-english-04",
+      "album-track-stress-english-05"
+    ],
+    "firstFiveIds": [
+      "album-track-stress-english-01",
+      "album-track-stress-english-02",
+      "album-track-stress-english-03",
+      "album-track-stress-english-04",
+      "album-track-stress-english-05"
+    ],
+    "firstFiveInnerFrames": [
+      {
+        "bottom": 319,
+        "h": 56,
+        "y": 263
+      },
+      {
+        "bottom": 375,
+        "h": 56,
+        "y": 319
+      },
+      {
+        "bottom": 431,
+        "h": 56,
+        "y": 375
+      },
+      {
+        "bottom": 487,
+        "h": 56,
+        "y": 431
+      },
+      {
+        "bottom": 543,
+        "h": 56,
+        "y": 487
+      }
+    ],
+    "inlineDiscLabels": [
+      "D1.1",
+      "D2.1"
+    ],
+    "ok": true,
+    "scrollbar": 0,
+    "size": [
+      999,
+      615
+    ]
+  },
+  {
+    "expected": {
+      "B": 144,
+      "T": 120,
+      "actionBottom": 264,
+      "actionY": 228,
+      "cover": 144,
+      "coverX": 32,
+      "coverY": 120,
+      "fifthRowBottom": 544,
+      "firstRowTop": 264,
+      "gutter": 32,
+      "miniPlayerTop": 544,
+      "rightColumnX": 200
+    },
+    "expectedFirstFiveIds": [
+      "album-track-stress-english-01",
+      "album-track-stress-english-02",
+      "album-track-stress-english-03",
+      "album-track-stress-english-04",
+      "album-track-stress-english-05"
+    ],
+    "firstFiveIds": [
+      "album-track-stress-english-01",
+      "album-track-stress-english-02",
+      "album-track-stress-english-03",
+      "album-track-stress-english-04",
+      "album-track-stress-english-05"
+    ],
+    "firstFiveInnerFrames": [
+      {
+        "bottom": 320,
+        "h": 56,
+        "y": 264
+      },
+      {
+        "bottom": 376,
+        "h": 56,
+        "y": 320
+      },
+      {
+        "bottom": 432,
+        "h": 56,
+        "y": 376
+      },
+      {
+        "bottom": 488,
+        "h": 56,
+        "y": 432
+      },
+      {
+        "bottom": 544,
+        "h": 56,
+        "y": 488
+      }
+    ],
+    "inlineDiscLabels": [
+      "D1.1",
+      "D2.1"
+    ],
+    "ok": true,
+    "scrollbar": 0,
+    "size": [
+      999,
+      616
+    ]
+  },
+  {
+    "expected": {
+      "B": 168,
+      "T": 120,
+      "actionBottom": 288,
+      "actionY": 252,
+      "cover": 144,
+      "coverX": 32,
+      "coverY": 144,
+      "fifthRowBottom": 568,
+      "firstRowTop": 288,
+      "gutter": 32,
+      "miniPlayerTop": 568,
+      "rightColumnX": 200
+    },
+    "expectedFirstFiveIds": [
+      "album-track-stress-english-01",
+      "album-track-stress-english-02",
+      "album-track-stress-english-03",
+      "album-track-stress-english-04",
+      "album-track-stress-english-05"
+    ],
+    "firstFiveIds": [
+      "album-track-stress-english-01",
+      "album-track-stress-english-02",
+      "album-track-stress-english-03",
+      "album-track-stress-english-04",
+      "album-track-stress-english-05"
+    ],
+    "firstFiveInnerFrames": [
+      {
+        "bottom": 344,
+        "h": 56,
+        "y": 288
+      },
+      {
+        "bottom": 400,
+        "h": 56,
+        "y": 344
+      },
+      {
+        "bottom": 456,
+        "h": 56,
+        "y": 400
+      },
+      {
+        "bottom": 512,
+        "h": 56,
+        "y": 456
+      },
+      {
+        "bottom": 568,
+        "h": 56,
+        "y": 512
+      }
+    ],
+    "inlineDiscLabels": [
+      "D1.1",
+      "D2.1"
+    ],
+    "ok": true,
+    "scrollbar": 0,
+    "size": [
+      999,
+      640
+    ]
+  },
+  {
+    "expected": {
+      "B": 172,
+      "T": 120,
+      "actionBottom": 292,
+      "actionY": 256,
+      "cover": 144,
+      "coverX": 32,
+      "coverY": 148,
+      "fifthRowBottom": 572,
+      "firstRowTop": 292,
+      "gutter": 32,
+      "miniPlayerTop": 572,
+      "rightColumnX": 200
+    },
+    "expectedFirstFiveIds": [
+      "album-track-stress-english-01",
+      "album-track-stress-english-02",
+      "album-track-stress-english-03",
+      "album-track-stress-english-04",
+      "album-track-stress-english-05"
+    ],
+    "firstFiveIds": [
+      "album-track-stress-english-01",
+      "album-track-stress-english-02",
+      "album-track-stress-english-03",
+      "album-track-stress-english-04",
+      "album-track-stress-english-05"
+    ],
+    "firstFiveInnerFrames": [
+      {
+        "bottom": 348,
+        "h": 56,
+        "y": 292
+      },
+      {
+        "bottom": 404,
+        "h": 56,
+        "y": 348
+      },
+      {
+        "bottom": 460,
+        "h": 56,
+        "y": 404
+      },
+      {
+        "bottom": 516,
+        "h": 56,
+        "y": 460
+      },
+      {
+        "bottom": 572,
+        "h": 56,
+        "y": 516
+      }
+    ],
+    "inlineDiscLabels": [
+      "D1.1",
+      "D2.1"
+    ],
+    "ok": true,
+    "scrollbar": 0,
+    "size": [
+      999,
+      644
+    ]
+  },
+  {
+    "expected": {
+      "B": 196,
+      "T": 120,
+      "actionBottom": 316,
+      "actionY": 280,
+      "cover": 144,
+      "coverX": 32,
+      "coverY": 172,
+      "fifthRowBottom": 596,
+      "firstRowTop": 316,
+      "gutter": 32,
+      "miniPlayerTop": 596,
+      "rightColumnX": 200
+    },
+    "expectedFirstFiveIds": [
+      "album-track-stress-english-01",
+      "album-track-stress-english-02",
+      "album-track-stress-english-03",
+      "album-track-stress-english-04",
+      "album-track-stress-english-05"
+    ],
+    "firstFiveIds": [
+      "album-track-stress-english-01",
+      "album-track-stress-english-02",
+      "album-track-stress-english-03",
+      "album-track-stress-english-04",
+      "album-track-stress-english-05"
+    ],
+    "firstFiveInnerFrames": [
+      {
+        "bottom": 372,
+        "h": 56,
+        "y": 316
+      },
+      {
+        "bottom": 428,
+        "h": 56,
+        "y": 372
+      },
+      {
+        "bottom": 484,
+        "h": 56,
+        "y": 428
+      },
+      {
+        "bottom": 540,
+        "h": 56,
+        "y": 484
+      },
+      {
+        "bottom": 596,
+        "h": 56,
+        "y": 540
+      }
+    ],
+    "inlineDiscLabels": [
+      "D1.1",
+      "D2.1"
+    ],
+    "ok": true,
+    "scrollbar": 0,
+    "size": [
+      999,
+      668
+    ]
+  },
+  {
+    "expected": {
+      "B": 328,
+      "T": 120,
+      "actionBottom": 448,
+      "actionY": 412,
+      "cover": 144,
+      "coverX": 32,
+      "coverY": 304,
+      "fifthRowBottom": 728,
+      "firstRowTop": 448,
+      "gutter": 32,
+      "miniPlayerTop": 728,
+      "rightColumnX": 200
+    },
+    "expectedFirstFiveIds": [
+      "album-track-stress-english-01",
+      "album-track-stress-english-02",
+      "album-track-stress-english-03",
+      "album-track-stress-english-04",
+      "album-track-stress-english-05"
+    ],
+    "firstFiveIds": [
+      "album-track-stress-english-01",
+      "album-track-stress-english-02",
+      "album-track-stress-english-03",
+      "album-track-stress-english-04",
+      "album-track-stress-english-05"
+    ],
+    "firstFiveInnerFrames": [
+      {
+        "bottom": 504,
+        "h": 56,
+        "y": 448
+      },
+      {
+        "bottom": 560,
+        "h": 56,
+        "y": 504
+      },
+      {
+        "bottom": 616,
+        "h": 56,
+        "y": 560
+      },
+      {
+        "bottom": 672,
+        "h": 56,
+        "y": 616
+      },
+      {
+        "bottom": 728,
+        "h": 56,
+        "y": 672
+      }
+    ],
+    "inlineDiscLabels": [
+      "D1.1",
+      "D2.1"
+    ],
+    "ok": true,
+    "scrollbar": 0,
+    "size": [
+      999,
+      800
+    ]
+  },
+  {
+    "expected": {
+      "B": 100,
+      "T": 148,
+      "actionBottom": 248,
+      "actionY": 212,
+      "cover": 100,
+      "coverX": 40,
+      "coverY": 148,
+      "fifthRowBottom": 528,
+      "firstRowTop": 248,
+      "gutter": 40,
+      "miniPlayerTop": 528,
+      "rightColumnX": 164
+    },
+    "expectedFirstFiveIds": [
+      "album-track-stress-english-01",
+      "album-track-stress-english-02",
+      "album-track-stress-english-03",
+      "album-track-stress-english-04",
+      "album-track-stress-english-05"
+    ],
+    "firstFiveIds": [
+      "album-track-stress-english-01",
+      "album-track-stress-english-02",
+      "album-track-stress-english-03",
+      "album-track-stress-english-04",
+      "album-track-stress-english-05"
+    ],
+    "firstFiveInnerFrames": [
+      {
+        "bottom": 304,
+        "h": 56,
+        "y": 248
+      },
+      {
+        "bottom": 360,
+        "h": 56,
+        "y": 304
+      },
+      {
+        "bottom": 416,
+        "h": 56,
+        "y": 360
+      },
+      {
+        "bottom": 472,
+        "h": 56,
+        "y": 416
+      },
+      {
+        "bottom": 528,
+        "h": 56,
+        "y": 472
+      }
+    ],
+    "inlineDiscLabels": [
+      "D1.1",
+      "D2.1"
+    ],
+    "ok": true,
+    "scrollbar": 0,
+    "size": [
+      1000,
+      600
+    ]
+  },
+  {
+    "expected": {
+      "B": 115,
+      "T": 148,
+      "actionBottom": 263,
+      "actionY": 227,
+      "cover": 115,
+      "coverX": 40,
+      "coverY": 148,
+      "fifthRowBottom": 543,
+      "firstRowTop": 263,
+      "gutter": 40,
+      "miniPlayerTop": 543,
+      "rightColumnX": 179
+    },
+    "expectedFirstFiveIds": [
+      "album-track-stress-english-01",
+      "album-track-stress-english-02",
+      "album-track-stress-english-03",
+      "album-track-stress-english-04",
+      "album-track-stress-english-05"
+    ],
+    "firstFiveIds": [
+      "album-track-stress-english-01",
+      "album-track-stress-english-02",
+      "album-track-stress-english-03",
+      "album-track-stress-english-04",
+      "album-track-stress-english-05"
+    ],
+    "firstFiveInnerFrames": [
+      {
+        "bottom": 319,
+        "h": 56,
+        "y": 263
+      },
+      {
+        "bottom": 375,
+        "h": 56,
+        "y": 319
+      },
+      {
+        "bottom": 431,
+        "h": 56,
+        "y": 375
+      },
+      {
+        "bottom": 487,
+        "h": 56,
+        "y": 431
+      },
+      {
+        "bottom": 543,
+        "h": 56,
+        "y": 487
+      }
+    ],
+    "inlineDiscLabels": [
+      "D1.1",
+      "D2.1"
+    ],
+    "ok": true,
+    "scrollbar": 0,
+    "size": [
+      1000,
+      615
+    ]
+  },
+  {
+    "expected": {
+      "B": 116,
+      "T": 148,
+      "actionBottom": 264,
+      "actionY": 228,
+      "cover": 116,
+      "coverX": 40,
+      "coverY": 148,
+      "fifthRowBottom": 544,
+      "firstRowTop": 264,
+      "gutter": 40,
+      "miniPlayerTop": 544,
+      "rightColumnX": 180
+    },
+    "expectedFirstFiveIds": [
+      "album-track-stress-english-01",
+      "album-track-stress-english-02",
+      "album-track-stress-english-03",
+      "album-track-stress-english-04",
+      "album-track-stress-english-05"
+    ],
+    "firstFiveIds": [
+      "album-track-stress-english-01",
+      "album-track-stress-english-02",
+      "album-track-stress-english-03",
+      "album-track-stress-english-04",
+      "album-track-stress-english-05"
+    ],
+    "firstFiveInnerFrames": [
+      {
+        "bottom": 320,
+        "h": 56,
+        "y": 264
+      },
+      {
+        "bottom": 376,
+        "h": 56,
+        "y": 320
+      },
+      {
+        "bottom": 432,
+        "h": 56,
+        "y": 376
+      },
+      {
+        "bottom": 488,
+        "h": 56,
+        "y": 432
+      },
+      {
+        "bottom": 544,
+        "h": 56,
+        "y": 488
+      }
+    ],
+    "inlineDiscLabels": [
+      "D1.1",
+      "D2.1"
+    ],
+    "ok": true,
+    "scrollbar": 0,
+    "size": [
+      1000,
+      616
+    ]
+  },
+  {
+    "expected": {
+      "B": 140,
+      "T": 148,
+      "actionBottom": 288,
+      "actionY": 252,
+      "cover": 140,
+      "coverX": 40,
+      "coverY": 148,
+      "fifthRowBottom": 568,
+      "firstRowTop": 288,
+      "gutter": 40,
+      "miniPlayerTop": 568,
+      "rightColumnX": 204
+    },
+    "expectedFirstFiveIds": [
+      "album-track-stress-english-01",
+      "album-track-stress-english-02",
+      "album-track-stress-english-03",
+      "album-track-stress-english-04",
+      "album-track-stress-english-05"
+    ],
+    "firstFiveIds": [
+      "album-track-stress-english-01",
+      "album-track-stress-english-02",
+      "album-track-stress-english-03",
+      "album-track-stress-english-04",
+      "album-track-stress-english-05"
+    ],
+    "firstFiveInnerFrames": [
+      {
+        "bottom": 344,
+        "h": 56,
+        "y": 288
+      },
+      {
+        "bottom": 400,
+        "h": 56,
+        "y": 344
+      },
+      {
+        "bottom": 456,
+        "h": 56,
+        "y": 400
+      },
+      {
+        "bottom": 512,
+        "h": 56,
+        "y": 456
+      },
+      {
+        "bottom": 568,
+        "h": 56,
+        "y": 512
+      }
+    ],
+    "inlineDiscLabels": [
+      "D1.1",
+      "D2.1"
+    ],
+    "ok": true,
+    "scrollbar": 0,
+    "size": [
+      1000,
+      640
+    ]
+  },
+  {
+    "expected": {
+      "B": 144,
+      "T": 148,
+      "actionBottom": 292,
+      "actionY": 256,
+      "cover": 144,
+      "coverX": 40,
+      "coverY": 148,
+      "fifthRowBottom": 572,
+      "firstRowTop": 292,
+      "gutter": 40,
+      "miniPlayerTop": 572,
+      "rightColumnX": 208
+    },
+    "expectedFirstFiveIds": [
+      "album-track-stress-english-01",
+      "album-track-stress-english-02",
+      "album-track-stress-english-03",
+      "album-track-stress-english-04",
+      "album-track-stress-english-05"
+    ],
+    "firstFiveIds": [
+      "album-track-stress-english-01",
+      "album-track-stress-english-02",
+      "album-track-stress-english-03",
+      "album-track-stress-english-04",
+      "album-track-stress-english-05"
+    ],
+    "firstFiveInnerFrames": [
+      {
+        "bottom": 348,
+        "h": 56,
+        "y": 292
+      },
+      {
+        "bottom": 404,
+        "h": 56,
+        "y": 348
+      },
+      {
+        "bottom": 460,
+        "h": 56,
+        "y": 404
+      },
+      {
+        "bottom": 516,
+        "h": 56,
+        "y": 460
+      },
+      {
+        "bottom": 572,
+        "h": 56,
+        "y": 516
+      }
+    ],
+    "inlineDiscLabels": [
+      "D1.1",
+      "D2.1"
+    ],
+    "ok": true,
+    "scrollbar": 0,
+    "size": [
+      1000,
+      644
+    ]
+  },
+  {
+    "expected": {
+      "B": 168,
+      "T": 148,
+      "actionBottom": 316,
+      "actionY": 280,
+      "cover": 144,
+      "coverX": 40,
+      "coverY": 172,
+      "fifthRowBottom": 596,
+      "firstRowTop": 316,
+      "gutter": 40,
+      "miniPlayerTop": 596,
+      "rightColumnX": 208
+    },
+    "expectedFirstFiveIds": [
+      "album-track-stress-english-01",
+      "album-track-stress-english-02",
+      "album-track-stress-english-03",
+      "album-track-stress-english-04",
+      "album-track-stress-english-05"
+    ],
+    "firstFiveIds": [
+      "album-track-stress-english-01",
+      "album-track-stress-english-02",
+      "album-track-stress-english-03",
+      "album-track-stress-english-04",
+      "album-track-stress-english-05"
+    ],
+    "firstFiveInnerFrames": [
+      {
+        "bottom": 372,
+        "h": 56,
+        "y": 316
+      },
+      {
+        "bottom": 428,
+        "h": 56,
+        "y": 372
+      },
+      {
+        "bottom": 484,
+        "h": 56,
+        "y": 428
+      },
+      {
+        "bottom": 540,
+        "h": 56,
+        "y": 484
+      },
+      {
+        "bottom": 596,
+        "h": 56,
+        "y": 540
+      }
+    ],
+    "inlineDiscLabels": [
+      "D1.1",
+      "D2.1"
+    ],
+    "ok": true,
+    "scrollbar": 0,
+    "size": [
+      1000,
+      668
+    ]
+  },
+  {
+    "expected": null,
+    "expectedFirstFiveIds": [
+      "album-track-stress-english-01",
+      "album-track-stress-english-02",
+      "album-track-stress-english-03",
+      "album-track-stress-english-04",
+      "album-track-stress-english-05"
+    ],
+    "firstFiveIds": [
+      "album-track-stress-english-01",
+      "album-track-stress-english-02",
+      "album-track-stress-english-03",
+      "album-track-stress-english-04",
+      "album-track-stress-english-05"
+    ],
+    "firstFiveInnerFrames": [
+      {
+        "bottom": 586,
+        "h": 56,
+        "y": 530
+      },
+      {
+        "bottom": 642,
+        "h": 56,
+        "y": 586
+      },
+      {
+        "bottom": 744,
+        "h": 56,
+        "y": 688
+      },
+      {
+        "bottom": 800,
+        "h": 56,
+        "y": 744
+      },
+      {
+        "bottom": 856,
+        "h": 56,
+        "y": 800
+      }
+    ],
+    "inlineDiscLabels": [],
+    "ok": true,
+    "scrollbar": 0,
+    "size": [
+      1000,
+      800
+    ]
+  }
+]

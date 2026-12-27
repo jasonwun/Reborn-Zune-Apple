@@ -1,0 +1,93 @@
+{
+  "appFocusedBeforeOpen": "album-song-options-a01-01",
+  "focusedTrackControlsBeforeLeave": [
+    "album-song-options-a01-01"
+  ],
+  "menuItemsSeen": [
+    {
+      "enabled": true,
+      "text": "Play Now"
+    },
+    {
+      "enabled": true,
+      "text": "Play Next"
+    },
+    {
+      "enabled": true,
+      "text": "Add to Queue"
+    },
+    {
+      "enabled": true,
+      "text": "Add to Playlist"
+    },
+    {
+      "enabled": true,
+      "text": "Go to Artist"
+    }
+  ],
+  "menuOpenBeforeArtist": true,
+  "optionsElement": "album-song-options-a01-01",
+  "optionsFocusedBeforeOpen": "album-song-options-a01-01",
+  "rowFrames": [
+    [
+      "album-track-a01-06",
+      152
+    ],
+    [
+      "album-track-a01-01",
+      208
+    ],
+    [
+      "album-track-a01-09",
+      264
+    ],
+    [
+      "album-track-a01-10",
+      320
+    ],
+    [
+      "album-track-a01-05",
+      376
+    ],
+    [
+      "album-track-a01-08",
+      432
+    ],
+    [
+      "album-track-a01-03",
+      488
+    ],
+    [
+      "album-track-a01-07",
+      544
+    ],
+    [
+      "album-track-a01-04",
+      600
+    ],
+    [
+      "album-track-a01-11",
+      656
+    ],
+    [
+      "album-track-a01-02",
+      712
+    ]
+  ],
+  "scrollBarValue": 0.3333333333333333,
+  "selectedIdentifiers": [
+    "album-track-a01-01"
+  ],
+  "size": [
+    900,
+    600
+  ],
+  "targetRowIdentifier": "album-track-a01-01",
+  "window": {
+    "cgID": 79260,
+    "h": 600,
+    "w": 900,
+    "x": 60,
+    "y": 80
+  }
+}

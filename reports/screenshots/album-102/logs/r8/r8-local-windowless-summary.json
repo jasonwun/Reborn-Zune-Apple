@@ -1,0 +1,19 @@
+{
+  "productSHA": "75a17d15ca3099173efbeae677fd68eb3a62c029",
+  "steps": {
+    "xcodegen": 0,
+    "pbxprojClean": true,
+    "swiftBuild": 0,
+    "xcodebuild": 0,
+    "appBuildSucceeded": true,
+    "windowlessTests": 0,
+    "windowlessTestCount": 54,
+    "windowlessTestFailures": 0,
+    "windowlessMutationsScript": 0
+  },
+  "windowlessTestSummary": "Executed 54 tests, with 0 failures",
+  "sharedEngineRegressionNote": "PlaybackEngineTests + TrackAvailabilityTests 64 tests 0 failures (windowless); Wave2TrackInteractionTests 2/2",
+  "windowlessMutationsKilled": 11,
+  "windowlessMutantsMaxDurationSec": 14.8,
+  "windowlessAnyTimedOut": false
+}

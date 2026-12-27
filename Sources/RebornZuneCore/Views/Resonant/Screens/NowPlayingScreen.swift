@@ -489,12 +489,12 @@ public struct NowPlayingScreen: View {
 
 struct ResonantEscapeKeyMonitor: NSViewRepresentable {
     let isActive: Bool
-    let isSuppressed: () -> Bool
+    let isSuppressed: (TimeInterval) -> Bool
     let onEscape: () -> Void
 
     init(
         isActive: Bool,
-        isSuppressed: @escaping () -> Bool = { false },
+        isSuppressed: @escaping (TimeInterval) -> Bool = { _ in false },
         onEscape: @escaping () -> Void
     ) {
         self.isActive = isActive
@@ -502,25 +502,38 @@ struct ResonantEscapeKeyMonitor: NSViewRepresentable {
         self.onEscape = onEscape
     }
 
-    final class Coordinator { var monitor: Any? }
+    final class Coordinator {
+        var monitor: Any?
+        weak var view: NSView?
+        var isSuppressed: (TimeInterval) -> Bool = { _ in false }
+        var onEscape: () -> Void = {}
+    }
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeNSView(context: Context) -> NSView {
         let view = NSView()
-        updateMonitor(context: context)
+        context.coordinator.view = view
+        updateMonitor(view, context: context)
         return view
     }
 
-    func updateNSView(_ nsView: NSView, context: Context) { updateMonitor(context: context) }
+    func updateNSView(_ nsView: NSView, context: Context) {
+        context.coordinator.view = nsView
+        updateMonitor(nsView, context: context)
+    }
 
-    private func updateMonitor(context: Context) {
+    private func updateMonitor(_ view: NSView, context: Context) {
+        context.coordinator.isSuppressed = isSuppressed
+        context.coordinator.onEscape = onEscape
         if !isActive, let monitor = context.coordinator.monitor {
             NSEvent.removeMonitor(monitor)
             context.coordinator.monitor = nil
         } else if isActive, context.coordinator.monitor == nil {
+            let coordinator = context.coordinator
             context.coordinator.monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
-                guard event.keyCode == 53, !isSuppressed() else { return event }
-                Task { @MainActor in onEscape() }
+                guard event.keyCode == 53, let window = coordinator.view?.window,
+                      event.window === window, !coordinator.isSuppressed(event.timestamp) else { return event }
+                Task { @MainActor in coordinator.onEscape() }
                 return nil
             }
         }

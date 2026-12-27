@@ -1,0 +1,82 @@
+{
+  "backOnAlbum": true,
+  "bannerGoneInScreenshot": true,
+  "commonRestoredFocusIdentifiers": [
+    "album-song-options-a01-01"
+  ],
+  "focusMatch": true,
+  "focusedTrackControlsAfterReturnBeforeToastDismiss": [
+    "album-song-options-a01-01"
+  ],
+  "inputNote": "Background synthetic menu open click; Go to Artist and Back via AXPress; focus and scroll read via AX after settle, before any toast dismissal.",
+  "ok": true,
+  "onArtistVisited": true,
+  "playbackToastBannerDismissedForCleanCapture": {
+    "ok": true,
+    "raw": null,
+    "status": null
+  },
+  "pressMenuItemOK": true,
+  "rowFramesReturned": [
+    [
+      "album-track-a01-01",
+      364
+    ],
+    [
+      "album-track-a01-11",
+      420
+    ],
+    [
+      "album-track-a01-08",
+      476
+    ],
+    [
+      "album-track-a01-07",
+      532
+    ],
+    [
+      "album-track-a01-04",
+      588
+    ],
+    [
+      "album-track-a01-05",
+      644
+    ],
+    [
+      "album-track-a01-03",
+      700
+    ],
+    [
+      "album-track-a01-09",
+      756
+    ],
+    [
+      "album-track-a01-02",
+      812
+    ],
+    [
+      "album-track-a01-06",
+      868
+    ],
+    [
+      "album-track-a01-10",
+      924
+    ]
+  ],
+  "rowsMatch": true,
+  "scrollBarValueAfterToastDismiss": 0.5357142857142857,
+  "scrollBarValueBefore": 0.5357142857142857,
+  "scrollBarValueReturned": 0.5357142857142857,
+  "scrollMatch": true,
+  "size": [
+    1440,
+    900
+  ],
+  "window": {
+    "cgID": 72954,
+    "h": 900,
+    "w": 1440,
+    "x": 0,
+    "y": 33
+  }
+}

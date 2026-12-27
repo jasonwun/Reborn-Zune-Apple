@@ -1,0 +1,23 @@
+$ swift build --build-tests after restore (exit 0)
+$ xctest RebornZuneCoreTests.AlbumActionAndTitleHitTests/testActionRowWidthUsesBackingPixelGridCeilingNotHardcodedHalfPoint,RebornZuneCoreTests.AlbumActionAndTitleHitTests/testActionRowWidthMeasuresAtRenderedSecondaryFontSizeAndMatchesRealButtons,RebornZuneCoreTests.AlbumActionAndTitleHitTests/testTitleShiftF10RealMenuEscRestoresTitleFocus,RebornZuneCoreTests.AlbumActionAndTitleHitTests/testOptionsReturnAndShiftF10RealMenuEscRestoresOptionsFocus,RebornZuneCoreTests.AlbumActionAndTitleHitTests/testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus,RebornZuneCoreTests.AlbumActionAndTitleHitTests/testSecondaryFontHeightAndPlaylistWidthUseIndependentRules (exit 0)
+Test Suite 'Selected tests' started at 2026-12-23 23:02:47.013.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-23 23:02:47.014.
+Test Suite 'AlbumActionAndTitleHitTests' started at 2026-12-23 23:02:47.014.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testActionRowWidthMeasuresAtRenderedSecondaryFontSizeAndMatchesRealButtons]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testActionRowWidthMeasuresAtRenderedSecondaryFontSizeAndMatchesRealButtons]' passed (2.816 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testActionRowWidthUsesBackingPixelGridCeilingNotHardcodedHalfPoint]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testActionRowWidthUsesBackingPixelGridCeilingNotHardcodedHalfPoint]' passed (0.001 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testOptionsReturnAndShiftF10RealMenuEscRestoresOptionsFocus]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testOptionsReturnAndShiftF10RealMenuEscRestoresOptionsFocus]' passed (2.727 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus]' passed (2.482 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testSecondaryFontHeightAndPlaylistWidthUseIndependentRules]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testSecondaryFontHeightAndPlaylistWidthUseIndependentRules]' passed (0.004 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testTitleShiftF10RealMenuEscRestoresTitleFocus]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testTitleShiftF10RealMenuEscRestoresTitleFocus]' passed (1.305 seconds).
+Test Suite 'AlbumActionAndTitleHitTests' passed at 2026-12-23 23:02:56.350.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 9.335 (9.336) seconds
+Test Suite 'RebornZuneCoreTests.xctest' passed at 2026-12-23 23:02:56.350.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 9.335 (9.336) seconds
+Test Suite 'Selected tests' passed at 2026-12-23 23:02:56.350.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 9.335 (9.337) seconds

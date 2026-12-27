@@ -1,0 +1,25 @@
+Pre-fix VStack sibling layout (compactHeader pushes ScrollView by 56pt); product file sha256 before=4e58509c9382edc69c5b0ec0830c16a66167dd6bbe26bbcc41b53cbdf1f46215
+Command: swift test --filter testAlbumScreenCollapsedHeaderAppearsOnDeepScroll
+Exit: 1
+
+Test Suite 'Selected tests' started at 2026-12-26 21:00:33.043.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-26 21:00:33.044.
+Test Suite 'AlbumActionAndTitleHitTests' started at 2026-12-26 21:00:33.044.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenCollapsedHeaderAppearsOnDeepScroll]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1452: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenCollapsedHeaderAppearsOnDeepScroll] : XCTAssertEqualWithAccuracy failed: ("176.0") is not equal to ("120.0") +/- ("0.5") - sticky compact header overlays ScrollView without pushing its frame origin by 56.0 pt
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenCollapsedHeaderAppearsOnDeepScroll]' failed (3.746 seconds).
+Test Suite 'AlbumActionAndTitleHitTests' failed at 2026-12-26 21:00:36.790.
+	 Executed 1 test, with 1 failure (0 unexpected) in 3.746 (3.746) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-26 21:00:36.790.
+	 Executed 1 test, with 1 failure (0 unexpected) in 3.746 (3.746) seconds
+Test Suite 'Selected tests' failed at 2026-12-26 21:00:36.790.
+	 Executed 1 test, with 1 failure (0 unexpected) in 3.746 (3.747) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)
+Building for debugging...
+[1 / 3]
+[2 / 4] RebornZuneCore
+[4 / 6] RebornZuneCore
+[9 / 10] RebornZuneCore
+[10 / 11] RebornZuneCoreTests-product
+Build complete! (3.24 sec)

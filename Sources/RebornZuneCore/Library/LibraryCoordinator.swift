@@ -348,7 +348,18 @@ public final class LibraryCoordinator {
                 .map(\.value)
             let music = await makeMusic(from: snapshots)
             let albums = LibraryGrouping.albums(from: music)
-            return LibraryGrouping.artists(from: albums).first { $0.id == artist.id }
+            if let grouped = LibraryGrouping.artists(from: albums).first(where: { $0.id == artist.id }) {
+                return grouped
+            }
+            let ownedAlbums = albums.compactMap { album -> Album? in
+                let tracks = album.tracks.filter { $0.artist == artist.name }
+                guard !tracks.isEmpty else { return nil }
+                return Album(
+                    id: album.id, title: album.title, albumArtist: album.albumArtist,
+                    year: album.year, tracks: tracks)
+            }
+            guard !ownedAlbums.isEmpty else { return nil }
+            return Artist(id: artist.id, name: artist.name, albums: ownedAlbums)
         } catch {
             scanError = "The Artist could not be loaded: \(error.localizedDescription)"
             return nil

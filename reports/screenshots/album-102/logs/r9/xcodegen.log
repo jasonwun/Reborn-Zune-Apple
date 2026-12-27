@@ -1,0 +1,9 @@
+Product SHA: 794151ddf2b351be7a85aa4851cec67f553ca843
+Environment: local non-intrusive (no window ordered on screen, no NSEvent injection, no app activation, no pointer move)
+Command: xcodegen generate
+Exit: 0
+pbxproj clean: True
+⚙️  Generating plists...
+⚙️  Generating project...
+⚙️  Writing project...
+Created project at /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/RebornZune.xcodeproj

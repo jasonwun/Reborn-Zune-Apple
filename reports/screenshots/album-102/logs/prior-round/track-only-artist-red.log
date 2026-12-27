@@ -1,0 +1,21 @@
+Building for debugging...
+[1 / 1]
+[2 / 8] RebornZuneCoreTests-product
+[4 / 10] RebornZuneCoreTests-product
+[8 / 12] RebornZuneCoreTests-product
+[10 / 12] RebornZuneCoreTests-product
+Build complete! (1.88 sec)
+Test Suite 'Selected tests' started at 2026-12-21 21:19:36.803.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-21 21:19:36.804.
+Test Suite 'LibraryCoordinatorTests' started at 2026-12-21 21:19:36.804.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testTrackOnlyCompilationArtistLoadsOwnedSongsWithoutRegroupingAlbum]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/LibraryCoordinatorTests.swift:211: error: -[RebornZuneCoreTests.LibraryCoordinatorTests testTrackOnlyCompilationArtistLoadsOwnedSongsWithoutRegroupingAlbum] : XCTUnwrap failed: expected non-nil value of type "Artist"
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testTrackOnlyCompilationArtistLoadsOwnedSongsWithoutRegroupingAlbum]' failed (0.327 seconds).
+Test Suite 'LibraryCoordinatorTests' failed at 2026-12-21 21:19:37.131.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.327 (0.327) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-21 21:19:37.131.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.327 (0.327) seconds
+Test Suite 'Selected tests' failed at 2026-12-21 21:19:37.131.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.327 (0.328) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)

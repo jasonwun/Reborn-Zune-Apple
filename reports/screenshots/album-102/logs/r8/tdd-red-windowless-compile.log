@@ -1,0 +1,22 @@
+Pre-fix compile RED on e9d77f5cef701a172b27657ec20e9f03cc32d3b0 (new Round 8 pure windowless tests target intended new model/engine/loader API; zero tests ran, zero windows opened)
+Command: swift test --filter AlbumPlaybackSafetyAndLoaderWindowlessTests
+Exit: 1
+
+error:Build failed
+error:SwiftCompile normal arm64 /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift failed with a nonzero exit code. Command line:     cd /Users/yjd/orca/workspaces/Reborn-Zune-Apple
+error:cannot convert value of type '_' to expected argument type 'Bool'
+error:extra argument 'engine' in call
+error:extra argument 'onSelectModifiers' in call
+error:extra arguments at positions #4, #5 in call
+error:fatalError
+error:reference to member 'command' cannot be resolved without a contextual type
+error:reference to member 'shift' cannot be resolved without a contextual type
+error:value of type 'AlbumTrackAvailabilityModel' has no member 'addWholeAlbumToQueue'
+error:value of type 'AlbumTrackAvailabilityModel' has no member 'noteExternalCurrentItem'
+error:value of type 'AlbumTrackAvailabilityModel' has no member 'noteModelStartedCurrentItem'
+error:value of type 'AlbumTrackAvailabilityModel' has no member 'playNextWholeAlbum'
+error:value of type 'AlbumTrackAvailabilityModel' has no member 'playWholeAlbum'
+error:value of type 'AlbumTrackAvailabilityModel' has no member 'shuffleWholeAlbum'
+error:value of type 'TrackAvailabilityLoader' has no member 'waitForWorkersToFinish'
+
+Total distinct error lines: 16

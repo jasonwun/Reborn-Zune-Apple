@@ -1,0 +1,15 @@
+Source: GitHub Actions run 52066892267 (job 160992576091, step 'Test Swift package'), head b5347e4893a48a484d44651a043344467bb9a813
+URL: https://github.com/jasonwun/Reborn-Zune-Apple/actions/runs/52066892267/job/160992576091
+Format: filtered failure/summary lines extracted verbatim from `gh run view 52066892267 --log-failed` (timestamps stripped after workflow prefix; raw full log retrievable from CI URL).
+
+Test Suite 'All tests' started at 2026-12-27 06:11:55.854.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenArtistRoundTripRestoresTrackOptionsAndArtistCreditAcrossSpecSizes]' started.
+/Users/runner/work/Reborn-Zune-Apple/Reborn-Zune-Apple/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1558: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenArtistRoundTripRestoresTrackOptionsAndArtistCreditAcrossSpecSizes] : XCTAssertTrue failed - 1440x900 track round-trip restored real firstResponder & router target; got route=album("a01") focusTarget=Optional(RebornZuneCore.DetailFocusTarget.track("t4")) frFrame=Optional((96.0, 303.0, 182.0, 26.0))
+/Users/runner/work/Reborn-Zune-Apple/Reborn-Zune-Apple/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1561: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenArtistRoundTripRestoresTrackOptionsAndArtistCreditAcrossSpecSizes] : XCTAssertEqualWithAccuracy failed: ("280.0") is not equal to ("140.0") +/- ("24.0") - track non-zero scroll preserved across Artist round trip
+/Users/runner/work/Reborn-Zune-Apple/Reborn-Zune-Apple/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1558: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenArtistRoundTripRestoresTrackOptionsAndArtistCreditAcrossSpecSizes] : XCTAssertTrue failed - 1440x900 options round-trip restored real firstResponder & router target; got route=album("a01") focusTarget=Optional(RebornZuneCore.DetailFocusTarget.options("t4")) frFrame=Optional((1248.0, 288.0, 84.0, 56.0))
+/Users/runner/work/Reborn-Zune-Apple/Reborn-Zune-Apple/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1561: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenArtistRoundTripRestoresTrackOptionsAndArtistCreditAcrossSpecSizes] : XCTAssertEqualWithAccuracy failed: ("280.0") is not equal to ("140.0") +/- ("24.0") - options non-zero scroll preserved across Artist round trip
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenArtistRoundTripRestoresTrackOptionsAndArtistCreditAcrossSpecSizes]' failed (31.068 seconds).
+Executed 24 tests, with 4 failures (0 unexpected) in 89.524 (89.541) seconds
+Executed 653 tests, with 3 tests skipped and 4 failures (0 unexpected) in 148.267 (148.456) seconds
+Test Suite 'All tests' failed at 2026-12-27 06:14:24.316.
+Executed 653 tests, with 3 tests skipped and 4 failures (0 unexpected) in 148.267 (148.463) seconds

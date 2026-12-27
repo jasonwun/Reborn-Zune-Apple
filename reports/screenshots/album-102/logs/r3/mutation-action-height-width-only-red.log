@@ -1,0 +1,48 @@
+Building for debugging...
+[1 / 7]
+[2 / 8] RebornZuneCore
+[3 / 9] RebornZuneCore
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Sources/RebornZuneCore/Views/Resonant/Screens/AlbumDetailLayout.swift:377:16: warning: immutable value 'edition' was never used; consider replacing with '_' or removing it [#NoUsage]
+375 | 
+376 |         // Two-line compact title paths.
+377 |         if let edition, editionDisplay != nil {
+    |                `- warning: immutable value 'edition' was never used; consider replacing with '_' or removing it [#NoUsage]
+378 |             let withEditionSize: CGFloat = isCJK ? 40 : 48
+379 |             let withEditionLH = lineHeight(for: withEditionSize)
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+[9 / 14] RebornZuneCore
+[11 / 15] RebornZuneCore
+[12 / 13] RebornZuneCoreTests-product
+Build complete! (4.32 sec)
+Test Suite 'Selected tests' started at 2026-12-23 15:08:41.292.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-23 15:08:41.293.
+Test Suite 'AlbumActionAndTitleHitTests' started at 2026-12-23 15:08:41.293.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testActionRowWidthMeasuresAtRenderedSecondaryFontSizeAndMatchesRealButtons]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testActionRowWidthMeasuresAtRenderedSecondaryFontSizeAndMatchesRealButtons]' passed (2.913 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testArtistAndPlaylistRowsKeepMultiSelectAndReorderHintsAndEntries]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testArtistAndPlaylistRowsKeepMultiSelectAndReorderHintsAndEntries]' passed (0.690 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testDisabledTrackTitleAndBodyClicksNeverPlay]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testDisabledTrackTitleAndBodyClicksNeverPlay]' passed (0.641 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testModifierMultiSelectAcrossTwoRealRows]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testModifierMultiSelectAcrossTwoRealRows]' passed (0.409 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickAndShiftF10ExposeSameMenuWithFocusRestorationAndEsc]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickAndShiftF10ExposeSameMenuWithFocusRestorationAndEsc]' passed (0.899 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRowReturnAndOptionsReturnRealKeyDispatch]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRowReturnAndOptionsReturnRealKeyDispatch]' passed (1.279 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testSecondaryFontHeightAndPlaylistWidthUseIndependentRules]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:87: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testSecondaryFontHeightAndPlaylistWidthUseIndependentRules] : XCTAssertEqual failed: ("44.0") is not equal to ("36.0") - actionHeight at (1280.0, 799.0)
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:87: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testSecondaryFontHeightAndPlaylistWidthUseIndependentRules] : XCTAssertEqual failed: ("44.0") is not equal to ("36.0") - actionHeight at (1440.0, 700.0)
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testSecondaryFontHeightAndPlaylistWidthUseIndependentRules]' failed (0.250 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testShortTitleSameYTextVsBlankNumberAndWhitespaceDispatch]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testShortTitleSameYTextVsBlankNumberAndWhitespaceDispatch]' passed (0.625 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testTitleAndBodyDoubleClickDragModifiersAndLongTitleTruncation]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testTitleAndBodyDoubleClickDragModifiersAndLongTitleTruncation]' passed (1.234 seconds).
+Test Suite 'AlbumActionAndTitleHitTests' failed at 2026-12-23 15:08:50.236.
+	 Executed 9 tests, with 2 failures (0 unexpected) in 8.941 (8.943) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-23 15:08:50.236.
+	 Executed 9 tests, with 2 failures (0 unexpected) in 8.941 (8.943) seconds
+Test Suite 'Selected tests' failed at 2026-12-23 15:08:50.236.
+	 Executed 9 tests, with 2 failures (0 unexpected) in 8.941 (8.944) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)

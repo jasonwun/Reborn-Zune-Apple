@@ -1,0 +1,93 @@
+{
+  "allRestoredByteIdentical": true,
+  "mutations": [
+    {
+      "id": "action-width-hardcoded-2x-rounding",
+      "file": "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumDetailLayout.swift",
+      "shaBefore": "2f665ae29aead8a98cdd29aeab0ab2bc4e0db590114f4ed49201a08ae1624ae8",
+      "shaAfterRestore": "2f665ae29aead8a98cdd29aeab0ab2bc4e0db590114f4ed49201a08ae1624ae8",
+      "exitCode": 1,
+      "failureLines": [
+        "XCTAssertEqual failed: (\"337.5\") is not equal to (\"339.0\") - 1x rounds each label width up to whole points plus integer play padding",
+        "XCTAssertEqual failed: (\"393.5\") is not equal to (\"395.0\") - 1x rendered span at (1280.0, 799.0) is 97 + 50 + 94 + 100 + 54",
+        "XCTAssertEqual failed: (\"393.5\") is not equal to (\"395.0\") - 1x rendered span at (1440.0, 700.0) is 97 + 50 + 94 + 100 + 54"
+      ],
+      "result": "verified_red"
+    },
+    {
+      "id": "shift-f10-title-routes-to-options-menu",
+      "file": "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumActionMenu.swift",
+      "shaBefore": "520019de6aa47fdaca2247ec3f830a9795267261795369305796d2eccf004b1e",
+      "shaAfterRestore": "520019de6aa47fdaca2247ec3f830a9795267261795369305796d2eccf004b1e",
+      "exitCode": 1,
+      "failureLines": [
+        "XCTAssertTrue failed - after Esc row 2 title focus flags restored; got title=[false, false] options=[false, true]",
+        "XCTAssertEqualWithAccuracy failed: (\"764.0\") is not equal to (\"40.0\") +/- (\"0.5\") - firstResponder minX",
+        "XCTAssertEqualWithAccuracy failed: (\"56.0\") is not equal to (\"71.0\") +/- (\"0.5\") - firstResponder minY",
+        "XCTAssertEqualWithAccuracy failed: (\"84.0\") is not equal to (\"105.0\") +/- (\"0.5\") - firstResponder width",
+        "XCTAssertEqualWithAccuracy failed: (\"56.0\") is not equal to (\"26.0\") +/- (\"0.5\") - firstResponder height",
+        "XCTAssertFalse failed"
+      ],
+      "result": "verified_red"
+    },
+    {
+      "id": "right-click-options-restores-title-origin",
+      "file": "Sources/RebornZuneCore/Views/Resonant/ResonantTrackRow.swift",
+      "shaBefore": "0c7baebd714d96cfbf23af0f702aa7110bdee60896e2604976918044022132d4",
+      "shaAfterRestore": "0c7baebd714d96cfbf23af0f702aa7110bdee60896e2604976918044022132d4",
+      "exitCode": 1,
+      "failureLines": [
+        "XCTAssertTrue failed - right-click options Esc restores options focus; got title=[false, true] opt=[false, false]",
+        "XCTAssertEqualWithAccuracy failed: (\"40.0\") is not equal to (\"764.0\") +/- (\"0.5\") - firstResponder minX",
+        "XCTAssertEqualWithAccuracy failed: (\"71.0\") is not equal to (\"56.0\") +/- (\"0.5\") - firstResponder minY",
+        "XCTAssertEqualWithAccuracy failed: (\"105.0\") is not equal to (\"84.0\") +/- (\"0.5\") - firstResponder width",
+        "XCTAssertEqualWithAccuracy failed: (\"26.0\") is not equal to (\"56.0\") +/- (\"0.5\") - firstResponder height"
+      ],
+      "result": "verified_red"
+    },
+    {
+      "id": "options-dismiss-clears-options-focus",
+      "file": "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumActionMenu.swift",
+      "shaBefore": "520019de6aa47fdaca2247ec3f830a9795267261795369305796d2eccf004b1e",
+      "shaAfterRestore": "520019de6aa47fdaca2247ec3f830a9795267261795369305796d2eccf004b1e",
+      "exitCode": 1,
+      "failureLines": [
+        "XCTAssertTrue failed - options focus restored after Return Esc; got title=[false, false] opt=[false, false]",
+        "XCTAssertTrue failed",
+        "XCTAssertEqual failed: (\"0\") is not equal to (\"1\")",
+        "XCTAssertEqual failed: (\"[]\") is not equal to (\"[true]\")",
+        "XCTAssertTrue failed"
+      ],
+      "result": "verified_red"
+    },
+    {
+      "id": "row-menu-handler-applied-to-artist-playlist",
+      "file": "Sources/RebornZuneCore/Views/Resonant/ResonantTrackRow.swift",
+      "shaBefore": "0c7baebd714d96cfbf23af0f702aa7110bdee60896e2604976918044022132d4",
+      "shaAfterRestore": "0c7baebd714d96cfbf23af0f702aa7110bdee60896e2604976918044022132d4",
+      "exitCode": 1,
+      "failureLines": [
+        "XCTAssertEqual failed: (\"0\") is not equal to (\"1\") - artist title Shift+F10 opens options menu once; got 0",
+        "XCTAssertTrue failed - contextual menu items shown",
+        "XCTAssertEqual failed: (\"0\") is not equal to (\"1\") - playlist title Shift+F10 opens options menu once; got 0",
+        "XCTAssertTrue failed - contextual menu items shown"
+      ],
+      "result": "verified_red"
+    },
+    {
+      "id": "secondary-font-size-pinned-to-19",
+      "file": "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumScreen.swift",
+      "shaBefore": "fc60e01095f743f7598dd67cba8c73c9309a9874e6d0f0ec6c804333fb80636f",
+      "shaAfterRestore": "fc60e01095f743f7598dd67cba8c73c9309a9874e6d0f0ec6c804333fb80636f",
+      "exitCode": 1,
+      "failureLines": [
+        "XCTAssertEqual failed: (\"19.0\") is not equal to (\"21.0\") - secondaryFontSize at (1280.0, 799.0)",
+        "XCTAssertEqual failed: (\"19.0\") is not equal to (\"21.0\") - secondaryFontSize at (1440.0, 700.0)",
+        "XCTAssertEqual failed: (\"19.0\") is not equal to (\"21.0\") - secondaryFontSize at (1280.0, 800.0)",
+        "XCTAssertEqual failed: (\"19.0\") is not equal to (\"21.0\") - secondaryFontSize at (1440.0, 800.0)"
+      ],
+      "result": "verified_red"
+    }
+  ],
+  "restoreGreenExitCode": 0
+}

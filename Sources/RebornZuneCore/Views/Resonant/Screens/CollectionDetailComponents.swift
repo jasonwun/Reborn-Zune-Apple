@@ -68,6 +68,7 @@ struct CollectionDetailBackground: View {
 struct CollectionActionWord: View {
     let title: String
     let height: CGFloat
+    let fontSize: CGFloat
     let accessibilityID: String?
     let action: () -> Void
     @State private var hovering = false
@@ -75,11 +76,13 @@ struct CollectionActionWord: View {
     init(
         _ title: String,
         height: CGFloat,
+        fontSize: CGFloat,
         accessibilityID: String? = nil,
         action: @escaping () -> Void
     ) {
         self.title = title
         self.height = height
+        self.fontSize = fontSize
         self.accessibilityID = accessibilityID
         self.action = action
     }
@@ -87,7 +90,7 @@ struct CollectionActionWord: View {
     var body: some View {
         Button(title, action: action)
             .buttonStyle(.plain)
-            .font(ResonantFont.display(height == 44 ? 21 : 19, weight: .regular))
+            .font(ResonantFont.display(fontSize, weight: .regular))
             .foregroundColor(hovering ? ResonantColors.ink : CollectionTrackRowLayout.secondaryColor.color)
             .frame(height: height)
             .contentShape(Rectangle())

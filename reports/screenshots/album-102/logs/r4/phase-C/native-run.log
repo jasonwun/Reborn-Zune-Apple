@@ -1,0 +1,3 @@
+23:09:00 launched single isolated Demo pid=37258 frontmostBefore=99690 bundle=com.stablyai.orca
+23:09:05 PASSED Menu arrows highlight items, Return on Add to Queue runs without playing and restores title focus; duration fixed
+23:09:11 PASSED AC3 short title hugs text rect, inside click plays, same-y blank/number/gap select with zero playback

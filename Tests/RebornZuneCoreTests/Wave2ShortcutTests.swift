@@ -125,6 +125,31 @@ final class Wave2ShortcutTests: XCTestCase {
         ))
     }
 
+    func testDismissedAlbumMenuSuppressesOnlyStaleEscapeNotLaterSecondEscape() async {
+        let staleState = AlbumMenuPresentationState()
+        staleState.isOpen = true
+        staleState.closeAfterDismissal(at: 100)
+        await Task.yield()
+        XCTAssertFalse(staleState.isOpen)
+        XCTAssertTrue(staleState.shouldSuppressEscape(eventTimestamp: 99.95),
+                      "an Esc event generated before menu dismissal is stale and suppressed")
+
+        let laterState = AlbumMenuPresentationState()
+        laterState.isOpen = true
+        laterState.closeAfterDismissal(at: 100)
+        await Task.yield()
+        XCTAssertFalse(laterState.isOpen)
+        XCTAssertFalse(laterState.shouldSuppressEscape(eventTimestamp: 100.05),
+                       "a fresh second Esc pressed 50ms after menu closed is not swallowed")
+
+        let closingEventState = AlbumMenuPresentationState()
+        closingEventState.isOpen = true
+        closingEventState.closeAfterDismissal(at: 100)
+        await Task.yield()
+        XCTAssertTrue(closingEventState.shouldSuppressEscape(eventTimestamp: 100),
+                      "the exact closing Esc timestamp is suppressed")
+    }
+
     func testDismissedAlbumMenuSuppressesEscapeWithinDismissalWindow() async {
         let state = AlbumMenuPresentationState.shared
         state.isOpen = true

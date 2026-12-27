@@ -1,0 +1,22 @@
+Product base SHA: cd0cf3bd119fa05a33ffd885eb7fbce1e2d73c6b
+Surviving (non-red) probe: row-focus-keeps-stale-options-single-layer — remove focusedOptionsTrackID clear only in onRowFocusChange (covered by redundant onChange(focusedTrackID) and blur handlers)
+Exit: 0 timedOut=False (exit 0 means mutation survived)
+
+Test Suite 'Selected tests' started at 2026-12-26 21:40:41.271.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-26 21:40:41.271.
+Test Suite 'AlbumActionAndTitleHitTests' started at 2026-12-26 21:40:41.271.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenOptionsToSameRowTitleLeavesNoStaleOptionsAndPersistsTrack]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenOptionsToSameRowTitleLeavesNoStaleOptionsAndPersistsTrack]' passed (0.446 seconds).
+Test Suite 'AlbumActionAndTitleHitTests' passed at 2026-12-26 21:40:41.718.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.446 (0.447) seconds
+Test Suite 'RebornZuneCoreTests.xctest' passed at 2026-12-26 21:40:41.718.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.446 (0.447) seconds
+Test Suite 'Selected tests' passed at 2026-12-26 21:40:41.718.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.446 (0.447) seconds
+Building for debugging...
+[1 / 3]
+[2 / 4] RebornZuneCore
+[4 / 6] RebornZuneCore
+[9 / 10] RebornZuneCore
+[10 / 11] RebornZuneCoreTests-product
+Build complete! (3.45 sec)

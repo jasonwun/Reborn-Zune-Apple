@@ -1,0 +1,369 @@
+{
+  "attempts": [
+    {
+      "actionResult": {
+        "ok": true
+      },
+      "bottomBarAfter": [
+        {
+          "label": "",
+          "role": "AXButton",
+          "text": "Open Now Playing",
+          "x": 32,
+          "y": 540
+        },
+        {
+          "label": "",
+          "role": "AXStaticText",
+          "text": "06",
+          "x": 32,
+          "y": 547.5
+        },
+        {
+          "label": "",
+          "role": "AXButton",
+          "text": "Play Outline",
+          "x": 72,
+          "y": 543
+        },
+        {
+          "label": "",
+          "role": "AXButton",
+          "text": "—",
+          "x": 92,
+          "y": 543
+        },
+        {
+          "label": "",
+          "role": "AXStaticText",
+          "text": "0:00",
+          "x": 308.5,
+          "y": 533.5
+        },
+        {
+          "label": "",
+          "role": "AXButton",
+          "text": "Shuffle",
+          "x": 360,
+          "y": 560
+        },
+        {
+          "label": "",
+          "role": "AXButton",
+          "text": "Back",
+          "x": 396,
+          "y": 560
+        },
+        {
+          "label": "",
+          "role": "AXButton",
+          "text": "Play",
+          "x": 432,
+          "y": 556
+        },
+        {
+          "label": "",
+          "role": "AXButton",
+          "text": "Forward",
+          "x": 476,
+          "y": 560
+        },
+        {
+          "label": "",
+          "role": "AXButton",
+          "text": "Repeat 1",
+          "x": 512,
+          "y": 560
+        },
+        {
+          "label": "",
+          "role": "AXStaticText",
+          "text": "0:00",
+          "x": 560,
+          "y": 533.5
+        },
+        {
+          "label": "",
+          "role": "AXStaticText",
+          "text": "3:51",
+          "x": 835.5,
+          "y": 547.5
+        },
+        {
+          "label": "",
+          "role": "AXButton",
+          "text": "Up Next",
+          "x": 837,
+          "y": 547
+        }
+      ],
+      "focusedAfter": {
+        "absX": 27,
+        "absY": 66,
+        "enabled": true,
+        "focused": true,
+        "h": 46,
+        "identifier": "pivot-home",
+        "role": "AXButton",
+        "selected": false,
+        "text": "home",
+        "w": 64.5,
+        "x": 27,
+        "y": 33
+      },
+      "frontmostAfter": 32555,
+      "outcome": "not_verified_delivery_or_selection",
+      "playbackErrorsAfter": [],
+      "playbackUnchanged": true,
+      "pointInsideButtonBefore": [],
+      "selectedAfter": [],
+      "selectedTarget": false,
+      "stillOnAlbum": true,
+      "strategy": "axhelper CGEvent postToPid left-click-at"
+    },
+    {
+      "actionResult": {
+        "ok": true,
+        "raw": null,
+        "status": null
+      },
+      "bottomBarAfter": [
+        {
+          "label": "",
+          "role": "AXButton",
+          "text": "Open Now Playing",
+          "x": 32,
+          "y": 540
+        },
+        {
+          "label": "",
+          "role": "AXStaticText",
+          "text": "06",
+          "x": 32,
+          "y": 547.5
+        },
+        {
+          "label": "",
+          "role": "AXButton",
+          "text": "Play Outline",
+          "x": 72,
+          "y": 543
+        },
+        {
+          "label": "",
+          "role": "AXButton",
+          "text": "—",
+          "x": 92,
+          "y": 543
+        },
+        {
+          "label": "",
+          "role": "AXStaticText",
+          "text": "0:00",
+          "x": 308.5,
+          "y": 533.5
+        },
+        {
+          "label": "",
+          "role": "AXButton",
+          "text": "Shuffle",
+          "x": 360,
+          "y": 560
+        },
+        {
+          "label": "",
+          "role": "AXButton",
+          "text": "Back",
+          "x": 396,
+          "y": 560
+        },
+        {
+          "label": "",
+          "role": "AXButton",
+          "text": "Play",
+          "x": 432,
+          "y": 556
+        },
+        {
+          "label": "",
+          "role": "AXButton",
+          "text": "Forward",
+          "x": 476,
+          "y": 560
+        },
+        {
+          "label": "",
+          "role": "AXButton",
+          "text": "Repeat 1",
+          "x": 512,
+          "y": 560
+        },
+        {
+          "label": "",
+          "role": "AXStaticText",
+          "text": "0:00",
+          "x": 560,
+          "y": 533.5
+        },
+        {
+          "label": "",
+          "role": "AXStaticText",
+          "text": "3:51",
+          "x": 835.5,
+          "y": 547.5
+        },
+        {
+          "label": "",
+          "role": "AXButton",
+          "text": "Up Next",
+          "x": 837,
+          "y": 547
+        }
+      ],
+      "focusedAfter": {
+        "absX": 27,
+        "absY": 66,
+        "enabled": true,
+        "focused": true,
+        "h": 46,
+        "identifier": "pivot-home",
+        "role": "AXButton",
+        "selected": false,
+        "text": "home",
+        "w": 64.5,
+        "x": 27,
+        "y": 33
+      },
+      "frontmostAfter": 32555,
+      "outcome": "not_verified_delivery_or_selection",
+      "playbackErrorsAfter": [],
+      "playbackUnchanged": true,
+      "pointInsideButtonBefore": [],
+      "selectedAfter": [],
+      "selectedTarget": false,
+      "stillOnAlbum": true,
+      "strategy": "orca computer click window coordinate background"
+    }
+  ],
+  "finalStatus": "unverified",
+  "precheck": {
+    "bottomBarBefore": [
+      {
+        "label": "",
+        "role": "AXButton",
+        "text": "Open Now Playing",
+        "x": 32,
+        "y": 540
+      },
+      {
+        "label": "",
+        "role": "AXStaticText",
+        "text": "06",
+        "x": 32,
+        "y": 547.5
+      },
+      {
+        "label": "",
+        "role": "AXButton",
+        "text": "Play Outline",
+        "x": 72,
+        "y": 543
+      },
+      {
+        "label": "",
+        "role": "AXButton",
+        "text": "—",
+        "x": 92,
+        "y": 543
+      },
+      {
+        "label": "",
+        "role": "AXStaticText",
+        "text": "0:00",
+        "x": 308.5,
+        "y": 533.5
+      },
+      {
+        "label": "",
+        "role": "AXButton",
+        "text": "Shuffle",
+        "x": 360,
+        "y": 560
+      },
+      {
+        "label": "",
+        "role": "AXButton",
+        "text": "Back",
+        "x": 396,
+        "y": 560
+      },
+      {
+        "label": "",
+        "role": "AXButton",
+        "text": "Play",
+        "x": 432,
+        "y": 556
+      },
+      {
+        "label": "",
+        "role": "AXButton",
+        "text": "Forward",
+        "x": 476,
+        "y": 560
+      },
+      {
+        "label": "",
+        "role": "AXButton",
+        "text": "Repeat 1",
+        "x": 512,
+        "y": 560
+      },
+      {
+        "label": "",
+        "role": "AXStaticText",
+        "text": "0:00",
+        "x": 560,
+        "y": 533.5
+      },
+      {
+        "label": "",
+        "role": "AXStaticText",
+        "text": "3:51",
+        "x": 835.5,
+        "y": 547.5
+      },
+      {
+        "label": "",
+        "role": "AXButton",
+        "text": "Up Next",
+        "x": 837,
+        "y": 547
+      }
+    ],
+    "buttonsContainingPoint": [],
+    "frontmostBefore": 32555,
+    "playbackErrorsBefore": [],
+    "rowInnerFrame": {
+      "bottom": 360,
+      "h": 56,
+      "right": 868,
+      "w": 836,
+      "x": 32,
+      "y": 304
+    },
+    "selectedBefore": [],
+    "titleButtonRawFrame": {
+      "bottom": 345,
+      "h": 26,
+      "right": 720,
+      "w": 648,
+      "x": 72,
+      "y": 319
+    },
+    "windowPoint": {
+      "x": 66,
+      "y": 332
+    }
+  },
+  "targetRowId": "album-track-a01-07"
+}

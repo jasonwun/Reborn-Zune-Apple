@@ -13,6 +13,7 @@ struct MacArtistScreen: View {
 
     @State private var trackInteraction = ResonantTrackInteractionState()
     @State private var availabilityByTrackID: [String: TrackAvailability] = [:]
+    @State private var availabilityLoader: TrackAvailabilityLoader
     @State private var pivot: ArtistDetailPivot
     @State private var position: Double
     @State private var gesture: ArtistPivotGesture?
@@ -56,6 +57,7 @@ struct MacArtistScreen: View {
         self.onAlbum = onAlbum
         self.playlistActions = playlistActions
         self.trackAvailability = trackAvailability
+        _availabilityLoader = State(initialValue: TrackAvailabilityLoader())
         let restored = router.artistDetailState(for: artist.name)
         _pivot = State(initialValue: restored.pivot)
         _position = State(initialValue: restored.pivot.index)
@@ -117,6 +119,7 @@ struct MacArtistScreen: View {
             finishTransitionScrollPosition()
         }
         .onDisappear {
+            availabilityLoader.cancel()
             settleTask?.cancel()
             saveScrollOffset(visibleScrollOffset)
             persistDetailState()
@@ -152,13 +155,13 @@ struct MacArtistScreen: View {
         }
         .task(id: tracks.map(\.id)) {
             guard let trackAvailability else {
+                availabilityLoader.cancel()
                 availabilityByTrackID = [:]
                 return
             }
             availabilityByTrackID = [:]
-            for track in tracks {
-                if Task.isCancelled { return }
-                availabilityByTrackID[track.id] = await trackAvailability(track)
+            availabilityLoader.start(tracks: tracks, provider: trackAvailability) { track, value in
+                availabilityByTrackID[track.id] = value
             }
         }
     }
@@ -441,7 +444,7 @@ struct MacArtistScreen: View {
             focusedPivot = value
         case .shuffle:
             shuffleFocused = true
-        case .play, .addSongs, .addToQueue, .editPlaylist, nil:
+        case .play, .addSongs, .addToQueue, .editPlaylist, .artistCredit, .addToPlaylist, nil:
             break
         }
     }

@@ -1,0 +1,24 @@
+Command: swift test --filter AlbumPlaybackSafetyAndLoaderWindowlessTests/testLoaderCancelDropsResultsVsUncancelledControlWindowless
+Product SHA: 10f800aec4a2daa57c38679d332d93099063d2ea
+Building for debugging...
+[1 / 4] RebornZuneCore
+[2 / 4] RebornZuneCore
+[4 / 6] RebornZuneCore
+[10 / 11] RebornZuneCoreTests-product
+Build complete! (3.15 sec)
+Test Suite 'Selected tests' started at 2026-12-27 05:59:29.136.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-27 05:59:29.137.
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' started at 2026-12-27 05:59:29.137.
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderCancelDropsResultsVsUncancelledControlWindowless]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:311: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderCancelDropsResultsVsUncancelledControlWindowless] : XCTAssertTrue failed - cancelled loader tasks must not deliver results after gates resolve; got ["w1", "w3", "w0", "w2"]
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderCancelDropsResultsVsUncancelledControlWindowless]' failed (0.220 seconds).
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' failed at 2026-12-27 05:59:29.358.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.220 (0.221) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-27 05:59:29.358.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.220 (0.221) seconds
+Test Suite 'Selected tests' failed at 2026-12-27 05:59:29.358.
+	 Executed 1 test, with 1 failure (0 unexpected) in 0.220 (0.221) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)
+
+Exit: 1 timedOut=False durationSec=4.54

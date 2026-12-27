@@ -1,0 +1,67 @@
+{
+  "sessionName": "phase-A-consecutive",
+  "productSHA": "cd0cf3bd119fa05a33ffd885eb7fbce1e2d73c6b",
+  "physicalHardwareInput": false,
+  "audibleOutput": "silent WAV fixtures; no audible sound claimed",
+  "inputKind": "keyboard via System Events AppleScript key code / key down+up (Esc, Shift+F10, Return, arrows, Tab) delivered to foreground Demo; CGEvent HID tap via AxProbe for mouse clicks/right-clicks/scroll; AXPress only for Go to Artist menu item and detail-back-button where stated; preconditions use real click/Tab plus documented AXFocused focus-id placement and focus-preserving wheel scroll",
+  "frontmostBefore": {
+    "bundleId": "com.stablyai.orca",
+    "name": "Orca",
+    "pid": 86545
+  },
+  "targetRestorePid": 86545,
+  "checks": [
+    {
+      "name": "consecutive Esc closes menu first then immediately navigates back without being swallowed (<450ms gap)",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "keyUp": {
+          "openOnKeyDown": true,
+          "openAfterKeyUp1": true,
+          "openAfterKeyUp2": true,
+          "titles": [
+            "Play Now",
+            "Play Next",
+            "Add to Queue",
+            "Add to Playlist",
+            "Go to Artist"
+          ],
+          "enabled": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "highlightedBeforeArrow": [
+            "Play Now"
+          ]
+        },
+        "firstEscClosedMenu": true,
+        "stayedOnAlbumAfterFirstEsc": true,
+        "closeToSecondEscMs": 327.0,
+        "esc1ToEsc2Ms": 848.4,
+        "leftAlbumAfterSecondEsc": true
+      }
+    }
+  ],
+  "passedCount": 1,
+  "failedCount": 0,
+  "unverifiedCount": 0,
+  "abortedOnFocusLoss": false,
+  "abortedError": null,
+  "focusPauses": [],
+  "focusPauseCount": 0,
+  "screenshots": [],
+  "remainingAppProcesses": [],
+  "frontmostAfterRestore": {
+    "bundleId": "com.stablyai.orca",
+    "name": "Orca",
+    "pid": 86545
+  },
+  "focusRestoredToOriginal": true,
+  "runLog": [
+    "[passed] consecutive Esc closes menu first then immediately navigates back without being swallowed (<450ms gap): {\"keyUp\": {\"openOnKeyDown\": true, \"openAfterKeyUp1\": true, \"openAfterKeyUp2\": true, \"titles\": [\"Play Now\", \"Play Next\", \"Add to Queue\", \"Add to Playlist\", \"Go to Artist\"], \"enabled\": [true, true, true, true, true], \"highlightedBeforeArrow\": [\"Play Now\"]}, \"firstEscClosedMenu\": true, \"stayedOnAlbumAfterFirstEsc\": true, \"closeToSecondEscMs\": 327.0, \"esc1ToEsc2Ms\": 848.4, \"leftAlbumAfterSecondEsc\": true}"
+  ]
+}

@@ -1,0 +1,23 @@
+Building for debugging...
+[1 / 1]
+[2 / 12] RebornZuneCore
+[4 / 14] RebornZuneCore
+[9 / 18] RebornZuneCore
+[11 / 12] RebornZuneCoreTests-product
+[13 / 13] RebornZuneCoreTests-product
+Build complete! (6.19 sec)
+Test Suite 'Selected tests' started at 2026-12-21 21:20:31.464.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-21 21:20:31.467.
+Test Suite 'LibraryCoordinatorTests' started at 2026-12-21 21:20:31.467.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testArtistDetailLoadsTracksBeyondTheBrowsingPage]' started.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testArtistDetailLoadsTracksBeyondTheBrowsingPage]' passed (0.092 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testArtistReferenceOutsideLoadedPageResolvesAgainstFullStore]' started.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testArtistReferenceOutsideLoadedPageResolvesAgainstFullStore]' passed (0.033 seconds).
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testTrackOnlyCompilationArtistLoadsOwnedSongsWithoutRegroupingAlbum]' started.
+Test Case '-[RebornZuneCoreTests.LibraryCoordinatorTests testTrackOnlyCompilationArtistLoadsOwnedSongsWithoutRegroupingAlbum]' passed (0.019 seconds).
+Test Suite 'LibraryCoordinatorTests' passed at 2026-12-21 21:20:31.612.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.145 (0.145) seconds
+Test Suite 'RebornZuneCoreTests.xctest' passed at 2026-12-21 21:20:31.612.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.145 (0.145) seconds
+Test Suite 'Selected tests' passed at 2026-12-21 21:20:31.612.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.145 (0.148) seconds

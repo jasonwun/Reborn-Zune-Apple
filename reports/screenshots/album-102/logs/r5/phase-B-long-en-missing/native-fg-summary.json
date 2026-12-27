@@ -1,0 +1,504 @@
+{
+  "productSHA": "cd0cf3bd119fa05a33ffd885eb7fbce1e2d73c6b",
+  "phase": "phase-B-long-en-missing",
+  "fixture": {
+    "title": "The Unbearable Lightness of Being Awake at 4 A.M. (Deluxe Edition) [2024 Remaster]",
+    "stress": true,
+    "missing_id": "stress-english-04",
+    "sizes": [
+      [
+        900,
+        600
+      ],
+      [
+        1100,
+        700
+      ],
+      [
+        1440,
+        900
+      ]
+    ],
+    "cases": [
+      {
+        "label": "long-EN missing 900x600 options",
+        "size": [
+          900,
+          600
+        ],
+        "track_id": "stress-english-04",
+        "focus_kind": "options",
+        "entry_kind": "menu-go-to-artist",
+        "return_kind": "back-axpress",
+        "shot": "native-return-long-en-missing-900-options-back-axpress.png"
+      },
+      {
+        "label": "long-EN missing 1100x700 track",
+        "size": [
+          1100,
+          700
+        ],
+        "track_id": "stress-english-04",
+        "focus_kind": "track",
+        "entry_kind": "menu-go-to-artist",
+        "return_kind": "escape-hid",
+        "shot": "native-return-long-en-missing-1100-track-escape-hid.png"
+      },
+      {
+        "label": "long-EN missing 1440x900 options",
+        "size": [
+          1440,
+          900
+        ],
+        "track_id": "stress-english-04",
+        "focus_kind": "options",
+        "entry_kind": "menu-go-to-artist",
+        "return_kind": "cmd-bracket-hid",
+        "shot": "native-return-long-en-missing-1440-options-cmd-bracket-hid.png"
+      }
+    ]
+  },
+  "physicalHardwareInput": false,
+  "audibleOutput": "silent WAV fixtures; no audible sound claimed",
+  "inputKind": "System Events keyboard simulation via AppleScript (Esc, Command-[, Return, Tab, Shift+F10) and CGEvent .cghidEventTap for mouse/scroll; AXPress for Back button and Go to Artist menu item where stated",
+  "frontmostBefore": {
+    "bundleId": "com.stablyai.orca",
+    "name": "Orca",
+    "pid": 86545
+  },
+  "targetRestorePid": 86545,
+  "checks": [
+    {
+      "name": "long-EN missing 900x600 options -> menu-go-to-artist -> return by back-axpress restores exact row, focus and scroll",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "focusBefore": {
+          "ok": true,
+          "targetId": "album-song-options-stress-english-04",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-song-options-stress-english-04",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              789,
+              525
+            ],
+            "size": [
+              90,
+              62
+            ]
+          },
+          "targetFrame": [
+            789,
+            525,
+            90,
+            62
+          ]
+        },
+        "focusAfter": {
+          "ok": true,
+          "targetId": "album-song-options-stress-english-04",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-song-options-stress-english-04",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              792,
+              528
+            ],
+            "size": [
+              84,
+              56
+            ]
+          },
+          "targetFrame": [
+            792,
+            528,
+            84,
+            56
+          ]
+        },
+        "appFocusedBefore": {
+          "id": "album-song-options-stress-english-04",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            789,
+            525
+          ],
+          "size": [
+            90,
+            62
+          ]
+        },
+        "appFocusedAfter": {
+          "id": "album-song-options-stress-english-04",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            792,
+            528
+          ],
+          "size": [
+            84,
+            56
+          ]
+        },
+        "focusFrameRestored": true,
+        "focusCenterDelta": [
+          0.0,
+          0.0
+        ],
+        "focusVisibleInSafeViewportBandAfter": true,
+        "scrollbarBefore": 0.7894736842105263,
+        "scrollbarAfter": 0.7894736842105263,
+        "scrollbarMatch": true,
+        "scrollMatchUsed": true,
+        "rowsCommonChecked": 8,
+        "rowFramesMatch": true,
+        "albumRowPitch56Kept": true,
+        "onAlbumReturned": true,
+        "entry": {
+          "opened": true,
+          "openMethod": "real right-click on options button (origin options)",
+          "menu": {
+            "open": true,
+            "titles": [
+              "Play Now",
+              "Play Next",
+              "Add to Queue",
+              "Add to Playlist",
+              "Go to Artist"
+            ],
+            "enabled": [
+              false,
+              false,
+              false,
+              true,
+              true
+            ],
+            "highlighted": []
+          },
+          "pressMenuItemOK": true,
+          "onArtistVisited": true,
+          "input": "real right-click on options button (origin options); AXPress on Go to Artist menu item"
+        },
+        "returnTrigger": "back-axpress",
+        "screenshot": "phase-B-long-en-missing/native-return-long-en-missing-900-options-back-axpress.png"
+      }
+    },
+    {
+      "name": "long-EN missing 1100x700 track -> menu-go-to-artist -> return by escape-hid restores exact row, focus and scroll",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "focusBefore": {
+          "ok": true,
+          "targetId": "album-track-title-stress-english-04",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-track-title-stress-english-04",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              137,
+              640
+            ],
+            "size": [
+              180,
+              32
+            ]
+          },
+          "targetFrame": [
+            137,
+            640,
+            180,
+            32
+          ]
+        },
+        "focusAfter": {
+          "ok": true,
+          "targetId": "album-track-title-stress-english-04",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-track-title-stress-english-04",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              137,
+              640
+            ],
+            "size": [
+              180,
+              32
+            ]
+          },
+          "targetFrame": [
+            137,
+            640,
+            180,
+            32
+          ]
+        },
+        "appFocusedBefore": {
+          "id": "album-track-title-stress-english-04",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            137,
+            640
+          ],
+          "size": [
+            180,
+            32
+          ]
+        },
+        "appFocusedAfter": {
+          "id": "album-track-title-stress-english-04",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            137,
+            640
+          ],
+          "size": [
+            180,
+            32
+          ]
+        },
+        "focusFrameRestored": true,
+        "focusCenterDelta": [
+          0.0,
+          0.0
+        ],
+        "focusVisibleInSafeViewportBandAfter": true,
+        "scrollbarBefore": 0.7894736842105263,
+        "scrollbarAfter": 0.7894736842105263,
+        "scrollbarMatch": true,
+        "scrollMatchUsed": true,
+        "rowsCommonChecked": 8,
+        "rowFramesMatch": true,
+        "albumRowPitch56Kept": true,
+        "onAlbumReturned": true,
+        "entry": {
+          "opened": true,
+          "openMethod": "real right-click on row title (origin title)",
+          "menu": {
+            "open": true,
+            "titles": [
+              "Play Now",
+              "Play Next",
+              "Add to Queue",
+              "Add to Playlist",
+              "Go to Artist"
+            ],
+            "enabled": [
+              false,
+              false,
+              false,
+              true,
+              true
+            ],
+            "highlighted": []
+          },
+          "pressMenuItemOK": true,
+          "onArtistVisited": true,
+          "input": "real right-click on row title (origin title); AXPress on Go to Artist menu item"
+        },
+        "returnTrigger": "escape-hid",
+        "screenshot": "phase-B-long-en-missing/native-return-long-en-missing-1100-track-escape-hid.png"
+      }
+    },
+    {
+      "name": "long-EN missing 1440x900 options -> menu-go-to-artist -> return by cmd-bracket-hid restores exact row, focus and scroll",
+      "status": "passed",
+      "ok": true,
+      "detail": {
+        "focusBefore": {
+          "ok": true,
+          "targetId": "album-song-options-stress-english-04",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-song-options-stress-english-04",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              1308,
+              764
+            ],
+            "size": [
+              84,
+              56
+            ]
+          },
+          "targetFrame": [
+            1308,
+            764,
+            84,
+            56
+          ]
+        },
+        "focusAfter": {
+          "ok": true,
+          "targetId": "album-song-options-stress-english-04",
+          "targetPresent": true,
+          "signals": [
+            "appFocusedId",
+            "axFocusedAttr",
+            "appFocusedFrame"
+          ],
+          "appFocused": {
+            "id": "album-song-options-stress-english-04",
+            "role": "AXButton",
+            "title": "",
+            "pos": [
+              1308,
+              764
+            ],
+            "size": [
+              84,
+              56
+            ]
+          },
+          "targetFrame": [
+            1308,
+            764,
+            84,
+            56
+          ]
+        },
+        "appFocusedBefore": {
+          "id": "album-song-options-stress-english-04",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            1308,
+            764
+          ],
+          "size": [
+            84,
+            56
+          ]
+        },
+        "appFocusedAfter": {
+          "id": "album-song-options-stress-english-04",
+          "role": "AXButton",
+          "title": "",
+          "pos": [
+            1308,
+            764
+          ],
+          "size": [
+            84,
+            56
+          ]
+        },
+        "focusFrameRestored": true,
+        "focusCenterDelta": [
+          0.0,
+          0.0
+        ],
+        "focusVisibleInSafeViewportBandAfter": true,
+        "scrollbarBefore": 0.9183673469387755,
+        "scrollbarAfter": 0.9183673469387755,
+        "scrollbarMatch": true,
+        "scrollMatchUsed": true,
+        "rowsCommonChecked": 8,
+        "rowFramesMatch": true,
+        "albumRowPitch56Kept": true,
+        "onAlbumReturned": true,
+        "entry": {
+          "opened": true,
+          "openMethod": "real right-click on options button (origin options)",
+          "menu": {
+            "open": true,
+            "titles": [
+              "Play Now",
+              "Play Next",
+              "Add to Queue",
+              "Add to Playlist",
+              "Go to Artist"
+            ],
+            "enabled": [
+              false,
+              false,
+              false,
+              true,
+              true
+            ],
+            "highlighted": []
+          },
+          "pressMenuItemOK": true,
+          "onArtistVisited": true,
+          "input": "real right-click on options button (origin options); AXPress on Go to Artist menu item"
+        },
+        "returnTrigger": "cmd-bracket-hid",
+        "screenshot": "phase-B-long-en-missing/native-return-long-en-missing-1440-options-cmd-bracket-hid.png"
+      }
+    }
+  ],
+  "passedCount": 3,
+  "failedCount": 0,
+  "unverifiedCount": 0,
+  "abortedOnFocusLoss": false,
+  "abortedError": null,
+  "focusPauses": [],
+  "focusPauseCount": 0,
+  "screenshots": [
+    {
+      "path": "phase-B-long-en-missing/native-return-long-en-missing-900-options-back-axpress.png",
+      "sha256": "faa1b5293d78c6125abcc017fd9bbe991dd67dcfe0af2ed9124b9dc9f225f902",
+      "windowNumber": 88339
+    },
+    {
+      "path": "phase-B-long-en-missing/native-return-long-en-missing-1100-track-escape-hid.png",
+      "sha256": "fbc230dadafa6b9ebbf7221a476a1c526573736a0e43afd14e7399a6c54264a5",
+      "windowNumber": 88339
+    },
+    {
+      "path": "phase-B-long-en-missing/native-return-long-en-missing-1440-options-cmd-bracket-hid.png",
+      "sha256": "b9f7f1f41f9c297739f09099eaab31af8600fada24884b56cca1f7ae196a596d",
+      "windowNumber": 88339
+    }
+  ],
+  "remainingAppProcesses": [],
+  "frontmostAfterRestore": {
+    "bundleId": "com.stablyai.orca",
+    "name": "Orca",
+    "pid": 86545
+  },
+  "focusRestoredToOriginal": true,
+  "runLog": [
+    "[passed] long-EN missing 900x600 options -> menu-go-to-artist -> return by back-axpress restores exact row, focus and scroll: {\"focusBefore\": {\"ok\": true, \"targetId\": \"album-song-options-stress-english-04\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-song-options-stress-english-04\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [789, 525], \"size\": [90, 62]}, \"targetFrame\": [789, 525, 90, 62]}, \"focusAfter\": {\"ok\": true, \"targetId\": \"album-song-options-stress-english-04\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-song-options-stress-english-04\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [792, 528], \"size\": [84, 56]}, \"targetFrame\": [792, 528, 84, 56]}, \"appFocusedBefore\": {\"id\": \"album-song-options-stress-english-04\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [789, 525], \"size\": [",
+    "[passed] long-EN missing 1100x700 track -> menu-go-to-artist -> return by escape-hid restores exact row, focus and scroll: {\"focusBefore\": {\"ok\": true, \"targetId\": \"album-track-title-stress-english-04\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-track-title-stress-english-04\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [137, 640], \"size\": [180, 32]}, \"targetFrame\": [137, 640, 180, 32]}, \"focusAfter\": {\"ok\": true, \"targetId\": \"album-track-title-stress-english-04\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-track-title-stress-english-04\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [137, 640], \"size\": [180, 32]}, \"targetFrame\": [137, 640, 180, 32]}, \"appFocusedBefore\": {\"id\": \"album-track-title-stress-english-04\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [137, 640], \"size\": [1",
+    "[passed] long-EN missing 1440x900 options -> menu-go-to-artist -> return by cmd-bracket-hid restores exact row, focus and scroll: {\"focusBefore\": {\"ok\": true, \"targetId\": \"album-song-options-stress-english-04\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-song-options-stress-english-04\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [1308, 764], \"size\": [84, 56]}, \"targetFrame\": [1308, 764, 84, 56]}, \"focusAfter\": {\"ok\": true, \"targetId\": \"album-song-options-stress-english-04\", \"targetPresent\": true, \"signals\": [\"appFocusedId\", \"axFocusedAttr\", \"appFocusedFrame\"], \"appFocused\": {\"id\": \"album-song-options-stress-english-04\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [1308, 764], \"size\": [84, 56]}, \"targetFrame\": [1308, 764, 84, 56]}, \"appFocusedBefore\": {\"id\": \"album-song-options-stress-english-04\", \"role\": \"AXButton\", \"title\": \"\", \"pos\": [1308, 764], \"siz"
+  ]
+}

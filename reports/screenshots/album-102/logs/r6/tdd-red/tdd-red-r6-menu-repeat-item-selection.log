@@ -1,0 +1,19 @@
+Source pre-fix test run log: alb102-menu-red5.log (failure and suite summary lines verbatim; full compiler diagnostic lines omitted)
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testOptionsReturnAndShiftF10RealMenuSurvivesKeyUpAndEscRestoresOptionsFocus]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testOptionsReturnAndShiftF10RealMenuSurvivesKeyUpAndEscRestoresOptionsFocus]' passed (2.743 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRealMenuArrowAndReturnSelectsItemOnce]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRealMenuArrowAndReturnSelectsItemOnce]' passed (0.795 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRealMenuItemSelectionSkipsDismissFocusRestoreCallback]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1061: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRealMenuItemSelectionSkipsDismissFocusRestoreCallback] : XCTAssertEqual failed: ("1") is not equal to ("0") - menu item selection must not run Esc-dismiss focus restoration callback; got 1
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRealMenuItemSelectionSkipsDismissFocusRestoreCallback]' failed (0.664 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testRightClickOnTitleBlankAndOptionsOpensMenuAndRestoresActualEntryFocus]' passed (1.375 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testShiftF10AutoRepeatIgnoredAndMenuPresentGuardedWhileOpen]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1080: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testShiftF10AutoRepeatIgnoredAndMenuPresentGuardedWhileOpen] : XCTAssertEqual failed: ("3") is not equal to ("1") - auto-repeat Shift+F10 must not queue extra menu presentations; got 3
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1091: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testShiftF10AutoRepeatIgnoredAndMenuPresentGuardedWhileOpen] : XCTAssertEqual failed: ("1") is not equal to ("0") - present must not start a second modal menu while one is already open
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testShiftF10AutoRepeatIgnoredAndMenuPresentGuardedWhileOpen]' failed (0.551 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testTitleShiftF10RealMenuSurvivesKeyUpAndEscRestoresTitleFocus]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testTitleShiftF10RealMenuSurvivesKeyUpAndEscRestoresTitleFocus]' passed (2.178 seconds).
+	 Executed 6 tests, with 3 failures (0 unexpected) in 8.305 (8.307) seconds
+	 Executed 6 tests, with 3 failures (0 unexpected) in 8.305 (8.307) seconds
+	 Executed 6 tests, with 3 failures (0 unexpected) in 8.305 (8.308) seconds

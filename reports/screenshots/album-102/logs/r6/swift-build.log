@@ -1,0 +1,8 @@
+Product SHA: 50a28d0cd94c692e7025dccece6c0b4106373853
+Command: swift build
+Mode: non-intrusive local run (windowless tests only; build commands compile only and never launch app/tests)
+Building for debugging...
+[5 / 15] RebornZuneCore_RebornZuneCore
+[20 / 29] RebornZuneCore
+[22 / 30] RebornZuneCore
+Build complete! (3.15 sec)

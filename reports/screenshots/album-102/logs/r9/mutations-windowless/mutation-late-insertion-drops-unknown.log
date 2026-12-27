@@ -1,0 +1,26 @@
+Command: swift test --filter AlbumPlaybackSafetyAndLoaderWindowlessTests/testLateUnknownResolutionMatchesImmediateQueueabilityWindowless
+Product SHA: 794151ddf2b351be7a85aa4851cec67f553ca843
+Building for debugging...
+[1 / 3]
+[2 / 4] RebornZuneCore
+[5 / 7] RebornZuneCore
+[10 / 14] RebornZuneCoreTests-product
+[11 / 12] RebornZuneCoreTests-product
+Build complete! (3.28 sec)
+Test Suite 'Selected tests' started at 2026-12-27 05:07:06.414.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-27 05:07:06.415.
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' started at 2026-12-27 05:07:06.415.
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLateUnknownResolutionMatchesImmediateQueueabilityWindowless]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:622: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLateUnknownResolutionMatchesImmediateQueueabilityWindowless] : XCTAssertEqual failed: ("["base-h1", "w0"]") is not equal to ("["base-h1", "w0", "w1", "w2"]") - late .unknown follow-up tracks must join queue exactly as early .unknown tracks do (never dropped like missing)
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:632: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLateUnknownResolutionMatchesImmediateQueueabilityWindowless] : XCTAssertEqual failed: ("["base-h1", "w0"]") is not equal to ("["base-h1", "w0", "w1"]")
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLateUnknownResolutionMatchesImmediateQueueabilityWindowless]' failed (0.221 seconds).
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' failed at 2026-12-27 05:07:06.636.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.221 (0.221) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-27 05:07:06.636.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.221 (0.221) seconds
+Test Suite 'Selected tests' failed at 2026-12-27 05:07:06.636.
+	 Executed 1 test, with 2 failures (0 unexpected) in 0.221 (0.222) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)
+
+Exit: 1 timedOut=False durationSec=4.78

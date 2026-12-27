@@ -1,0 +1,2630 @@
+[
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 867,
+      "y": 212
+    },
+    "compact": true,
+    "cover": {
+      "h": 128,
+      "w": 128,
+      "x": 32,
+      "y": 120
+    },
+    "errors": [],
+    "expected": {
+      "B": 128,
+      "T": 120,
+      "actionBottom": 248,
+      "actionY": 212,
+      "cover": 128,
+      "coverX": 32,
+      "coverY": 120,
+      "fifthRowBottom": 528,
+      "firstRowTop": 248,
+      "gutter": 32,
+      "miniPlayerTop": 528,
+      "rightColumnX": 184
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 304,
+        "innerX": 32,
+        "innerY": 248
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 360,
+        "innerX": 32,
+        "innerY": 304
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 416,
+        "innerX": 32,
+        "innerY": 360
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 472,
+        "innerX": 32,
+        "innerY": 416
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 528,
+        "innerX": 32,
+        "innerY": 472
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 584,
+        "innerX": 32,
+        "innerY": 528
+      }
+    ],
+    "label": "999x600",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 120,
+      "backInnerHeight": 28,
+      "backInnerY": 92,
+      "pivotInnerHeight": 40,
+      "pivotInnerTop": 36
+    },
+    "ok": true,
+    "size": [
+      999,
+      600
+    ],
+    "window": {
+      "h": 600,
+      "w": 999
+    }
+  },
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 479,
+      "y": 227
+    },
+    "compact": true,
+    "cover": {
+      "h": 143,
+      "w": 143,
+      "x": 32,
+      "y": 120
+    },
+    "errors": [],
+    "expected": {
+      "B": 143,
+      "T": 120,
+      "actionBottom": 263,
+      "actionY": 227,
+      "cover": 143,
+      "coverX": 32,
+      "coverY": 120,
+      "fifthRowBottom": 543,
+      "firstRowTop": 263,
+      "gutter": 32,
+      "miniPlayerTop": 543,
+      "rightColumnX": 199
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 319,
+        "innerX": 32,
+        "innerY": 263
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 375,
+        "innerX": 32,
+        "innerY": 319
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 431,
+        "innerX": 32,
+        "innerY": 375
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 487,
+        "innerX": 32,
+        "innerY": 431
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 543,
+        "innerX": 32,
+        "innerY": 487
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 599,
+        "innerX": 32,
+        "innerY": 543
+      }
+    ],
+    "label": "999x615",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 120,
+      "backInnerHeight": 28,
+      "backInnerY": 92,
+      "pivotInnerHeight": 40,
+      "pivotInnerTop": 36
+    },
+    "ok": true,
+    "size": [
+      999,
+      615
+    ],
+    "window": {
+      "h": 615,
+      "w": 999
+    }
+  },
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 480,
+      "y": 228
+    },
+    "compact": true,
+    "cover": {
+      "h": 144,
+      "w": 144,
+      "x": 32,
+      "y": 120
+    },
+    "errors": [],
+    "expected": {
+      "B": 144,
+      "T": 120,
+      "actionBottom": 264,
+      "actionY": 228,
+      "cover": 144,
+      "coverX": 32,
+      "coverY": 120,
+      "fifthRowBottom": 544,
+      "firstRowTop": 264,
+      "gutter": 32,
+      "miniPlayerTop": 544,
+      "rightColumnX": 200
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 320,
+        "innerX": 32,
+        "innerY": 264
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 376,
+        "innerX": 32,
+        "innerY": 320
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 432,
+        "innerX": 32,
+        "innerY": 376
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 488,
+        "innerX": 32,
+        "innerY": 432
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 544,
+        "innerX": 32,
+        "innerY": 488
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 600,
+        "innerX": 32,
+        "innerY": 544
+      }
+    ],
+    "label": "999x616",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 120,
+      "backInnerHeight": 28,
+      "backInnerY": 92,
+      "pivotInnerHeight": 40,
+      "pivotInnerTop": 36
+    },
+    "ok": true,
+    "size": [
+      999,
+      616
+    ],
+    "window": {
+      "h": 616,
+      "w": 999
+    }
+  },
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 480,
+      "y": 229
+    },
+    "compact": true,
+    "cover": {
+      "h": 144,
+      "w": 144,
+      "x": 32,
+      "y": 121
+    },
+    "errors": [],
+    "expected": {
+      "B": 145,
+      "T": 120,
+      "actionBottom": 265,
+      "actionY": 229,
+      "cover": 144,
+      "coverX": 32,
+      "coverY": 121,
+      "fifthRowBottom": 545,
+      "firstRowTop": 265,
+      "gutter": 32,
+      "miniPlayerTop": 545,
+      "rightColumnX": 200
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 321,
+        "innerX": 32,
+        "innerY": 265
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 377,
+        "innerX": 32,
+        "innerY": 321
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 433,
+        "innerX": 32,
+        "innerY": 377
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 489,
+        "innerX": 32,
+        "innerY": 433
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 545,
+        "innerX": 32,
+        "innerY": 489
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 601,
+        "innerX": 32,
+        "innerY": 545
+      }
+    ],
+    "label": "999x617",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 120,
+      "backInnerHeight": 28,
+      "backInnerY": 92,
+      "pivotInnerHeight": 40,
+      "pivotInnerTop": 36
+    },
+    "ok": true,
+    "size": [
+      999,
+      617
+    ],
+    "window": {
+      "h": 617,
+      "w": 999
+    }
+  },
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 480,
+      "y": 251
+    },
+    "compact": true,
+    "cover": {
+      "h": 144,
+      "w": 144,
+      "x": 32,
+      "y": 143
+    },
+    "errors": [],
+    "expected": {
+      "B": 167,
+      "T": 120,
+      "actionBottom": 287,
+      "actionY": 251,
+      "cover": 144,
+      "coverX": 32,
+      "coverY": 143,
+      "fifthRowBottom": 567,
+      "firstRowTop": 287,
+      "gutter": 32,
+      "miniPlayerTop": 567,
+      "rightColumnX": 200
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 343,
+        "innerX": 32,
+        "innerY": 287
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 399,
+        "innerX": 32,
+        "innerY": 343
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 455,
+        "innerX": 32,
+        "innerY": 399
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 511,
+        "innerX": 32,
+        "innerY": 455
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 567,
+        "innerX": 32,
+        "innerY": 511
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 623,
+        "innerX": 32,
+        "innerY": 567
+      }
+    ],
+    "label": "999x639",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 120,
+      "backInnerHeight": 28,
+      "backInnerY": 92,
+      "pivotInnerHeight": 40,
+      "pivotInnerTop": 36
+    },
+    "ok": true,
+    "size": [
+      999,
+      639
+    ],
+    "window": {
+      "h": 639,
+      "w": 999
+    }
+  },
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 480,
+      "y": 252
+    },
+    "compact": true,
+    "cover": {
+      "h": 144,
+      "w": 144,
+      "x": 32,
+      "y": 144
+    },
+    "errors": [],
+    "expected": {
+      "B": 168,
+      "T": 120,
+      "actionBottom": 288,
+      "actionY": 252,
+      "cover": 144,
+      "coverX": 32,
+      "coverY": 144,
+      "fifthRowBottom": 568,
+      "firstRowTop": 288,
+      "gutter": 32,
+      "miniPlayerTop": 568,
+      "rightColumnX": 200
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 344,
+        "innerX": 32,
+        "innerY": 288
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 400,
+        "innerX": 32,
+        "innerY": 344
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 456,
+        "innerX": 32,
+        "innerY": 400
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 512,
+        "innerX": 32,
+        "innerY": 456
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 568,
+        "innerX": 32,
+        "innerY": 512
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 624,
+        "innerX": 32,
+        "innerY": 568
+      }
+    ],
+    "label": "999x640",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 120,
+      "backInnerHeight": 28,
+      "backInnerY": 92,
+      "pivotInnerHeight": 40,
+      "pivotInnerTop": 36
+    },
+    "ok": true,
+    "size": [
+      999,
+      640
+    ],
+    "window": {
+      "h": 640,
+      "w": 999
+    }
+  },
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 480,
+      "y": 253
+    },
+    "compact": true,
+    "cover": {
+      "h": 144,
+      "w": 144,
+      "x": 32,
+      "y": 145
+    },
+    "errors": [],
+    "expected": {
+      "B": 169,
+      "T": 120,
+      "actionBottom": 289,
+      "actionY": 253,
+      "cover": 144,
+      "coverX": 32,
+      "coverY": 145,
+      "fifthRowBottom": 569,
+      "firstRowTop": 289,
+      "gutter": 32,
+      "miniPlayerTop": 569,
+      "rightColumnX": 200
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 345,
+        "innerX": 32,
+        "innerY": 289
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 401,
+        "innerX": 32,
+        "innerY": 345
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 457,
+        "innerX": 32,
+        "innerY": 401
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 513,
+        "innerX": 32,
+        "innerY": 457
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 569,
+        "innerX": 32,
+        "innerY": 513
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 625,
+        "innerX": 32,
+        "innerY": 569
+      }
+    ],
+    "label": "999x641",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 120,
+      "backInnerHeight": 28,
+      "backInnerY": 92,
+      "pivotInnerHeight": 40,
+      "pivotInnerTop": 36
+    },
+    "ok": true,
+    "size": [
+      999,
+      641
+    ],
+    "window": {
+      "h": 641,
+      "w": 999
+    }
+  },
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 480,
+      "y": 255
+    },
+    "compact": true,
+    "cover": {
+      "h": 144,
+      "w": 144,
+      "x": 32,
+      "y": 147
+    },
+    "errors": [],
+    "expected": {
+      "B": 171,
+      "T": 120,
+      "actionBottom": 291,
+      "actionY": 255,
+      "cover": 144,
+      "coverX": 32,
+      "coverY": 147,
+      "fifthRowBottom": 571,
+      "firstRowTop": 291,
+      "gutter": 32,
+      "miniPlayerTop": 571,
+      "rightColumnX": 200
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 347,
+        "innerX": 32,
+        "innerY": 291
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 403,
+        "innerX": 32,
+        "innerY": 347
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 459,
+        "innerX": 32,
+        "innerY": 403
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 515,
+        "innerX": 32,
+        "innerY": 459
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 571,
+        "innerX": 32,
+        "innerY": 515
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 627,
+        "innerX": 32,
+        "innerY": 571
+      }
+    ],
+    "label": "999x643",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 120,
+      "backInnerHeight": 28,
+      "backInnerY": 92,
+      "pivotInnerHeight": 40,
+      "pivotInnerTop": 36
+    },
+    "ok": true,
+    "size": [
+      999,
+      643
+    ],
+    "window": {
+      "h": 643,
+      "w": 999
+    }
+  },
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 480,
+      "y": 256
+    },
+    "compact": true,
+    "cover": {
+      "h": 144,
+      "w": 144,
+      "x": 32,
+      "y": 148
+    },
+    "errors": [],
+    "expected": {
+      "B": 172,
+      "T": 120,
+      "actionBottom": 292,
+      "actionY": 256,
+      "cover": 144,
+      "coverX": 32,
+      "coverY": 148,
+      "fifthRowBottom": 572,
+      "firstRowTop": 292,
+      "gutter": 32,
+      "miniPlayerTop": 572,
+      "rightColumnX": 200
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 348,
+        "innerX": 32,
+        "innerY": 292
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 404,
+        "innerX": 32,
+        "innerY": 348
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 460,
+        "innerX": 32,
+        "innerY": 404
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 516,
+        "innerX": 32,
+        "innerY": 460
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 572,
+        "innerX": 32,
+        "innerY": 516
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 628,
+        "innerX": 32,
+        "innerY": 572
+      }
+    ],
+    "label": "999x644",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 120,
+      "backInnerHeight": 28,
+      "backInnerY": 92,
+      "pivotInnerHeight": 40,
+      "pivotInnerTop": 36
+    },
+    "ok": true,
+    "size": [
+      999,
+      644
+    ],
+    "window": {
+      "h": 644,
+      "w": 999
+    }
+  },
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 480,
+      "y": 257
+    },
+    "compact": true,
+    "cover": {
+      "h": 144,
+      "w": 144,
+      "x": 32,
+      "y": 149
+    },
+    "errors": [],
+    "expected": {
+      "B": 173,
+      "T": 120,
+      "actionBottom": 293,
+      "actionY": 257,
+      "cover": 144,
+      "coverX": 32,
+      "coverY": 149,
+      "fifthRowBottom": 573,
+      "firstRowTop": 293,
+      "gutter": 32,
+      "miniPlayerTop": 573,
+      "rightColumnX": 200
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 349,
+        "innerX": 32,
+        "innerY": 293
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 405,
+        "innerX": 32,
+        "innerY": 349
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 461,
+        "innerX": 32,
+        "innerY": 405
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 517,
+        "innerX": 32,
+        "innerY": 461
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 573,
+        "innerX": 32,
+        "innerY": 517
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 629,
+        "innerX": 32,
+        "innerY": 573
+      }
+    ],
+    "label": "999x645",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 120,
+      "backInnerHeight": 28,
+      "backInnerY": 92,
+      "pivotInnerHeight": 40,
+      "pivotInnerTop": 36
+    },
+    "ok": true,
+    "size": [
+      999,
+      645
+    ],
+    "window": {
+      "h": 645,
+      "w": 999
+    }
+  },
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 480,
+      "y": 279
+    },
+    "compact": true,
+    "cover": {
+      "h": 144,
+      "w": 144,
+      "x": 32,
+      "y": 171
+    },
+    "errors": [],
+    "expected": {
+      "B": 195,
+      "T": 120,
+      "actionBottom": 315,
+      "actionY": 279,
+      "cover": 144,
+      "coverX": 32,
+      "coverY": 171,
+      "fifthRowBottom": 595,
+      "firstRowTop": 315,
+      "gutter": 32,
+      "miniPlayerTop": 595,
+      "rightColumnX": 200
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 371,
+        "innerX": 32,
+        "innerY": 315
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 427,
+        "innerX": 32,
+        "innerY": 371
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 483,
+        "innerX": 32,
+        "innerY": 427
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 539,
+        "innerX": 32,
+        "innerY": 483
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 595,
+        "innerX": 32,
+        "innerY": 539
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 651,
+        "innerX": 32,
+        "innerY": 595
+      }
+    ],
+    "label": "999x667",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 120,
+      "backInnerHeight": 28,
+      "backInnerY": 92,
+      "pivotInnerHeight": 40,
+      "pivotInnerTop": 36
+    },
+    "ok": true,
+    "size": [
+      999,
+      667
+    ],
+    "window": {
+      "h": 667,
+      "w": 999
+    }
+  },
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 480,
+      "y": 280
+    },
+    "compact": true,
+    "cover": {
+      "h": 144,
+      "w": 144,
+      "x": 32,
+      "y": 172
+    },
+    "errors": [],
+    "expected": {
+      "B": 196,
+      "T": 120,
+      "actionBottom": 316,
+      "actionY": 280,
+      "cover": 144,
+      "coverX": 32,
+      "coverY": 172,
+      "fifthRowBottom": 596,
+      "firstRowTop": 316,
+      "gutter": 32,
+      "miniPlayerTop": 596,
+      "rightColumnX": 200
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 372,
+        "innerX": 32,
+        "innerY": 316
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 428,
+        "innerX": 32,
+        "innerY": 372
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 484,
+        "innerX": 32,
+        "innerY": 428
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 540,
+        "innerX": 32,
+        "innerY": 484
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 596,
+        "innerX": 32,
+        "innerY": 540
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 652,
+        "innerX": 32,
+        "innerY": 596
+      }
+    ],
+    "label": "999x668",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 120,
+      "backInnerHeight": 28,
+      "backInnerY": 92,
+      "pivotInnerHeight": 40,
+      "pivotInnerTop": 36
+    },
+    "ok": true,
+    "size": [
+      999,
+      668
+    ],
+    "window": {
+      "h": 668,
+      "w": 999
+    }
+  },
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 480,
+      "y": 281
+    },
+    "compact": true,
+    "cover": {
+      "h": 144,
+      "w": 144,
+      "x": 32,
+      "y": 173
+    },
+    "errors": [],
+    "expected": {
+      "B": 197,
+      "T": 120,
+      "actionBottom": 317,
+      "actionY": 281,
+      "cover": 144,
+      "coverX": 32,
+      "coverY": 173,
+      "fifthRowBottom": 597,
+      "firstRowTop": 317,
+      "gutter": 32,
+      "miniPlayerTop": 597,
+      "rightColumnX": 200
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 373,
+        "innerX": 32,
+        "innerY": 317
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 429,
+        "innerX": 32,
+        "innerY": 373
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 485,
+        "innerX": 32,
+        "innerY": 429
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 541,
+        "innerX": 32,
+        "innerY": 485
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 597,
+        "innerX": 32,
+        "innerY": 541
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 653,
+        "innerX": 32,
+        "innerY": 597
+      }
+    ],
+    "label": "999x669",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 120,
+      "backInnerHeight": 28,
+      "backInnerY": 92,
+      "pivotInnerHeight": 40,
+      "pivotInnerTop": 36
+    },
+    "ok": true,
+    "size": [
+      999,
+      669
+    ],
+    "window": {
+      "h": 669,
+      "w": 999
+    }
+  },
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 480,
+      "y": 411
+    },
+    "compact": true,
+    "cover": {
+      "h": 144,
+      "w": 144,
+      "x": 32,
+      "y": 303
+    },
+    "errors": [],
+    "expected": {
+      "B": 327,
+      "T": 120,
+      "actionBottom": 447,
+      "actionY": 411,
+      "cover": 144,
+      "coverX": 32,
+      "coverY": 303,
+      "fifthRowBottom": 727,
+      "firstRowTop": 447,
+      "gutter": 32,
+      "miniPlayerTop": 727,
+      "rightColumnX": 200
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 503,
+        "innerX": 32,
+        "innerY": 447
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 559,
+        "innerX": 32,
+        "innerY": 503
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 615,
+        "innerX": 32,
+        "innerY": 559
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 671,
+        "innerX": 32,
+        "innerY": 615
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 727,
+        "innerX": 32,
+        "innerY": 671
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 783,
+        "innerX": 32,
+        "innerY": 727
+      }
+    ],
+    "label": "999x799",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 120,
+      "backInnerHeight": 28,
+      "backInnerY": 92,
+      "pivotInnerHeight": 40,
+      "pivotInnerTop": 36
+    },
+    "ok": true,
+    "size": [
+      999,
+      799
+    ],
+    "window": {
+      "h": 799,
+      "w": 999
+    }
+  },
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 480,
+      "y": 412
+    },
+    "compact": true,
+    "cover": {
+      "h": 144,
+      "w": 144,
+      "x": 32,
+      "y": 304
+    },
+    "errors": [],
+    "expected": {
+      "B": 328,
+      "T": 120,
+      "actionBottom": 448,
+      "actionY": 412,
+      "cover": 144,
+      "coverX": 32,
+      "coverY": 304,
+      "fifthRowBottom": 728,
+      "firstRowTop": 448,
+      "gutter": 32,
+      "miniPlayerTop": 728,
+      "rightColumnX": 200
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 504,
+        "innerX": 32,
+        "innerY": 448
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 560,
+        "innerX": 32,
+        "innerY": 504
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 616,
+        "innerX": 32,
+        "innerY": 560
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 672,
+        "innerX": 32,
+        "innerY": 616
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 728,
+        "innerX": 32,
+        "innerY": 672
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 784,
+        "innerX": 32,
+        "innerY": 728
+      }
+    ],
+    "label": "999x800",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 120,
+      "backInnerHeight": 28,
+      "backInnerY": 92,
+      "pivotInnerHeight": 40,
+      "pivotInnerTop": 36
+    },
+    "ok": true,
+    "size": [
+      999,
+      800
+    ],
+    "window": {
+      "h": 800,
+      "w": 999
+    }
+  },
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 480,
+      "y": 413
+    },
+    "compact": true,
+    "cover": {
+      "h": 144,
+      "w": 144,
+      "x": 32,
+      "y": 305
+    },
+    "errors": [],
+    "expected": {
+      "B": 329,
+      "T": 120,
+      "actionBottom": 449,
+      "actionY": 413,
+      "cover": 144,
+      "coverX": 32,
+      "coverY": 305,
+      "fifthRowBottom": 729,
+      "firstRowTop": 449,
+      "gutter": 32,
+      "miniPlayerTop": 729,
+      "rightColumnX": 200
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 505,
+        "innerX": 32,
+        "innerY": 449
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 561,
+        "innerX": 32,
+        "innerY": 505
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 617,
+        "innerX": 32,
+        "innerY": 561
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 673,
+        "innerX": 32,
+        "innerY": 617
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 729,
+        "innerX": 32,
+        "innerY": 673
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 785,
+        "innerX": 32,
+        "innerY": 729
+      }
+    ],
+    "label": "999x801",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 120,
+      "backInnerHeight": 28,
+      "backInnerY": 92,
+      "pivotInnerHeight": 40,
+      "pivotInnerTop": 36
+    },
+    "ok": true,
+    "size": [
+      999,
+      801
+    ],
+    "window": {
+      "h": 801,
+      "w": 999
+    }
+  },
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 860,
+      "y": 212
+    },
+    "compact": true,
+    "cover": {
+      "h": 100,
+      "w": 100,
+      "x": 40,
+      "y": 148
+    },
+    "errors": [],
+    "expected": {
+      "B": 100,
+      "T": 148,
+      "actionBottom": 248,
+      "actionY": 212,
+      "cover": 100,
+      "coverX": 40,
+      "coverY": 148,
+      "fifthRowBottom": 528,
+      "firstRowTop": 248,
+      "gutter": 40,
+      "miniPlayerTop": 528,
+      "rightColumnX": 164
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 304,
+        "innerX": 40,
+        "innerY": 248
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 360,
+        "innerX": 40,
+        "innerY": 304
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 416,
+        "innerX": 40,
+        "innerY": 360
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 472,
+        "innerX": 40,
+        "innerY": 416
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 528,
+        "innerX": 40,
+        "innerY": 472
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 584,
+        "innerX": 40,
+        "innerY": 528
+      }
+    ],
+    "label": "1000x600",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 148,
+      "backInnerHeight": 28,
+      "backInnerY": 120,
+      "pivotInnerHeight": 48,
+      "pivotInnerTop": 48
+    },
+    "ok": true,
+    "size": [
+      1000,
+      600
+    ],
+    "window": {
+      "h": 600,
+      "w": 1000
+    }
+  },
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 860,
+      "y": 227
+    },
+    "compact": true,
+    "cover": {
+      "h": 115,
+      "w": 115,
+      "x": 40,
+      "y": 148
+    },
+    "errors": [],
+    "expected": {
+      "B": 115,
+      "T": 148,
+      "actionBottom": 263,
+      "actionY": 227,
+      "cover": 115,
+      "coverX": 40,
+      "coverY": 148,
+      "fifthRowBottom": 543,
+      "firstRowTop": 263,
+      "gutter": 40,
+      "miniPlayerTop": 543,
+      "rightColumnX": 179
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 319,
+        "innerX": 40,
+        "innerY": 263
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 375,
+        "innerX": 40,
+        "innerY": 319
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 431,
+        "innerX": 40,
+        "innerY": 375
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 487,
+        "innerX": 40,
+        "innerY": 431
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 543,
+        "innerX": 40,
+        "innerY": 487
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 599,
+        "innerX": 40,
+        "innerY": 543
+      }
+    ],
+    "label": "1000x615",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 148,
+      "backInnerHeight": 28,
+      "backInnerY": 120,
+      "pivotInnerHeight": 48,
+      "pivotInnerTop": 48
+    },
+    "ok": true,
+    "size": [
+      1000,
+      615
+    ],
+    "window": {
+      "h": 615,
+      "w": 1000
+    }
+  },
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 860,
+      "y": 228
+    },
+    "compact": true,
+    "cover": {
+      "h": 116,
+      "w": 116,
+      "x": 40,
+      "y": 148
+    },
+    "errors": [],
+    "expected": {
+      "B": 116,
+      "T": 148,
+      "actionBottom": 264,
+      "actionY": 228,
+      "cover": 116,
+      "coverX": 40,
+      "coverY": 148,
+      "fifthRowBottom": 544,
+      "firstRowTop": 264,
+      "gutter": 40,
+      "miniPlayerTop": 544,
+      "rightColumnX": 180
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 320,
+        "innerX": 40,
+        "innerY": 264
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 376,
+        "innerX": 40,
+        "innerY": 320
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 432,
+        "innerX": 40,
+        "innerY": 376
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 488,
+        "innerX": 40,
+        "innerY": 432
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 544,
+        "innerX": 40,
+        "innerY": 488
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 600,
+        "innerX": 40,
+        "innerY": 544
+      }
+    ],
+    "label": "1000x616",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 148,
+      "backInnerHeight": 28,
+      "backInnerY": 120,
+      "pivotInnerHeight": 48,
+      "pivotInnerTop": 48
+    },
+    "ok": true,
+    "size": [
+      1000,
+      616
+    ],
+    "window": {
+      "h": 616,
+      "w": 1000
+    }
+  },
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 860,
+      "y": 229
+    },
+    "compact": true,
+    "cover": {
+      "h": 117,
+      "w": 117,
+      "x": 40,
+      "y": 148
+    },
+    "errors": [],
+    "expected": {
+      "B": 117,
+      "T": 148,
+      "actionBottom": 265,
+      "actionY": 229,
+      "cover": 117,
+      "coverX": 40,
+      "coverY": 148,
+      "fifthRowBottom": 545,
+      "firstRowTop": 265,
+      "gutter": 40,
+      "miniPlayerTop": 545,
+      "rightColumnX": 181
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 321,
+        "innerX": 40,
+        "innerY": 265
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 377,
+        "innerX": 40,
+        "innerY": 321
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 433,
+        "innerX": 40,
+        "innerY": 377
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 489,
+        "innerX": 40,
+        "innerY": 433
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 545,
+        "innerX": 40,
+        "innerY": 489
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 601,
+        "innerX": 40,
+        "innerY": 545
+      }
+    ],
+    "label": "1000x617",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 148,
+      "backInnerHeight": 28,
+      "backInnerY": 120,
+      "pivotInnerHeight": 48,
+      "pivotInnerTop": 48
+    },
+    "ok": true,
+    "size": [
+      1000,
+      617
+    ],
+    "window": {
+      "h": 617,
+      "w": 1000
+    }
+  },
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 860,
+      "y": 251
+    },
+    "compact": true,
+    "cover": {
+      "h": 139,
+      "w": 139,
+      "x": 40,
+      "y": 148
+    },
+    "errors": [],
+    "expected": {
+      "B": 139,
+      "T": 148,
+      "actionBottom": 287,
+      "actionY": 251,
+      "cover": 139,
+      "coverX": 40,
+      "coverY": 148,
+      "fifthRowBottom": 567,
+      "firstRowTop": 287,
+      "gutter": 40,
+      "miniPlayerTop": 567,
+      "rightColumnX": 203
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 343,
+        "innerX": 40,
+        "innerY": 287
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 399,
+        "innerX": 40,
+        "innerY": 343
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 455,
+        "innerX": 40,
+        "innerY": 399
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 511,
+        "innerX": 40,
+        "innerY": 455
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 567,
+        "innerX": 40,
+        "innerY": 511
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 623,
+        "innerX": 40,
+        "innerY": 567
+      }
+    ],
+    "label": "1000x639",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 148,
+      "backInnerHeight": 28,
+      "backInnerY": 120,
+      "pivotInnerHeight": 48,
+      "pivotInnerTop": 48
+    },
+    "ok": true,
+    "size": [
+      1000,
+      639
+    ],
+    "window": {
+      "h": 639,
+      "w": 1000
+    }
+  },
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 860,
+      "y": 252
+    },
+    "compact": true,
+    "cover": {
+      "h": 140,
+      "w": 140,
+      "x": 40,
+      "y": 148
+    },
+    "errors": [],
+    "expected": {
+      "B": 140,
+      "T": 148,
+      "actionBottom": 288,
+      "actionY": 252,
+      "cover": 140,
+      "coverX": 40,
+      "coverY": 148,
+      "fifthRowBottom": 568,
+      "firstRowTop": 288,
+      "gutter": 40,
+      "miniPlayerTop": 568,
+      "rightColumnX": 204
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 344,
+        "innerX": 40,
+        "innerY": 288
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 400,
+        "innerX": 40,
+        "innerY": 344
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 456,
+        "innerX": 40,
+        "innerY": 400
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 512,
+        "innerX": 40,
+        "innerY": 456
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 568,
+        "innerX": 40,
+        "innerY": 512
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 624,
+        "innerX": 40,
+        "innerY": 568
+      }
+    ],
+    "label": "1000x640",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 148,
+      "backInnerHeight": 28,
+      "backInnerY": 120,
+      "pivotInnerHeight": 48,
+      "pivotInnerTop": 48
+    },
+    "ok": true,
+    "size": [
+      1000,
+      640
+    ],
+    "window": {
+      "h": 640,
+      "w": 1000
+    }
+  },
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 860,
+      "y": 253
+    },
+    "compact": true,
+    "cover": {
+      "h": 141,
+      "w": 141,
+      "x": 40,
+      "y": 148
+    },
+    "errors": [],
+    "expected": {
+      "B": 141,
+      "T": 148,
+      "actionBottom": 289,
+      "actionY": 253,
+      "cover": 141,
+      "coverX": 40,
+      "coverY": 148,
+      "fifthRowBottom": 569,
+      "firstRowTop": 289,
+      "gutter": 40,
+      "miniPlayerTop": 569,
+      "rightColumnX": 205
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 345,
+        "innerX": 40,
+        "innerY": 289
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 401,
+        "innerX": 40,
+        "innerY": 345
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 457,
+        "innerX": 40,
+        "innerY": 401
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 513,
+        "innerX": 40,
+        "innerY": 457
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 569,
+        "innerX": 40,
+        "innerY": 513
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 625,
+        "innerX": 40,
+        "innerY": 569
+      }
+    ],
+    "label": "1000x641",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 148,
+      "backInnerHeight": 28,
+      "backInnerY": 120,
+      "pivotInnerHeight": 48,
+      "pivotInnerTop": 48
+    },
+    "ok": true,
+    "size": [
+      1000,
+      641
+    ],
+    "window": {
+      "h": 641,
+      "w": 1000
+    }
+  },
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 487,
+      "y": 255
+    },
+    "compact": true,
+    "cover": {
+      "h": 143,
+      "w": 143,
+      "x": 40,
+      "y": 148
+    },
+    "errors": [],
+    "expected": {
+      "B": 143,
+      "T": 148,
+      "actionBottom": 291,
+      "actionY": 255,
+      "cover": 143,
+      "coverX": 40,
+      "coverY": 148,
+      "fifthRowBottom": 571,
+      "firstRowTop": 291,
+      "gutter": 40,
+      "miniPlayerTop": 571,
+      "rightColumnX": 207
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 347,
+        "innerX": 40,
+        "innerY": 291
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 403,
+        "innerX": 40,
+        "innerY": 347
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 459,
+        "innerX": 40,
+        "innerY": 403
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 515,
+        "innerX": 40,
+        "innerY": 459
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 571,
+        "innerX": 40,
+        "innerY": 515
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 627,
+        "innerX": 40,
+        "innerY": 571
+      }
+    ],
+    "label": "1000x643",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 148,
+      "backInnerHeight": 28,
+      "backInnerY": 120,
+      "pivotInnerHeight": 48,
+      "pivotInnerTop": 48
+    },
+    "ok": true,
+    "size": [
+      1000,
+      643
+    ],
+    "window": {
+      "h": 643,
+      "w": 1000
+    }
+  },
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 488,
+      "y": 256
+    },
+    "compact": true,
+    "cover": {
+      "h": 144,
+      "w": 144,
+      "x": 40,
+      "y": 148
+    },
+    "errors": [],
+    "expected": {
+      "B": 144,
+      "T": 148,
+      "actionBottom": 292,
+      "actionY": 256,
+      "cover": 144,
+      "coverX": 40,
+      "coverY": 148,
+      "fifthRowBottom": 572,
+      "firstRowTop": 292,
+      "gutter": 40,
+      "miniPlayerTop": 572,
+      "rightColumnX": 208
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 348,
+        "innerX": 40,
+        "innerY": 292
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 404,
+        "innerX": 40,
+        "innerY": 348
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 460,
+        "innerX": 40,
+        "innerY": 404
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 516,
+        "innerX": 40,
+        "innerY": 460
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 572,
+        "innerX": 40,
+        "innerY": 516
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 628,
+        "innerX": 40,
+        "innerY": 572
+      }
+    ],
+    "label": "1000x644",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 148,
+      "backInnerHeight": 28,
+      "backInnerY": 120,
+      "pivotInnerHeight": 48,
+      "pivotInnerTop": 48
+    },
+    "ok": true,
+    "size": [
+      1000,
+      644
+    ],
+    "window": {
+      "h": 644,
+      "w": 1000
+    }
+  },
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 488,
+      "y": 257
+    },
+    "compact": true,
+    "cover": {
+      "h": 144,
+      "w": 144,
+      "x": 40,
+      "y": 149
+    },
+    "errors": [],
+    "expected": {
+      "B": 145,
+      "T": 148,
+      "actionBottom": 293,
+      "actionY": 257,
+      "cover": 144,
+      "coverX": 40,
+      "coverY": 149,
+      "fifthRowBottom": 573,
+      "firstRowTop": 293,
+      "gutter": 40,
+      "miniPlayerTop": 573,
+      "rightColumnX": 208
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 349,
+        "innerX": 40,
+        "innerY": 293
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 405,
+        "innerX": 40,
+        "innerY": 349
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 461,
+        "innerX": 40,
+        "innerY": 405
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 517,
+        "innerX": 40,
+        "innerY": 461
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 573,
+        "innerX": 40,
+        "innerY": 517
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 629,
+        "innerX": 40,
+        "innerY": 573
+      }
+    ],
+    "label": "1000x645",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 148,
+      "backInnerHeight": 28,
+      "backInnerY": 120,
+      "pivotInnerHeight": 48,
+      "pivotInnerTop": 48
+    },
+    "ok": true,
+    "size": [
+      1000,
+      645
+    ],
+    "window": {
+      "h": 645,
+      "w": 1000
+    }
+  },
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 488,
+      "y": 279
+    },
+    "compact": true,
+    "cover": {
+      "h": 144,
+      "w": 144,
+      "x": 40,
+      "y": 171
+    },
+    "errors": [],
+    "expected": {
+      "B": 167,
+      "T": 148,
+      "actionBottom": 315,
+      "actionY": 279,
+      "cover": 144,
+      "coverX": 40,
+      "coverY": 171,
+      "fifthRowBottom": 595,
+      "firstRowTop": 315,
+      "gutter": 40,
+      "miniPlayerTop": 595,
+      "rightColumnX": 208
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 371,
+        "innerX": 40,
+        "innerY": 315
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 427,
+        "innerX": 40,
+        "innerY": 371
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 483,
+        "innerX": 40,
+        "innerY": 427
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 539,
+        "innerX": 40,
+        "innerY": 483
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 595,
+        "innerX": 40,
+        "innerY": 539
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 651,
+        "innerX": 40,
+        "innerY": 595
+      }
+    ],
+    "label": "1000x667",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 148,
+      "backInnerHeight": 28,
+      "backInnerY": 120,
+      "pivotInnerHeight": 48,
+      "pivotInnerTop": 48
+    },
+    "ok": true,
+    "size": [
+      1000,
+      667
+    ],
+    "window": {
+      "h": 667,
+      "w": 1000
+    }
+  },
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 488,
+      "y": 280
+    },
+    "compact": true,
+    "cover": {
+      "h": 144,
+      "w": 144,
+      "x": 40,
+      "y": 172
+    },
+    "errors": [],
+    "expected": {
+      "B": 168,
+      "T": 148,
+      "actionBottom": 316,
+      "actionY": 280,
+      "cover": 144,
+      "coverX": 40,
+      "coverY": 172,
+      "fifthRowBottom": 596,
+      "firstRowTop": 316,
+      "gutter": 40,
+      "miniPlayerTop": 596,
+      "rightColumnX": 208
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 372,
+        "innerX": 40,
+        "innerY": 316
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 428,
+        "innerX": 40,
+        "innerY": 372
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 484,
+        "innerX": 40,
+        "innerY": 428
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 540,
+        "innerX": 40,
+        "innerY": 484
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 596,
+        "innerX": 40,
+        "innerY": 540
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 652,
+        "innerX": 40,
+        "innerY": 596
+      }
+    ],
+    "label": "1000x668",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 148,
+      "backInnerHeight": 28,
+      "backInnerY": 120,
+      "pivotInnerHeight": 48,
+      "pivotInnerTop": 48
+    },
+    "ok": true,
+    "size": [
+      1000,
+      668
+    ],
+    "window": {
+      "h": 668,
+      "w": 1000
+    }
+  },
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 488,
+      "y": 281
+    },
+    "compact": true,
+    "cover": {
+      "h": 144,
+      "w": 144,
+      "x": 40,
+      "y": 173
+    },
+    "errors": [],
+    "expected": {
+      "B": 169,
+      "T": 148,
+      "actionBottom": 317,
+      "actionY": 281,
+      "cover": 144,
+      "coverX": 40,
+      "coverY": 173,
+      "fifthRowBottom": 597,
+      "firstRowTop": 317,
+      "gutter": 40,
+      "miniPlayerTop": 597,
+      "rightColumnX": 208
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 373,
+        "innerX": 40,
+        "innerY": 317
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 429,
+        "innerX": 40,
+        "innerY": 373
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 485,
+        "innerX": 40,
+        "innerY": 429
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 541,
+        "innerX": 40,
+        "innerY": 485
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 597,
+        "innerX": 40,
+        "innerY": 541
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 653,
+        "innerX": 40,
+        "innerY": 597
+      }
+    ],
+    "label": "1000x669",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 148,
+      "backInnerHeight": 28,
+      "backInnerY": 120,
+      "pivotInnerHeight": 48,
+      "pivotInnerTop": 48
+    },
+    "ok": true,
+    "size": [
+      1000,
+      669
+    ],
+    "window": {
+      "h": 669,
+      "w": 1000
+    }
+  },
+  {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 488,
+      "y": 411
+    },
+    "compact": true,
+    "cover": {
+      "h": 144,
+      "w": 144,
+      "x": 40,
+      "y": 303
+    },
+    "errors": [],
+    "expected": {
+      "B": 299,
+      "T": 148,
+      "actionBottom": 447,
+      "actionY": 411,
+      "cover": 144,
+      "coverX": 40,
+      "coverY": 303,
+      "fifthRowBottom": 727,
+      "firstRowTop": 447,
+      "gutter": 40,
+      "miniPlayerTop": 727,
+      "rightColumnX": 208
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 503,
+        "innerX": 40,
+        "innerY": 447
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 559,
+        "innerX": 40,
+        "innerY": 503
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 615,
+        "innerX": 40,
+        "innerY": 559
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 671,
+        "innerX": 40,
+        "innerY": 615
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 727,
+        "innerX": 40,
+        "innerY": 671
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 783,
+        "innerX": 40,
+        "innerY": 727
+      }
+    ],
+    "label": "1000x799",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 148,
+      "backInnerHeight": 28,
+      "backInnerY": 120,
+      "pivotInnerHeight": 48,
+      "pivotInnerTop": 48
+    },
+    "ok": true,
+    "size": [
+      1000,
+      799
+    ],
+    "window": {
+      "h": 799,
+      "w": 1000
+    }
+  },
+  {
+    "compact": false,
+    "cover": {
+      "h": 288,
+      "w": 288,
+      "x": 40,
+      "y": 168
+    },
+    "errors": [],
+    "label": "1000x800",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 148,
+      "backInnerHeight": 28,
+      "backInnerY": 120,
+      "pivotInnerHeight": 48,
+      "pivotInnerTop": 48
+    },
+    "ok": true,
+    "size": [
+      1000,
+      800
+    ]
+  },
+  {
+    "compact": false,
+    "cover": {
+      "h": 288,
+      "w": 288,
+      "x": 40,
+      "y": 168
+    },
+    "errors": [],
+    "label": "1000x801",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 148,
+      "backInnerHeight": 28,
+      "backInnerY": 120,
+      "pivotInnerHeight": 48,
+      "pivotInnerTop": 48
+    },
+    "ok": true,
+    "size": [
+      1000,
+      801
+    ]
+  }
+]

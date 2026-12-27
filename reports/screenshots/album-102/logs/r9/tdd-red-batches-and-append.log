@@ -1,0 +1,82 @@
+Product SHA: 1d4c721b6097932c73904a23595b7e1dfb94f292 (pre-Round-9 product code)
+Command: swift test --filter AlbumPlaybackSafetyAndLoaderWindowlessTests
+Note: Pure windowless runtime RED on pre-fix product: 3 batch/append tests failed with 9 XCTAssert failures, then duplicate-occurrence test crashed process with Fatal error: Duplicate values for key 'dup' (signal 5)
+
+Building for debugging...
+[1 / 10]
+[2 / 6] RebornZuneCoreTests-product
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:396:27: warning: string interpolation produces a debug description for an optional value; did you mean to make this explicit?
+394 |         let albumTracks = makeTracks(6)
+395 |         let otherTracks = (6..<9).map { i in
+396 |             Music(id: "o\(i)", url: URL(fileURLWithPath: "/virtual/other-\(i).m4a"), title: "Other \(i)",
+    |                           |- warning: string interpolation produces a debug description for an optional value; did you mean to make this explicit?
+    |                           |- note: use a default value parameter to avoid this warning
+    |                           |- note: provide a default value to avoid this warning
+    |                           `- note: use 'String(describing:)' to silence this warning
+397 |                   artist: "Other", albumArtist: "Other", albumTitle: "OtherAlbum", year: nil,
+398 |                   trackNumber: i, discNumber: 1, duration: 90, artworkData: nil)
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:396:76: warning: string interpolation produces a debug description for an optional value; did you mean to make this explicit?
+394 |         let albumTracks = makeTracks(6)
+395 |         let otherTracks = (6..<9).map { i in
+396 |             Music(id: "o\(i)", url: URL(fileURLWithPath: "/virtual/other-\(i).m4a"), title: "Other \(i)",
+    |                                                                            |- warning: string interpolation produces a debug description for an optional value; did you mean to make this explicit?
+    |                                                                            |- note: use a default value parameter to avoid this warning
+    |                                                                            |- note: provide a default value to avoid this warning
+    |                                                                            `- note: use 'String(describing:)' to silence this warning
+397 |                   artist: "Other", albumArtist: "Other", albumTitle: "OtherAlbum", year: nil,
+398 |                   trackNumber: i, discNumber: 1, duration: 90, artworkData: nil)
+
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:396:102: warning: string interpolation produces a debug description for an optional value; did you mean to make this explicit?
+394 |         let albumTracks = makeTracks(6)
+395 |         let otherTracks = (6..<9).map { i in
+396 |             Music(id: "o\(i)", url: URL(fileURLWithPath: "/virtual/other-\(i).m4a"), title: "Other \(i)",
+    |                                                                                                      |- warning: string interpolation produces a debug description for an optional value; did you mean to make this explicit?
+    |                                                                                                      |- note: use a default value parameter to avoid this warning
+    |                                                                                                      |- note: provide a default value to avoid this warning
+    |                                                                                                      `- note: use 'String(describing:)' to silence this warning
+397 |                   artist: "Other", albumArtist: "Other", albumTitle: "OtherAlbum", year: nil,
+398 |                   trackNumber: i, discNumber: 1, duration: 90, artworkData: nil)
+[4 / 8] RebornZuneCoreTests-product
+[10 / 12] RebornZuneCoreTests-product
+Build complete! (1.72 sec)
+Test Suite 'Selected tests' started at 2026-12-27 04:46:26.401.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-27 04:46:26.402.
+Test Suite 'AlbumPlaybackSafetyAndLoaderWindowlessTests' started at 2026-12-27 04:46:26.402.
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testAppendFollowUpDoesNotRebuildSeekOrRestartCurrentPlayerWindowless]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:733: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testAppendFollowUpDoesNotRebuildSeekOrRestartCurrentPlayerWindowless] : XCTAssertEqual failed: ("6") is not equal to ("1") - no new player instances created by late follow-up appends (current player not rebuilt)
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:734: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testAppendFollowUpDoesNotRebuildSeekOrRestartCurrentPlayerWindowless] : XCTAssertEqual failed: ("5") is not equal to ("0") - current player never invalidated on append
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:735: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testAppendFollowUpDoesNotRebuildSeekOrRestartCurrentPlayerWindowless] : XCTAssertEqual failed: ("5") is not equal to ("0") - no seek calls on player from append/follow-up
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:736: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testAppendFollowUpDoesNotRebuildSeekOrRestartCurrentPlayerWindowless] : XCTAssertEqual failed: ("5") is not equal to ("0") - engine seekRevision unchanged by non-interrupting append
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:737: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testAppendFollowUpDoesNotRebuildSeekOrRestartCurrentPlayerWindowless] : XCTAssertEqual failed: ("6") is not equal to ("1") - no extra player.play() calls from append follow-up
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:739: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testAppendFollowUpDoesNotRebuildSeekOrRestartCurrentPlayerWindowless] : XCTAssertEqual failed: ("6") is not equal to ("1") - player replaceItems not re-invoked when append is outside materialized window
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:745: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testAppendFollowUpDoesNotRebuildSeekOrRestartCurrentPlayerWindowless] : XCTAssertEqual failed: ("["w0", "w3", "w1", "w4", "w2"]") is not equal to ("["w0", "w1", "w2", "w3", "w4"]") - appended block lands at queue tail in exact original relative order despite resolution order [3,1,4,2]
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:749: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testAppendFollowUpDoesNotRebuildSeekOrRestartCurrentPlayerWindowless] : failed - append follow-up emitted playback-disrupting signal seek(trackID: "cont-0")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:749: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testAppendFollowUpDoesNotRebuildSeekOrRestartCurrentPlayerWindowless] : failed - append follow-up emitted playback-disrupting signal seek(trackID: "cont-0")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:749: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testAppendFollowUpDoesNotRebuildSeekOrRestartCurrentPlayerWindowless] : failed - append follow-up emitted playback-disrupting signal seek(trackID: "cont-0")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:749: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testAppendFollowUpDoesNotRebuildSeekOrRestartCurrentPlayerWindowless] : failed - append follow-up emitted playback-disrupting signal seek(trackID: "cont-0")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:749: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testAppendFollowUpDoesNotRebuildSeekOrRestartCurrentPlayerWindowless] : failed - append follow-up emitted playback-disrupting signal seek(trackID: "cont-0")
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testAppendFollowUpDoesNotRebuildSeekOrRestartCurrentPlayerWindowless]' failed (0.252 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testBulkPlayableQueueOrderAndMissingPendingExclusion]' started.
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testBulkPlayableQueueOrderAndMissingPendingExclusion]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testBulkQueueMethodsCompletePendingAndPreserveStateOnEmptyBatches]' started.
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testBulkQueueMethodsCompletePendingAndPreserveStateOnEmptyBatches]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testCollectionMenuEnablementTruthTablePure]' started.
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testCollectionMenuEnablementTruthTablePure]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testControllerBudgetExhaustionDoesNotCommitPartialStateWindowless]' started.
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testControllerBudgetExhaustionDoesNotCommitPartialStateWindowless]' passed (0.061 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testDeferredSingleStartQueueCompletesWithoutTruncationOrMissingPlays]' started.
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testDeferredSingleStartQueueCompletesWithoutTruncationOrMissingPlays]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testDeferringSingleIntentDoesNotWipePriorQueueBatchesWindowless]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:686: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testDeferringSingleIntentDoesNotWipePriorQueueBatchesWindowless] : XCTAssertEqual failed: ("["base-h2b", "qa0", "qa2"]") is not equal to ("["base-h2b", "qa0", "w2", "qa2"]") - earlier Add to Queue batch still completes its pending track even after user deferred a separate single-track play intent
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testDeferringSingleIntentDoesNotWipePriorQueueBatchesWindowless]' failed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testEngineQueueOperationsExcludeMissingAndAddToQueueDoesNotInterrupt]' started.
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testEngineQueueOperationsExcludeMissingAndAddToQueueDoesNotInterrupt]' passed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testFollowUpBatchesPreserveBoundariesInsertionModesAndOverOrderWindowless]' started.
+/Users/yerror: Process '/Applications/Xcode.app/Contents/Developer/usr/bin/xctest -XCTest RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests/testAppendFollowUpDoesNotRebuildSeekOrRestartCurrentPlayerWindowless,RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests/testBulkPlayableQueueOrderAndMissingPendingExclusion,RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests/testBulkQueueMethodsCompletePendingAndPreserveStateOnEmptyBatches,RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests/testCollectionMenuEnablementTruthTablePure,RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests/testControllerBudgetExhaustionDoesNotCommitPartialStateWindowless,RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests/testDeferredSingleStartQueueCompletesWithoutTruncationOrMissingPlays,RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests/testDeferringSingleIntentDoesNotWipePriorQueueBatchesWindowless,RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests/testEngineQueueOperationsExcludeMissingAndAddToQueueDoesNotInterrupt,RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests/testFollowUpBatchesPreserveBoundariesInsertionModesAndOverOrderWindowless,RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests/testLateFollowUpDuplicateOccurrencesKeepExactMultiplicityWindowless,RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests/testLateUnknownResolutionMatchesImmediateQueueabilityWindowless,RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests/testLoaderCancelDropsResultsVsUncancelledControlWindowless,RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests/testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded,RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests/testPendingIntentCancelledByAvailableTrackStartOrReset,RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests/testPendingShuffleFollowUpAndExternalNextSkipRouteCancelNeverHijack,RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests/testPointerSelectModifiersClosureReceivesExactFlagsWindowless,RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests/testPreferredArtistAnchorIndexPicksVisibleCompactOverOffscreenMainWindowless,RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests/testTitleDirectPlayRuleSharedTruthTableWindowless /Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/.build/out/Products/Debug/RebornZuneCoreTests.xctest' exited with unexpected signal code 5
+jd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:659: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testFollowUpBatchesPreserveBoundariesInsertionModesAndOverOrderWindowless] : XCTAssertEqual failed: ("["b0", "c0", "c1-pn", "c2", "b1", "b2", "a0", "a2"]") is not equal to ("["b0", "c0", "c1-pn", "c2", "b1", "b2", "a0", "w1", "a2"]") - each batch's late-resolved track stays inside its own batch block in original relative order: Play Next block after current stays intact, Add to Queue block at end keeps its promised position and is not moved after current or before b1/b2
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testFollowUpBatchesPreserveBoundariesInsertionModesAndOverOrderWindowless]' failed (0.000 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLateFollowUpDuplicateOccurrencesKeepExactMultiplicityWindowless]' started.
+Swift/NativeDictionary.swift:823: Fatal error: Duplicate values for key: 'dup'
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)

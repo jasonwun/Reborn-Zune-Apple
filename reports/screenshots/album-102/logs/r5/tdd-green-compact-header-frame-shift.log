@@ -1,0 +1,17 @@
+Product SHA: cd0cf3bd119fa05a33ffd885eb7fbce1e2d73c6b
+Command: swift test --filter testAlbumScreenCollapsedHeaderAppearsOnDeepScroll
+Building for debugging...
+[1 / 6] RebornZuneCore_RebornZuneCore
+Build complete! (0.24 sec)
+Test Suite 'Selected tests' started at 2026-12-26 21:42:59.158.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-26 21:42:59.159.
+Test Suite 'AlbumActionAndTitleHitTests' started at 2026-12-26 21:42:59.159.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenCollapsedHeaderAppearsOnDeepScroll]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenCollapsedHeaderAppearsOnDeepScroll]' passed (3.537 seconds).
+Test Suite 'AlbumActionAndTitleHitTests' passed at 2026-12-26 21:43:02.696.
+	 Executed 1 test, with 0 failures (0 unexpected) in 3.537 (3.537) seconds
+Test Suite 'RebornZuneCoreTests.xctest' passed at 2026-12-26 21:43:02.696.
+	 Executed 1 test, with 0 failures (0 unexpected) in 3.537 (3.537) seconds
+Test Suite 'Selected tests' passed at 2026-12-26 21:43:02.696.
+	 Executed 1 test, with 0 failures (0 unexpected) in 3.537 (3.538) seconds
+Exit: 0

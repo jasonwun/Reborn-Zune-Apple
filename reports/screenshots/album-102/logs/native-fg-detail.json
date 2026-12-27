@@ -1,0 +1,1213 @@
+{
+  "ac2-1000x800": {
+    "label": "1000x800",
+    "size": [
+      1000,
+      800
+    ],
+    "windowMeasured": {
+      "w": 1000,
+      "h": 800
+    },
+    "isCompactExpected": false,
+    "expectedSecondaryFont": 19,
+    "measuredShuffleInnerW": 45,
+    "measuredQueueInnerW": 84.5,
+    "expectedShuffleInnerW": 45.0,
+    "expectedQueueInnerW": 84.5,
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "actions": {
+      "play": {
+        "raw": {
+          "x": 357,
+          "y": 417,
+          "w": 102.5,
+          "h": 42,
+          "bottom": 459,
+          "right": 459.5
+        },
+        "inner": {
+          "x": 360,
+          "y": 420,
+          "w": 96.5,
+          "h": 36,
+          "bottom": 456,
+          "right": 456.5
+        }
+      },
+      "shuffle": {
+        "raw": {
+          "x": 471.5,
+          "y": 417,
+          "w": 51,
+          "h": 42,
+          "bottom": 459,
+          "right": 522.5
+        },
+        "inner": {
+          "x": 474.5,
+          "y": 420,
+          "w": 45,
+          "h": 36,
+          "bottom": 456,
+          "right": 519.5
+        }
+      },
+      "queue": {
+        "raw": {
+          "x": 534.5,
+          "y": 417,
+          "w": 90.5,
+          "h": 42,
+          "bottom": 459,
+          "right": 625.0
+        },
+        "inner": {
+          "x": 537.5,
+          "y": 420,
+          "w": 84.5,
+          "h": 36,
+          "bottom": 456,
+          "right": 622.0
+        }
+      },
+      "playlist": {
+        "raw": {
+          "x": 640,
+          "y": 420,
+          "w": 100,
+          "h": 36,
+          "bottom": 456,
+          "right": 740
+        },
+        "inner": {
+          "x": 640,
+          "y": 420,
+          "w": 100,
+          "h": 36,
+          "bottom": 456,
+          "right": 740
+        }
+      }
+    },
+    "artistInnerX": 360,
+    "expectedRightColumnX": 360,
+    "firstRowInnerY": 484,
+    "fifthRowInnerBottom": 764,
+    "backInnerBottom": 148,
+    "errors": [],
+    "ok": true
+  },
+  "ac2-1279x799": {
+    "label": "1279x799",
+    "size": [
+      1279,
+      799
+    ],
+    "windowMeasured": {
+      "w": 1279,
+      "h": 799
+    },
+    "isCompactExpected": true,
+    "expectedSecondaryFont": 19,
+    "measuredShuffleInnerW": 45,
+    "measuredQueueInnerW": 84.5,
+    "expectedShuffleInnerW": 45.0,
+    "expectedQueueInnerW": 84.5,
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "actions": {
+      "play": {
+        "raw": {
+          "x": 205,
+          "y": 408,
+          "w": 102.5,
+          "h": 42,
+          "bottom": 450,
+          "right": 307.5
+        },
+        "inner": {
+          "x": 208,
+          "y": 411,
+          "w": 96.5,
+          "h": 36,
+          "bottom": 447,
+          "right": 304.5
+        }
+      },
+      "shuffle": {
+        "raw": {
+          "x": 319.5,
+          "y": 408,
+          "w": 51,
+          "h": 42,
+          "bottom": 450,
+          "right": 370.5
+        },
+        "inner": {
+          "x": 322.5,
+          "y": 411,
+          "w": 45,
+          "h": 36,
+          "bottom": 447,
+          "right": 367.5
+        }
+      },
+      "queue": {
+        "raw": {
+          "x": 382.5,
+          "y": 408,
+          "w": 90.5,
+          "h": 42,
+          "bottom": 450,
+          "right": 473.0
+        },
+        "inner": {
+          "x": 385.5,
+          "y": 411,
+          "w": 84.5,
+          "h": 36,
+          "bottom": 447,
+          "right": 470.0
+        }
+      },
+      "playlist": {
+        "raw": {
+          "x": 488,
+          "y": 411,
+          "w": 100,
+          "h": 36,
+          "bottom": 447,
+          "right": 588
+        },
+        "inner": {
+          "x": 488,
+          "y": 411,
+          "w": 100,
+          "h": 36,
+          "bottom": 447,
+          "right": 588
+        }
+      }
+    },
+    "artistInnerX": 208,
+    "expectedRightColumnX": 208,
+    "firstRowInnerY": 447,
+    "fifthRowInnerBottom": 727,
+    "backInnerBottom": 148,
+    "errors": [],
+    "ok": true
+  },
+  "ac2-1279x800": {
+    "label": "1279x800",
+    "size": [
+      1279,
+      800
+    ],
+    "windowMeasured": {
+      "w": 1279,
+      "h": 800
+    },
+    "isCompactExpected": false,
+    "expectedSecondaryFont": 19,
+    "measuredShuffleInnerW": 45,
+    "measuredQueueInnerW": 84.5,
+    "expectedShuffleInnerW": 45.0,
+    "expectedQueueInnerW": 84.5,
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "actions": {
+      "play": {
+        "raw": {
+          "x": 357,
+          "y": 417,
+          "w": 102.5,
+          "h": 42,
+          "bottom": 459,
+          "right": 459.5
+        },
+        "inner": {
+          "x": 360,
+          "y": 420,
+          "w": 96.5,
+          "h": 36,
+          "bottom": 456,
+          "right": 456.5
+        }
+      },
+      "shuffle": {
+        "raw": {
+          "x": 471.5,
+          "y": 417,
+          "w": 51,
+          "h": 42,
+          "bottom": 459,
+          "right": 522.5
+        },
+        "inner": {
+          "x": 474.5,
+          "y": 420,
+          "w": 45,
+          "h": 36,
+          "bottom": 456,
+          "right": 519.5
+        }
+      },
+      "queue": {
+        "raw": {
+          "x": 534.5,
+          "y": 417,
+          "w": 90.5,
+          "h": 42,
+          "bottom": 459,
+          "right": 625.0
+        },
+        "inner": {
+          "x": 537.5,
+          "y": 420,
+          "w": 84.5,
+          "h": 36,
+          "bottom": 456,
+          "right": 622.0
+        }
+      },
+      "playlist": {
+        "raw": {
+          "x": 640,
+          "y": 420,
+          "w": 100,
+          "h": 36,
+          "bottom": 456,
+          "right": 740
+        },
+        "inner": {
+          "x": 640,
+          "y": 420,
+          "w": 100,
+          "h": 36,
+          "bottom": 456,
+          "right": 740
+        }
+      }
+    },
+    "artistInnerX": 360,
+    "expectedRightColumnX": 360,
+    "firstRowInnerY": 484,
+    "fifthRowInnerBottom": 764,
+    "backInnerBottom": 148,
+    "errors": [],
+    "ok": true
+  },
+  "ac2-1280x799": {
+    "label": "1280x799",
+    "size": [
+      1280,
+      799
+    ],
+    "windowMeasured": {
+      "w": 1280,
+      "h": 799
+    },
+    "isCompactExpected": true,
+    "expectedSecondaryFont": 21,
+    "measuredShuffleInnerW": 49.5,
+    "measuredQueueInnerW": 93.5,
+    "expectedShuffleInnerW": 49.5,
+    "expectedQueueInnerW": 93.5,
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "actions": {
+      "play": {
+        "raw": {
+          "x": 221,
+          "y": 408,
+          "w": 102.5,
+          "h": 42,
+          "bottom": 450,
+          "right": 323.5
+        },
+        "inner": {
+          "x": 224,
+          "y": 411,
+          "w": 96.5,
+          "h": 36,
+          "bottom": 447,
+          "right": 320.5
+        }
+      },
+      "shuffle": {
+        "raw": {
+          "x": 335.5,
+          "y": 408,
+          "w": 55.5,
+          "h": 42,
+          "bottom": 450,
+          "right": 391.0
+        },
+        "inner": {
+          "x": 338.5,
+          "y": 411,
+          "w": 49.5,
+          "h": 36,
+          "bottom": 447,
+          "right": 388.0
+        }
+      },
+      "queue": {
+        "raw": {
+          "x": 403,
+          "y": 408,
+          "w": 99.5,
+          "h": 42,
+          "bottom": 450,
+          "right": 502.5
+        },
+        "inner": {
+          "x": 406,
+          "y": 411,
+          "w": 93.5,
+          "h": 36,
+          "bottom": 447,
+          "right": 499.5
+        }
+      },
+      "playlist": {
+        "raw": {
+          "x": 517.5,
+          "y": 411,
+          "w": 100,
+          "h": 36,
+          "bottom": 447,
+          "right": 617.5
+        },
+        "inner": {
+          "x": 517.5,
+          "y": 411,
+          "w": 100,
+          "h": 36,
+          "bottom": 447,
+          "right": 617.5
+        }
+      }
+    },
+    "artistInnerX": 224,
+    "expectedRightColumnX": 224,
+    "firstRowInnerY": 447,
+    "fifthRowInnerBottom": 727,
+    "backInnerBottom": 148,
+    "errors": [],
+    "ok": true
+  },
+  "ac2-1280x800": {
+    "label": "1280x800",
+    "size": [
+      1280,
+      800
+    ],
+    "windowMeasured": {
+      "w": 1280,
+      "h": 800
+    },
+    "isCompactExpected": false,
+    "expectedSecondaryFont": 21,
+    "measuredShuffleInnerW": 49.5,
+    "measuredQueueInnerW": 93.5,
+    "expectedShuffleInnerW": 49.5,
+    "expectedQueueInnerW": 93.5,
+    "expectedActionHeight": 44,
+    "expectedPlaylistWidth": 110,
+    "actions": {
+      "play": {
+        "raw": {
+          "x": 373,
+          "y": 409,
+          "w": 114,
+          "h": 50,
+          "bottom": 459,
+          "right": 487
+        },
+        "inner": {
+          "x": 376,
+          "y": 412,
+          "w": 108,
+          "h": 44,
+          "bottom": 456,
+          "right": 484
+        }
+      },
+      "shuffle": {
+        "raw": {
+          "x": 499,
+          "y": 409,
+          "w": 55.5,
+          "h": 50,
+          "bottom": 459,
+          "right": 554.5
+        },
+        "inner": {
+          "x": 502,
+          "y": 412,
+          "w": 49.5,
+          "h": 44,
+          "bottom": 456,
+          "right": 551.5
+        }
+      },
+      "queue": {
+        "raw": {
+          "x": 566.5,
+          "y": 409,
+          "w": 99.5,
+          "h": 50,
+          "bottom": 459,
+          "right": 666.0
+        },
+        "inner": {
+          "x": 569.5,
+          "y": 412,
+          "w": 93.5,
+          "h": 44,
+          "bottom": 456,
+          "right": 663.0
+        }
+      },
+      "playlist": {
+        "raw": {
+          "x": 681,
+          "y": 412,
+          "w": 110,
+          "h": 44,
+          "bottom": 456,
+          "right": 791
+        },
+        "inner": {
+          "x": 681,
+          "y": 412,
+          "w": 110,
+          "h": 44,
+          "bottom": 456,
+          "right": 791
+        }
+      }
+    },
+    "artistInnerX": 376,
+    "expectedRightColumnX": 376,
+    "firstRowInnerY": 484,
+    "fifthRowInnerBottom": 764,
+    "backInnerBottom": 148,
+    "errors": [],
+    "ok": true
+  },
+  "ac2-1440x700": {
+    "label": "1440x700",
+    "size": [
+      1440,
+      700
+    ],
+    "windowMeasured": {
+      "w": 1440,
+      "h": 700
+    },
+    "isCompactExpected": true,
+    "expectedSecondaryFont": 21,
+    "measuredShuffleInnerW": 49.5,
+    "measuredQueueInnerW": 93.5,
+    "expectedShuffleInnerW": 49.5,
+    "expectedQueueInnerW": 93.5,
+    "expectedActionHeight": 36,
+    "expectedPlaylistWidth": 100,
+    "actions": {
+      "play": {
+        "raw": {
+          "x": 221,
+          "y": 309,
+          "w": 102.5,
+          "h": 42,
+          "bottom": 351,
+          "right": 323.5
+        },
+        "inner": {
+          "x": 224,
+          "y": 312,
+          "w": 96.5,
+          "h": 36,
+          "bottom": 348,
+          "right": 320.5
+        }
+      },
+      "shuffle": {
+        "raw": {
+          "x": 335.5,
+          "y": 309,
+          "w": 55.5,
+          "h": 42,
+          "bottom": 351,
+          "right": 391.0
+        },
+        "inner": {
+          "x": 338.5,
+          "y": 312,
+          "w": 49.5,
+          "h": 36,
+          "bottom": 348,
+          "right": 388.0
+        }
+      },
+      "queue": {
+        "raw": {
+          "x": 403,
+          "y": 309,
+          "w": 99.5,
+          "h": 42,
+          "bottom": 351,
+          "right": 502.5
+        },
+        "inner": {
+          "x": 406,
+          "y": 312,
+          "w": 93.5,
+          "h": 36,
+          "bottom": 348,
+          "right": 499.5
+        }
+      },
+      "playlist": {
+        "raw": {
+          "x": 517.5,
+          "y": 312,
+          "w": 100,
+          "h": 36,
+          "bottom": 348,
+          "right": 617.5
+        },
+        "inner": {
+          "x": 517.5,
+          "y": 312,
+          "w": 100,
+          "h": 36,
+          "bottom": 348,
+          "right": 617.5
+        }
+      }
+    },
+    "artistInnerX": 224,
+    "expectedRightColumnX": 224,
+    "firstRowInnerY": 348,
+    "fifthRowInnerBottom": 628,
+    "backInnerBottom": 148,
+    "errors": [],
+    "ok": true
+  },
+  "ac2-1440x800": {
+    "label": "1440x800",
+    "size": [
+      1440,
+      800
+    ],
+    "windowMeasured": {
+      "w": 1440,
+      "h": 800
+    },
+    "isCompactExpected": false,
+    "expectedSecondaryFont": 21,
+    "measuredShuffleInnerW": 49.5,
+    "measuredQueueInnerW": 93.5,
+    "expectedShuffleInnerW": 49.5,
+    "expectedQueueInnerW": 93.5,
+    "expectedActionHeight": 44,
+    "expectedPlaylistWidth": 110,
+    "actions": {
+      "play": {
+        "raw": {
+          "x": 373,
+          "y": 409,
+          "w": 114,
+          "h": 50,
+          "bottom": 459,
+          "right": 487
+        },
+        "inner": {
+          "x": 376,
+          "y": 412,
+          "w": 108,
+          "h": 44,
+          "bottom": 456,
+          "right": 484
+        }
+      },
+      "shuffle": {
+        "raw": {
+          "x": 499,
+          "y": 409,
+          "w": 55.5,
+          "h": 50,
+          "bottom": 459,
+          "right": 554.5
+        },
+        "inner": {
+          "x": 502,
+          "y": 412,
+          "w": 49.5,
+          "h": 44,
+          "bottom": 456,
+          "right": 551.5
+        }
+      },
+      "queue": {
+        "raw": {
+          "x": 566.5,
+          "y": 409,
+          "w": 99.5,
+          "h": 50,
+          "bottom": 459,
+          "right": 666.0
+        },
+        "inner": {
+          "x": 569.5,
+          "y": 412,
+          "w": 93.5,
+          "h": 44,
+          "bottom": 456,
+          "right": 663.0
+        }
+      },
+      "playlist": {
+        "raw": {
+          "x": 681,
+          "y": 412,
+          "w": 110,
+          "h": 44,
+          "bottom": 456,
+          "right": 791
+        },
+        "inner": {
+          "x": 681,
+          "y": 412,
+          "w": 110,
+          "h": 44,
+          "bottom": 456,
+          "right": 791
+        }
+      }
+    },
+    "artistInnerX": 376,
+    "expectedRightColumnX": 376,
+    "firstRowInnerY": 484,
+    "fifthRowInnerBottom": 764,
+    "backInnerBottom": 148,
+    "errors": [],
+    "ok": true
+  },
+  "geo900": {
+    "window": [
+      900,
+      600
+    ],
+    "rowCount": 11,
+    "firstRowInnerY": 248,
+    "fifthRowInnerBottom": 528,
+    "rowHeights": [
+      56
+    ],
+    "backInnerBottom": 120,
+    "actionH": 36,
+    "playlistW": 100,
+    "ok": true
+  },
+  "visibleRowCount900": 5,
+  "titleClickInside": {
+    "titleInner": {
+      "x": 72,
+      "y": 263,
+      "w": 92,
+      "h": 26,
+      "bottom": 289,
+      "right": 164
+    },
+    "titleText": "After Hours",
+    "fullTextW": 91.85,
+    "transportAfter": "Pause",
+    "selectedRows": [
+      "a01-06"
+    ],
+    "focusAfter": "album-track-title-a01-06",
+    "miniTitle": "After Hours"
+  },
+  "point-rightBlank": {
+    "point": [
+      437.5,
+      332.0
+    ],
+    "rowY": [
+      304,
+      319
+    ],
+    "buttonsContaining": [],
+    "transportBefore": "Play",
+    "transportAfter": "Play",
+    "selectedRows": [
+      "a01-01"
+    ]
+  },
+  "point-number": {
+    "point": [
+      46,
+      332.0
+    ],
+    "rowY": [
+      304,
+      319
+    ],
+    "buttonsContaining": [],
+    "transportBefore": "Play",
+    "transportAfter": "Play",
+    "selectedRows": [
+      "a01-01"
+    ]
+  },
+  "point-gap": {
+    "point": [
+      66,
+      332.0
+    ],
+    "rowY": [
+      304,
+      319
+    ],
+    "buttonsContaining": [],
+    "transportBefore": "Play",
+    "transportAfter": "Play",
+    "selectedRows": [
+      "a01-01"
+    ]
+  },
+  "point-aboveLineBox": {
+    "point": [
+      82,
+      364
+    ],
+    "rowY": [
+      360,
+      375
+    ],
+    "buttonsContaining": [],
+    "transportBefore": "Play",
+    "transportAfter": "Play",
+    "selectedRows": [
+      "a01-09"
+    ]
+  },
+  "doubleClicks": {
+    "titleDblPlayedTarget": true,
+    "bodyDblPlayedTarget": true
+  },
+  "dragTitle": {
+    "transportAfter": "Play",
+    "selectedAfter": [
+      "a01-10"
+    ]
+  },
+  "multiSelect": {
+    "afterCmdTitle": [
+      "a01-06",
+      "a01-01"
+    ],
+    "afterShiftNumber": [
+      "a01-06",
+      "a01-01",
+      "a01-09"
+    ],
+    "transportAfter": "Play"
+  },
+  "rowReturn": {
+    "focusVerified": true,
+    "focusedBefore": "album-track-title-a01-10",
+    "expectedFocus": "album-track-title-a01-10",
+    "transportBefore": "Play",
+    "transportAfter": "Pause",
+    "selectedAfter": [
+      "a01-10"
+    ],
+    "menuOpenAfter": false
+  },
+  "optionsReturnEsc": {
+    "optPresentBeforeFocus": true,
+    "focusedBeforeReturn": "album-song-options-a01-09",
+    "focusMatch": true,
+    "menuOpenAfterReturn": true,
+    "menuTitles": [
+      "Play Now",
+      "Play Next",
+      "Add to Queue",
+      "Add to Playlist",
+      "Go to Artist"
+    ],
+    "menuRolesAfterReturn": 1,
+    "transportWithMenuOpen": "Play",
+    "menuOpenAfterEsc": false,
+    "menuRolesAfterEsc": 0,
+    "focusAfterEsc": "album-song-options-a01-09"
+  },
+  "rightClickMenu": {
+    "menuOpen": true,
+    "titles": [
+      "Play Now",
+      "Play Next",
+      "Add to Queue",
+      "Add to Playlist",
+      "Go to Artist"
+    ],
+    "enabled": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "durBefore": 835.5,
+    "durWithMenu": 835.5,
+    "durAfterReturn": 835.5,
+    "arrows": [
+      {
+        "step": 1,
+        "highlighted": "Play Next",
+        "menuOpen": true
+      },
+      {
+        "step": 2,
+        "highlighted": "Add to Queue",
+        "menuOpen": true
+      }
+    ],
+    "chosenItem": "Add to Queue",
+    "transportBeforeReturn": "Play",
+    "transportAfterReturn": "Play",
+    "menuOpenAfterReturn": false,
+    "focusAfterReturn": "album-track-title-a01-01",
+    "rawMenuElements": [
+      {
+        "role": "AXMenu",
+        "text": null,
+        "y": 327,
+        "focused": false,
+        "selected": false
+      },
+      {
+        "role": "AXMenuItem",
+        "text": "Play Now",
+        "y": 332,
+        "focused": false,
+        "selected": true
+      },
+      {
+        "role": "AXMenuItem",
+        "text": "Play Next",
+        "y": 356,
+        "focused": false,
+        "selected": false
+      },
+      {
+        "role": "AXMenuItem",
+        "text": "Add to Queue",
+        "y": 380,
+        "focused": false,
+        "selected": false
+      },
+      {
+        "role": "AXMenuItem",
+        "text": "Add to Playlist",
+        "y": 404,
+        "focused": false,
+        "selected": false
+      },
+      {
+        "role": "AXMenu",
+        "text": null,
+        "y": 902,
+        "focused": false,
+        "selected": false
+      },
+      {
+        "role": "AXMenuItem",
+        "text": "four covers",
+        "y": 902,
+        "focused": false,
+        "selected": false
+      },
+      {
+        "role": "AXMenuItem",
+        "text": "three covers",
+        "y": 902,
+        "focused": false,
+        "selected": false
+      },
+      {
+        "role": "AXMenuItem",
+        "text": "two covers",
+        "y": 902,
+        "focused": false,
+        "selected": false
+      },
+      {
+        "role": "AXMenuItem",
+        "text": "one cover",
+        "y": 902,
+        "focused": false,
+        "selected": false
+      },
+      {
+        "role": "AXMenuItem",
+        "text": "empty",
+        "y": 902,
+        "focused": false,
+        "selected": false
+      },
+      {
+        "role": "AXMenuItem",
+        "text": null,
+        "y": 902,
+        "focused": false,
+        "selected": false
+      },
+      {
+        "role": "AXMenuItem",
+        "text": "New Playlist…",
+        "y": 902,
+        "focused": false,
+        "selected": false
+      },
+      {
+        "role": "AXMenuItem",
+        "text": "Go to Artist",
+        "y": 428,
+        "focused": false,
+        "selected": false
+      }
+    ]
+  },
+  "shiftF10": {
+    "focusBefore": "album-track-title-a01-01",
+    "focusMatch": true,
+    "titles": [
+      "Play Now",
+      "Play Next",
+      "Add to Queue",
+      "Add to Playlist",
+      "Go to Artist"
+    ],
+    "enabled": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "open": true,
+    "openAfterEsc": false,
+    "focusAfterEsc": "album-song-options-a01-01"
+  },
+  "longTitleSweep": [
+    {
+      "width": 560,
+      "truncCount": 0,
+      "samples": [
+        {
+          "text": "After Hours",
+          "fullW": 91.8,
+          "tiW": 92
+        },
+        {
+          "text": "Cathode",
+          "fullW": 67.1,
+          "tiW": 68
+        },
+        {
+          "text": "Hold",
+          "fullW": 35.8,
+          "tiW": 36
+        }
+      ]
+    },
+    {
+      "width": 480,
+      "truncCount": 0,
+      "samples": [
+        {
+          "text": "After Hours",
+          "fullW": 91.8,
+          "tiW": 92
+        },
+        {
+          "text": "Cathode",
+          "fullW": 67.1,
+          "tiW": 68
+        },
+        {
+          "text": "Hold",
+          "fullW": 35.8,
+          "tiW": 36
+        }
+      ]
+    },
+    {
+      "width": 420,
+      "truncCount": 0,
+      "samples": [
+        {
+          "text": "After Hours",
+          "fullW": 91.8,
+          "tiW": 92
+        },
+        {
+          "text": "Cathode",
+          "fullW": 67.1,
+          "tiW": 68
+        },
+        {
+          "text": "Hold",
+          "fullW": 35.8,
+          "tiW": 36
+        }
+      ]
+    },
+    {
+      "width": 380,
+      "truncCount": 0,
+      "samples": [
+        {
+          "text": "After Hours",
+          "fullW": 91.8,
+          "tiW": 92
+        },
+        {
+          "text": "Cathode",
+          "fullW": 67.1,
+          "tiW": 68
+        },
+        {
+          "text": "Hold",
+          "fullW": 35.8,
+          "tiW": 36
+        }
+      ]
+    },
+    {
+      "width": 340,
+      "truncCount": 1,
+      "samples": [
+        {
+          "text": "After Hours",
+          "fullW": 91.8,
+          "tiW": 88
+        },
+        {
+          "text": "Cathode",
+          "fullW": 67.1,
+          "tiW": 68
+        },
+        {
+          "text": "Hold",
+          "fullW": 35.8,
+          "tiW": 36
+        }
+      ]
+    }
+  ],
+  "longTitle": {
+    "windowW": 340,
+    "text": "After Hours",
+    "fullTextW": 91.85,
+    "hitBoxW": 88,
+    "hitBoxH": 26,
+    "rightEdgePlays": true,
+    "outsidePointX": 165,
+    "outsideSelectsOnly": true
+  },
+  "albumCardOnAlbumsPage": 1,
+  "artistMultiSelect": {
+    "points": [
+      [
+        127,
+        400.0
+      ],
+      [
+        127,
+        456.0
+      ]
+    ],
+    "buttonsAtPoints": [
+      [],
+      []
+    ],
+    "selectedElements": [
+      {
+        "id": null,
+        "role": "AXGroup",
+        "w": 1026,
+        "h": 62,
+        "text": "After Hours, Wayne Holloway, 3"
+      },
+      {
+        "id": null,
+        "role": "AXGroup",
+        "w": 1026,
+        "h": 62,
+        "text": "Cathode, Wayne Holloway, 3:51"
+      }
+    ],
+    "transport": "Play",
+    "artistTitleCount": 11
+  },
+  "fourCoversFound": 1,
+  "playlistRowsLoaded": 4,
+  "playlistDrag": {
+    "before": [
+      "Play Time and Space",
+      "Play Cathode",
+      "Play After Hours",
+      "Play Pavilion"
+    ],
+    "after": [
+      "Play Time and Space",
+      "Play Cathode",
+      "Play After Hours",
+      "Play Pavilion"
+    ],
+    "changed": false
+  },
+  "playlistReg": {
+    "points": [
+      [
+        127,
+        393
+      ],
+      [
+        127,
+        449
+      ]
+    ],
+    "buttonsAtPoints": [
+      [],
+      []
+    ],
+    "focusAfterPlainClick": "playlist-track-title-E8A8C6FE-5188-43A7-A4A0-CA86C12C880C",
+    "focusBeforeOptDown": "playlist-track-title-E8A8C6FE-5188-43A7-A4A0-CA86C12C880C",
+    "multiSelectedIds": [
+      "playlist-entry-E8A8C6FE-5188-43A7-A4A0-CA86C12C880C",
+      "playlist-entry-CCCB755A-AC15-4ACD-B8E4-51D034CE3121"
+    ],
+    "beforeOptDown": [
+      "Play Cathode",
+      "Play Time and Space",
+      "Play After Hours",
+      "Play Pavilion"
+    ],
+    "afterOptDown": [
+      "Play Time and Space",
+      "Play Cathode",
+      "Play After Hours",
+      "Play Pavilion"
+    ]
+  }
+}

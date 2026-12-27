@@ -1,0 +1,32 @@
+{
+  "productSHA": "5802be13d3ab702e0f472ae05ded13c2dfccbc5d",
+  "steps": {
+    "xcodegen": 0,
+    "swiftBuild": 0,
+    "xcodebuild": 0,
+    "windowlessTests": 0,
+    "windowlessMutationsScript": 0
+  },
+  "pbxprojClean": true,
+  "appBuildSucceeded": true,
+  "windowlessTestSummaries": [
+    "Executed 49 tests, with 0 failures (0 unexpected) in 0.231 (0.235) seconds",
+    "Executed 49 tests, with 0 failures (0 unexpected) in 0.231 (0.235) seconds"
+  ],
+  "windowlessMutations": {
+    "killedCount": 11,
+    "mutantCount": 11,
+    "survivingMutants": [],
+    "allRestoredByteIdentical": true,
+    "scope": "windowless-only",
+    "mutantsDeferredToFullWindowedSession": [
+      "restoration-clip-target-not-applied",
+      "restoration-focus-steals-back-after-user-move",
+      "menu-present-guard-while-open-removed",
+      "menu-item-selection-triggers-focus-restore",
+      "escape-monitor-window-scoping-removed"
+    ]
+  },
+  "windowlessRestoreGreenExit": 0,
+  "cleanAfterMutations": true
+}

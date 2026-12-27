@@ -17,6 +17,7 @@ public final class PlaybackEngine {
     public private(set) var state: PlaybackState = .stopped
     public private(set) var currentItem: Music?
     public private(set) var queue: [Music] = []
+    public private(set) var queueGeneration: Int = 0
     public var upNext: [Music] {
         guard let currentIndex, currentIndex + 1 < queue.count else { return [] }
         return Array(queue[(currentIndex + 1)...])
@@ -91,6 +92,10 @@ public final class PlaybackEngine {
 
     var sourceEntryMappingCount: Int { sourceEntryIDsByQueueEntryID.count }
 
+    var activeQueueEntryIDs: [UUID] { activeEntryIDs }
+    var originalQueueSnapshot: [Music] { originalQueue }
+    var originalEntryIDsSnapshot: [UUID] { originalEntryIDs }
+
     @ObservationIgnored
     private var player: QueuePlayer?
 
@@ -161,6 +166,7 @@ public final class PlaybackEngine {
         startingAt index: Int = 0,
         sourceEntryIDs: [UUID]? = nil
     ) {
+        queueGeneration &+= 1
         playbackError = nil
         sourceEntryIDsByQueueEntryID = [:]
         originalQueue = items
@@ -203,6 +209,7 @@ public final class PlaybackEngine {
 
     /// Restores resolved Tracks in their persisted active order, paused at the saved position.
     public func restoreQueue(_ snapshot: PlaybackQueueSnapshot, resolving resolve: (UUID) -> Music?) {
+        queueGeneration &+= 1
         tearDownPlayer()
         sourceEntryIDsByQueueEntryID = [:]
         originalQueue = []
@@ -286,6 +293,63 @@ public final class PlaybackEngine {
         insert([item], afterCurrent: false, sourceEntryIDs: sourceEntryID.map { [$0] })
     }
 
+    /// Inserts a batch of Tracks at an explicit position in the active Queue without changing or restarting the current Track.
+    /// Returns the new active queue entry IDs of the inserted occurrences in order.
+    /// When the materialized current+2 player window is unchanged, the current player is left untouched (no rebuild/seek/restart).
+    @discardableResult
+    public func insertUpcomingBatch(
+        _ items: [Music],
+        atQueueIndex requestedIndex: Int,
+        atOriginalEnd: Bool = false
+    ) -> [UUID] {
+        guard !items.isEmpty else { return [] }
+        let hadCurrentPlayerItem = currentItem != nil && currentIndex != nil
+        let windowBefore: [URL] = currentIndex.map { ci in
+            Array(queue[ci..<min(ci + 3, queue.count)].map(\.url))
+        } ?? []
+
+        let activeIndex = max(0, min(requestedIndex, queue.count))
+        let prevActiveID = activeIndex > 0 ? activeEntryIDs[activeIndex - 1] : nil
+        let nextActiveID = activeIndex < activeEntryIDs.count ? activeEntryIDs[activeIndex] : nil
+        let entryIDs = items.map { _ in UUID() }
+
+        queue.insert(contentsOf: items, at: activeIndex)
+        activeEntryIDs.insert(contentsOf: entryIDs, at: activeIndex)
+
+        let originalIndex: Int
+        if !isShuffling {
+            originalIndex = min(activeIndex, originalQueue.count)
+        } else if atOriginalEnd {
+            originalIndex = originalQueue.count
+        } else if let prevPos = prevActiveID.flatMap({ originalEntryIDs.firstIndex(of: $0) }) {
+            originalIndex = min(prevPos + 1, originalQueue.count)
+        } else if let nextPos = nextActiveID.flatMap({ originalEntryIDs.firstIndex(of: $0) }) {
+            originalIndex = min(nextPos, originalQueue.count)
+        } else {
+            originalIndex = originalQueue.count
+        }
+        originalQueue.insert(contentsOf: items, at: originalIndex)
+        originalEntryIDs.insert(contentsOf: entryIDs, at: originalIndex)
+
+        if let ci = currentIndex, activeIndex <= ci {
+            currentIndex = ci + items.count
+        } else if currentIndex == nil {
+            currentIndex = activeIndex
+            updateCurrentItem(to: queue[activeIndex])
+            transition(to: .paused)
+        }
+
+        let windowAfter: [URL] = currentIndex.map { ci in
+            Array(queue[ci..<min(ci + 3, queue.count)].map(\.url))
+        } ?? []
+        if hadCurrentPlayerItem, currentItem != nil, windowAfter == windowBefore {
+            publishNowPlaying()
+        } else {
+            reconcileCurrentPlayer()
+        }
+        return entryIDs
+    }
+
     /// Appends a snapshot of Tracks to the logical Queue.
     public func playLater(_ items: [Music], sourceEntryIDs: [UUID]? = nil) {
         insert(items, afterCurrent: false, sourceEntryIDs: sourceEntryIDs)
@@ -293,6 +357,10 @@ public final class PlaybackEngine {
 
     private func insert(_ items: [Music], afterCurrent: Bool, sourceEntryIDs: [UUID]? = nil) {
         guard !items.isEmpty else { return }
+        let hadCurrentPlayerItem = currentItem != nil && currentIndex != nil
+        let windowBefore: [URL] = currentIndex.map { ci in
+            Array(queue[ci..<min(ci + 3, queue.count)].map(\.url))
+        } ?? []
         let currentEntryID = currentIndex.map { activeEntryIDs[$0] }
         let activeIndex = afterCurrent ? (currentIndex.map { $0 + 1 } ?? 0) : queue.count
         let entryIDs = items.map { _ in UUID() }
@@ -318,6 +386,13 @@ public final class PlaybackEngine {
             updateCurrentItem(to: queue[activeIndex])
             transition(to: .paused)
             reconcileCurrentPlayer()
+            return
+        }
+        let windowAfter: [URL] = currentIndex.map { ci in
+            Array(queue[ci..<min(ci + 3, queue.count)].map(\.url))
+        } ?? []
+        if hadCurrentPlayerItem, currentItem != nil, windowAfter == windowBefore {
+            publishNowPlaying()
         } else {
             reconcileCurrentPlayer()
         }
@@ -374,6 +449,7 @@ public final class PlaybackEngine {
     /// Removes every upcoming Track while preserving the current Track and playback state.
     public func clearUpNext() {
         guard let currentIndex, currentIndex + 1 < queue.count else { return }
+        queueGeneration &+= 1
         queue.removeSubrange((currentIndex + 1)...)
         let removedEntryIDs = activeEntryIDs[(currentIndex + 1)...]
         activeEntryIDs.removeSubrange((currentIndex + 1)...)

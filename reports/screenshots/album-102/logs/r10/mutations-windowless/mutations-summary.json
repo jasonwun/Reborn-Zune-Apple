@@ -1,0 +1,377 @@
+{
+  "productSHA": "10f800aec4a2daa57c38679d332d93099063d2ea",
+  "warmUpBuild": {
+    "exitCode": 0,
+    "timedOut": false,
+    "durationSec": 5.28,
+    "log": "warmup-build.log"
+  },
+  "runner": "tools/run_mutations_r6.py",
+  "scope": "windowless-only",
+  "mutantsDeferredToFullWindowedSession": [
+    "restoration-clip-target-not-applied",
+    "restoration-focus-steals-back-after-user-move",
+    "menu-present-guard-while-open-removed",
+    "menu-item-selection-triggers-focus-restore",
+    "escape-monitor-window-scoping-removed"
+  ],
+  "durationSec": 82.19,
+  "mutantCount": 15,
+  "killedCount": 15,
+  "survivingMutants": [],
+  "allRestoredByteIdentical": true,
+  "restoreGreen": {
+    "exitCode": 0,
+    "timedOut": false,
+    "durationSec": 4.6,
+    "xctAssertFailureCount": 0,
+    "xctAssertFailures": [],
+    "suiteSummaries": [
+      "Executed 2 tests, with 0 failures (0 unexpected) in 0.001 (0.001) seconds",
+      "Executed 14 tests, with 0 failures (0 unexpected) in 0.083 (0.084) seconds",
+      "Executed 14 tests, with 0 failures (0 unexpected) in 0.083 (0.085) seconds"
+    ]
+  },
+  "results": [
+    {
+      "id": "availability-concurrent-loader-serialized",
+      "file": "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumAvailability.swift",
+      "behavior": "Availability worker pool runs multiple workers concurrently so a slow track never blocks later tracks.",
+      "filters": [
+        "AlbumPlaybackSafetyAndLoaderWindowlessTests/testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded"
+      ],
+      "killed": true,
+      "restoredByteIdentical": true,
+      "sha256Before": "d099faf30607e85e3a4bac8c3d7c56af45dc16ba8e69ec3637c789ce2f2c01bf",
+      "sha256AfterRestore": "d099faf30607e85e3a4bac8c3d7c56af45dc16ba8e69ec3637c789ce2f2c01bf",
+      "log": "mutation-availability-concurrent-loader-serialized.log",
+      "exitCode": 1,
+      "timedOut": false,
+      "durationSec": 12.66,
+      "xctAssertFailureCount": 8,
+      "xctAssertFailures": [
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:191: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded] : XCTAssertTrue failed - 8 initial workers started before any gate resolves",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:193: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded] : XCTAssertEqual failed: (\"1\") is not equal to (\"8\") - at most 8 concurrent provider checks in flight; peak=1",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:194: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded] : XCTAssertEqual failed: (\"1\") is not equal to (\"8\")",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:195: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded] : XCTAssertTrue failed",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:201: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded] : XCTAssertTrue failed - all non-slow tracks delivered without waiting for slow track 0; delivered=0",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:203: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded] : XCTAssertEqual failed: (\"1\") is not equal to (\"24\") - all non-slow tracks started even while track 0 still unresolved; started=1"
+      ],
+      "suiteSummaries": []
+    },
+    {
+      "id": "availability-cancelled-task-applies-late-result",
+      "file": "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumAvailability.swift",
+      "behavior": "Cancelled availability worker tasks discard results when their provider resumes late.",
+      "filters": [
+        "AlbumPlaybackSafetyAndLoaderWindowlessTests/testLoaderCancelDropsResultsVsUncancelledControlWindowless"
+      ],
+      "killed": true,
+      "restoredByteIdentical": true,
+      "sha256Before": "d099faf30607e85e3a4bac8c3d7c56af45dc16ba8e69ec3637c789ce2f2c01bf",
+      "sha256AfterRestore": "d099faf30607e85e3a4bac8c3d7c56af45dc16ba8e69ec3637c789ce2f2c01bf",
+      "log": "mutation-availability-cancelled-task-applies-late-result.log",
+      "exitCode": 1,
+      "timedOut": false,
+      "durationSec": 4.54,
+      "xctAssertFailureCount": 1,
+      "xctAssertFailures": [
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:311: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderCancelDropsResultsVsUncancelledControlWindowless] : XCTAssertTrue failed - cancelled loader tasks must not deliver results after gates resolve; got [\"w1\", \"w3\", \"w0\", \"w2\"]"
+      ],
+      "suiteSummaries": []
+    },
+    {
+      "id": "pending-play-intent-not-recorded",
+      "file": "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumAvailability.swift",
+      "behavior": "Pending play intent is recorded on unresolved track play.",
+      "filters": [
+        "RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests/testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing"
+      ],
+      "killed": true,
+      "restoredByteIdentical": true,
+      "sha256Before": "d099faf30607e85e3a4bac8c3d7c56af45dc16ba8e69ec3637c789ce2f2c01bf",
+      "sha256AfterRestore": "d099faf30607e85e3a4bac8c3d7c56af45dc16ba8e69ec3637c789ce2f2c01bf",
+      "log": "mutation-pending-play-intent-not-recorded.log",
+      "exitCode": 1,
+      "timedOut": false,
+      "durationSec": 4.54,
+      "xctAssertFailureCount": 7,
+      "xctAssertFailures": [
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:584: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing] : XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(\"t5\")\")",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:586: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing] : XCTAssertNotNil failed",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:587: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing] : XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional([\"t5\"])\") - only resolved non-missing target enters immediate start queue while others still pending",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:589: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing] : XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(0)\") - only resolved non-missing target enters immediate start queue so startIndex is 0",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:590: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing] : XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(\"t5\")\")",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:591: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testPendingPlayModelMissingNeverPlaysAndQueuesExcludeConfirmedMissing] : XCTAssertFalse failed - missing track 0 not in start queue"
+      ],
+      "suiteSummaries": []
+    },
+    {
+      "id": "pending-intent-not-cleared-on-new-start",
+      "file": "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumAvailability.swift",
+      "behavior": "Starting newer playback clears pendingPlayTrackID so a late resolution cannot hijack playback.",
+      "filters": [
+        "AlbumPlaybackSafetyAndLoaderWindowlessTests/testPendingIntentCancelledByAvailableTrackStartOrReset"
+      ],
+      "killed": true,
+      "restoredByteIdentical": true,
+      "sha256Before": "d099faf30607e85e3a4bac8c3d7c56af45dc16ba8e69ec3637c789ce2f2c01bf",
+      "sha256AfterRestore": "d099faf30607e85e3a4bac8c3d7c56af45dc16ba8e69ec3637c789ce2f2c01bf",
+      "log": "mutation-pending-intent-not-cleared-on-new-start.log",
+      "exitCode": 1,
+      "timedOut": false,
+      "durationSec": 4.57,
+      "xctAssertFailureCount": 2,
+      "xctAssertFailures": [
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:60: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testPendingIntentCancelledByAvailableTrackStartOrReset] : XCTAssertNil failed: \"w0\" - starting available track B must cancel pending intent A",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:61: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testPendingIntentCancelledByAvailableTrackStartOrReset] : XCTAssertNil failed: \"AlbumPlaybackStart(queue: [RebornZuneCore.Music(id: \"w0\", url: file:///virtual/track-0.m4a, title: \"Track 0\", artist: Optional(\"Artist\"), albumArtist: Optional(\"Artist\"), albumTitle: Optional(\"Windowless\"), year: nil, trackNumber: Optional(1), discNumber: Optional(1), genre: nil, duration: 100.0, artworkData: nil), RebornZuneCore.Music(id: \"w1\", url: file:///virtual/track-1.m4a, title: \"Track 1\", artist: Optional(\"Artist\"), albumArtist: Optional(\"Artist\"), albumTitle: Optional(\"Windowless\"), year: nil, trackNumber: Optional(2), discNumber: Optional(1), genre: nil, duration: 100.0, artworkData: nil)], startIndex: 0)\" - late availability resolution of A must not hijack playback after B started"
+      ],
+      "suiteSummaries": []
+    },
+    {
+      "id": "missing-tracks-included-in-play-queue",
+      "file": "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumAvailability.swift",
+      "behavior": "Immediate playback queues exclude confirmed missing tracks and preserve available order.",
+      "filters": [
+        "AlbumPlaybackSafetyAndLoaderWindowlessTests/testBulkPlayableQueueOrderAndMissingPendingExclusion"
+      ],
+      "killed": true,
+      "restoredByteIdentical": true,
+      "sha256Before": "d099faf30607e85e3a4bac8c3d7c56af45dc16ba8e69ec3637c789ce2f2c01bf",
+      "sha256AfterRestore": "d099faf30607e85e3a4bac8c3d7c56af45dc16ba8e69ec3637c789ce2f2c01bf",
+      "log": "mutation-missing-tracks-included-in-play-queue.log",
+      "exitCode": 1,
+      "timedOut": false,
+      "durationSec": 4.59,
+      "xctAssertFailureCount": 5,
+      "xctAssertFailures": [
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:79: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testBulkPlayableQueueOrderAndMissingPendingExclusion] : XCTAssertEqual failed: (\"[\"w0\", \"w1\", \"w2\", \"w3\", \"w4\", \"w5\"]\") is not equal to (\"[\"w1\", \"w2\", \"w3\", \"w4\", \"w5\"]\") - first missing track excluded; remaining available tracks keep original order",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:83: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testBulkPlayableQueueOrderAndMissingPendingExclusion] : XCTAssertEqual failed: (\"[\"w0\", \"w1\", \"w2\", \"w3\", \"w4\", \"w5\"]\") is not equal to (\"[\"w1\", \"w2\", \"w3\", \"w4\", \"w5\"]\")",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:92: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testBulkPlayableQueueOrderAndMissingPendingExclusion] : XCTAssertEqual failed: (\"[\"w0\", \"w1\", \"w2\", \"w3\", \"w4\", \"w5\"]\") is not equal to (\"[\"w0\", \"w1\", \"w2\", \"w4\", \"w5\"]\") - middle missing track excluded with relative available order preserved",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:101: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testBulkPlayableQueueOrderAndMissingPendingExclusion] : XCTAssertEqual failed: (\"[\"w0\", \"w1\", \"w2\", \"w3\", \"w4\", \"w5\"]\") is not equal to (\"[\"w0\", \"w3\"]\") - immediate bulk queue excludes both confirmed missing and unresolved pending tracks, preserving available order",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:107: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testBulkPlayableQueueOrderAndMissingPendingExclusion] : XCTAssertTrue failed - all-missing playable queue must be empty"
+      ],
+      "suiteSummaries": []
+    },
+    {
+      "id": "bulk-queue-includes-unresolved-pending",
+      "file": "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumAvailability.swift",
+      "behavior": "Immediate bulk queues exclude unresolved pending tracks while preserving known-available relative order.",
+      "filters": [
+        "AlbumPlaybackSafetyAndLoaderWindowlessTests/testBulkPlayableQueueOrderAndMissingPendingExclusion"
+      ],
+      "killed": true,
+      "restoredByteIdentical": true,
+      "sha256Before": "d099faf30607e85e3a4bac8c3d7c56af45dc16ba8e69ec3637c789ce2f2c01bf",
+      "sha256AfterRestore": "d099faf30607e85e3a4bac8c3d7c56af45dc16ba8e69ec3637c789ce2f2c01bf",
+      "log": "mutation-bulk-queue-includes-unresolved-pending.log",
+      "exitCode": 1,
+      "timedOut": false,
+      "durationSec": 4.57,
+      "xctAssertFailureCount": 1,
+      "xctAssertFailures": [
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:101: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testBulkPlayableQueueOrderAndMissingPendingExclusion] : XCTAssertEqual failed: (\"[\"w0\", \"w1\", \"w3\", \"w4\", \"w5\"]\") is not equal to (\"[\"w0\", \"w3\"]\") - immediate bulk queue excludes both confirmed missing and unresolved pending tracks, preserving available order"
+      ],
+      "suiteSummaries": []
+    },
+    {
+      "id": "loader-ignores-concurrency-cap",
+      "file": "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumAvailability.swift",
+      "behavior": "Availability checks respect the maxConcurrent worker cap (default 8) on large Album/Artist/Playlist lists.",
+      "filters": [
+        "AlbumPlaybackSafetyAndLoaderWindowlessTests/testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded"
+      ],
+      "killed": true,
+      "restoredByteIdentical": true,
+      "sha256Before": "d099faf30607e85e3a4bac8c3d7c56af45dc16ba8e69ec3637c789ce2f2c01bf",
+      "sha256AfterRestore": "d099faf30607e85e3a4bac8c3d7c56af45dc16ba8e69ec3637c789ce2f2c01bf",
+      "log": "mutation-loader-ignores-concurrency-cap.log",
+      "exitCode": 1,
+      "timedOut": false,
+      "durationSec": 4.6,
+      "xctAssertFailureCount": 3,
+      "xctAssertFailures": [
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:193: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded] : XCTAssertEqual failed: (\"24\") is not equal to (\"8\") - at most 8 concurrent provider checks in flight; peak=24",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:194: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded] : XCTAssertEqual failed: (\"24\") is not equal to (\"8\")",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:205: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLoaderSlowTrackDoesNotBlockQueueProgressAndStaysBounded] : XCTAssertLessThanOrEqual failed: (\"24\") is greater than (\"8\") - peak concurrency stays <= cap during progress"
+      ],
+      "suiteSummaries": []
+    },
+    {
+      "id": "title-pointer-blocks-pending-intent-like-menu",
+      "file": "Sources/RebornZuneCore/Views/Resonant/ResonantTrackRow.swift",
+      "behavior": "Title pointer, Return and double-click share blocksDirectPlay allowing deferred pending play intent.",
+      "filters": [
+        "AlbumPlaybackSafetyAndLoaderWindowlessTests/testTitleDirectPlayRuleSharedTruthTableWindowless"
+      ],
+      "killed": true,
+      "restoredByteIdentical": true,
+      "sha256Before": "5092f390aff2783e123e2b2785eb230be6b301d75972161bfabf069a043a212a",
+      "sha256AfterRestore": "5092f390aff2783e123e2b2785eb230be6b301d75972161bfabf069a043a212a",
+      "log": "mutation-title-pointer-blocks-pending-intent-like-menu.log",
+      "exitCode": 1,
+      "timedOut": false,
+      "durationSec": 4.62,
+      "xctAssertFailureCount": 1,
+      "xctAssertFailures": [
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:277: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testTitleDirectPlayRuleSharedTruthTableWindowless] : XCTAssertFalse failed - pending track with pending intent allowed must route plain title pointer/Return/double to onPlay deferral"
+      ],
+      "suiteSummaries": []
+    },
+    {
+      "id": "restoration-abort-commits-unverified-state",
+      "file": "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumRestoration.swift",
+      "behavior": "Budget/timeout/incomplete passes never commit unverified partial scroll or nil focus to verified-commit callback.",
+      "filters": [
+        "AlbumPlaybackSafetyAndLoaderWindowlessTests/testControllerBudgetExhaustionDoesNotCommitPartialStateWindowless"
+      ],
+      "killed": true,
+      "restoredByteIdentical": true,
+      "sha256Before": "5ee29ac62a496a6fd80571e98edeb93060ee5240fac6432b9918e19a15d3edfd",
+      "sha256AfterRestore": "5ee29ac62a496a6fd80571e98edeb93060ee5240fac6432b9918e19a15d3edfd",
+      "log": "mutation-restoration-abort-commits-unverified-state.log",
+      "exitCode": 1,
+      "timedOut": false,
+      "durationSec": 4.87,
+      "xctAssertFailureCount": 2,
+      "xctAssertFailures": [
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:272: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testControllerBudgetExhaustionDoesNotCommitPartialStateWindowless] : XCTAssertTrue failed - termination was via abort/timeout budget",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:273: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testControllerBudgetExhaustionDoesNotCommitPartialStateWindowless] : XCTAssertEqual failed: (\"1\") is not equal to (\"0\") - budget/timeout abort must NOT invoke verified-commit callback overwriting router snapshot; got commitCalls=1 focus=nil"
+      ],
+      "suiteSummaries": []
+    },
+    {
+      "id": "menu-shift-f10-autorepeat-guard-removed",
+      "file": "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumActionMenu.swift",
+      "behavior": "Shift+F10 key auto-repeat is rejected by the key monitor predicate.",
+      "filters": [
+        "AlbumActionAndTitleHitTests/testShiftF10MonitorPredicateRejectsAutoRepeatAndForeignWindow"
+      ],
+      "killed": true,
+      "restoredByteIdentical": true,
+      "sha256Before": "31c721e371efeda64236e773f55bba8d7696bece0e88d97e7619e76e616fe37f",
+      "sha256AfterRestore": "31c721e371efeda64236e773f55bba8d7696bece0e88d97e7619e76e616fe37f",
+      "log": "mutation-menu-shift-f10-autorepeat-guard-removed.log",
+      "exitCode": 1,
+      "timedOut": false,
+      "durationSec": 4.66,
+      "xctAssertFailureCount": 1,
+      "xctAssertFailures": [
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1121: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testShiftF10MonitorPredicateRejectsAutoRepeatAndForeignWindow] : XCTAssertFalse failed - isARepeat Shift+F10 must be ignored"
+      ],
+      "suiteSummaries": []
+    },
+    {
+      "id": "menu-isOpen-deferred-clear-generation-removed",
+      "file": "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumActionMenu.swift",
+      "behavior": "An earlier menu's deferred isOpen=false clear is generation-guarded and cannot clear a newer menu's isOpen.",
+      "filters": [
+        "RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests/testMenuPresentationIsOpenSurvivesImmediateSecondPresentation"
+      ],
+      "killed": true,
+      "restoredByteIdentical": true,
+      "sha256Before": "31c721e371efeda64236e773f55bba8d7696bece0e88d97e7619e76e616fe37f",
+      "sha256AfterRestore": "31c721e371efeda64236e773f55bba8d7696bece0e88d97e7619e76e616fe37f",
+      "log": "mutation-menu-isOpen-deferred-clear-generation-removed.log",
+      "exitCode": 1,
+      "timedOut": false,
+      "durationSec": 4.61,
+      "xctAssertFailureCount": 1,
+      "xctAssertFailures": [
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumRestorationAndAvailabilityTests.swift:620: error: -[RebornZuneCoreTests.AlbumRestorationAndAvailabilityTests testMenuPresentationIsOpenSurvivesImmediateSecondPresentation] : XCTAssertTrue failed - an earlier menu's deferred isOpen=false clear must not clear a newly presented menu's isOpen"
+      ],
+      "suiteSummaries": []
+    },
+    {
+      "id": "late-insertion-drops-unknown",
+      "file": "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumAvailability.swift",
+      "behavior": "Late follow-up insertion accepts every resolved non-missing value (.available and .unknown), matching playableTracks/canImmediatelyQueueTrack.",
+      "filters": [
+        "AlbumPlaybackSafetyAndLoaderWindowlessTests/testLateUnknownResolutionMatchesImmediateQueueabilityWindowless"
+      ],
+      "killed": true,
+      "restoredByteIdentical": true,
+      "sha256Before": "d099faf30607e85e3a4bac8c3d7c56af45dc16ba8e69ec3637c789ce2f2c01bf",
+      "sha256AfterRestore": "d099faf30607e85e3a4bac8c3d7c56af45dc16ba8e69ec3637c789ce2f2c01bf",
+      "log": "mutation-late-insertion-drops-unknown.log",
+      "exitCode": 1,
+      "timedOut": false,
+      "durationSec": 4.64,
+      "xctAssertFailureCount": 2,
+      "xctAssertFailures": [
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:623: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLateUnknownResolutionMatchesImmediateQueueabilityWindowless] : XCTAssertEqual failed: (\"[\"base-h1\", \"w0\"]\") is not equal to (\"[\"base-h1\", \"w0\", \"w1\", \"w2\"]\") - late .unknown follow-up tracks must join queue exactly as early .unknown tracks do (never dropped like missing)",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:633: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLateUnknownResolutionMatchesImmediateQueueabilityWindowless] : XCTAssertEqual failed: (\"[\"base-h1\", \"w0\"]\") is not equal to (\"[\"base-h1\", \"w0\", \"w1\"]\")"
+      ],
+      "suiteSummaries": []
+    },
+    {
+      "id": "followup-batches-overwrite-instead-of-append",
+      "file": "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumAvailability.swift",
+      "behavior": "Each bulk queue operation keeps an independent follow-up batch record instead of overwriting earlier batches.",
+      "filters": [
+        "AlbumPlaybackSafetyAndLoaderWindowlessTests/testFollowUpBatchesPreserveBoundariesInsertionModesAndOverOrderWindowless",
+        "AlbumPlaybackSafetyAndLoaderWindowlessTests/testDeferringSingleIntentDoesNotWipePriorQueueBatchesWindowless"
+      ],
+      "killed": true,
+      "restoredByteIdentical": true,
+      "sha256Before": "d099faf30607e85e3a4bac8c3d7c56af45dc16ba8e69ec3637c789ce2f2c01bf",
+      "sha256AfterRestore": "d099faf30607e85e3a4bac8c3d7c56af45dc16ba8e69ec3637c789ce2f2c01bf",
+      "log": "mutation-followup-batches-overwrite-instead-of-append.log",
+      "exitCode": 1,
+      "timedOut": false,
+      "durationSec": 4.62,
+      "xctAssertFailureCount": 1,
+      "xctAssertFailures": [
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:664: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testFollowUpBatchesPreserveBoundariesInsertionModesAndOverOrderWindowless] : XCTAssertEqual failed: (\"[\"b0\", \"c0\", \"c1-pn\", \"c2\", \"b1\", \"b2\", \"a0\", \"a2\"]\") is not equal to (\"[\"b0\", \"c0\", \"c1-pn\", \"c2\", \"b1\", \"b2\", \"a0\", \"w1\", \"a2\"]\") - each batch's late-resolved track stays inside its own batch block in original relative order: Play Next block after current stays intact, Add to Queue block at end keeps its promised position and is not moved after current or before b1/b2"
+      ],
+      "suiteSummaries": [
+        "Executed 2 tests, with 1 failure (0 unexpected) in 0.219 (0.219) seconds",
+        "Executed 2 tests, with 1 failure (0 unexpected) in 0.219 (0.219) seconds",
+        "Executed 2 tests, with 1 failure (0 unexpected) in 0.219 (0.220) seconds"
+      ]
+    },
+    {
+      "id": "late-insertion-deduplicates-occurrences",
+      "file": "Sources/RebornZuneCore/Views/Resonant/Screens/AlbumAvailability.swift",
+      "behavior": "Late resolution inserts every pending occurrence of a track ID in each batch (duplicate multiplicity preserved).",
+      "filters": [
+        "AlbumPlaybackSafetyAndLoaderWindowlessTests/testLateFollowUpDuplicateOccurrencesKeepExactMultiplicityWindowless"
+      ],
+      "killed": true,
+      "restoredByteIdentical": true,
+      "sha256Before": "d099faf30607e85e3a4bac8c3d7c56af45dc16ba8e69ec3637c789ce2f2c01bf",
+      "sha256AfterRestore": "d099faf30607e85e3a4bac8c3d7c56af45dc16ba8e69ec3637c789ce2f2c01bf",
+      "log": "mutation-late-insertion-deduplicates-occurrences.log",
+      "exitCode": 1,
+      "timedOut": false,
+      "durationSec": 4.62,
+      "xctAssertFailureCount": 1,
+      "xctAssertFailures": [
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:712: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testLateFollowUpDuplicateOccurrencesKeepExactMultiplicityWindowless] : XCTAssertEqual failed: (\"[\"base-dup\", \"d0\", \"dup\", \"d3\"]\") is not equal to (\"[\"base-dup\", \"d0\", \"dup\", \"dup\", \"d3\"]\") - two pending occurrences of duplicate track in batch both enter queue in exact batch order without collapsing or duplicating extra copies"
+      ],
+      "suiteSummaries": []
+    },
+    {
+      "id": "pointer-modifier-callback-bypassed",
+      "file": "Sources/RebornZuneCore/Views/Resonant/ResonantTrackRow.swift",
+      "behavior": "Pointer selection with onSelectModifiers forwards actual pointer modifier flags through modifier-aware callback instead of dropping them to parameterless onSelect.",
+      "filters": [
+        "AlbumPlaybackSafetyAndLoaderWindowlessTests/testPointerSelectModifiersClosureReceivesExactFlagsWindowless"
+      ],
+      "killed": true,
+      "restoredByteIdentical": true,
+      "sha256Before": "5092f390aff2783e123e2b2785eb230be6b301d75972161bfabf069a043a212a",
+      "sha256AfterRestore": "5092f390aff2783e123e2b2785eb230be6b301d75972161bfabf069a043a212a",
+      "log": "mutation-pointer-modifier-callback-bypassed.log",
+      "exitCode": 1,
+      "timedOut": false,
+      "durationSec": 4.88,
+      "xctAssertFailureCount": 2,
+      "xctAssertFailures": [
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:561: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testPointerSelectModifiersClosureReceivesExactFlagsWindowless] : XCTAssertEqual failed: (\"3\") is not equal to (\"0\") - pointer select uses onSelectModifiers path rather than parameterless onSelect when provided",
+        "/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumPlaybackSafetyAndLoaderWindowlessTests.swift:562: error: -[RebornZuneCoreTests.AlbumPlaybackSafetyAndLoaderWindowlessTests testPointerSelectModifiersClosureReceivesExactFlagsWindowless] : XCTAssertEqual failed: (\"0\") is not equal to (\"3\")"
+      ],
+      "suiteSummaries": []
+    }
+  ]
+}

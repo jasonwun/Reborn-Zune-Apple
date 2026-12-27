@@ -1,0 +1,602 @@
+{
+  "album-1100": {
+    "B": 200,
+    "T": 148,
+    "addToPlaylistH": 36,
+    "addToPlaylistY": 312,
+    "appPid": 59214,
+    "backInnerBottom": 148,
+    "backInnerY": 120,
+    "compact": true,
+    "cover": {
+      "h": 144,
+      "w": 144,
+      "x": 40,
+      "y": 204
+    },
+    "fifthRowInnerBottom": 628,
+    "firstRowInnerY": 348,
+    "frontmostPid": 32555,
+    "pivotInnerTop": 48,
+    "size": [
+      1100,
+      700
+    ],
+    "window": {
+      "h": 700,
+      "w": 1100
+    }
+  },
+  "album-1440": {
+    "compact": false,
+    "cover": {
+      "h": 288,
+      "w": 288,
+      "x": 56,
+      "y": 168
+    },
+    "expectedBoard33": {
+      "backY": [
+        120,
+        148
+      ],
+      "cover": [
+        56,
+        168,
+        288,
+        288
+      ],
+      "firstRowTop": 484
+    },
+    "firstRowInnerY": 484,
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 148,
+      "backInnerHeight": 28,
+      "backInnerY": 120,
+      "pivotInnerHeight": 48,
+      "pivotInnerTop": 48
+    },
+    "size": [
+      1440,
+      900
+    ]
+  },
+  "album-1440-long-en-board33b": {
+    "cover": {
+      "h": 288,
+      "w": 288,
+      "x": 56,
+      "y": 168
+    },
+    "firstRowInnerY": 484,
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 148,
+      "backInnerHeight": 28,
+      "backInnerY": 120,
+      "pivotInnerHeight": 48,
+      "pivotInnerTop": 48
+    },
+    "ok": true,
+    "size": [
+      1440,
+      900
+    ]
+  },
+  "album-cjk-900": {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 768,
+      "y": 212
+    },
+    "albumTitleAXHelp": "潮汐与灯塔之间的漫长夏天和海边来信",
+    "compact": true,
+    "cover": {
+      "h": 128,
+      "w": 128,
+      "x": 32,
+      "y": 120
+    },
+    "errors": [],
+    "expected": {
+      "B": 128,
+      "T": 120,
+      "actionBottom": 248,
+      "actionY": 212,
+      "cover": 128,
+      "coverX": 32,
+      "coverY": 120,
+      "fifthRowBottom": 528,
+      "firstRowTop": 248,
+      "gutter": 32,
+      "miniPlayerTop": 528,
+      "rightColumnX": 184
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-stress-cjk-08",
+        "innerBottom": 304,
+        "innerX": 32,
+        "innerY": 248
+      },
+      {
+        "id": "album-track-stress-cjk-03",
+        "innerBottom": 360,
+        "innerX": 32,
+        "innerY": 304
+      },
+      {
+        "id": "album-track-stress-cjk-02",
+        "innerBottom": 416,
+        "innerX": 32,
+        "innerY": 360
+      },
+      {
+        "id": "album-track-stress-cjk-07",
+        "innerBottom": 472,
+        "innerX": 32,
+        "innerY": 416
+      },
+      {
+        "id": "album-track-stress-cjk-01",
+        "innerBottom": 528,
+        "innerX": 32,
+        "innerY": 472
+      },
+      {
+        "id": "album-track-stress-cjk-05",
+        "innerBottom": 584,
+        "innerX": 32,
+        "innerY": 528
+      }
+    ],
+    "label": "album-cjk-900",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 120,
+      "backInnerHeight": 28,
+      "backInnerY": 92,
+      "pivotInnerHeight": 40,
+      "pivotInnerTop": 36
+    },
+    "size": [
+      900,
+      600
+    ],
+    "window": {
+      "h": 600,
+      "w": 900
+    }
+  },
+  "album-long-en-900": {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 768,
+      "y": 212
+    },
+    "albumTitleAXHelp": "The Unbearable Lightness of Being Awake at 4 A.M. (Deluxe Edition) [2024 Remaster]",
+    "compact": true,
+    "cover": {
+      "h": 128,
+      "w": 128,
+      "x": 32,
+      "y": 120
+    },
+    "editionDisplayedStandalone": false,
+    "errors": [],
+    "expected": {
+      "B": 128,
+      "T": 120,
+      "actionBottom": 248,
+      "actionY": 212,
+      "cover": 128,
+      "coverX": 32,
+      "coverY": 120,
+      "fifthRowBottom": 528,
+      "firstRowTop": 248,
+      "gutter": 32,
+      "miniPlayerTop": 528,
+      "rightColumnX": 184
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-stress-english-08",
+        "innerBottom": 304,
+        "innerX": 32,
+        "innerY": 248
+      },
+      {
+        "id": "album-track-stress-english-07",
+        "innerBottom": 360,
+        "innerX": 32,
+        "innerY": 304
+      },
+      {
+        "id": "album-track-stress-english-09",
+        "innerBottom": 416,
+        "innerX": 32,
+        "innerY": 360
+      },
+      {
+        "id": "album-track-stress-english-04",
+        "innerBottom": 472,
+        "innerX": 32,
+        "innerY": 416
+      },
+      {
+        "id": "album-track-stress-english-11",
+        "innerBottom": 528,
+        "innerX": 32,
+        "innerY": 472
+      },
+      {
+        "id": "album-track-stress-english-03",
+        "innerBottom": 584,
+        "innerX": 32,
+        "innerY": 528
+      }
+    ],
+    "label": "album-long-en-900",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 120,
+      "backInnerHeight": 28,
+      "backInnerY": 92,
+      "pivotInnerHeight": 40,
+      "pivotInnerTop": 36
+    },
+    "size": [
+      900,
+      600
+    ],
+    "window": {
+      "h": 600,
+      "w": 900
+    }
+  },
+  "album-missing-900": {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 768,
+      "y": 212
+    },
+    "compact": true,
+    "cover": {
+      "h": 128,
+      "w": 128,
+      "x": 32,
+      "y": 120
+    },
+    "errors": [],
+    "expected": {
+      "B": 128,
+      "T": 120,
+      "actionBottom": 248,
+      "actionY": 212,
+      "cover": 128,
+      "coverX": 32,
+      "coverY": 120,
+      "fifthRowBottom": 528,
+      "firstRowTop": 248,
+      "gutter": 32,
+      "miniPlayerTop": 528,
+      "rightColumnX": 184
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 304,
+        "innerX": 32,
+        "innerY": 248
+      },
+      {
+        "id": "album-track-a01-10",
+        "innerBottom": 360,
+        "innerX": 32,
+        "innerY": 304
+      },
+      {
+        "id": "album-track-a01-09",
+        "innerBottom": 416,
+        "innerX": 32,
+        "innerY": 360
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 472,
+        "innerX": 32,
+        "innerY": 416
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 528,
+        "innerX": 32,
+        "innerY": 472
+      },
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 584,
+        "innerX": 32,
+        "innerY": 528
+      }
+    ],
+    "label": "album-missing-900",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 120,
+      "backInnerHeight": 28,
+      "backInnerY": 92,
+      "pivotInnerHeight": 40,
+      "pivotInnerTop": 36
+    },
+    "scrollPositionNote": "preserves position showing MISSING row after scroll-into-view",
+    "size": [
+      900,
+      600
+    ],
+    "window": {
+      "h": 600,
+      "w": 900
+    }
+  },
+  "album-multi-disc-900": {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 768,
+      "y": 212
+    },
+    "compact": true,
+    "cover": {
+      "h": 128,
+      "w": 128,
+      "x": 32,
+      "y": 120
+    },
+    "errors": [],
+    "expected": {
+      "B": 128,
+      "T": 120,
+      "actionBottom": 248,
+      "actionY": 212,
+      "cover": 128,
+      "coverX": 32,
+      "coverY": 120,
+      "fifthRowBottom": 528,
+      "firstRowTop": 248,
+      "gutter": 32,
+      "miniPlayerTop": 528,
+      "rightColumnX": 184
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-stress-english-01",
+        "innerBottom": 304,
+        "innerX": 32,
+        "innerY": 248
+      },
+      {
+        "id": "album-track-stress-english-02",
+        "innerBottom": 360,
+        "innerX": 32,
+        "innerY": 304
+      },
+      {
+        "id": "album-track-stress-english-03",
+        "innerBottom": 416,
+        "innerX": 32,
+        "innerY": 360
+      },
+      {
+        "id": "album-track-stress-english-04",
+        "innerBottom": 472,
+        "innerX": 32,
+        "innerY": 416
+      },
+      {
+        "id": "album-track-stress-english-05",
+        "innerBottom": 528,
+        "innerX": 32,
+        "innerY": 472
+      },
+      {
+        "id": "album-track-stress-english-06",
+        "innerBottom": 584,
+        "innerX": 32,
+        "innerY": 528
+      }
+    ],
+    "label": "album-multi-disc-900",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 120,
+      "backInnerHeight": 28,
+      "backInnerY": 92,
+      "pivotInnerHeight": 40,
+      "pivotInnerTop": 36
+    },
+    "size": [
+      900,
+      600
+    ],
+    "window": {
+      "h": 600,
+      "w": 900
+    }
+  },
+  "album-single-900": {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 768,
+      "y": 212
+    },
+    "compact": true,
+    "cover": {
+      "h": 128,
+      "w": 128,
+      "x": 32,
+      "y": 120
+    },
+    "errors": [],
+    "expected": {
+      "B": 128,
+      "T": 120,
+      "actionBottom": 248,
+      "actionY": 212,
+      "cover": 128,
+      "coverX": 32,
+      "coverY": 120,
+      "fifthRowBottom": 528,
+      "firstRowTop": 248,
+      "gutter": 32,
+      "miniPlayerTop": 528,
+      "rightColumnX": 184
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-a01-02",
+        "innerBottom": 304,
+        "innerX": 32,
+        "innerY": 248
+      },
+      {
+        "id": "album-track-a01-03",
+        "innerBottom": 360,
+        "innerX": 32,
+        "innerY": 304
+      },
+      {
+        "id": "album-track-a01-07",
+        "innerBottom": 416,
+        "innerX": 32,
+        "innerY": 360
+      },
+      {
+        "id": "album-track-a01-04",
+        "innerBottom": 472,
+        "innerX": 32,
+        "innerY": 416
+      },
+      {
+        "id": "album-track-a01-06",
+        "innerBottom": 528,
+        "innerX": 32,
+        "innerY": 472
+      },
+      {
+        "id": "album-track-a01-11",
+        "innerBottom": 584,
+        "innerX": 32,
+        "innerY": 528
+      }
+    ],
+    "label": "album-single-900",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 120,
+      "backInnerHeight": 28,
+      "backInnerY": 92,
+      "pivotInnerHeight": 40,
+      "pivotInnerTop": 36
+    },
+    "size": [
+      900,
+      600
+    ],
+    "window": {
+      "h": 600,
+      "w": 900
+    }
+  },
+  "edition-standalone-900x640": {
+    "actionAddToPlaylist": {
+      "h": 36,
+      "w": 100,
+      "x": 768,
+      "y": 252
+    },
+    "compact": true,
+    "cover": {
+      "h": 144,
+      "w": 144,
+      "x": 32,
+      "y": 144
+    },
+    "editionStandaloneShown": true,
+    "errors": [],
+    "expected": {
+      "B": 168,
+      "T": 120,
+      "actionBottom": 288,
+      "actionY": 252,
+      "cover": 144,
+      "coverX": 32,
+      "coverY": 144,
+      "fifthRowBottom": 568,
+      "firstRowTop": 288,
+      "gutter": 32,
+      "miniPlayerTop": 568,
+      "rightColumnX": 200
+    },
+    "firstSixRows": [
+      {
+        "id": "album-track-stress-english-08",
+        "innerBottom": 344,
+        "innerX": 32,
+        "innerY": 288
+      },
+      {
+        "id": "album-track-stress-english-07",
+        "innerBottom": 400,
+        "innerX": 32,
+        "innerY": 344
+      },
+      {
+        "id": "album-track-stress-english-09",
+        "innerBottom": 456,
+        "innerX": 32,
+        "innerY": 400
+      },
+      {
+        "id": "album-track-stress-english-04",
+        "innerBottom": 512,
+        "innerX": 32,
+        "innerY": 456
+      },
+      {
+        "id": "album-track-stress-english-11",
+        "innerBottom": 568,
+        "innerX": 32,
+        "innerY": 512
+      },
+      {
+        "id": "album-track-stress-english-03",
+        "innerBottom": 624,
+        "innerX": 32,
+        "innerY": 568
+      }
+    ],
+    "label": "edition-standalone-900x640",
+    "nav": {
+      "backHelp": "Back to albums (⌘[)",
+      "backInnerBottom": 120,
+      "backInnerHeight": 28,
+      "backInnerY": 92,
+      "pivotInnerHeight": 40,
+      "pivotInnerTop": 36
+    },
+    "size": [
+      900,
+      640
+    ],
+    "window": {
+      "h": 640,
+      "w": 900
+    }
+  }
+}

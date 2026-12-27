@@ -1,0 +1,12 @@
+Command: swift build --build-tests
+Product SHA: 10f800aec4a2daa57c38679d332d93099063d2ea
+Warm-up build on pristine unmodified sources before mutant loop
+Building for debugging...
+[5 / 19] RebornZuneCore_RebornZuneCore
+[19 / 32]
+[20 / 33] RebornZuneCore
+[22 / 34] RebornZuneCore
+[33 / 38] RebornZuneCoreTests-product
+[35 / 40] RebornZuneCoreTests-product
+[42 / 43] RebornZuneCoreTests-product
+Build complete! (4.04 sec)

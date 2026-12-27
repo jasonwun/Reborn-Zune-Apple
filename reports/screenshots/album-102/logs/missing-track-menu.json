@@ -1,0 +1,26 @@
+{
+  "items": [
+    {
+      "enabled": false,
+      "text": "Play Now"
+    },
+    {
+      "enabled": false,
+      "text": "Play Next"
+    },
+    {
+      "enabled": false,
+      "text": "Add to Queue"
+    },
+    {
+      "enabled": true,
+      "text": "Add to Playlist"
+    },
+    {
+      "enabled": true,
+      "text": "Go to Artist"
+    }
+  ],
+  "missingRow": "a01-03",
+  "unsafeDisabled": true
+}

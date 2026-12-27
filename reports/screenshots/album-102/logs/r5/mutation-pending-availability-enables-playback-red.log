@@ -1,0 +1,28 @@
+Product base SHA: cd0cf3bd119fa05a33ffd885eb7fbce1e2d73c6b
+Mutation: pending-availability-enables-playback — enable unsafe playback while availability unresolved
+Exit: 1 timedOut=False
+
+Test Suite 'Selected tests' started at 2026-12-26 21:39:26.753.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-26 21:39:26.754.
+Test Suite 'AlbumActionAndTitleHitTests' started at 2026-12-26 21:39:26.754.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenPendingMissingTrackDisablesUnsafeActionsUntilResolved]' started.
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1476: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenPendingMissingTrackDisablesUnsafeActionsUntilResolved] : XCTAssertEqual failed: ("1") is not equal to ("0") - Return on pending track does not play before availability resolves
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1495: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenPendingMissingTrackDisablesUnsafeActionsUntilResolved] : XCTAssertEqual failed: ("[true, true, true, true, true]") is not equal to ("[false, false, false, true, true]") - pending track disables Play Now/Next/Add to Queue, keeps Add to Playlist and Go to Artist enabled
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1501: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenPendingMissingTrackDisablesUnsafeActionsUntilResolved] : XCTAssertEqual failed: ("[true, true, true, true, true]") is not equal to ("[false, false, false, true, true]")
+/Users/yjd/orca/workspaces/Reborn-Zune-Apple/zune-album-102/Tests/RebornZuneCoreTests/AlbumActionAndTitleHitTests.swift:1502: error: -[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenPendingMissingTrackDisablesUnsafeActionsUntilResolved] : XCTAssertEqual failed: ("1") is not equal to ("0")
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testAlbumScreenPendingMissingTrackDisablesUnsafeActionsUntilResolved]' failed (4.541 seconds).
+Test Suite 'AlbumActionAndTitleHitTests' failed at 2026-12-26 21:39:31.295.
+	 Executed 1 test, with 4 failures (0 unexpected) in 4.541 (4.541) seconds
+Test Suite 'RebornZuneCoreTests.xctest' failed at 2026-12-26 21:39:31.295.
+	 Executed 1 test, with 4 failures (0 unexpected) in 4.541 (4.541) seconds
+Test Suite 'Selected tests' failed at 2026-12-26 21:39:31.295.
+	 Executed 1 test, with 4 failures (0 unexpected) in 4.541 (4.542) seconds
+Note: Some test targets reported failures:
+  - RebornZuneCoreTests (XCTest)
+Building for debugging...
+[1 / 3]
+[2 / 4] RebornZuneCore
+[5 / 7] RebornZuneCore
+[10 / 11] RebornZuneCore
+[11 / 12] RebornZuneCoreTests-product
+Build complete! (3.50 sec)

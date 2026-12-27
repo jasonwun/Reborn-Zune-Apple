@@ -182,7 +182,9 @@ public enum DetailFocusTarget: Equatable, Sendable {
     case play
     case addSongs
     case addToQueue
+    case addToPlaylist
     case editPlaylist
+    case artistCredit
 }
 
 public struct ArtistDetailState: Equatable, Sendable {
@@ -203,6 +205,18 @@ public struct ArtistDetailState: Equatable, Sendable {
     public mutating func beginPivotTransition(to target: ArtistDetailPivot) {
         if pivot == .songs, target == .albums { albumsScrollOffset = 0 }
         pivot = target
+    }
+}
+
+public struct AlbumDetailState: Equatable, Sendable {
+    public var scrollOffset: CGFloat = 0
+    public var focusedTarget: DetailFocusTarget?
+    public var trackInteraction = ResonantTrackInteractionState()
+
+    public init() {}
+
+    public mutating func takeSelectionFocus(_ trackID: String) {
+        focusedTarget = .track(trackID)
     }
 }
 

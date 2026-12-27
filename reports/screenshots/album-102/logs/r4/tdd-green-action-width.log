@@ -1,0 +1,28 @@
+Product SHA: 066b505144cb2633a46f4d054c5da879bbecc8b6
+Building for debugging...
+[12 / 30]
+[18 / 33] RebornZuneCore_RebornZuneCore
+[19 / 33] RebornZuneCore
+[21 / 34] RebornZuneCore
+[34 / 40] RebornZuneCoreTests-product
+[36 / 42] RebornZuneCoreTests-product
+[43 / 45] RebornZuneCoreTests-product
+Build complete! (4.11 sec)
+Test Suite 'Selected tests' started at 2026-12-23 23:11:36.502.
+Test Suite 'RebornZuneCoreTests.xctest' started at 2026-12-23 23:11:36.502.
+Test Suite 'AlbumActionAndTitleHitTests' started at 2026-12-23 23:11:36.502.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testActionRowWidthMeasuresAtRenderedSecondaryFontSizeAndMatchesRealButtons]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testActionRowWidthMeasuresAtRenderedSecondaryFontSizeAndMatchesRealButtons]' passed (2.725 seconds).
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testActionRowWidthUsesBackingPixelGridCeilingNotHardcodedHalfPoint]' started.
+Test Case '-[RebornZuneCoreTests.AlbumActionAndTitleHitTests testActionRowWidthUsesBackingPixelGridCeilingNotHardcodedHalfPoint]' passed (0.001 seconds).
+Test Suite 'AlbumActionAndTitleHitTests' passed at 2026-12-23 23:11:39.228.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 2.725 (2.726) seconds
+Test Suite 'AlbumDetailHeaderPlanTests' started at 2026-12-23 23:11:39.228.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testActionRowWidthMeasuresSecondaryLabelsAtRenderedFontSize]' started.
+Test Case '-[RebornZuneCoreTests.AlbumDetailHeaderPlanTests testActionRowWidthMeasuresSecondaryLabelsAtRenderedFontSize]' passed (0.000 seconds).
+Test Suite 'AlbumDetailHeaderPlanTests' passed at 2026-12-23 23:11:39.229.
+	 Executed 1 test, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+Test Suite 'RebornZuneCoreTests.xctest' passed at 2026-12-23 23:11:39.229.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 2.726 (2.726) seconds
+Test Suite 'Selected tests' passed at 2026-12-23 23:11:39.229.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 2.726 (2.727) seconds

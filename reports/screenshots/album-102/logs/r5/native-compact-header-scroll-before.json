@@ -1,0 +1,57 @@
+{
+  "issue": "AlbumScreen collapsed sticky compactHeader (56pt) was inserted as a VStack sibling above ScrollView, changing ScrollView frame origin/viewport height and shifting contentOffset by exactly 56pt after Artist return (focus itself restored OK)",
+  "capturedFrom": "native calibration run on uncommitted working tree after non-animated scrollPosition restore but BEFORE moving compactHeader into ZStack top overlay",
+  "failedCaseCount": 5,
+  "failedNativeChecks": [
+    {
+      "sourceSummary": "phase-B-default/native-fg-summary.json",
+      "name": "default 900 options (900x600 options) -> menu-go-to-artist -> return by back-axpress restores exact row, focus and scroll",
+      "focusAfterRestoredExactId": true,
+      "scrollbarBefore": 0.5232558139534884,
+      "scrollbarAfter": 0.625,
+      "focusYBefore": 540,
+      "focusYAfter": 484,
+      "rowFramesMatch": false
+    },
+    {
+      "sourceSummary": "phase-B-default/native-fg-summary.json",
+      "name": "default 1100 track (1100x700 track) -> menu-go-to-artist -> return by escape-hid restores exact row, focus and scroll",
+      "focusAfterRestoredExactId": true,
+      "scrollbarBefore": 1,
+      "scrollbarAfter": 0.8372093023255814,
+      "focusYBefore": 712,
+      "focusYAfter": 768,
+      "rowFramesMatch": false
+    },
+    {
+      "sourceSummary": "phase-B-long-en-missing/native-fg-summary.json",
+      "name": "long-EN missing 900x600 options -> menu-go-to-artist -> return by back-axpress restores exact row, focus and scroll",
+      "focusAfterRestoredExactId": true,
+      "scrollbarBefore": 0.703125,
+      "scrollbarAfter": 0.7894736842105263,
+      "focusYBefore": 525,
+      "focusYAfter": 472,
+      "rowFramesMatch": false
+    },
+    {
+      "sourceSummary": "phase-B-long-en-missing/native-fg-summary.json",
+      "name": "long-EN missing 1100x700 track -> menu-go-to-artist -> return by escape-hid restores exact row, focus and scroll",
+      "focusAfterRestoredExactId": true,
+      "scrollbarBefore": 0.703125,
+      "scrollbarAfter": 0.7894736842105263,
+      "focusYBefore": 640,
+      "focusYAfter": 584,
+      "rowFramesMatch": false
+    },
+    {
+      "sourceSummary": "phase-B-long-en-missing/native-fg-summary.json",
+      "name": "long-EN missing 1440x900 options -> menu-go-to-artist -> return by cmd-bracket-hid restores exact row, focus and scroll",
+      "focusAfterRestoredExactId": true,
+      "scrollbarBefore": 0.8035714285714286,
+      "scrollbarAfter": 0.9183673469387755,
+      "focusYBefore": 764,
+      "focusYAfter": 708,
+      "rowFramesMatch": false
+    }
+  ]
+}

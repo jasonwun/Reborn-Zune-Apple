@@ -1,0 +1,46 @@
+{
+  "productCommitSHA": "db6ebe7abb1c83edfa4b26dc69a62dce9934c6ac",
+  "tddCompileRed": {
+    "log": "logs/tdd-red-preimplementation.log",
+    "exitCode": 1,
+    "context": "Tests for playlistButtonWidth / secondaryFontSize / standaloneEditionFullText / inlineEditionFullText and rendered-font actionRowWidth written before implementation on 215e4b3; swift test --filter AlbumDetailHeaderPlanTests exited 1 with missing-member compile errors."
+  },
+  "mutations": [
+    {
+      "mutation": "mutation-wide-short-action-height-44",
+      "exitCode": 1,
+      "assertionFailureLines": 9,
+      "log": "logs/mutation-wide-short-action-height-44-red.log"
+    },
+    {
+      "mutation": "mutation-action-row-width-font-by-width",
+      "exitCode": 1,
+      "assertionFailureLines": 4,
+      "log": "logs/mutation-action-row-width-font-by-width-red.log"
+    },
+    {
+      "mutation": "mutation-edition-fulltext-lowercased",
+      "exitCode": 1,
+      "assertionFailureLines": 2,
+      "log": "logs/mutation-edition-fulltext-lowercased-red.log"
+    }
+  ],
+  "sourceRestoredSHA256AfterEachMutation": "c1a60d96afaf51cb3f45fdf5f0e7b0247413f874feb5e9693b842d63bd57987a",
+  "greenRuns": [
+    {
+      "log": "logs/tdd-green-focused.log",
+      "command": "swift test --filter 'AlbumDetailHeaderPlanTests|Wave2DetailLayoutTests|BrowseDetailSpecAlignmentTests|HomeTitleLayoutTests|HomeHeroRenderingTests'",
+      "result": "62 tests, 0 failures"
+    },
+    {
+      "log": "logs/mutation-restore-green.log",
+      "command": "swift test --filter AlbumDetailHeaderPlanTests (after byte-identical restore of all 3 mutations)",
+      "result": "passed, exit 0"
+    },
+    {
+      "log": "logs/swift-test.log",
+      "command": "swift test",
+      "result": "628 tests, 3 skipped, 0 failures (exit 0)"
+    }
+  ]
+}
