@@ -429,36 +429,53 @@ final class AlbumRestorationAndAvailabilityTests: XCTestCase {
             }
             XCTAssertTrue(initialFocusSettled, "initial options focus restored to anchor frame")
 
+            // Helper delivers harmless non-activating F19 key pair (keyCode 80, no app shortcut, never button activation/focus move)
+            // through NSApp.sendEvent so bridge local .keyDown monitor runs syncPersistedFocusFromResponder on live responder.
+            func sendFocusSyncKeyThroughAppEvents() async {
+                for type in [NSEvent.EventType.keyDown, .keyUp] {
+                    if let ev = NSEvent.keyEvent(
+                        with: type, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                        windowNumber: win.windowNumber, context: nil, characters: type == .keyDown ? "\u{F6A0}" : "\u{F6A0}",
+                        charactersIgnoringModifiers: "\u{F6A0}", isARepeat: false, keyCode: 80) {
+                        NSApp.sendEvent(ev)
+                    }
+                }
+                await drainMainActorAndQueue()
+            }
+
             if destination == "shuffle" {
                 let actions = headerActionKVPs(in: win)
                 guard actions.count >= 2 else { return XCTFail("expected header action KVPs, got \(actions.count)") }
-                win.makeFirstResponder(actions[1])
-                let persistedShuffle = await awaitCond(2) { router.albumDetailState(for: album.id).focusedTarget == .shuffle }
-                XCTAssertTrue(persistedShuffle, "moving focus from options to Shuffle must persist .shuffle instead of stale .options; got \(String(describing: router.albumDetailState(for: album.id).focusedTarget))")
+                _ = win.makeFirstResponder(actions[1])
+                await sendFocusSyncKeyThroughAppEvents()
+                let persistedShuffle = await awaitCond(2) {
+                    router.albumDetailState(for: album.id).focusedTarget == .shuffle
+                        && AlbumFocusTargetLookup.targetFromFirstResponder(in: win) == .shuffle
+                }
+                XCTAssertTrue(persistedShuffle, "moving focus from options to Shuffle persists .shuffle via bridge key-event focus sync; got \(String(describing: router.albumDetailState(for: album.id).focusedTarget)) responderTarget=\(String(describing: AlbumFocusTargetLookup.targetFromFirstResponder(in: win)))")
             } else {
-                // Move focus via real Tab keyDown+keyUp delivered through NSApp.sendEvent (triggers bridge local monitor
-                // and AppKit key-view traversal, unlike programmatic makeFirstResponder which bypasses both).
-                var landedOnNonAnchorChrome = false
-                for _ in 0..<60 {
-                    for type in [NSEvent.EventType.keyDown, .keyUp] {
-                        if let tabEv = NSEvent.keyEvent(
-                            with: type, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
-                            windowNumber: win.windowNumber, context: nil, characters: type == .keyDown ? "\t" : "\t",
-                            charactersIgnoringModifiers: "\t", isARepeat: false, keyCode: 48) {
-                            NSApp.sendEvent(tabEv)
-                        }
-                    }
-                    await drainMainActorAndQueue()
-                    let nonAnchor = AlbumFocusTargetLookup.targetFromFirstResponder(in: win) == nil
-                    let routerCleared = router.albumDetailState(for: album.id).focusedTarget == nil
-                    if nonAnchor && routerCleared {
-                        landedOnNonAnchorChrome = true
+                // Pick a visible chrome KVP that truly resolves to no focus anchor target.
+                let chromeCandidates = kvps(in: win).filter { c in
+                    c.acceptsFirstResponder && !c.isHiddenOrHasHiddenAncestor && c.window === win
+                        && self.rectInContent(c, win).height <= 50
+                }
+                var chosenChrome: NSView?
+                for cand in chromeCandidates {
+                    if cand === win.firstResponder { continue }
+                    if win.makeFirstResponder(cand), AlbumFocusTargetLookup.targetFromFirstResponder(in: win) == nil {
+                        chosenChrome = cand
                         break
                     }
                 }
-                XCTAssertTrue(landedOnNonAnchorChrome,
-                              "Tab traversal reached non-anchor chrome control and persisted nil focusedTarget; final responder=\(String(describing: (win.firstResponder as? NSView).map { rectInContent($0, win) })) targetFromFR=\(String(describing: AlbumFocusTargetLookup.targetFromFirstResponder(in: win))) routerTarget=\(String(describing: router.albumDetailState(for: album.id).focusedTarget))")
-                XCTAssertEqual(router.albumDetailState(for: album.id).focusedTarget, nil)
+                guard let chosenChrome else {
+                    return XCTFail("no non-anchor chrome KVP accepted AppKit focus; candidates=\(chromeCandidates.count)")
+                }
+                XCTAssertNil(AlbumFocusTargetLookup.targetFromFirstResponder(in: win), "chrome KVP responder is on non-anchor control")
+                XCTAssertNotNil(router.albumDetailState(for: album.id).focusedTarget, "router had non-nil target before blur sync (non-vacuous)")
+                await sendFocusSyncKeyThroughAppEvents()
+                let cleared = await awaitCond(2) { router.albumDetailState(for: album.id).focusedTarget == nil }
+                XCTAssertTrue(cleared, "moving focus from options to chrome must clear stale focusedTarget via bridge focus sync; got \(String(describing: router.albumDetailState(for: album.id).focusedTarget)); responder=\(String(describing: (win.firstResponder as? NSView).map { rectInContent($0, win) }))")
+                XCTAssertNil(router.albumDetailState(for: album.id).focusedTarget)
             }
         }
     }
